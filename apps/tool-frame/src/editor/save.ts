@@ -1,9 +1,11 @@
-import type { DocumentId, OnProgress, RemoteEngine } from '@pdf-tools/pdf-core';
-import { isRearranged, isTurned, keptPages } from '@pdf-tools/ui';
+import type { DocumentId, LineChange, OnProgress, RemoteEngine } from '@pdf-tools/pdf-core';
+import { isRearranged, isTurned, keptPages, type PageItem, type StampInput } from '@pdf-tools/ui';
 import { resultName } from '../names.ts';
 import { makeFrom, onePdf } from '../operations.ts';
+import { pageSuffix } from '../split-plan.ts';
 import type { NamedBlob, Task } from '../workspace.ts';
-import { changeLines, linesOn, lookAtLines } from './lines.ts';
+import { answersOf } from './added-fields.ts';
+import { changeLines, linesOf, lookAtLines } from './lines.ts';
 
 const SUFFIX = '-edited.pdf';
 
@@ -22,7 +24,7 @@ interface Step {
 const steps: readonly Step[] = [
   // Lines of the file. They are found by their place in the file as it was opened.
   {
-    isNeeded: (task) => linesOn(task).length > 0,
+    isNeeded: (task) => linesOf(task).length > 0,
     run: changeLines,
   },
   // The answers in fields.
@@ -34,9 +36,9 @@ const steps: readonly Step[] = [
   },
   // What lies on the pages.
   {
-    isNeeded: (task) => placesOn(task).length > 0,
-    run: (engine, source, task, onProgress) =>
-      engine.stamp(source, task.input.stamps?.contents ?? [], placesOn(task), onProgress),
+    isNeeded: ({ input }) => (input.stamps?.places.length ?? 0) > 0,
+    run: (engine, source, { input }, onProgress) =>
+      engine.stamp(source, input.stamps?.contents ?? [], input.stamps?.places ?? [], onProgress),
   },
   // Turns alone, in the file itself, so that it keeps the rest. Pages that are made anew are turned as they are made.
   {
@@ -51,17 +53,75 @@ const steps: readonly Step[] = [
   },
 ];
 
-/** What lay on a page that was deleted is not written anywhere. */
-function placesOn({ input, pages }: Task) {
-  const kept = new Set(pages?.items.map(({ page }) => page));
-  return (input.stamps?.places ?? []).filter(({ page }) => kept.has(page));
+/** A file that pages of the result come from: the one that was opened, or one whose pages were added. */
+interface Source {
+  readonly id: DocumentId;
+  /** The number of its first page among all pages, and how many it has. */
+  readonly first: number;
+  readonly count: number;
+  /** What there is to do in it, with its own numbers of pages and names of fields. */
+  readonly task: Task;
+}
+
+const isIn = ({ first, count }: Pick<Source, 'first' | 'count'>, page: number) =>
+  page >= first && page < first + count;
+
+/** The files whose pages are kept, each with its part of the work. */
+function sourcesOf(task: Task, kept: readonly PageItem[]): readonly Source[] {
+  const { id, pages } = onePdf(task);
+  const { added = [] } = task;
+  const own = { id, key: undefined, first: 0, count: pages.own, hasFields: true };
+  const numbers = new Set(kept.map(({ page }) => page));
+  return [own, ...added]
+    .filter((source) => kept.some(({ page }) => isIn(source, page)))
+    .map(({ key, hasFields, ...source }) => ({
+      ...source,
+      task: {
+        ...task,
+        input: {
+          lines: linesIn(task.input.lines, source, numbers),
+          stamps: stampsIn(task.input.stamps, source, numbers),
+          formValues: answersOf(task.input.formValues, key),
+          flattens: task.input.flattens === true && hasFields,
+        },
+      },
+    }));
+}
+
+/** Of changed lines, those in one file. One on a page that was deleted, or is not saved, is not written anywhere. */
+const linesIn = (
+  lines: readonly LineChange[] = [],
+  source: Pick<Source, 'first' | 'count'>,
+  kept: ReadonlySet<number>,
+): readonly LineChange[] =>
+  lines
+    .filter(({ page }) => kept.has(page) && isIn(source, page))
+    .map((line) => ({ ...line, page: line.page - source.first }));
+
+/** Of things on pages, those in one file. What lay on a page that was deleted is not written anywhere. */
+function stampsIn(
+  { contents, places }: StampInput = { contents: [], places: [] },
+  source: Pick<Source, 'first' | 'count'>,
+  kept: ReadonlySet<number>,
+): StampInput {
+  const here = places.filter(({ page }) => kept.has(page) && isIn(source, page));
+  const used = [...new Set(here.map(({ content }) => content))];
+  return {
+    contents: used.flatMap((content) => contents[content] ?? []),
+    places: here.map((place) => ({
+      ...place,
+      content: used.indexOf(place.content),
+      page: place.page - source.first,
+    })),
+  };
 }
 
 /**
  * Each part of the work in turn, and the pages at the end. So a text stays with its page. New pages are
- * only made when one was moved or deleted: that leaves out what belongs to the whole file, such as attachments
- * (docs/tools/pages.md), and writing on a page or turning it does not. All that is written goes into one copy,
- * so that no more than three documents are open at once.
+ * only made when one was added, moved or deleted: that leaves out what belongs to the whole file, such as
+ * attachments (docs/tools/pages.md), and writing on a page or turning it does not. All that is written into a
+ * file goes into one copy of it, so that no more than three documents are open at once, and with an added file
+ * that is written on, two more.
  */
 export async function saveEdited(
   engine: RemoteEngine,
@@ -69,34 +129,80 @@ export async function saveEdited(
   onProgress: OnProgress,
 ): Promise<NamedBlob> {
   const { id, name, pages } = onePdf(task);
-  const needed = steps.filter(({ isNeeded }) => isNeeded(task));
-  const makesPages = isRearranged(pages);
-  const changesLines = linesOn(task).length > 0;
-  const count = needed.length + (makesPages ? 1 : 0) + (changesLines ? 1 : 0);
-  // The button waits until there is something to save.
-  if (count === 0) throw new Error('Nothing was changed');
-  const partOf = (index: number) => (done: number) => {
-    onProgress((index + done) / count);
+  const { only } = task.input;
+  const all = keptPages(pages, 'act');
+  const kept = only === undefined ? all : all.filter(({ page }) => only.includes(page));
+  const makesPages = only !== undefined || isRearranged(pages);
+  const sources = sourcesOf(task, kept).map((source) => ({
+    ...source,
+    needed: steps.filter(({ isNeeded }) => isNeeded(source.task)),
+  }));
+  const works = sources.reduce((sum, { needed }) => sum + needed.length, makesPages ? 1 : 0);
+  // The button waits until there is something to save. All of that may have been on added pages that are gone.
+  if (works === 0 && pages.shapes.length === pages.own) throw new Error('Nothing was changed');
+  if (kept.length === 0) throw new Error('No page was chosen');
+  const withLines = sources.filter((source) => linesOf(source.task).length > 0);
+  const count = works + withLines.length;
+  let done = 0;
+  const partOf = (index: number) => (share: number) => {
+    onProgress((index + share) / count);
   };
-  let source = id;
+  /** What each file has become, by its first page. */
+  const written = new Map<number, DocumentId>();
   try {
-    for (const [index, { run }] of needed.entries()) {
-      const before = source;
-      source = await run(engine, before, task, partOf(index));
-      // The engine goes on in a copy that it made for the step before.
-      if (before !== id && before !== source) await engine.close(before);
+    for (const { id: opened, first, task: own, needed } of sources) {
+      written.set(first, opened);
+      for (const { run } of needed) {
+        const before = written.get(first) ?? opened;
+        const after = await run(engine, before, own, partOf(done++));
+        written.set(first, after);
+        // The engine goes on in a copy that it made for the step before.
+        if (before !== opened && before !== after) await engine.close(before);
+      }
     }
-    const blob = makesPages
-      ? await makeFrom(engine, source, keptPages(pages, 'act'), {
-          like: id,
-          onProgress: partOf(needed.length),
-        })
-      : await engine.save(source, { protectLike: id });
-    const file = { name: resultName(name, SUFFIX), blob };
-    if (!changesLines) return file;
-    const report = await lookAtLines(engine, task, { blob, drawn: source }, partOf(count - 1));
-    return { ...file, report };
+    /** The finished file, once the lines in it were looked at. */
+    const finished = async (suffix: string, blob: Blob): Promise<NamedBlob> => {
+      const file = { name: resultName(name, suffix), blob };
+      if (withLines.length === 0) return file;
+      const looks = withLines.map(({ id: opened, first, count: own, task: { input } }) => ({
+        ...{ opened, drawn: written.get(first) ?? opened, changes: input.lines ?? [] },
+        places: kept.map(({ page }) =>
+          isIn({ first, count: own }, page) ? page - first : undefined,
+        ),
+      }));
+      const from = count - looks.length;
+      const report = await lookAtLines(
+        engine,
+        { blob, isMoved: makesPages, looks },
+        (nth, share) => {
+          partOf(from + nth)(share);
+        },
+      );
+      return { ...file, report };
+    };
+    if (!makesPages) {
+      return await finished(SUFFIX, await engine.save(written.get(0) ?? id, { protectLike: id }));
+    }
+    const picks = kept.flatMap(({ page, rotation }) => {
+      const source = sources.find((one) => isIn(one, page));
+      const document = source && written.get(source.first);
+      return source === undefined || document === undefined
+        ? []
+        : [{ document, page: page - source.first, rotation }];
+    });
+    const blob = await makeFrom(engine, picks, { like: id, onProgress: partOf(done) });
+    const suffix = only === undefined ? SUFFIX : suffixOf(kept.map((item) => all.indexOf(item)));
+    return await finished(suffix, blob);
   } finally {
-    if (source !== id) await engine.close(source);
+    for (const { id: opened, first } of sources) {
+      const copy = written.get(first);
+      if (copy !== undefined && copy !== opened) await engine.close(copy);
+    }
   }
 }
+
+/** By the places of the pages in the file as it stands now, if they follow on from each other. */
+const suffixOf = (positions: readonly number[]) =>
+  positions.every((position, index) => position === (positions[0] ?? 0) + index)
+    ? pageSuffix(positions)
+    : '-extracted.pdf';

@@ -221,9 +221,13 @@ function ToolView({
   /** Undefined until something is changed. */
   const [properties, setProperties] = useState<DocumentProperties>();
   const shownProperties = properties ?? state.properties;
-  const start = () => {
+  /** Of the editor: the pages that were to be a file of their own, for another try. */
+  const only = useRef<readonly number[]>(undefined);
+  const start = (pagesOnly?: readonly number[]) => {
     const input = inputOf();
-    if (input !== undefined) void model.start(options, input);
+    only.current = pagesOnly;
+    if (input === undefined) return;
+    void model.start(options, pagesOnly === undefined ? input : { ...input, only: pagesOnly });
   };
   /** Of tables that were not found, their lines are left. */
   const startRows = () => {
@@ -272,7 +276,8 @@ function ToolView({
   const problem = (): PageProblem | undefined => {
     switch (tool.run.stage) {
       case 'editor': {
-        const says = edited && editor?.problem(edited, state.pages);
+        if (state.adding?.isOpening === true) return 'files.opening';
+        const says = edited && editor?.problem(edited, state.pages, state.adding);
         return says === undefined ? undefined : { says };
       }
       case 'sign':
@@ -467,6 +472,7 @@ function ToolView({
               onState={(by) => {
                 setEdited((now) => now && by(now));
               }}
+              onSave={start}
             />
           )
         );
@@ -809,7 +815,9 @@ function ToolView({
             }
             onStart={
               locked === undefined
-                ? start
+                ? () => {
+                    start();
+                  }
                 : () => {
                     prompt.current?.submit();
                   }
@@ -835,7 +843,7 @@ function ToolView({
           onRetry={() => {
             // The button goes away with this.
             root.current?.querySelector<HTMLElement>('input[type=file]')?.focus();
-            if (job.type === 'failed') start();
+            if (job.type === 'failed') start(only.current);
             else model.retry();
           }}
         />
@@ -917,7 +925,7 @@ interface StartProps {
 }
 
 function Start({
-  state: { files },
+  state: { files, adding },
   minFiles,
   maxFiles = Infinity,
   pageProblem: problem,
@@ -937,7 +945,7 @@ function Start({
   const hasProblem = files.some(({ state }) => state.type === 'failed' || state.type === 'locked');
   const isReady = files.every(({ state }) => state.type === 'ready');
 
-  const bytes = files.reduce((sum, { file }) => sum + file.size, 0);
+  const bytes = files.reduce((sum, { file }) => sum + file.size, adding?.bytes ?? 0);
   const pages = files.reduce(
     (sum, { state }) => sum + (state.type === 'ready' ? state.pages : 0),
     0,
@@ -1167,6 +1175,7 @@ type PageProblem =
   | 'pages.chooseSome'
   | 'pages.markSome'
   | 'pages.keepOne'
+  | 'files.opening'
   | StampProblem
   | CropProblem
   | 'sign.needsOne'

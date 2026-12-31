@@ -7,6 +7,7 @@ import type { LinesEngine } from './more-lines.ts';
 import type { LayoutEngine } from './more-layout.ts';
 import type { ScansEngine } from './more-scans.ts';
 import type { TextEngine } from './more-text.ts';
+import type { ReaderEngine } from './reader/index.ts';
 
 /** Parts of the engine that only some tools need. They are in a worker file of their own. */
 export const more = {
@@ -25,4 +26,5 @@ export type EngineParts = typeof more &
   ExcelEngine &
   LayoutEngine &
   LinesEngine &
-  ScansEngine;
+  ScansEngine &
+  ReaderEngine;

@@ -5,14 +5,14 @@ import '@pdf-tools/ui/editor.css';
 import { startLinesEngine } from '@pdf-tools/pdf-core/browser-lines';
 import { editorMode } from '@pdf-tools/ui/editor.tsx';
 import type { Operation, WorkspaceSetup } from '../workspace.ts';
+import { PagesFromElsewhere } from './added-pages.ts';
 import { orRefusal } from './lines.ts';
 import { saveEdited } from './save.ts';
 
 interface Editor {
   readonly mode: EditorMode;
-  readonly setup: {
+  readonly setup: Pick<WorkspaceSetup, 'startEngine' | 'addsPages'> & {
     readonly operate: Operation;
-    readonly startEngine: WorkspaceSetup['startEngine'];
   };
 }
 
@@ -26,6 +26,7 @@ export function startEditor(locale: Locale, labels: ToolLabels, pages: PageGridS
     setup: {
       operate: (engine, task, onProgress) => orRefusal(saveEdited(engine, task, onProgress)),
       startEngine: startLinesEngine,
+      addsPages: (host) => new PagesFromElsewhere(host),
     },
   };
 }

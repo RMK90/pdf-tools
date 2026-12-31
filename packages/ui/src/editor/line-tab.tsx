@@ -1,5 +1,5 @@
 import { isolate } from '@pdf-tools/i18n/words';
-import type { LineTry, TextLine, TextLines } from '@pdf-tools/pdf-core';
+import type { LineChange, LineTry, TextLine, TextLines } from '@pdf-tools/pdf-core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ToolModel } from '../model.ts';
@@ -448,7 +448,7 @@ function useReading(model: ToolModel, page: number, isWanted: boolean): TextLine
     if (!isWanted || asked.has(page)) return;
     asked.add(page);
     void model
-      .ask((engine, id) => engine.textLines(id, page))
+      .ask(page, (engine, id, at) => engine.textLines(id, at))
       .then((lines) => {
         // The engine can have been stopped meanwhile. The next look asks again.
         if (lines === undefined) asked.delete(page);
@@ -458,6 +458,10 @@ function useReading(model: ToolModel, page: number, isWanted: boolean): TextLine
   }, [page, isWanted]);
   return known.get(page);
 }
+
+/** The same lines, with the number that their page has in its own file. */
+const linesAt = (lines: readonly LineChange[], page: number): readonly LineChange[] =>
+  lines.map(({ line, text }) => ({ page, line, text }));
 
 /** Asks the engine about what is typed. It never waits for more than the answer to one text. */
 function useAnswers(model: ToolModel, state: LineState, onChange: Setup['onChange']): void {
@@ -469,11 +473,11 @@ function useAnswers(model: ToolModel, state: LineState, onChange: Setup['onChang
     isAsking.current = true;
     const { page, line, text } = open;
     const change = { page, line, text };
-    const others = changes.flatMap((one) =>
-      one.page === page ? [{ page, line: one.line, text: one.text }] : [],
-    );
+    const others = changes.filter((one) => one.page === page);
     void model
-      .ask((engine, id) => engine.tryLine(id, change, others))
+      .ask(page, (engine, id, at) =>
+        engine.tryLine(id, { page: at, line, text }, linesAt(others, at)),
+      )
       .then((answer = { outcome: 'unsure' }) => {
         isAsking.current = false;
         onChange((before) => answerLine(before, change, answer));
@@ -496,12 +500,10 @@ function useDrawn(model: ToolModel, { page, changes }: LineState): ReadonlyMap<s
     };
   }, []);
   useEffect(() => {
-    const own = changes.flatMap((one) =>
-      one.page === page ? [{ page, line: one.line, text: one.text }] : [],
-    );
+    const own = changes.filter((one) => one.page === page);
     if (own.every(({ line, text }) => drawn.has(nameOf(page, line, text)))) return;
     void model
-      .ask((engine, id) => engine.drawLines(id, page, own, SCALE))
+      .ask(page, (engine, id, at) => engine.drawLines(id, at, linesAt(own, at), SCALE))
       .then((pictures = []) => {
         if (!isShown.current) return;
         for (const { line, box, png } of pictures) {

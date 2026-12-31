@@ -36,6 +36,8 @@ export interface PdfSnapshot {
   readonly pages: readonly PageSnapshot[];
   /** Each page in reading order, in the cases that read it. */
   readonly read?: readonly string[];
+  /** Words with their places, links and bookmarks, in the cases that read as the editor does. */
+  readonly reader?: readonly string[];
   /** What is different in the second input, in the cases that compare. */
   readonly compared?: readonly string[];
   /** What the first input holds that its pages do not show, in the cases that inspect it. */

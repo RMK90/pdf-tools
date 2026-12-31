@@ -24,6 +24,7 @@ import type { PictureLayout, PicturePixels } from './pictures/index.ts';
 import type { FlattenSettings, FormInfo, FormValues } from './forms/index.ts';
 import type { StampContent, StampPlace } from './stamp/index.ts';
 import type { FontSet } from './text/font-set.ts';
+import type { ReaderCalls } from './reader/index.ts';
 import type { TextStyle } from './text/shape.ts';
 import type { Letter, RecognisedPage, RecognisedText } from '@pdf-tools/reading';
 import type { CompressSettings, SizeSettings } from './compress/presets.ts';
@@ -211,7 +212,7 @@ export type OnProgress = (share: number) => void;
  * What tools may ask of a PDF engine (SPECS.md 6.1). Synchronous, because it runs inside a worker.
  * Tools use it through connectEngine and never import an engine directly.
  */
-export interface Engine {
+export interface Engine extends ReaderCalls {
   readonly open: (source: ByteSource, password?: string) => DocumentId;
   /**
    * Opens what is left of a damaged file, for "repair" only. Fails without the password of a file

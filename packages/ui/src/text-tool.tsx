@@ -1,5 +1,6 @@
 import { marks, type FormInfo } from '@pdf-tools/pdf-core';
 import { longDate, type MessageKey } from '@pdf-tools/i18n/words';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Chips } from './chips.tsx';
 import { useFocusPlaced } from './focus-placed.ts';
@@ -8,7 +9,7 @@ import type { Thumbnail, ToolModel } from './model.ts';
 import { NumberInput } from './number-input.tsx';
 import { PageStage } from './page-stage.tsx';
 import type { PageShape, PagesState, Rotation } from './pages.ts';
-import { ItemTools, PlacedItems } from './placed-items.tsx';
+import { ItemTools, PlacedItems, StillItems } from './placed-items.tsx';
 import { moveBox, newKey, scaleBox, type Box } from './placement.ts';
 import type { StageSetup, StageView } from './stage-view.ts';
 import {
@@ -106,16 +107,27 @@ export function useTexts({
   const { items, page } = state;
   /** The page as it is turned now. What lies there counts from the page as it was turned before. */
   const shape = seenPage(pages, page);
-  const { drawn, failed } = usePictures(model, state, draft?.key, pages, onChange);
+  const { drawn, failed, ask, stills } = usePictures(model, state, draft?.key, pages, onChange);
 
   const focusPlaced = useFocusPlaced(root, isOpen);
 
   const extentOf = (item: TextItem) => drawn.get(pictureOf(item).name)?.extent;
-  /** Only for what lies on the page that is open. */
-  const seen = (item: TextItem, extent = extentOf(item)) => {
+  /** On the page that is open, unless another is given. */
+  const seen = (item: TextItem, extent = extentOf(item), on = shape) => {
     const box = boxOf(item, extent);
-    return shape === undefined ? { box, turn: 0 as const } : seenBox(item, box, shape);
+    return on === undefined ? { box, turn: 0 as const } : seenBox(item, box, on);
   };
+  const itemsOn = (at: number, on = shape) =>
+    items
+      .filter((item) => item.page === at && item.key !== draft?.key)
+      .flatMap((item) => {
+        const { picture, extent, hasFailed } = drawn.get(pictureOf(item).name) ?? {};
+        if (item.kind === 'text' && extent === undefined) return [];
+        const isBad = hasFailed === true ? { hasProblem: true } : {};
+        return [
+          { key: item.key, ...seen(item, extent, on), picture, name: nameOf(item), ...isBad },
+        ];
+      });
   const current = items.find(({ key }) => key === selected);
   const shownStyle: ItemStyle = { ...style, ...current, ...draft };
 
@@ -354,19 +366,27 @@ export function useTexts({
       </>
     ),
     things: {
-      items: items
-        .filter((item) => item.page === page && item.key !== draft?.key)
-        .flatMap((item) => {
-          const { picture, extent, hasFailed } = drawn.get(pictureOf(item).name) ?? {};
-          if (item.kind === 'text' && extent === undefined) return [];
-          const isBad = hasFailed === true ? { hasProblem: true } : {};
-          return [{ key: item.key, ...seen(item, extent), picture, name: nameOf(item), ...isBad }];
-        }),
+      items: itemsOn(page),
       onChange: place,
       onSettle: settle,
       onRemove: remove,
       onOpen: open,
       hint: t('text.keys'),
+    },
+    still: (at) => {
+      const on = seenPage(pages, at);
+      if (on === undefined) return false;
+      return (
+        <StillTexts
+          stills={stills}
+          page={at}
+          onSeen={() => {
+            ask(items.filter((item) => item.page === at));
+          }}
+        >
+          <StillItems items={itemsOn(at, on)} page={on} />
+        </StillTexts>
+      );
     },
     onBlank: (at) => {
       if (endsTyping.current) {
@@ -551,8 +571,9 @@ function usePictures(
 ) {
   const [drawn] = useState(() => new Map<string, Drawn>());
   const [asked] = useState(() => new Set<string>());
+  /** Pages in view that are not open. */
+  const [stills] = useState(() => new Set<number>());
   const [, setCount] = useState(0);
-  const shape = seenPage(pages, page);
   const here = items.filter((item) => item.page === page && item.key !== typing);
   const isShown = useRef(true);
   useEffect(() => {
@@ -561,15 +582,16 @@ function usePictures(
       isShown.current = false;
     };
   }, []);
-  useEffect(() => {
+  const ask = (wanted: readonly TextItem[]) => {
     if (drawn.size > MAX_PICTURES) {
-      const needed = new Set(here.map((item) => pictureOf(item).name));
+      const seen = items.filter((item) => item.page === page || stills.has(item.page));
+      const needed = new Set([...seen, ...wanted].map((item) => pictureOf(item).name));
       for (const name of [...drawn.keys()].filter((one) => !needed.has(one))) {
         drawn.delete(name);
         asked.delete(name);
       }
     }
-    for (const item of here) {
+    for (const item of wanted) {
       const { name, content, unit } = pictureOf(item);
       if (asked.has(name)) continue;
       asked.add(name);
@@ -584,15 +606,41 @@ function usePictures(
             : { picture, extent },
         );
         setCount((count) => count + 1);
+        const shape = seenPage(pages, item.page);
         if (shape !== undefined && extent !== undefined && item.kind === 'text') {
           const own = pageOf(item, shape);
           onChange((before) => amend(before, item.key, (one) => inside(one, extent, name, own)));
         }
       });
     }
+  };
+  useEffect(() => {
+    ask(here);
   });
   const failed = here.some((item) => drawn.get(pictureOf(item).name)?.hasFailed === true);
-  return { drawn, failed };
+  return { drawn, failed, ask, stills };
+}
+
+/** Asks for the pictures of a page that is in view and not open. */
+function StillTexts({
+  stills,
+  page,
+  onSeen,
+  children,
+}: {
+  readonly stills: Set<number>;
+  readonly page: number;
+  readonly onSeen: () => void;
+  readonly children: ComponentChildren;
+}) {
+  useEffect(() => {
+    stills.add(page);
+    return () => {
+      stills.delete(page);
+    };
+  }, [stills, page]);
+  useEffect(onSeen);
+  return children;
 }
 
 /** Text that grew beyond the end of the page moves up. */

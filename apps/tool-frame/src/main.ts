@@ -207,13 +207,15 @@ function show(page: FrameTool, language: Language, own: Page): Workspace {
         ? plannerOf(tool.run.operation)
         : undefined,
     maxBytes,
-    startEngine: () => (session = editor?.setup.startEngine() ?? startEngine(engineFor(tool.run))),
     operate: operationOf(tool, own),
     ...scan?.setup,
     ...wordScan?.setup,
     // For a page of Excel files that reads scans, it has the work of both.
     ...excel?.setup,
     ...archives?.setup,
+    ...editor?.setup,
+    // The diagnostics ask about the one that runs now.
+    startEngine: () => (session = editor?.setup.startEngine() ?? startEngine(engineFor(tool.run))),
     ...(takesPictures(tool) ? { readPicture: look } : {}),
   });
   if (takesPictures(tool)) {
