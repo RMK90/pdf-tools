@@ -90,21 +90,8 @@ written. A page that only has a changed line keeps everything else in the file, 
 Every change that was offered passed the check of the finished file. The words come from the same page, so letters are missing more rarely here than in life.
 
 **Letters and invoices refuse much more often.** `node scripts/public-files/lines.ts --made` makes such files as an office program writes them, with fonts that hold only the
-letters of the page, and tries 120 changes that people make: a date, a sum, a name. MADE| | Lines | Can be changed | Letters not known | Other script |
-| --- | --- | --- | --- | --- |
-| 54 files in five languages | 27,079 | 99.9% | 0.1% | 0 |
-| 56 public files, nine of them Arabic | 22,487 | 90.6% | 0.6% | 8.8% |
-
-| Tried in them | Tries | Done | Letter missing | No room | Could not be checked |
-| --- | --- | --- | --- | --- | --- |
-| Another figure | 466 | 94.0% | 5.8% | 0.2% | 0 |
-| Another letter | 694 | 98.1% | 0.7% | 0.9% | 0.3% |
-| Another word of about the same length | 705 | 94.6% | 2.3% | 3.0% | 0.1% |
-| A word more | 540 | 71.1% | 0.6% | 28.1% | 0.2% |
-| A word less | 518 | 100% | 0 | 0 | 0 |
-| All | 2,923 | 92.0% | 1.7% | 6.2% | 0.1% |
-
-Every change that was offered passed the check of the finished file. The words come from the same page, so letters are missing more rarely here than in life. A short letter
+letters of the page, and tries 120 changes that people make: a date, a sum, a name. **56 of them were
+refused, all for a missing letter:** 32 of 60 in letters, 24 of 60 in invoices. A short letter
 has few letters to write with. What would help is a font of ours for the letters that are missing, which is step 2 of the study.
 
 ## Memory and time
