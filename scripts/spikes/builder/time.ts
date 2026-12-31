@@ -13,8 +13,20 @@ const fonts = ourFonts();
 const folder = process.argv[2];
 if (folder !== undefined) mkdirSync(folder, { recursive: true });
 console.log('Document | way | pages | setting, ms | writing, ms (middle of 7, after 2 to warm up)');
-for (const sample of [letter(3), letterArabic(3), letter(30), letterArabic(30), invoice(6), invoiceArabic(6), invoice(200), invoiceArabic(200)]) {
-  for (const [way, set] of [['html', setAsHtml], ['blocks', setByBlocks]] as const) {
+for (const sample of [
+  letter(3),
+  letterArabic(3),
+  letter(30),
+  letterArabic(30),
+  invoice(6),
+  invoiceArabic(6),
+  invoice(200),
+  invoiceArabic(200),
+]) {
+  for (const [way, set] of [
+    ['html', setAsHtml],
+    ['blocks', setByBlocks],
+  ] as const) {
     const [setting, writing]: [number[], number[]] = [[], []];
     let pages = 0;
     for (let round = 0; round < 9; round++) {

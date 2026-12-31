@@ -1,9 +1,16 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import type { Block, Cell, DocumentBlocks, Paragraph, Run } from '@pdf-tools/reading';
+import type {
+  Block,
+  Cell,
+  DocumentBlocks,
+  Paragraph,
+  Run,
+} from '../../../packages/reading/src/index.ts';
+import { readPagesOf } from '../../../packages/pdf-core/src/docx/index.ts';
 import { writeDocx } from '../../../packages/pdf-core/src/docx/write/write.ts';
 import { A4 } from './pages.ts';
-import { COLUMNS, samples, type Sample } from './samples.ts';
+import { COLUMNS, samples, wordsOf, type Sample } from './samples.ts';
 
 /**
  * The same documents as Word files, through the contract that PDF to Word uses, to see whether a builder
@@ -42,7 +49,10 @@ function blocksOf({ direction, from, to, title, before, head, rows, after }: Sam
             direction,
             columns: COLUMNS,
             headRows: 1,
-            rows: [head.map((text) => cell(text, true)), ...rows.map((one) => one.map((text) => cell(text, false)))],
+            rows: [
+              head.map((text) => cell(text, true)),
+              ...rows.map((one) => one.map((text) => cell(text, false))),
+            ],
           },
         ];
   return [
@@ -72,5 +82,9 @@ for (const sample of samples) {
   };
   const file = writeDocx(document);
   writeFileSync(path.join(folder, `${sample.name}.docx`), file);
-  console.log(`${sample.name}.docx: ${String(file.length)} bytes`);
+  const read = [...readPagesOf(file).values()].flat().flatMap(({ text }) => text.split(/\s+/));
+  const missing = wordsOf(sample).filter((word) => !read.includes(word));
+  console.log(
+    `${sample.name}.docx: ${String(file.length)} bytes, words that are not in it: ${String(missing.length)}`,
+  );
 }

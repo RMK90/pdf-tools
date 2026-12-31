@@ -24,7 +24,7 @@ const items = (count: number, words: readonly string[], currency: string) =>
       String(at + 1),
       words[at % words.length] ?? '',
       String(amount),
-      `${price.toFixed(2)}`,
+      price.toFixed(2),
       `${(amount * price).toFixed(2)} ${currency}`,
     ];
   });
@@ -40,17 +40,21 @@ const arabic = [
   'مصباح مكتب',
 ];
 
-export const letter = (paragraphs: number): Sample => ({
+export const letter = (paragraphs: number, times = 1): Sample => ({
   name: `letter-${String(paragraphs)}`,
   direction: 'ltr',
   from: ['Cedar House Library', '12 Hill Road, Springfield'],
   to: ['Ms Ada Brown', 'Brown Joinery', '4 Mill Lane, Springfield'],
   title: 'Reading room: second version',
-  before: ['31 December 2026', 'Dear Ms Brown,', ...Array.from({ length: paragraphs }, () => long)],
+  before: [
+    '31 December 2026',
+    'Dear Ms Brown,',
+    ...Array.from({ length: paragraphs }, () => Array(times).fill(long).join(' ')),
+  ],
   after: ['Yours sincerely,', 'Zoë Ünal'],
 });
 
-export const letterArabic = (paragraphs: number): Sample => ({
+export const letterArabic = (paragraphs: number, times = 1): Sample => ({
   name: `letter-arabic-${String(paragraphs)}`,
   direction: 'rtl',
   from: ['مكتبة بيت الأرز', 'شارع التل 12، بيروت'],
@@ -59,7 +63,7 @@ export const letterArabic = (paragraphs: number): Sample => ({
   before: [
     '31 ديسمبر 2026',
     'تحية طيبة وبعد،',
-    ...Array.from({ length: paragraphs }, () => longArabic),
+    ...Array.from({ length: paragraphs }, () => Array(times).fill(longArabic).join(' ')),
   ],
   after: ['وتفضلوا بقبول فائق الاحترام،', 'ليلى منصور'],
 });
@@ -91,7 +95,17 @@ export const invoiceArabic = (rows: number): Sample => ({
 /** Share of the width of each column of a table. */
 export const COLUMNS = [0.08, 0.47, 0.13, 0.14, 0.18] as const;
 
-export const samples = [letter(3), letterArabic(3), invoice(6), invoiceArabic(6), invoice(60), invoiceArabic(60)];
+export const samples = [
+  letter(3),
+  letterArabic(3),
+  // Longer paragraphs, which go on to the next page.
+  letter(12, 3),
+  letterArabic(12, 3),
+  invoice(6),
+  invoiceArabic(6),
+  invoice(60),
+  invoiceArabic(60),
+];
 
 /** Every word, to look for in what is read back. */
 export const wordsOf = ({ from, to, title, before, head = [], rows = [], after }: Sample) =>

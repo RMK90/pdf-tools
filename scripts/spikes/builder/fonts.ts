@@ -29,7 +29,8 @@ const FONTS = [
   ['tajawal', '400Regular'],
 ] as const;
 
-const LATIN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ÄÖÜäöüßàâçéèêëîïôûùÿœæñ¿¡ãõáíóúìò';
+const LATIN =
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ÄÖÜäöüßàâçéèêëîïôûùÿœæñ¿¡ãõáíóúìò';
 const ARABIC = 'ابتثجحخدذرزسشصضطظعغفقكلمنهويىةءآأإؤئ،؛؟٠١٢٣٤٥٦٧٨٩٪٫٬';
 const PERSIAN = 'پچژگکی۰۱۲۳۴۵۶۷۸۹';
 /** Euro, pound, dollar, the older sign of the rial, and that of the Saudi riyal from Unicode 17. */
@@ -44,7 +45,11 @@ const fileOf = (name: string, style: string) => {
 };
 
 /** How many signs the layout engine takes for a text, and how many of them stand for no letter. */
-function joined(name: string, font: mupdf.Font, text: string): readonly [all: number, nameless: number] {
+function joined(
+  name: string,
+  font: mupdf.Font,
+  text: string,
+): readonly [all: number, nameless: number] {
   mupdf.installLoadFontFunction((asked) => (asked === name ? font : null));
   const html = `<html><head><style>body { font-family: "${name}" }</style></head><body><p dir="rtl">${text}</p></body></html>`;
   const document = mupdf.Document.openDocument(new TextEncoder().encode(html), 'text/html');
@@ -67,7 +72,9 @@ function joined(name: string, font: mupdf.Font, text: string): readonly [all: nu
   return [all, nameless];
 }
 
-console.log('Font | KB | KB with Brotli | Latin | Arabic | Persian | money | digits of one width | signs of a sample, without a letter');
+console.log(
+  'Font | KB | KB with Brotli | Latin | Arabic | Persian | money | digits of one width | signs of a sample, without a letter',
+);
 const loaded = FONTS.map(([name, style]) => {
   const file = fileOf(name, style);
   const font = new mupdf.Font(`${name}-${style}`, file);
@@ -75,11 +82,18 @@ const loaded = FONTS.map(([name, style]) => {
     Array.from(letters).filter((letter) => font.encodeCharacter(letter.codePointAt(0) ?? 0) === 0);
   const said = (letters: string) => {
     const missing = lacks(letters);
-    return missing.length === 0 ? 'all' : missing.length > 12 ? `lacks ${String(missing.length)}` : `lacks ${missing.map((one) => `U+${(one.codePointAt(0) ?? 0).toString(16)}`).join(' ')}`;
+    return missing.length === 0
+      ? 'all'
+      : missing.length > 12
+        ? `lacks ${String(missing.length)}`
+        : `lacks ${missing.map((one) => `U+${(one.codePointAt(0) ?? 0).toString(16)}`).join(' ')}`;
   };
   const packed = brotliCompressSync(file, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } });
-  const widths = new Set(Array.from('0123456789', (one) => font.advanceGlyph(font.encodeCharacter(one)).toFixed(3)));
-  const signs = lacks(ARABIC).length === 0 ? joined(`${name}-${style}`, font, SAMPLE).join(', ') : '-';
+  const widths = new Set(
+    Array.from('0123456789', (one) => font.advanceGlyph(font.encodeCharacter(one)).toFixed(3)),
+  );
+  const signs =
+    lacks(ARABIC).length === 0 ? joined(`${name}-${style}`, font, SAMPLE).join(', ') : '-';
   console.log(
     [
       `${name} ${style}`,

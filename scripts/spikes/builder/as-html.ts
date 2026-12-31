@@ -36,12 +36,19 @@ function htmlOf(sample: Sample): string {
 }
 
 export function setAsHtml(sample: Sample, fonts: TextFonts): Mark[][] {
-  const own = (['arabic', 'latin'] as const).map((name) => [name, fontNamed(fonts, name).font] as const);
+  const own = (['arabic', 'latin'] as const).map(
+    (name) => [name, fontNamed(fonts, name).font] as const,
+  );
   mupdf.installLoadFontFunction((name) => own.find(([one]) => one === name)?.[1] ?? null);
-  const document = mupdf.Document.openDocument(new TextEncoder().encode(htmlOf(sample)), 'text/html');
+  const document = mupdf.Document.openDocument(
+    new TextEncoder().encode(htmlOf(sample)),
+    'text/html',
+  );
   try {
     document.layout(A4[0], A4[1], 11);
-    return Array.from({ length: document.countPages() }, (_, at) => read(own, document.loadPage(at)));
+    return Array.from({ length: document.countPages() }, (_, at) =>
+      read(own, document.loadPage(at)),
+    );
   } finally {
     document.destroy();
   }
@@ -58,12 +65,12 @@ function read(fonts: readonly (readonly [FontName, mupdf.Font])[], page: mupdf.P
     fillPath: (shape, _evenOdd, matrix, _space, color) => {
       path(shape, matrix, color[0] ?? 0);
     },
-    fillText(text) {
+    fillText(text, toPage) {
       text.walk({
         showGlyph(font, matrix, glyph, unicode) {
           if (unicode === 0x200e || unicode === 0x200f) return;
           const letter = unicode < 0 ? '' : String.fromCodePoint(unicode);
-          const [size, , , , x, y] = matrix;
+          const [size, , , , x, y] = mupdf.Matrix.concat(matrix, toPage);
           const all = bySize.get(size) ?? [];
           bySize.set(size, all);
           const last = all.at(-1);

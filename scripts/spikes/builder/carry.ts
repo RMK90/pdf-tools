@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 import * as mupdf from 'mupdf';
 import { bytesSource, createMupdfEngine, type Engine } from '@pdf-tools/pdf-core/node';
 import { things } from '../../../packages/pdf-core/src/inspect/things.ts';
+import { fontFiles } from '../../../packages/pdf-core/src/text/font-files.ts';
 import { shapeText } from '../../../packages/pdf-core/src/text/shape.ts';
 import { ourFonts, writePages } from './pages.ts';
 
@@ -11,7 +13,11 @@ import { ourFonts, writePages } from './pages.ts';
 
 /** Something that the page does not show: a price of an earlier draft. */
 const SECRET = 'EarlierPrice4200';
-const DATA = JSON.stringify({ kind: 'invoice', lines: [{ text: 'Work', price: 3900 }], was: SECRET });
+const DATA = JSON.stringify({
+  kind: 'invoice',
+  lines: [{ text: 'Work', price: 3900 }],
+  was: SECRET,
+});
 
 const PLACES = ['attachment', 'private', 'xmp', 'unknown', 'none'] as const;
 type Place = (typeof PLACES)[number];
@@ -89,13 +95,23 @@ function drawingOf(file: Uint8Array, password?: string): string {
   const pages = Array.from({ length: document.countPages() }, (_, at) => {
     const contents = document.findPage(at).get('Contents');
     if (contents.isStream()) return textIn(contents);
-    return Array.from({ length: contents.length }, (_none, part) => textIn(contents.get(part))).join('\n');
+    return Array.from({ length: contents.length }, (_none, part) =>
+      textIn(contents.get(part)),
+    ).join('\n');
   });
   document.destroy();
   return pages.join('\f').replace(/\s+/g, ' ').trim();
 }
 
 const PASSWORD = 'pw';
+const withFonts = () => {
+  const engine = createMupdfEngine();
+  engine.useFonts({
+    arabic: bytesSource(readFileSync(fontFiles.arabic)),
+    latin: bytesSource(readFileSync(fontFiles.latin)),
+  });
+  return engine;
+};
 const line = {
   contents: [
     { type: 'text', text: 'Signed', color: [0, 0, 0], size: 12, direction: 'ltr', align: 'start' },
@@ -150,7 +166,10 @@ const tools: Readonly<Record<string, (engine: Engine, id: number) => Blob | unde
   'inspect, as it is chosen from the start': (engine, id) => {
     const result = engine.cleanCopy(
       id,
-      things.filter((thing) => !['scan-text', 'web-links', 'answers', 'faint-text', 'tiny-text'].includes(thing)),
+      things.filter(
+        (thing) =>
+          !['scan-text', 'web-links', 'answers', 'faint-text', 'tiny-text'].includes(thing),
+      ),
     );
     return result.outcome === 'done' ? result.file : undefined;
   },
@@ -162,8 +181,12 @@ for (const place of PLACES) {
   const engine = createMupdfEngine();
   const id = engine.open(bytesSource(file));
   const { findings } = engine.inspectFile(id);
-  const said = findings.map(({ thing, name = '', text }) => `${thing} [${name}] "${text.slice(0, 60)}"`);
-  console.log(`\n== ${place}: ${String(file.length)} bytes\n  inspect: ${said.join(' | ') || 'nothing'}`);
+  const said = findings.map(
+    ({ thing, name = '', text }) => `${thing} [${name}] "${text.slice(0, 60)}"`,
+  );
+  console.log(
+    `\n== ${place}: ${String(file.length)} bytes\n  inspect: ${said.join(' | ') || 'nothing'}`,
+  );
   engine.closeAll();
 }
 
@@ -172,7 +195,7 @@ for (const [name, run] of Object.entries(tools)) {
   const cells: string[] = [];
   let drawing = '';
   for (const place of PLACES) {
-    const engine = createMupdfEngine();
+    const engine = withFonts();
     try {
       const file = run(engine, engine.open(bytesSource(carrying(place))));
       if (file === undefined) cells.push('no file');
