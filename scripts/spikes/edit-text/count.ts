@@ -13,11 +13,17 @@ import {
   holdsAlphabet,
   isArabicWord,
   type Language,
+  shapeNames,
 } from './alphabets.ts';
 import { Learned, shapesInLine } from './arabic.ts';
 import { bytesOfFile, listed, own, type Listed } from './files.ts';
-import type { Kind, PageFont } from './font.ts';
-import { directionOf, eachLetter, walkText, type Fonts, type Glyph } from './walk.ts';
+import { Fonts, type Kind, type PageFont } from '../../../packages/pdf-core/src/lines/font.ts';
+import {
+  directionOf,
+  eachLetter,
+  walkText,
+  type Glyph,
+} from '../../../packages/pdf-core/src/lines/walk.ts';
 
 /**
  * In which fonts the text of the public files stands, and which words could be written with them. For
@@ -121,7 +127,7 @@ function ourWidth(letter: string): number {
 
 function countFile(one: Listed): FileCount {
   const document = new mupdf.PDFDocument(bytesOfFile(one));
-  const fonts: Fonts = new Map();
+  const fonts = new Fonts(shapeNames);
   const tallies = new Map<PageFont, Tally>();
   const tallyOf = (font: PageFont) => {
     let tally = tallies.get(font);

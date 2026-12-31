@@ -2,10 +2,11 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as mupdf from 'mupdf';
 import { bytesOf, itemsOf } from '../../../packages/pdf-core/src/redact/walk.ts';
+import { shapeNames } from './alphabets.ts';
 import { bytesOfFile, listed, own } from './files.ts';
-import type { PageFont } from './font.ts';
+import { Fonts, type PageFont } from '../../../packages/pdf-core/src/lines/font.ts';
 import { learnShapes } from './learn.ts';
-import { eachLetter, walkText, type Fonts } from './walk.ts';
+import { eachLetter, walkText } from '../../../packages/pdf-core/src/lines/walk.ts';
 
 /**
  * Checks "holds the whole alphabet" by eye: draws every letter that count.ts says a font holds, with the
@@ -18,7 +19,7 @@ const [name = '', page = '1', nth = '1'] = process.argv.slice(2);
 const one = listed().find((file) => file.name.includes(name));
 if (one === undefined) throw new Error('There is no such file');
 const document = new mupdf.PDFDocument(bytesOfFile(one));
-const fonts: Fonts = new Map();
+const fonts = new Fonts(shapeNames);
 const counts = new Map<PageFont, number>();
 walkText(document.findPage(Number(page) - 1), {
   fonts,

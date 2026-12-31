@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import * as mupdf from 'mupdf';
 import { describe, expect, it } from 'vitest';
-import { fontFiles } from '../../../packages/pdf-core/src/text/font-files.ts';
+import { fontFiles } from '../text/font-files.ts';
 import { hasDrawing, readProgram } from './program.ts';
 
 const file = new Uint8Array(readFileSync(fontFiles.latin));

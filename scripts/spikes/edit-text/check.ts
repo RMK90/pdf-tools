@@ -1,5 +1,6 @@
 import * as mupdf from 'mupdf';
-import { isArabicWord } from './alphabets.ts';
+import { Fonts } from '../../../packages/pdf-core/src/lines/font.ts';
+import { isArabicWord, shapeNames } from './alphabets.ts';
 import type { Changed } from './change.ts';
 import type { PageWord } from './page-words.ts';
 import { linesOf } from './page-words.ts';
@@ -121,7 +122,7 @@ export function judge(
       else outside++;
     }
   for (const { pixmap } of pictures) pixmap.destroy();
-  const oldAtPlace = linesOf(after.findPage(at), new Map())
+  const oldAtPlace = linesOf(after.findPage(at), new Fonts(shapeNames))
     .filter(
       (line) => Math.abs(line.across - word.line.across) < 0.5 && line.turn === word.line.turn,
     )
