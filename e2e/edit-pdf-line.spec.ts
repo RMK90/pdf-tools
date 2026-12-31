@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Page } from '@playwright/test';
-import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
+import { createSays, createTranslator, isolate, type Locale } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
 import { linePages, linesPdf } from '../fixtures/letters-invoices.ts';
 import {
@@ -151,8 +151,11 @@ for (const locale of own) {
     }) => {
       await page.setViewportSize(size);
       const { frame, ui } = await open(page, locale);
+      const before = await ui.stage.boundingBox();
       await type(ui, '27 Mill Road', '27 Mżll Road');
       await expect(ui.problem).toContainText('ż');
+      // On a wide screen the reason takes the place of the note, and the page stays where it is.
+      if (size === WIDE) expect((await ui.stage.boundingBox())?.y).toBe(before?.y);
       await expect(ui.marked).toHaveText(['ż']);
       await expect(ui.start).toBeDisabled();
       await expect(frame.locator('.start-says')).toHaveText(ui.says('lineUnfinished'));
@@ -196,13 +199,14 @@ test('a text without room is underlined, and stays open until it fits', async ({
   await page.setViewportSize(WIDE);
   const { frame, ui } = await open(page);
   await goTo(frame, ui, linePages.fields);
-  await type(ui, 'Name of the child', 'Name of the child of the');
+  await type(ui, 'Name of the child', 'Name of the child of the school');
   await expect(ui.problem).toHaveText(ui.says('lineLong'));
-  await expect(ui.marked).toHaveCount(2);
+  await expect(ui.marked).toHaveCount(1);
+  await expect(ui.marked).toHaveText(/school$/);
   // Somebody goes on to an empty place: the click begins nothing, and the line is not lost.
   await ui.layer.click({ position: { x: 300, y: 500 } });
   await expect(ui.typing).toHaveCount(0);
-  await expect(ui.field).toHaveValue('Name of the child of the');
+  await expect(ui.field).toHaveValue('Name of the child of the school');
   await expect(ui.start).toBeDisabled();
   await ui.field.fill('Name of child');
   await expect(ui.problem).toHaveText('');
@@ -257,7 +261,7 @@ test('a line is changed with the keyboard alone @cross', async ({ page }) => {
   await expect(ui.line('Green Lane School')).toBeFocused();
 });
 
-test('lines go with their page when it is turned, moved or deleted', async ({ page }) => {
+test('lines go with their page when it is turned or moved', async ({ page }) => {
   await page.setViewportSize(WIDE);
   const { frame, ui } = await open(page);
   await change(ui, '27 Mill Road', '84 Mill Road');
@@ -276,10 +280,38 @@ test('lines go with their page when it is turned, moved or deleted', async ({ pa
   expect(pdf.loadPage(1).getBounds().slice(2)).toEqual([842, 595]);
 });
 
+test('lines open where they stand on pages that are turned or cropped in the file, and beside fields', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  await goTo(frame, ui, linePages.turned);
+  const sideways = await ui.line('The page is turned in the file').boundingBox();
+  expect(sideways?.height).toBeGreaterThan((sideways?.width ?? 0) * 3);
+  await change(ui, 'The page is turned in the file', 'The page is changed in the file');
+  await goTo(frame, ui, linePages.cropped - linePages.turned);
+  await change(ui, 'Only a part of the page is seen', 'Only a part of the page is used');
+  await goTo(frame, ui, linePages.fields - linePages.cropped);
+  await frame.locator('[data-field="name"]').fill('Emma');
+  await openTab(frame, 'text');
+  await change(ui, 'Name of the child', 'Name of child');
+  await ui.layer.click({ position: { x: 300, y: 300 } });
+  await page.keyboard.insertText('Hello');
+  await page.keyboard.press('Escape');
+  const pdf = await saved(page, frame, ui);
+  expect(textOf(pdf, linePages.turned)).toContain('The page is changed in the file');
+  expect(textOf(pdf, linePages.cropped)).toContain('Only a part of the page is used');
+  expect(textOf(pdf, linePages.fields)).toContain('Name of child');
+  expect(textOf(pdf, linePages.fields)).toContain('Hello');
+  const [field] = pdf.loadPage(linePages.fields).getWidgets();
+  expect(field?.getValue()).toBe('Emma');
+});
+
 test('says which lines cannot be changed, and why', async ({ page }) => {
   await page.setViewportSize(WIDE);
   const { ui } = await open(page, 'en', fixtureFile('text-arabic'));
-  await ui.line(ui.says('lineOther')).first().click();
+  // Such a button is there and says why, so it only calls itself disabled.
+  await ui.line(ui.says('lineOther')).first().click({ force: true });
   await expect(ui.problem).toHaveText(ui.says('lineScript'));
   await expect(ui.field).toHaveCount(0);
   await expect(ui.typing).toHaveCount(0);
@@ -321,7 +353,7 @@ test('names where the old words still are, and which tool removes them', async (
   await press(ui.start);
   await expect(resultLink(frame)).toBeVisible(WORK);
   const report = frame.locator('[data-lines-left]');
-  await expect(report).toContainText('Harper');
-  await expect(report).toContainText('page 1');
+  const [words, pages] = [isolate('Harper'), isolate('1')];
+  await expect(report).toContainText(ui.says('lineLeft', { words, pages, count: 1 }));
   await expect(report).toContainText('“Redact PDF”');
 });

@@ -47,11 +47,17 @@
     'moves' auto
     'first' auto
     'note' auto
-    'problem' auto
     'page' minmax(0, 1fr) / minmax(0, 1fr);
 }
+/* A problem takes the place of the note, and the line keeps its height, so that the page stays where it is. */
 [data-editor] .stage-box > [role='alert'] {
-  grid-area: problem;
+  grid-area: note;
+}
+[data-editor] .stage-box > :is(.editor-note, [role='alert']) {
+  min-block-size: 1.5rem;
+}
+[data-editor] .stage-box:has(> [role='alert'] > .problem) > .editor-note {
+  visibility: hidden;
 }
 [data-editor] .stage-pages {
   grid-area: moves;
@@ -317,7 +323,6 @@
       'strip strip' auto
       'moves moves' auto
       'first note' auto
-      'problem problem' auto
       'page page' minmax(0, 1fr) / auto minmax(0, 1fr);
     column-gap: var(--space-4);
   }
@@ -437,7 +442,6 @@
       'tabs moves' auto
       'strip strip' auto
       'first note' auto
-      'problem problem' auto
       'page page' minmax(0, 1fr) / auto minmax(0, 1fr);
   }
 }
