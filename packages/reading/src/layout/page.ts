@@ -235,7 +235,12 @@ function onTheirLine(clusters: readonly Cluster[]): Cluster[] {
       const most = (other?.size ?? 0) * 0.2;
       return other !== undefined && left < other.left - most && right > other.left + most;
     });
-    if (own.length > NEXT && isUnder) larger.fill(undefined, from, to);
+    // The numbers of a formula follow each other in the file, too, but stand far apart.
+    const areWords = own.every((one, at) => {
+      const before = own[at - 1] ?? one;
+      return Math.max(one.left - before.right, before.left - one.right) < 1.5 * one.size;
+    });
+    if (own.length > NEXT && isUnder && areWords) larger.fill(undefined, from, to);
     from = to;
   }
   const lines = clusters.map((one, at) => {

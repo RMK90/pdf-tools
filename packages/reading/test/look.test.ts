@@ -210,6 +210,19 @@ describe('a paragraph', () => {
     expect(said.join('\n')).toMatch(/^aaaaW-9|^aaaa W-9/);
   });
 
+  test('the lowered numbers of a formula stay with their letters, though the page names them in one go', () => {
+    const large = { size: 12, baseline: 250 };
+    const small = { size: 7, baseline: 254.5 };
+    const letter = (left: number) => line('W', 240, left, false, large);
+    const numbers = [0, 40, 80, 120].flatMap((left, at) =>
+      line(`t${String(at + 1)}`, 247, left + 9, false, small),
+    );
+    const letters = [...letter(40), ...letter(0), ...numbers, ...letter(120), ...letter(80)];
+    // As text alone, where nothing puts it on its row again.
+    const [first] = blocksOf(readBlocks([page([...letters, ...body(300)])], new Map()));
+    expect(first === undefined ? '' : textOfBlock(first).replace(/\s/g, '')).toBe('Wt1Wt2Wt3Wt4');
+  });
+
   test('dots that lead to a number are a tab with a leader', () => {
     const blocks = blocksOf(read(page([...body(200), ...line('kkkk..............12', 270)])));
     const last = only(blocks, 'paragraph').at(-1);
