@@ -181,6 +181,10 @@ export function tableOf(
     (all[Math.min(from + count, all.length - 1)] ?? 0) - (all[from] ?? 0);
   /** The lines between the rows. */
   const edges = heights.reduce<number[]>((all, own) => [...all, (all.at(-1) ?? 0) + own], [box[1]]);
+  /** Those in Word, where a row is at least as high as its texts. */
+  const inWord = [how.startsPage ? box[1] : Math.max(box[1], how.y)];
+  /** Of cells over several rows: the row that they end with, and how far down their texts reach. */
+  const reaching: { readonly last: number; readonly down: number }[] = [];
   /** How thick the line above each row is, and below the last one. */
   const lines = Array.from({ length: grid.length + 1 }, (_, row) =>
     Math.max(
@@ -192,7 +196,7 @@ export function tableOf(
     ),
   );
 
-  const cellXml = (own: Placed, row: number, isFirst: boolean) => {
+  const cellXml = (own: Placed, row: number, isFirst: boolean): { xml: string; down: number } => {
     const { cell, look, at, span, merge } = own;
     const { padding, borders, vertical } = look;
     const width = between(sides, at, span);
@@ -212,7 +216,9 @@ export function tableOf(
     // Word leaves out the room above the first line of a page, so there the cell has it as its margin.
     const line = (lines[row] ?? 0) / 2;
     const top = isFirst && how.startsPage ? Math.max(0, padding.top - line) : 0;
-    const flow = new Flow(shared, (edges[row] ?? 0) + line + top);
+    const flow = new Flow(shared, (inWord[row] ?? 0) + line + top);
+    /** Room above the text that Word finds itself. */
+    let above = 0;
     if (isFirst && at === 0) {
       flow.marks = how.marks;
       flow.startsPage = how.startsPage;
@@ -231,16 +237,20 @@ export function tableOf(
       // In the middle or at the bottom, Word finds the place itself. A text below its own row belongs to
       // rows that the PDF names otherwise than it draws them: with its room above, each would be a page high.
       const isBelow = first > (edges[Math.min(row + own.rows, edges.length - 1)] ?? first);
-      if (vertical !== 'top' || isBelow) flow.y = Math.max(flow.y, first);
+      if (vertical !== 'top' || isBelow) {
+        above = Math.max(0, first - flow.y);
+        flow.y += above;
+      }
       hanging += blocksInto(flow, cell.blocks, inside, ground, shared, direction);
       if (vertical === 'bottom')
         flow.gap(flow.y + padding.bottom - (lines[row + own.rows] ?? 0) / 2);
     }
     // Word wants a paragraph in every cell, and one at its end.
     if (flow.last === undefined) flow.tiny();
+    const down = look.turn === undefined ? flow.y - above + (lines[row + own.rows] ?? 0) / 2 : 0;
     const side = (name: string, room: number) =>
       `<w:${name} w:w="${String(Math.max(0, twips(room)))}" w:type="dxa"/>`;
-    return [
+    const xml = [
       `<w:tc><w:tcPr><w:tcW w:w="${String(between(places, at, span))}" w:type="dxa"/>`,
       span > 1 ? mark('gridSpan', span) : '',
       merge === 'above' ? mark('vMerge') : merge === 'begins' ? mark('vMerge', 'restart') : '',
@@ -254,6 +264,7 @@ export function tableOf(
         : mark('vAlign', vertical === 'middle' ? 'center' : 'bottom'),
       `</w:tcPr>${flow.xml()}</w:tc>`,
     ].join('');
+    return { xml, down };
   };
   const cellBox = ({ at, span, rows }: Placed, row: number): Box => {
     const [near, far] = [sides[at] ?? 0, (sides[at] ?? 0) + between(sides, at, span)];
@@ -269,13 +280,20 @@ export function tableOf(
       row === 0 && how.startsPage
         ? Math.max(0, ...cells.map(({ look }) => look.padding.top - above / 2))
         : 0;
-    const height = (heights[row] ?? ROW) - above / 2 - below / 2 - margin;
+    const made = cells.map((cell) => cellXml(cell, row, row === 0));
+    for (const [at, { merge, rows }] of cells.entries())
+      if (merge !== 'above') reaching.push({ last: row + rows - 1, down: made[at]?.down ?? 0 });
+    // A row that came out too high takes the room from those below it, as far as they have some.
+    const top = inWord[row] ?? 0;
+    const end = Math.max(top + TINY / 20, edges[row + 1] ?? top + ROW);
+    const height = end - top - above / 2 - below / 2 - margin;
+    inWord.push(Math.max(end, ...reaching.flatMap(({ last, down }) => (last === row ? down : []))));
     const isHead = row < table.headRows && !how.goesOn && table.layout?.continues === undefined;
     return (
       `<w:tr><w:trPr>${mark('cantSplit')}` +
       `<w:trHeight w:val="${String(Math.max(TINY, twips(height)))}" w:hRule="atLeast"/>` +
       `${isHead ? mark('tblHeader') : ''}</w:trPr>` +
-      `${cells.map((cell) => cellXml(cell, row, row === 0)).join('')}</w:tr>`
+      `${made.map(({ xml }) => xml).join('')}</w:tr>`
     );
   });
 
@@ -291,7 +309,7 @@ export function tableOf(
     ...{ kind: 'xml', columns, left: box[0], right: box[2], direction, start, rows: all },
     xml: `${start}${all}</w:tbl>`,
   };
-  return { item, bottom: edges.at(-1) ?? box[3], hanging };
+  return { item, bottom: inWord.at(-1) ?? box[3], hanging };
 }
 
 /** Text that stands upright, as Word sees it: one below the other, and as long as they are high on the page. */

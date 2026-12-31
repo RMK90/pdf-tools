@@ -166,6 +166,38 @@ describe('places', () => {
     expect(written(chart([row(100, 'East'), row(120, 'West')]))).toContain('<w:tbl>');
   });
 
+  // The strokes at the points of a chart made rows of four points, which grew with the figures in them.
+  test('a table whose rows are lower than its letters keeps its shade, and its words their places', () => {
+    const look = {
+      borders: {},
+      padding: { top: 0, bottom: 0, start: 0, end: 0 },
+      ...{ vertical: 'top' as const, fill: 'ebebec' },
+    };
+    const chart = (height: number): Table => ({
+      ...{ kind: 'table', direction: 'ltr', columns: [0.5, 0.5], headRows: 0 },
+      rows: [0, 1, 2, 3].map((row) => {
+        const top = 100 + row * height;
+        const box: Box = [110 + row * 30, top, 130 + row * 30, top + 10];
+        const word = at(en.says(String(40 + row)), top, { box, lineHeight: 10 });
+        return [
+          { columnSpan: 1, rowSpan: 1, look, blocks: [word] },
+          { columnSpan: 1, rowSpan: 1, look, blocks: [] },
+        ];
+      }),
+      layout: {
+        box: [100, 100, 300, 100 + 4 * height],
+        rowHeights: [height, height, height, height],
+      },
+    });
+    const written = (height: number) => bodyOf(documentOf([page(0, [chart(height)])]));
+    const inTable = (xml: string) => /<w:tbl>.*<\/w:tbl>/s.exec(xml)?.[0] ?? '';
+    const net = written(4);
+    expect(inTable(net).match(/w:fill="ebebec"/gi)).toHaveLength(8);
+    expect(inTable(net)).not.toMatch(/<w:t[ >]/);
+    expect(net.match(/<w:txbxContent>/g)).toHaveLength(4);
+    expect(inTable(written(12)).match(/<w:t[ >]/g)).toHaveLength(4);
+  });
+
   test('of two pictures behind the text the one drawn first is written first', () => {
     const behind = (box: Box) => ({ kind: 'picture', picture: 1, box, stands: 'behind' }) as const;
     const xml = bodyOf(
@@ -903,6 +935,32 @@ describe('tables', () => {
     const xml = bodyOf(documentOf([page(0, [at(en.says('One'), 90), wrong])]));
     expect(paragraphs(xml)[1]).toContain('<w:spacing w:line="240" w:lineRule="exact"/>');
     expect(paragraphs(xml)[2]).toContain('w:before="70"');
+  });
+
+  // A text drawn over the edge of its row made the row higher in Word, and all of the page below it lower.
+  it('takes from the rows below what a row became too high, and from what follows it', () => {
+    const table = tableAt(90, 3);
+    const [[, other] = []] = table.rows;
+    if (other === undefined) throw new Error('No cells');
+    const high = cell('a', 90, 72, 372);
+    const blocks = [
+      at(en.says('A name in two lines'), 94, {
+        box: [78, 94, 342, 118],
+        ...{ lineHeight: 12, lines: 2 },
+      }),
+    ];
+    const own = { ...table, rows: [[{ ...high, blocks }, other], ...table.rows.slice(1)] };
+    const xml = bodyOf(documentOf([page(0, [own, at(en.says('After'), 170)])]));
+    const heights = [...xml.matchAll(/<w:trHeight w:val="(\d+)"/g)].map(([, height]) =>
+      Number(height),
+    );
+    // The first one is 28.5 high in place of 20, the second as high as its text needs, and the third gives the rest.
+    expect(heights[0]).toBe(380);
+    expect(heights[1]).toBeLessThan(380);
+    const second = xml.split('<w:tr>')[2] ?? '';
+    expect(second).toContain('<w:spacing w:line="240" w:lineRule="exact"/>');
+    // From 90 to 150 on the page, and in Word too.
+    expect(paragraphs(xml).at(-1)).toContain('w:before="400"');
   });
 
   it('is one where it goes on over the end of a page', () => {
