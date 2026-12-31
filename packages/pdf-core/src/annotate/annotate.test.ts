@@ -395,3 +395,28 @@ test('a word can have a line around it', async () => {
   expect(inkBox(pdf)).toEqual([20, 20, Math.ceil(20 + size[0]), Math.ceil(20 + size[1])]);
   expect(only(pdf).get('Contents').asString()).toBe('Approved');
 });
+
+test('"inspect" finds comments and nothing else, and takes all of them out again', async () => {
+  const look = { page: 0, color: BLACK, line: LINES.medium } as const;
+  const way = { start: [5, 50], curves: [[10, 60, 20, 60, 30, 50]] } as const;
+  const file = pageWith('');
+  const drawn = await annotate(
+    file,
+    [
+      { ...look, kind: 'ink', strokes: [way] },
+      { ...look, kind: 'arrow', from: [10, 10], to: [60, 40] },
+      { ...look, kind: 'box', area: { x: 50, y: 20, width: 40, height: 20 }, fill: 'yellow' },
+      { page: 0, kind: 'note', color: BLACK, at: [100, 20], text: 'Look here' },
+      { page: 0, kind: 'stamp', content: 0, at: [100, 50], size: [60, 40], name: 'Image' },
+    ],
+    [bars],
+  );
+  const id = engine.open(bytesSource(drawn.saveToBuffer('').asUint8Array().slice()));
+  const found = [...engine.inspectFile(id).findings, ...engine.inspectPages(id, 0, 1).findings];
+  expect([...new Set(found.map(({ thing }) => thing))]).toEqual(['comments']);
+  const result = engine.cleanCopy(id, ['comments']);
+  if (result.outcome === 'refused') throw new Error(result.reason);
+  const clean = openPdf(new Uint8Array(await result.file.arrayBuffer()));
+  expect(clean.findPage(0).get('Annots').length).toBe(0);
+  expect(inkBox(clean)).toEqual(inkBox(openPdf(file)));
+});

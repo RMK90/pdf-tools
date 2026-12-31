@@ -8,7 +8,7 @@ and the tests for every page tool in `e2e/page-tools.spec.ts`.
 ## What it does
 
 - One file. Text, a tick, a cross, a dot or a date on any page, as in `add-text.md`. A signature that is drawn, typed or an
-  image, as in `sign` (`signing.md`). Pages moved, turned and deleted (`pages.md`). Fields of a form, as in `fill-form` (`signing.md`).
+  image, as in `sign` (`signing.md`). Drawings, notes, images, stamps and QR codes (`edit-pdf-draw.md`). Pages moved, turned and deleted (`pages.md`). Fields of a form, as in `fill-form` (`signing.md`).
 - The signature lives in the state of the open tool alone, as in `sign`. It is gone with the file.
 - What was added belongs to its page and goes with it when the page moves. "Page 2 of 8" above the page, and its two
   arrows, follow the new order.
@@ -27,6 +27,7 @@ A frame of its own (`packages/ui/src/editor/`), and in it what the single tools 
   and `useSigning` in `sign` and here.
 - `useFormFields` in `form-fill.tsx` is the fields, for `fill-form` and here. `form-tab.tsx` adds what is said, and `form-state.ts`
   the steps. Typing in one field is one step. All fields lie in one layer, which is turned as a whole with its page.
+- `draw/` is the tab "Draw", which no single tool has (`edit-pdf-draw.md`).
 - `parts.ts` lists the parts that have a state, and `steps.ts` whose turn it was, such as "text" or "pages". Undo asks the last
   one to go back by one step in its own history. The list keeps 100 steps, and every part at least as many.
 - `PageGrid` gets `strip`: a click, Enter or Space opens a page instead of choosing it. Without it, it is `reorder`.
@@ -55,7 +56,8 @@ What it adds, in this order. The types ask for most of it.
    `newKey()`, since all parts share one layer and one choice. `over` lies above them: a box that is typed in, or fields. `onBlank` is a
    click beside all things, and only the open tab gets it. `tools` are the buttons for the chosen thing.
 3. **Its place in the bar:** its name in `TABS` and `LABELS`, its view in `views` (`index.tsx`), its words in `says`.
-4. **Its part of the save:** `input` gives `stamps`, or `formValues` and `flattens`. The order is in `apps/tool-frame/src/editor/save.ts`.
+   `still` is what it shows on a page that is not open.
+4. **Its part of the save:** `input` gives `stamps`, `drawn`, or `formValues` and `flattens`. The order is in `apps/tool-frame/src/editor/save.ts`.
 
 Things of every tab are always on the page. Choosing one opens its tab.
 
@@ -93,10 +95,11 @@ Things of every tab are always on the page. Choosing one opens its tab.
 
 1. The answers in fields. With "Make answers permanent", every field becomes part of its page.
 2. What lies on the pages. Every page still has its place.
-3. If pages were turned and none has moved or gone, `turn` of the engine sets that.
-4. If a page has moved or was deleted, a new document is made of the pages of that copy, turned as they are.
+3. What is drawn over the pages, as annotations.
+4. If pages were turned and none has moved or gone, `turn` of the engine sets that.
+5. If a page has moved or was deleted, a new document is made of the pages of that copy, turned as they are.
 
-The first of them that is needed makes a copy of the file, and the others up to the third go on in that copy.
+The first of them that is needed makes a copy of the file, and the others up to the fourth go on in that copy.
 What lies on a deleted page is not written into any copy, and a test looks for it, and for the page, in the saved bytes.
 
 - **Fields and answers go with their page** when it moves, and can still be filled in there. Those of a deleted page go with it, and a field that

@@ -347,6 +347,44 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       engine.save(engine.turn(copy, [{ page: 0, by: 90 }]), { protectLike: id });
     },
   },
+  // A box and a stamp on a page that moves, so that both copies are made.
+  'edit-pdf-drawn': {
+    page: 'edit-pdf',
+    files: whole,
+    prepare: async (frame) => {
+      await frame.locator('.stage[data-drawn=true]').waitFor();
+      await frame.locator('[data-tab=draw]').click();
+      await frame.locator('input[value=box]').press('Space');
+      await frame.locator('[data-action=add-shape]').click();
+      await frame.locator('input[value=stamp]').press('Space');
+      await frame.locator('[data-stamp=Paid]').click();
+      await frame.locator('[data-placed]').nth(1).waitFor();
+      await frame.locator('[data-tab=pages]').click();
+      await frame.getByRole('button', { name: 'Move forward', exact: true }).click();
+    },
+    engine: (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      const id = engine.open(file);
+      const look = { page: 0, color: [0.7, 0.05, 0.05], line: 2 } as const;
+      const area = { x: 100, y: 100, width: 120, height: 60 };
+      const curves = [[5, 5, 15, 15, 20, 20]] as const;
+      const line = { type: 'strokes', size: [20, 20], color: [0, 0, 0] } as const;
+      const stamp = { ...line, strokes: [{ width: 2, start: [0, 0], curves }] } as const;
+      const copy = engine.annotate(
+        id,
+        [stamp],
+        [
+          { ...look, kind: 'box', area, fill: 'yellow' },
+          { page: 0, kind: 'stamp', content: 0, at: [200, 200], size: [20, 20], name: 'Paid' },
+        ],
+      );
+      const pages = Array.from({ length: engine.pageCount(id) }, (_, page) => ({
+        document: copy,
+        page,
+      }));
+      engine.save(engine.assemble([...pages.slice(1), ...pages.slice(0, 1)]), { protectLike: id });
+    },
+  },
   // An answer, a mark and a moved page, so that all three copies are made.
   'edit-pdf-form': editorForm(false),
   'edit-pdf-form-permanent': editorForm(true),
