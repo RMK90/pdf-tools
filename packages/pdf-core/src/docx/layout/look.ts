@@ -1,7 +1,7 @@
 import type { Block, DocumentBlocks, Run } from '@pdf-tools/reading';
 import { halfPoints, onWhite } from '../write/looks.ts';
 import { mark, runProperties, type RunProperties } from '../write/xml.ts';
-import { isArabicRun, scaleOf, type Fonts } from './fonts.ts';
+import { isArabicRun, isDigits, scaleOf, type Fonts } from './fonts.ts';
 import { runsIn } from './visit.ts';
 
 /** How a run looks in Word. "scale" is the width of its letters in hundredths. */
@@ -39,7 +39,7 @@ function lookOfMost(runs: readonly Run[], fonts: Fonts, isBody: boolean): Look |
   for (const run of runs) {
     const letters = run.text.trim().length;
     const { name, scale } = fonts.of(run);
-    add(isArabicRun(run) ? arabic : latin, name, letters);
+    add(isArabicRun(run) && !isDigits(run) ? arabic : latin, name, letters);
     // Ordinary text is neither bold nor slanted, even where most of a short document is.
     const [isBold, isItalic] = isBody ? [false, false] : [run.isBold, run.isItalic];
     const colour = onWhite(run.colour);
@@ -126,7 +126,7 @@ export function runLook(
   const { name, scale } = fonts.of(run);
   const isArabic = isArabicRun(run);
   return {
-    latin: isArabic ? base.latin : name,
+    latin: isArabic && !isDigits(run) ? base.latin : name,
     arabic: isArabic ? name : base.arabic,
     size: halfPoints(run.size) / 2,
     isBold: run.isBold,

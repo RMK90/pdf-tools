@@ -4,7 +4,7 @@ import { forLayout } from './for-layout.ts';
 import { drawingsOn } from './drawn.ts';
 import { drawnAgain, drawnAtEdges, edgesAndBody, furnitureHere, trueEdges } from './furniture.ts';
 import { Ground } from './ground.ts';
-import { withLooks } from './looks.ts';
+import { isUnderLines, withLooks } from './looks.ts';
 import { orderlyRead } from './orderly.ts';
 import type { PlacedPicture, Shape } from './parts.ts';
 import { withLayout } from './with-layout.ts';
@@ -27,6 +27,7 @@ export const layoutReader = {
   edgesAndBody,
   forLayout,
   furnitureHere,
+  isUnderLines,
   linedAgain,
   orderlyRead,
   placedApart,

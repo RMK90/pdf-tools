@@ -1,8 +1,10 @@
 import type { PictureBlock, Rule, Section, Table } from '../blocks.ts';
 import type { Direction } from '../direction.ts';
 import type { Box } from '../letter.ts';
+import type { Row } from '../lines.ts';
 import type { LooseBlock } from './blocks.ts';
 import { ruleOf } from './furniture.ts';
+import { isInk } from './lines.ts';
 import { round, type DrawnLine, type Ground } from './ground.ts';
 import { looseOf, textsIn } from './loose-text.ts';
 import type { LooseSection } from './page.ts';
@@ -122,6 +124,27 @@ const lightOf = (colour: string) =>
     (sum, share, at) => sum + (share * Number.parseInt(colour.slice(at * 2, at * 2 + 2), 16)) / 255,
     0,
   );
+
+/** In sizes of the letters: so far a line runs on, on both sides of an edge. */
+const OVER_EDGE = 1.5;
+
+/**
+ * Whether a line runs over the side of a picture. Text at the side of a picture ends before it, so this one was
+ * drawn first and takes no room. A picture often has white at its sides, which a line may touch.
+ */
+export function isUnderLines([left, top, right, bottom]: Box, rows: readonly Row[]): boolean {
+  return rows.some((parts) =>
+    parts.some((part) => {
+      const inked = part.filter(isInk);
+      const [first, last] = [inked[0], inked.at(-1)];
+      if (first === undefined || last === undefined) return false;
+      const middle = first.baseline - first.size * 0.35;
+      if (middle < top || middle > bottom) return false;
+      const least = first.size * OVER_EDGE;
+      return [left, right].some((side) => first.left < side - least && last.right > side + least);
+    }),
+  );
+}
 
 function standsIn(
   [left, top, right, bottom]: Box,

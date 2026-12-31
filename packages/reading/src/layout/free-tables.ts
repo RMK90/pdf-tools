@@ -234,7 +234,7 @@ function tableAt(
   end = endAtLine(lines, end, columns, step, drawn);
   const all = lines.slice(start - heads, end).filter((line) => line !== undefined);
   const named = headAtLine(all, heads, columns, drawn);
-  return { from: start - heads, to: end, table: gridOf(all, columns, named, named < heads) };
+  return { from: start - heads, to: end, table: gridOf(all, columns, named, named < heads, drawn) };
 }
 
 /** The heights at which a line, or pieces of one, go over nearly all columns. */
@@ -556,6 +556,7 @@ function gridOf(
   columns: Columns,
   above: number,
   isDrawn: boolean,
+  drawn: readonly number[],
 ): GridTable {
   const heads = isDrawn ? above : headLines(lines, columns, above);
   const headRows: Laid[][] = [];
@@ -576,7 +577,8 @@ function gridOf(
     else headRows.push(own);
     isOpen = headRows.at(-1)?.every(({ columnSpan }) => columnSpan === 1) === true;
   }
-  const body = rowsOfText(lines.slice(heads), fullIn(columns)).map((group) =>
+  const below = lines.slice(heads);
+  const body = (rowsBetween(below, drawn) ?? rowsOfText(below, fullIn(columns))).map((group) =>
     laidOut(group, columns),
   );
   const rows = [...headRows, ...body];
@@ -624,6 +626,23 @@ function gridOf(
     cells,
     ...(headRows.length === 0 ? {} : { headRows: headRows.length }),
   };
+}
+
+/**
+ * Rows by the lines that are drawn between them, where these part every row from the next: a name of several
+ * lines can stand nearer to the figures of its neighbours than to its own.
+ */
+function rowsBetween(lines: readonly TextRow[], drawn: readonly number[]): TextRow[][] | undefined {
+  const bands = new Map<number, TextRow[]>();
+  for (const line of lines) {
+    const middle = line.baseline - line.size * 0.3;
+    const band = drawn.filter((y) => y < middle).length;
+    bands.set(band, [...(bands.get(band) ?? []), line]);
+  }
+  const rows = [...bands.values()];
+  const counts = rows.map((own) => own.filter(isRow).length);
+  const areAll = counts.every((count) => count <= 1) && counts.filter(Boolean).length >= LEAST;
+  return areAll ? rows : undefined;
 }
 
 /** The lines of a row, in its columns. A line alone in its row can go through all of them. */

@@ -43,17 +43,49 @@ function isChart({ rows, layout }: Table, drawings: readonly Box[]): boolean {
   );
 }
 
+/** In sizes of its letters: no row of a table is lower. So many rows are, and this share of those with text. */
+const [LOW, LOW_ROWS, LOW_SHARE] = [0.9, 3, 0.3];
+
+/**
+ * The strokes at the points of a chart make rows that are lower than the letters in them. In Word each of them
+ * would grow to a line of text, and push the page over its end.
+ */
+export function isNet({ rows, layout }: Table): boolean {
+  if (layout === undefined || layout.continues !== undefined) return false;
+  const heights = rows.flatMap((cells, row) => {
+    const own = cells.filter(({ blocks, rowSpan }) => rowSpan === 1 && blocks.length > 0);
+    // A font can say too large a size, so the smallest letters count.
+    const sizes = own.flatMap(({ blocks }) =>
+      blocks.flatMap((block) =>
+        block.kind === 'paragraph' || block.kind === 'heading'
+          ? block.runs.map(({ size }) => size)
+          : [],
+      ),
+    );
+    return sizes.length === 0 ? [] : [(layout.rowHeights[row] ?? Infinity) / Math.min(...sizes)];
+  });
+  const low = heights.filter((height) => height < LOW).length;
+  return low >= LOW_ROWS && low >= heights.length * LOW_SHARE;
+}
+
+/** The cells with their shades and lines alone. */
+const emptied = (table: Table): Table => ({
+  ...table,
+  rows: table.rows.map((cells) => cells.map((cell) => ({ ...cell, blocks: [] }))),
+});
+
 /** A table that is a part of a chart becomes its words and its lines, each at its place on the page. */
 export const withoutCharts = (
   blocks: readonly Block[],
   drawings: readonly Box[],
   column: readonly [number, number],
 ): Block[] =>
-  blocks.flatMap((block) =>
-    block.kind === 'table' && isChart(block, drawings)
-      ? [...linesOf(block), ...block.rows.flat().flatMap((cell) => wordsOf(cell, column))]
-      : [block],
-  );
+  blocks.flatMap((block) => {
+    if (block.kind !== 'table') return [block];
+    const words = () => block.rows.flat().flatMap((cell) => wordsOf(cell, column));
+    if (isChart(block, drawings)) return [...linesOf(block), ...words()];
+    return isNet(block) ? [emptied(block), ...words()] : [block];
+  });
 
 /** They say how far they stand from the sides of their cell, and now from those of the column. */
 function wordsOf({ blocks }: Cell, [left, right]: readonly [number, number]): Block[] {

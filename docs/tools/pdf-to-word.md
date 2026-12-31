@@ -119,17 +119,17 @@ White lines are left out, since nobody sees them. Of a file with more than 40 pa
 | 9 public files in Arabic | equal in 0 | 13 | 20 | 2 | 1 | 70 | 84 | 11 | 85 | 0 | 1 | 9 |
 | 46 others | equal in 3 | 14 | 34 | 6 | 1 | 83 | 94 | 34 | 96 | 0 | 1 | 10 |
 
-**Keep the layout** (S44, with the figures of S43 in brackets where they differ):
+**Keep the layout** (S45, with the figures of S44 in brackets where they differ):
 
 | | Pages, PDF and Word | Look | Words | Edges | Places | Sizes | Bold | Serifs | Colours | Shades | Lines | Pictures |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Table of benefits | 5 and 5 | 97 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 45 | 100 |
 | Letter | 2 and 2 | 95 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 90 | 100 |
-| Letter in Arabic | 2 and 2 | 75 | 100 | 100 | 89 (88) | 100 | 100 | 0 | 100 | 99 | 90 | 100 |
+| Letter in Arabic | 2 and 2 | 75 | 100 | 100 | 89 | 100 | 100 | 0 | 100 | 99 | 90 | 100 |
 | Paper | 2 and 2 | 89 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | - | 91 | - |
 | Bill with a mark, boxes and bars | 2 and 2 | 96 | 100 | 100 | 100 | 99 | 100 | 100 | 100 | - | 100 | - |
-| 9 public files in Arabic | equal in 6 | 57 (54) | 76 (68) | 72 (66) | 51 (45) | 82 (79) | 96 (94) | 69 (78) | 97 (94) | 17 (13) | 65 (57) | 57 (53) |
-| 46 others | equal in 45 (36) | 73 (65) | 97 (86) | 94 (87) | 84 (73) | 98 (96) | 99 (98) | 80 | 99 (98) | 30 (21) | 71 (59) | 65 (54) |
+| 9 public files in Arabic | equal in 9 (6) | 66 (57) | 95 (76) | 91 (72) | 67 (51) | 87 (82) | 99 (96) | 60 (69) | 100 (97) | 31 (17) | 73 (65) | 91 (57) |
+| 46 others | equal in 46 (45) | 74 (73) | 99 (97) | 96 (94) | 87 (84) | 99 (98) | 100 (99) | 80 | 99 | 30 | 73 (71) | 65 |
 
 How to read them:
 
@@ -138,7 +138,8 @@ How to read them:
 - Two low figures are no loss. In the table of benefits Word draws shades in slices, and the thin rests between them count as lines. The made Arabic font says of itself that it has serifs, and Arial does not.
 - **A drawing that stands in Word as a picture counts neither for nor against the pictures** (S43). It is told by its place: a picture of the Word page that lies on lines and shapes of the PDF, and on no picture of it. How right it is, the look of the page says.
 - **The pictures of the 46 others fell without a loss** (S43). Two old scans with a text layer had their scan behind the text, so that every word showed twice, and now it is left out. Drawings that became pictures count for nothing. Against S42 the look of 30 files is better by a point or more, and of one worse: IRS Publication 17, from 50 to 48.
-- **The serifs of the Arabic files fell without a loss** (S44). More pages of an FAO book stand opposite their own now, and its file says of a font without serifs (Futura) that it has some.
+- **The serifs of the Arabic files fell without a loss** (S44, S45). More pages of an FAO book stand opposite their own now, and its file says of a font without serifs (Futura) that it has some.
+- **A few words of tables of figures count as lost and are there** (S45). Digits and the signs beside them have one font now, and the yardstick takes "2018 –2020" or " >2.5" with its space for one word.
 - One page that lost its boxes hardly showed in these means. So after a change look also at every page whose look fell by 3 points or more, not only at the means (S44).
 - One of the 56 public files is only scans and gives no Word file.
 
@@ -146,26 +147,28 @@ Commands (S43): what was seen of the PDFs is kept in the temporary folder of the
 
 **What is still wrong with the layout**, seen on the pages:
 
-- **4 of 55 public files get more pages than they had** (S43: 13, S42: 18). None gets more than before:
+- **None of 55 public files gets more pages than it had** (S45; S44: 4, S43: 13, S42: 18). These four were the last:
 
-  | File | Pages | In Word, S43 | S44 | Why the rest stays |
-  | --- | --- | --- | --- | --- |
-  | FAO ca9692 | 320 | 326 | 326 | Charts on a shade that are read as tables, narrow cells whose names take a line more, and full columns where one line too many is enough |
-  | FAO cb4474 | 240 | 253 | 241 | One table of long texts on a page turned sideways, with 12 columns of notes below |
-  | WIPO 450 | 28 | 33 | 30 | Large decorative letters over a page of four lines, and three columns that go on beside a picture |
-  | NASA 19930091059 | 70 | 74 | 73 | A scan of tables with 1,200 to 1,900 pieces of recognised text on a page |
-  | USGS 2020-3034, FIPS 180-4, FIPS 197, SP 800-88, USGS mcs2024, IRS 17, IPCC, CDOC 110-50, CDC cj41c021 | | 1 to 4 more | as the PDF | |
+  | File | Pages | In Word, S43 | S44 | S45 | What made it longer |
+  | --- | --- | --- | --- | --- | --- |
+  | FAO ca9692 | 320 | 326 | 326 | 320 | Names of several lines read as several rows, a chart read as a table, and full columns where one line too many was enough |
+  | FAO cb4474 | 240 | 253 | 241 | 240 | A cell with margins wider than itself, which pushed the columns beside it aside |
+  | WIPO 450 | 28 | 33 | 30 | 28 | Large decorative letters and photos that took room in the text |
+  | NASA 19930091059 | 70 | 74 | 73 | 70 | A scan with up to 1,900 pieces of recognised text on a page, whose small laps added up |
 
   What made pages longer, and what is done about it: `docs/tools/docx.md`, "Places" and "Lines".
 - Pages whose colours are mixed with those below look different, as the first page of USGS 2020-3034. Other covers come as they are since S43: their pictures lie over each other as the page draws them (`layer` of a picture), light titles stay light on a dark page, and a white mark on it keeps its holes.
 - In a few dense pages texts lie over each other in places: charts with many labels (EIA outlook), some tables of WHO A76/4.
-- Heads of tables with many narrow columns come out a little higher, and move what follows down by a line or two (BLS, consumer prices).
+- Heads of tables with many narrow columns come out a little higher. Since S45 the rows below them give that room back.
+- **The photos of a cover keep their white ground** (WIPO 450), and pale large letters of a page come out darker, or not at all.
+- A heading of which the page has a drawing too stands twice, a little apart (FAO ca9692, page 318).
+- Where a table is turned on its page and its heads stand across it, the heads are left out as text at an angle, and the result says so (FAO cb4474, pages 156 to 180).
 - Formulas and listings of algorithms (FIPS 180 and 197) come out of order on the page.
 - Some lists begin with a sign of a chart that was no list.
 - **Two titles side by side, each on a shade of its own,** can be read as one text over both (Federal Reserve, financial stability, page 15).
 - **LibreOffice was not there to look at.** What was corrected for it (footers cut off, a third page of the Arabic letter) follows from the standard and from widths.
 
-**Arabic loses nothing** by the layout. `node scripts/word/arabic.ts` counts the nine paragraphs of `docs/studies/arabic-text.md` in the Word files: 501 of 521 words and 23 of 27 numbers with their signs, in both ways of writing, the same as before S42 (counted again in S44).
+**Arabic loses nothing** by the layout. `node scripts/word/arabic.ts` counts the nine paragraphs of `docs/studies/arabic-text.md` in the Word files: 501 of 521 words and 23 of 27 numbers with their signs, in both ways of writing, the same as before S42 (counted again in S45).
 
 ## In Word
 

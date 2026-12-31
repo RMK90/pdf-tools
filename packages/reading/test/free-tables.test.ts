@@ -172,6 +172,30 @@ describe('a table that no line shows', () => {
     ]);
   });
 
+  // A name of three lines beside its figures went to the rows above and below it, and made them higher.
+  test('lines between all rows say which lines of a name belong to one', () => {
+    const letters = [
+      ...row(100, ['Apples', 0], ['12', 220], ['14', 320]),
+      ...row(115, ['Old', 0]),
+      ...row(125, ['Pears', 0], ['7', 230], ['9', 330]),
+      ...row(135, ['Trees', 0]),
+      ...row(150, ['Plums', 0], ['19', 220], ['3', 330]),
+      ...row(165, ['Grapes', 0]),
+      ...row(170, ['5', 230], ['8', 330]),
+      ...row(175, ['White', 0]),
+    ];
+    const rules = [97, 113, 148, 163, 188].map((y): Box => [0, y, 350, y + 0.5]);
+    const table = (own: readonly Box[]) =>
+      blocksOf(page(letters, { rules: own }))
+        .filter(({ kind }) => kind === 'table')
+        .map(said);
+    expect(table(rules)).toEqual([
+      'table Apples | 12 | 14\nOld Pears Trees | 7 | 9\nPlums | 19 | 3\nGrapes White | 5 | 8',
+    ]);
+    // Lines around groups of rows say nothing about one of them.
+    expect(table([97, 188].map((y): Box => [0, y, 350, y + 0.5]))).not.toEqual(table(rules));
+  });
+
   test('the name of the book and the number of the page above it are no row', () => {
     expect(
       tablesOf(

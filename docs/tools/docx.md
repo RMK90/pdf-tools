@@ -74,9 +74,15 @@ Since S44:
 - **A text has at least the room of its longest word**, and 2 per cent more. Word parts a word that is a hair too long, such as the numbers at the side of a chart.
 - **Lines that all end at one place are flush with it.** Drawn from the other side, each ends a little elsewhere.
 - **Letters are counted as wide as Word is told.** It takes whole hundredths, so 99 of a font drawn at 76 are 75, and not 75.24.
-- **Arabic words are up to 1.2 hundredths wider in Word than the figures of its own fonts say.** Of two widths that end the lines alike, the one that still does so with this room is taken. Not for a font that is known from the file alone, such as Simplified Arabic: those came out narrower.
+- **Arabic words are up to 1.2 hundredths wider in Word than the figures of its own fonts say.** Of two widths that end the lines alike, the one that still does so with this room is taken. Not for a font that is known from the file alone, such as Simplified Arabic: those came out narrower. Measured again on lines by themselves (S45), Arial and Times New Roman are within half a hundredth of the figures, in Arabic too, so the rest comes from elsewhere. The rule stays, since it does no harm.
 - A tab that leads to the side of its column stands a tenth of a point inside. A twentieth of a point past it, the dots before a number took a line of their own.
 - An item whose sign is no text of the page keeps the room for the sign.
+
+Since S45:
+
+- **The digits of an Arabic text name their font for both kinds of letters.** Word writes 0 to 9 in a run from the right in the font for Latin letters, and not in the one for Arabic. The file named only the second, so digits came in Calibri, however wide they were measured. They have a run of their own now, with the font that is nearest to the digits of the page.
+- **Letters set closer are as wide as Word draws them**: the whole hundredths that Word takes are looked at for each font before a line is said to fit.
+- **Where a line too many would be left, letters may stand up to 20 per cent closer** instead of 14, if at least one line then ends as on the page. In a full column one line more is a page more.
 
 Text between tabs is drawn as close as 65 per cent, because a word that passes its tab goes to the next one. Where it passes it all the same, a space stands for the tab. Text of one line runs on over the side instead of making a second. Where every line has a break of its own, the whole side is free. In justified text Word takes one more word by making the spaces narrower, by a quarter at most, and only by less than half of what they would grow without it.
 
@@ -105,6 +111,13 @@ Since S44, each from a page that became two in Word:
 - **The grid and the numbers of a chart are no table** (`chart.ts`): one that lies on a drawing, without shades, with words across each other in two cells or more. Its words and its lines each get their place.
 - **Bars behind words are drawn as bars**, as wide as on the page, and not as the shade of a paragraph (the parts of Form W-9).
 
+Since S45, each again from a page that became two:
+
+- **A row that came out too high takes the room from the rows below it**, as far as they have some, and then from what follows the table.
+- **A table that lies on a chart keeps its shade and its lines, and its words get their places** (`isNet` in `chart.ts`). It is told by rows that are lower than their own letters: at least three, and three in ten. No row of a real table is. Of all tables in the 56 public files two are such.
+- **A picture in the text that another is drawn on hangs with it.** What hangs behind the text is covered by a picture that stands in it, such as the logo on the photos of a cover.
+- **Scraps that would push a page over its end get their places.** The writer adds up how high the page will be in Word. Only if that is past the end, short lines beside others hang at their places, and all other text stays in the text.
+
 ### Pages
 
 Each page of the PDF begins a page: with `pageBreakBefore`, with a section where size, margins, columns or headers change, or with a break inside a paragraph or a table that goes on. So a page that comes out too long gives one page more, and does not move the pages after it out of step. The lower margin leaves room for one or two lines more than the page had, and without a footer down to 2 points from the edge (S44).
@@ -119,7 +132,7 @@ If pages with an even number have headers of their own, Word puts an empty page 
 
 ### Tables
 
-The margins of cells are written as zero or as they are, never left to the style. `w:trHeight` does not count the margins of the cell and its upper line. Lines between two columns are centred on the edge, and those between two rows are not. Word hides text that runs over the side of its cell, so there it stays inside: text of one line may use the margins of the cell, and the edges of columns are moved to where they cut the fewest texts. A text that does not stand in its cell on the page gets a box at its place. Borders and margins of a cell turn round with `w:bidiVisual`, the borders of a paragraph do not. An empty cell has no margins at its sides: Word makes a cell as wide as its margins, and takes that from the others of the row (S44). Two tables that touch become one, so a tiny paragraph stands between them. A text that stands below its own row in the PDF gets no room above it: tags can name rows that the page does not draw, and each would be a page high.
+The margins of cells are written as zero or as they are, never left to the style. `w:trHeight` does not count the margins of the cell and its upper line. Lines between two columns are centred on the edge, and those between two rows are not. Word hides text that runs over the side of its cell, so there it stays inside: text of one line may use the margins of the cell, and the edges of columns are moved to where they cut the fewest texts. A text that does not stand in its cell on the page gets a box at its place. Borders and margins of a cell turn round with `w:bidiVisual`, the borders of a paragraph do not. An empty cell has no margins at its sides: Word makes a cell as wide as its margins, and takes that from the others of the row (S44). Nor has a cell that is narrower than its margins (S45): the tags put a text there that stands elsewhere and hangs at its place, and the cell that was left pushed ten columns aside. Columns of 1 to 15 points without text keep their width in Word (measured). Two tables that touch become one, so a tiny paragraph stands between them. A text that stands below its own row in the PDF gets no room above it: tags can name rows that the page does not draw, and each would be a page high.
 
 ### Not kept
 

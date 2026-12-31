@@ -97,6 +97,7 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
     const atEdges = [header, footer].flatMap((number) =>
       number === undefined ? [] : groundOf(document.furniture?.get(number)?.blocks ?? []),
     );
+    const footerTop = footer === undefined ? undefined : document.furniture?.get(footer)?.box[1];
     const bars = page.sections.flatMap((one) => barsOf(one.blocks));
     const ground: Ground = { boxes: [...inPage, ...atEdges], bars };
     const next = all[at + 1];
@@ -123,6 +124,7 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
         withoutCharts(alone(own, sides, page.height), drawings, sides),
         [page.width, page.height],
         drawings,
+        [column > 0 ? top : flow.y, limitOf(section, footerTop)],
       );
       hanging += apartFrom(apart, frame, ground, shared, section.direction);
       const waiting = [...inFlow];
@@ -314,8 +316,13 @@ const FORMATS: Readonly<Record<NumberStyle, string>> = {
   ...{ decimal: 'decimal', 'arabic-indic': 'decimal', i: 'lowerRoman', I: 'upperRoman' },
 };
 
+/** Where the text of a page has to end. */
+function limitOf({ height, bottom }: WordSection, footerTop = height): number {
+  const free = Math.max(bottom + SPARE, footerTop < height ? footerTop - 2 : height);
+  return Math.max(bottom + 1, Math.min(height - EDGE, free));
+}
 function sectionXml(section: WordSection, surroundings: Surroundings, hasEven: boolean): string {
-  const { width, height, columns, direction, startsPage, top, bottom, around } = section;
+  const { width, height, columns, direction, startsPage, top, around } = section;
   const [left, right] = [
     Math.min(...columns.map((box) => box[0])),
     Math.max(...columns.map((box) => box[2])),
@@ -351,8 +358,7 @@ function sectionXml(section: WordSection, surroundings: Surroundings, hasEven: b
   const footerBottom = Math.max(...seen('footer').map((part) => part.bottom));
 
   // Every page is told where to begin, so all free room is there for a page that comes out longer.
-  const free = Math.max(bottom + SPARE, footerTop < height ? footerTop - 2 : height);
-  const limit = Math.max(bottom + 1, Math.min(height - EDGE, free));
+  const limit = limitOf(section, footerTop);
   // Below 0, Word keeps the text at this place whatever the header needs.
   const held = (room: number, isHeld: boolean) =>
     isHeld ? -Math.max(1, twips(room)) : twips(Math.max(0, room));
