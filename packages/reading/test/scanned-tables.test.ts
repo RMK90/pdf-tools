@@ -177,6 +177,14 @@ describe('tables on a scanned page', () => {
       [`a second story of ${String(at + 3)} long lines`, 255, 110 + at * 12],
     ]).flat();
     expect(tablesOf(written, [across(90), across(360), upright(250, 92, 358)])).toEqual([]);
+    // With short lines between its items, as in a gazette.
+    const items = Array.from({ length: 12 }, (_, at): Written[] => [
+      [`by decree ${'abcdefghijkl'[at] ?? ''} of this month the council`, 55, 104 + at * 12],
+      // Some of its lines are only a year.
+      [at > 0 && at < 4 ? '1995.' : 'director of the office is named', 255, 104 + at * 12],
+    ]).flat();
+    const drawn = [90, 145, 193, 240].map((y) => across(y));
+    expect(tablesOf(items, [...drawn, upright(250, 90, 240)])).toEqual([]);
   });
 
   test('are not the boxes of a form, or its numbered lines', () => {

@@ -34,7 +34,9 @@ export const scannedTables = {
               withSignsJoined(withLinesInRows(withRowsByFigures(refined(table))), own),
             ),
           );
-          return hasRowsOfFigures(whole) || areWordsInBoxes(table) ? [whole] : [];
+          const isTable =
+            hasRowsOfFigures(whole) || (areWordsInBoxes(table) && !areLinesOfText(table, whole));
+          return isTable ? [whole] : [];
         }),
       ),
     ),
@@ -114,6 +116,14 @@ function areWordsInBoxes(table: GridTable): boolean {
     !hasSameRows(table)
   );
 }
+
+/**
+ * Boxes that turn out to have more rows than are drawn can be the columns of a gazette, with short lines between
+ * its items. Neither may the figures of two columns stand in one cell.
+ */
+const areLinesOfText = (drawn: GridTable, whole: GridTable) =>
+  arePartsMissing(filledIn(whole)) || (whole.rows > drawn.rows * MORE && areColumnsOfText(whole));
+const MORE = 1.5;
 
 /** A form asks for the country and the code of every address again. */
 function hasSameRows(table: GridTable): boolean {
