@@ -8,6 +8,7 @@ import {
 import type { StampInput } from './model.ts';
 import type { PageShape } from './pages.ts';
 import type { Box } from './placement.ts';
+import { placeInFile, type OnPage } from './turned.ts';
 
 /** For one file, and for one box of text. */
 export const MAX_ITEMS = 500;
@@ -39,7 +40,7 @@ export interface Spot {
   readonly y: number;
 }
 
-interface Item {
+interface Item extends OnPage {
   readonly key: number;
   /** Counted from 0. */
   readonly page: number;
@@ -207,7 +208,7 @@ export function textInput({ items }: TextState): StampInput {
     const at = known.get(name) ?? contents.push(content) - 1;
     known.set(name, at);
     const { page, size } = item;
-    const place = { content: at, page, at: [item.at.x, item.at.y] as const, isContent: true };
+    const place = { content: at, page, ...placeInFile(item, item.at), isContent: true };
     return item.kind === 'text'
       ? { ...place, anchor: [sideOf(item), 0] as const }
       : { ...place, size: [size, size] as const };

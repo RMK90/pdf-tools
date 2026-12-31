@@ -13,7 +13,14 @@ const NOTHING = 24;
  * compared with the paper says how much ink is on it.
  */
 export function withoutWhite({ width, height, pixels }: Pixels): Pixels {
-  const paper = paperOf(pixels);
+  const found = paperOf(pixels);
+  // Ink that is see-through around it already, such as a signature that was saved as a file. To take out
+  // paper that is not there would darken its edges.
+  if (found === undefined && pixels.some((value, at) => at % 4 === 3 && value === 0)) {
+    return withoutNothing({ width, height, pixels });
+  }
+  // A picture without paper is measured against white.
+  const paper = found ?? [255, 255, 255];
   const cut = new Uint8ClampedArray(pixels);
   let [left, top, right, bottom] = [width, height, -1, -1];
   for (let at = 0; at < pixels.length; at += 4) {
@@ -44,8 +51,26 @@ export function withoutWhite({ width, height, pixels }: Pixels): Pixels {
   return crop(cut, width, { left, top, width: right - left + 1, height: bottom - top + 1 });
 }
 
-/** The colour that nine of ten pixels are darker than. Photographed paper is rarely white. */
-function paperOf(pixels: Uint8ClampedArray): readonly [number, number, number] {
+/** Cut to where there is anything, and otherwise as it is. */
+function withoutNothing({ width, height, pixels }: Pixels): Pixels {
+  let [left, top, right, bottom] = [width, height, -1, -1];
+  for (let at = 3; at < pixels.length; at += 4) {
+    if (pixels[at] === 0) continue;
+    const [x, y] = [((at - 3) / 4) % width, Math.floor((at - 3) / 4 / width)];
+    left = Math.min(left, x);
+    top = Math.min(top, y);
+    right = Math.max(right, x);
+    bottom = Math.max(bottom, y);
+  }
+  if (right < 0) return { width, height, pixels };
+  return crop(pixels, width, { left, top, width: right - left + 1, height: bottom - top + 1 });
+}
+
+/**
+ * The colour that nine of ten pixels are darker than. Photographed paper is rarely white. Undefined for a
+ * picture that has none.
+ */
+function paperOf(pixels: Uint8ClampedArray): readonly [number, number, number] | undefined {
   const counts = [0, 1, 2].map(() => new Uint32Array(256));
   let total = 0;
   for (let at = 0; at < pixels.length; at += 4) {
@@ -64,8 +89,7 @@ function paperOf(pixels: Uint8ClampedArray): readonly [number, number, number] {
     }
     return 255;
   });
-  // A picture with see-through parts, or without paper, is measured against white.
-  return Math.min(red, green, blue) < 140 ? [255, 255, 255] : [red, green, blue];
+  return Math.min(red, green, blue) < 140 ? undefined : [red, green, blue];
 }
 
 function crop(

@@ -1,0 +1,371 @@
+/*
+ * Several kinds of work on one file (docs/tools/edit-pdf.md): the tabs, the options of the open one in a
+ * strip below them, and the page with all the width there is. Logical properties only.
+ */
+.editor-tabs {
+  display: flex;
+  grid-area: tabs;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+.editor-tabs > button {
+  min-block-size: var(--size-control);
+  padding-inline: var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.editor-tabs > button:hover {
+  background: var(--color-surface-pressed);
+}
+.editor-tabs > button[aria-selected='true'] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.editor-tabs > button:focus-visible {
+  outline: var(--focus-ring);
+}
+.editor-strip {
+  display: flex;
+  grid-area: strip;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-inline-size: 0;
+}
+.editor-note {
+  grid-area: note;
+}
+[data-editor] .stage-box {
+  grid-template:
+    'tabs' auto
+    'moves' auto
+    'first' auto
+    'note' auto
+    'problem' auto
+    'page' minmax(0, 1fr) / minmax(0, 1fr);
+}
+[data-editor] .stage-box > [role='alert'] {
+  grid-area: problem;
+}
+[data-editor] .stage-pages {
+  grid-area: moves;
+}
+[data-editor] .first-step {
+  grid-area: first;
+}
+[data-editor] .stage-scroller {
+  grid-area: page;
+}
+/* The page is as wide as its room, up to a size that is easy to read, and scrolls. */
+[data-editor] .workspace-stage .stage {
+  --fits: min(100cqi - 1px, (100cqb - 1px) * var(--ratio));
+  --whole: max(var(--fits), min(100cqi - 1px, 52rem));
+}
+
+/* The line above the page says where to click, and the line above that which page is open. */
+.editor-strip .stage-tools > .hint,
+.editor-strip .tile-actions > .hint {
+  display: none;
+}
+.editor-strip .choice-row {
+  gap: var(--space-1);
+  padding: 0;
+}
+
+/* The ways to sign and the ink stand together, beside the pad where there is room. */
+.sign-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+/* Small pages beside a large one. */
+[data-strip] .page-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding-inline: 0;
+}
+[data-strip] .page-number > [data-handle] {
+  padding-inline: var(--space-2);
+  touch-action: none;
+}
+/* This one was moved. Where it stood is in its name, and under the mouse. */
+.page-moved {
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+/* Can be taken hold of, also where it reaches over a field. Its corner reaches further, and stays below. */
+[data-editor] .placed-item {
+  position: relative;
+  z-index: 1;
+}
+
+/* The page and the bar fill the window, and the options open from below. */
+@media (width < 48rem) {
+  .tool[data-fills]:has(> [data-editor]) {
+    grid-template: 'source' auto 'says' auto 'stage' minmax(24rem, 1fr) 'start' auto / minmax(
+        0,
+        1fr
+      );
+    min-block-size: calc(100vh - 2 * var(--space-3));
+  }
+  [data-fills]:has(> [data-editor]) > .source {
+    grid-area: source;
+  }
+  [data-fills]:has(> [data-editor]) > .says {
+    grid-area: says;
+    order: 0;
+  }
+  /* Above the options, so that saving takes one press from anywhere. */
+  [data-fills]:has(> [data-editor]) > .start {
+    z-index: 5;
+    grid-area: start;
+  }
+  [data-editor] > .workspace-stage {
+    display: flex;
+    flex-direction: column;
+    grid-area: stage;
+  }
+  [data-editor] .stage-box {
+    flex: 1;
+  }
+  [data-editor] .stage-box .stage-scroller {
+    block-size: auto;
+    min-block-size: 0;
+  }
+  .editor-tabs {
+    position: sticky;
+    z-index: 3;
+    inset-block-start: 0;
+    background: var(--color-surface);
+  }
+  .editor-tabs > button {
+    flex: 1 1 auto;
+    padding-inline: var(--space-2);
+  }
+  [data-editor] .stage-pages {
+    gap: 0;
+  }
+  [data-editor] .stage-pages > .icon-button {
+    inline-size: 2.25rem;
+  }
+  [data-editor] .stage-pages > span {
+    white-space: nowrap;
+  }
+  .editor-strip .choice-row span,
+  .editor-strip .button {
+    padding-inline: var(--space-2);
+    font-size: var(--text-small);
+  }
+  .editor-strip {
+    position: fixed;
+    z-index: 4;
+    inset-block-end: 0;
+    inset-inline: 0;
+    align-content: start;
+    max-block-size: 62vh;
+    padding: var(--space-3);
+    /* What the main button and its line take, and above it the choice for the save. */
+    padding-block-end: 7rem;
+    padding-inline-end: calc(var(--space-3) + var(--size-control));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-block-start: 1px solid var(--color-border-control);
+    border-start-start-radius: var(--radius-row);
+    border-start-end-radius: var(--radius-row);
+    background: var(--color-surface);
+  }
+  /* All the width there is for a finger, also below the button that closes the options. */
+  .editor-strip > .sign-pad-box {
+    flex: 1 0 100%;
+    margin-inline-end: calc(-1 * var(--size-control));
+  }
+  .tool:has(.at-save) .editor-strip {
+    padding-block-end: 10rem;
+  }
+  .editor-close {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-end: var(--space-2);
+  }
+  .editor-strip > .pages {
+    flex: 1 0 100%;
+  }
+}
+
+/* All tabs in one line on the narrowest phones, in German too. */
+@media (width < 20rem) {
+  .editor-tabs {
+    /* Where the letters of the device are wide, the last tab goes on a line of its own. */
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .editor-tabs > button {
+    padding-inline: var(--space-1);
+    font-size: var(--text-small);
+  }
+}
+/* The small pages stand before the page, and the main button in the line of the file. */
+@media (width >= 48rem) {
+  .tool[data-fills]:has(> [data-editor]) {
+    grid-template:
+      'source source' auto
+      'says says' auto
+      'pages stage' minmax(0, 1fr)
+      'start start' auto / 7rem minmax(0, 1fr);
+  }
+  [data-editor] > .workspace-pages {
+    display: grid;
+    grid-area: pages;
+    min-block-size: 0;
+  }
+  [data-editor] > .workspace-pages > .pages {
+    grid-template-rows: minmax(0, 1fr);
+    align-content: start;
+    min-block-size: 0;
+  }
+  [data-editor] .workspace-pages .page-scroller {
+    max-block-size: 100%;
+  }
+  [data-editor] > .workspace-stage > .stage-box,
+  [data-editor] > .workspace-stage > .stage-box:has(> .first-step) {
+    grid-template:
+      'tabs tabs' auto
+      'strip strip' auto
+      'moves moves' auto
+      'first note' auto
+      'problem problem' auto
+      'page page' minmax(0, 1fr) / auto minmax(0, 1fr);
+    column-gap: var(--space-4);
+  }
+  /* What a line can hold, so that the page keeps its height. */
+  .editor-strip .chips {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  /* Small letters, so that two lines are enough where those of the device are wide. */
+  .editor-strip {
+    --size-control: 2.5rem;
+
+    align-content: start;
+    column-gap: var(--space-3);
+    font-size: var(--text-small);
+  }
+  .editor-strip .choice-row span,
+  .editor-strip .button {
+    padding-inline: var(--space-3);
+    font-size: var(--text-small);
+  }
+  .editor-strip .text-style {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+  .editor-strip .number-row .text-input,
+  .editor-strip .text-style .text-input {
+    inline-size: 4rem;
+  }
+  .editor-strip .text-looks {
+    gap: var(--space-3);
+  }
+  /* Only once it matters: it would take a line. Screen readers have it all the time. */
+  .editor-strip .text-looks:not(:has([data-option='paper']:checked)) > .choice-hint {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+  }
+  .sign-choices {
+    flex-direction: column;
+  }
+  /* The pad, and its buttons beside it. */
+  .editor-strip > .sign-pad-box {
+    flex: 1 1 38rem;
+    grid-template-columns: 17rem minmax(0, 27rem);
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+  }
+  .editor-strip > .sign-pad-box .button {
+    padding-inline: var(--space-2);
+  }
+  .editor-strip .sign-pad {
+    grid-row: 1 / 4;
+    align-self: center;
+  }
+  .editor-strip > .sign-made {
+    min-inline-size: 0;
+    padding-block: 0;
+  }
+  .editor-strip .sign-again {
+    inline-size: 5rem;
+    block-size: var(--size-control);
+  }
+  .editor-strip .sign-again canvas {
+    max-block-size: 1.75rem;
+  }
+  /* What is chosen stands beside what can be added, and how it looks below both. */
+  .editor-strip > .item-tools {
+    order: 1;
+    min-block-size: 0;
+  }
+  .editor-strip > .text-style {
+    flex: 1 0 100%;
+    order: 2;
+  }
+  [data-editor] .first-step[data-needed='false'] {
+    display: none;
+  }
+}
+@media (width >= 64rem) {
+  .tool[data-fills]:has(> [data-editor]) {
+    grid-template:
+      'source source start' auto
+      'says says says' auto
+      'pages stage stage' minmax(0, 1fr) / 7rem minmax(0, 1fr) auto;
+  }
+  [data-fills]:has(> [data-editor]) > .start {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: end;
+    max-inline-size: 32rem;
+  }
+  [data-fills]:has(> [data-editor]) > .start:has(> .at-save):not(:has(> .warning)) {
+    flex-wrap: nowrap;
+    max-inline-size: 40rem;
+  }
+  [data-fills]:has(> [data-editor]) > .start > :is(.at-save, .button) {
+    flex: none;
+  }
+  [data-fills]:has(> [data-editor]) > .start > .start-says {
+    order: -1;
+    min-block-size: 0;
+  }
+  [data-fills]:has(> [data-editor]) > .start > .button {
+    inline-size: auto;
+  }
+  /* The way to the other pages stands beside the tabs. */
+  [data-editor] > .workspace-stage > .stage-box,
+  [data-editor] > .workspace-stage > .stage-box:has(> .first-step) {
+    grid-template:
+      'tabs moves' auto
+      'strip strip' auto
+      'first note' auto
+      'problem problem' auto
+      'page page' minmax(0, 1fr) / auto minmax(0, 1fr);
+  }
+}

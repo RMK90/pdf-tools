@@ -67,7 +67,11 @@ const [MULTILINE, SECRET, MULTIPLE] = [1 << 12, 1 << 13, 1 << 21];
 export function readForm(document: mupdf.PDFDocument): FormInfo {
   const form = formOf(document);
   if (form === undefined) return { kind: 'none', fields: [] };
-  const fields = widgetsOf(document).flatMap((widget) => describe(document, widget) ?? []);
+  const fields: FormField[] = [];
+  for (const widget of widgetsOf(document)) {
+    const field = describe(document, widget);
+    if (field !== undefined) fields.push(field);
+  }
   if (fields.length > 0) return { kind: 'fields', fields };
   return { kind: form.get('XFA').isNull() ? 'none' : 'xfa', fields };
 }
@@ -132,16 +136,25 @@ function formOf(document: mupdf.PDFDocument): mupdf.PDFObject | undefined {
   return form.isDictionary() ? form : undefined;
 }
 
-function widgetsOf(document: mupdf.PDFDocument): Widget[] {
-  return Array.from({ length: document.countPages() }, (_, page) => {
+/**
+ * To be used one after another, never as a list: a field of the engine works only while its page is open, and does
+ * not keep it open. A page that nobody holds goes when the browser clears its memory, in WebKit also during the work.
+ */
+function* widgetsOf(document: mupdf.PDFDocument): Generator<Widget, void, undefined> {
+  const count = document.countPages();
+  for (let page = 0; page < count; page++) {
     // Loading a page is slow, and most pages of long documents have no fields.
-    if (!hasWidget(document.findPage(page).get('Annots'))) return [];
+    if (!hasWidget(document.findPage(page).get('Annots'))) continue;
     const loaded = document.loadPage(page);
-    return loaded.getWidgets().map((widget) => {
-      const object = widget.getObject();
-      return { widget, object, field: fieldOf(object), page };
-    });
-  }).flat();
+    try {
+      for (const widget of loaded.getWidgets()) {
+        const object = widget.getObject();
+        yield { widget, object, field: fieldOf(object), page };
+      }
+    } finally {
+      loaded.destroy();
+    }
+  }
 }
 
 function hasWidget(annotations: mupdf.PDFObject): boolean {

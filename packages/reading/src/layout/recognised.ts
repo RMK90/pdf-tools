@@ -2,16 +2,24 @@ import type { RecognisedLine, RecognisedPage, RecognisedWord } from '../recognis
 import { isMark } from '../script.ts';
 import type { PageParts, StyledLetter } from './parts.ts';
 import { FEW, headingsOf, medianOf, usualOf, type MeasuredLine } from './read-headings.ts';
+import type { ScannedTables } from './scanned-tables.ts';
 
 /**
  * Text that was read from pictures, as letters with places, so that the rules for the letters of a PDF find
  * its headings, paragraphs and lists too (docs/tools/scan-to-word.md). What it knows better than those rules
  * goes with the letters: in which order they are read, and which of them are one word.
+ *
+ * "tables" finds those with drawn lines. Whoever wants them gives it, so that a build without it does not hold
+ * its code.
  */
-export function partsOfRecognised(pages: readonly RecognisedPage[]): Map<number, PageParts> {
+export function partsOfRecognised(
+  all: readonly RecognisedPage[],
+  tables?: ScannedTables,
+): Map<number, PageParts> {
+  const pages = tables === undefined ? all : all.map(tables.prepared);
   const sizes = sizesOf(pages);
   return new Map(
-    pages.map(({ page, width, height, lines }) => {
+    pages.map(({ page, width, height, lines, drawnLines = [] }) => {
       let word = 0;
       const letters = lines.flatMap((line) => {
         const size = sizes.get(line) ?? 0;
@@ -24,10 +32,11 @@ export function partsOfRecognised(pages: readonly RecognisedPage[]): Map<number,
           width,
           height,
           letters: apart(letters),
-          rules: [],
+          rules: tables === undefined ? [] : drawnLines,
           dots: [],
           pictures: [],
           hasFields: false,
+          ...(tables === undefined ? {} : { tables }),
         },
       ];
     }),

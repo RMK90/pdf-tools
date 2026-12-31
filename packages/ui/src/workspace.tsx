@@ -23,19 +23,16 @@ interface WorkspaceProps {
   readonly stage: ComponentChildren;
   /** What has to be done before anything on the stage. Above it on narrow screens. */
   readonly first?: ComponentChildren;
-  /** The pages of the file in a column of their own, before the stage. Only where there is room for it. */
-  readonly pages?: ComponentChildren;
   /** Beside the stage, or below it on narrow screens. Scrolls by itself. */
   readonly side: ComponentChildren;
 }
 
 /** The two parts of every tool with a stage, see docs/tools/workspace.md. */
-export function Workspace({ root, first, pages, stage, side }: WorkspaceProps) {
+export function Workspace({ root, first, stage, side }: WorkspaceProps) {
   const isBeside = useIsBeside();
   return (
     <div class="workspace" {...(root === undefined ? {} : { ref: root })}>
       {first !== undefined && !isBeside && <div class="workspace-first">{first}</div>}
-      {pages !== undefined && <div class="workspace-pages">{pages}</div>}
       <div class="workspace-stage">{stage}</div>
       <div class="workspace-side">
         {isBeside && first}

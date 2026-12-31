@@ -47,6 +47,8 @@ export interface WorkInput {
   readonly newPassword?: string;
   readonly stamps?: StampInput;
   readonly formValues?: FormValues;
+  /** Of the editor: the answers in fields become part of the page. */
+  readonly flattens?: boolean;
   readonly properties?: DocumentProperties;
   /** The part of a picture that stays, in its pixels. */
   readonly crop?: Box;
@@ -452,6 +454,8 @@ export interface ReadForWord extends Omit<ScanPages, 'hadText'> {
   readonly languages: readonly string[];
   /** Their text is in the Word file, also that of pages that were read badly. */
   readonly read: readonly number[];
+  /** With a number that was hard to read. Only for an Excel file. */
+  readonly doubtful?: readonly number[];
 }
 
 /** What a Word file does not have, and where it may differ. Pages counted from 0. */
@@ -490,6 +494,8 @@ export interface MadeExcel extends ExcelPages {
   readonly byFile: readonly number[];
   /** By the check of the finished file. */
   readonly differs: readonly number[];
+  /** Undefined if no page had to be read. */
+  readonly reading?: ReadForWord;
 }
 
 /** There is no Excel file: no table was found, or no text at all. */
@@ -497,6 +503,7 @@ export interface NoExcel {
   readonly type: 'excel';
   readonly outcome: 'nothing';
   readonly why: 'tables' | 'pictures' | 'empty';
+  readonly reading?: ReadForWord;
 }
 
 /** What compressing did. Stays in the frame, like everything about a document. */
@@ -616,6 +623,8 @@ export interface ToolModel {
   planStamps(options: OptionValues, input: WorkInput): Promise<StampInput | undefined>;
   /** Content of a stamp as it will be in the document. Undefined if it cannot be made. */
   drawStamp(content: RemoteContent, fit: number): Promise<DrawnStamp | undefined>;
+  /** The same as a PNG to keep, "scale" pixels for each unit of its size. Undefined if it cannot be made. */
+  stampPicture(content: RemoteContent, scale: number): Promise<Blob | undefined>;
   /** A picture for a stamp, without its paper if asked. Undefined if it cannot be read. */
   readStampPicture(file: File, cutsPaper: boolean): Promise<PicturePixels | undefined>;
   cancel(): void;

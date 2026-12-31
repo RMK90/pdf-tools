@@ -68,7 +68,8 @@ for (const { width, height } of windows) {
       expect(stage.height).toBeGreaterThan(height * 0.4);
       expect(stage.width).toBeGreaterThan(width * 0.55);
       const isBeside = main.x >= stage.x + stage.width || main.x + main.width <= stage.x;
-      expect(isBeside || main.y >= stage.end).toBe(true);
+      // In the editor it stands in the line of the file, above the page.
+      expect(isBeside || main.y >= stage.end || main.end <= stage.y).toBe(true);
     });
   }
 }

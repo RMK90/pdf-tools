@@ -1,9 +1,9 @@
 import type { ComponentChildren } from 'preact';
 import { useId, useRef, useState } from 'preact/hooks';
-import { Picture } from './picture.tsx';
+import { TurnedPicture } from './picture.tsx';
 import type { Thumbnail } from './model.ts';
 import { placeStyle } from './page-stage.tsx';
-import type { PageShape } from './pages.ts';
+import type { PageShape, Rotation } from './pages.ts';
 import { moveBox, scaleBox, type Box } from './placement.ts';
 import { useLanguage } from './text.tsx';
 
@@ -11,6 +11,8 @@ import { useLanguage } from './text.tsx';
 export interface PlacedItem {
   readonly key: number;
   readonly box: Box;
+  /** How far its page was turned since it was put there, clockwise. */
+  readonly turn?: Rotation;
   /** Undefined until it is drawn, or when it cannot be. */
   readonly picture: Thumbnail | undefined;
   /** Marked as something to look at. */
@@ -19,7 +21,7 @@ export interface PlacedItem {
   readonly name: string;
 }
 
-interface Props {
+export interface PlacedProps {
   readonly items: readonly PlacedItem[];
   readonly page: PageShape;
   readonly selected: number | undefined;
@@ -70,7 +72,7 @@ export function PlacedItems({
   onBlank,
   onSettle,
   hint,
-}: Props) {
+}: PlacedProps) {
   const { t } = useLanguage();
   const keysId = useId();
   const layer = useRef<HTMLDivElement>(null);
@@ -184,7 +186,9 @@ export function PlacedItems({
               onKeyDown(event, item);
             }}
           >
-            {item.picture !== undefined && <Picture of={item.picture} />}
+            {item.picture !== undefined && (
+              <TurnedPicture of={item.picture} turn={item.turn ?? 0} box={item.box} />
+            )}
           </button>
           {/* By keyboard, plus and minus do the same. */}
           {item.key === selected && (

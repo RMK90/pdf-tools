@@ -11,6 +11,7 @@ export type { Box, Letter } from './letter.ts';
 export * from './blocks.ts';
 export * from './layout/index.ts';
 export { layoutReader, type LayoutReader } from './layout/layout-reader.ts';
+export { scannedTables, type ScannedTables } from './layout/scanned-tables.ts';
 export type { Direction } from './direction.ts';
 export * from './recognised.ts';
 

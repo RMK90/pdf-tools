@@ -7,6 +7,7 @@ import {
   chooseFiles,
   fixtureFile,
   openPages,
+  openTab,
   openTool,
   pdfFile,
   resultLink,
@@ -36,6 +37,8 @@ function editor(frame: Frame, locale: Locale) {
     layer: frame.locator('.placed-layer'),
     stage: frame.locator('.stage-scroller'),
     at: frame.locator('.stage-pages [aria-live]'),
+    strip: frame.locator('.editor-strip'),
+    tab: (name: string) => frame.locator(`[data-tab="${name}"]`),
     later: frame.locator('[data-page=later]'),
     current: frame.locator('.page-cell[aria-current]'),
     hint: frame.locator('.start-says'),
@@ -53,6 +56,10 @@ async function open(page: Page, locale: Locale = 'en', file = pdfFile('report.pd
 
 /** Clicks the page that is open, at a share of its width and height, and types there. */
 async function write(page: Page, ui: Editor, text: string, [x, y] = [0.4, 0.5]) {
+  // On a phone the options lie over the page until they are closed.
+  if ((await ui.tab('text').getAttribute('aria-selected')) !== 'true') await press(ui.tab('text'));
+  const close = ui.strip.locator('[data-close]');
+  if ((await close.count()) > 0) await press(close);
   await ui.layer.scrollIntoViewIfNeeded();
   const box = await ui.layer.boundingBox();
   if (box === null) throw new Error('There is no page to write on');
@@ -94,6 +101,7 @@ for (const locale of own) {
       },
       async operate() {
         await write(page, ui, words[0] ?? '');
+        await openPages(frame);
         await dragPage(page, ui, 1, 2);
         await expect(ui.at).toHaveText(ui.t('stage.page', { page: 2, total: 4 }));
         // Another page is opened with a click on it, and written on.
@@ -120,10 +128,12 @@ for (const locale of own) {
     await expect(undo).toHaveCount(1);
     await expect(undo).toHaveAttribute('aria-disabled', 'true');
     await write(page, ui, 'First');
+    await openPages(frame);
     await dragPage(page, ui, 1, 2);
     await write(page, ui, 'Second', [0.4, 0.8]);
     await expect(ui.placed).toHaveCount(2);
 
+    await openPages(frame);
     await press(undo);
     await expect(ui.placed).toHaveCount(1);
     expect(await order(ui)).toEqual([2, 1, 3, 4]);
@@ -144,30 +154,72 @@ for (const locale of own) {
     await expect(redo).toHaveAttribute('aria-disabled', 'true');
   });
 
-  test(`${locale}, 1280: the pages stand before the page, and nothing beside it scrolls`, async ({
+  test(`${locale}, 1280: the page gets the width, with its options in a strip above it`, async ({
     page,
   }) => {
     await page.setViewportSize(WIDE);
     const { frame, ui } = await open(page, locale);
-    const [pages, stage, side] = await Promise.all(
-      ['.workspace-pages', '.workspace-stage', '.workspace-side'].map((part) =>
-        frame.locator(part).boundingBox(),
-      ),
-    );
-    const places = [pages?.x ?? 0, stage?.x ?? 0, side?.x ?? 0];
-    expect(places).toEqual(places.toSorted((a, b) => (locale === 'ar' ? b - a : a - b)));
-    const over = () =>
-      frame.locator('.workspace-side').evaluate((box) => box.scrollHeight - box.clientHeight);
-    expect(await over()).toBeLessThanOrEqual(1);
     // The font is that of the computer. Some have a wide one, as Linux has on GitHub.
-    await frame.locator(':root').evaluate((root) => {
-      root.style.setProperty('--font-body', "Verdana, 'DejaVu Sans'");
-    });
-    await expect.poll(over).toBeLessThanOrEqual(1);
-    await expect(frame.locator('details[data-fold]')).toHaveCount(0);
+    for (const font of ['', "Verdana, 'DejaVu Sans'"]) {
+      await frame.locator(':root').evaluate((root, wide) => {
+        if (wide !== '') root.style.setProperty('--font-body', wide);
+      }, font);
+      for (const name of ['text', 'pages']) {
+        await openTab(frame, name);
+        const [pages, strip, scroller, sheet] = await Promise.all(
+          ['.workspace-pages', '.editor-strip', '.stage-scroller', '.stage'].map((part) =>
+            frame.locator(part).boundingBox(),
+          ),
+        );
+        if (!pages || !strip || !scroller || !sheet) throw new Error('A part is missing');
+        const isBefore = locale === 'ar' ? pages.x > scroller.x : pages.x < scroller.x;
+        expect(isBefore).toBe(true);
+        expect(strip.y + strip.height).toBeLessThanOrEqual(scroller.y);
+        // It was 415 wide while the options had a column of their own.
+        expect(sheet.width).toBeGreaterThanOrEqual(800);
+        expect(scroller.height).toBeGreaterThanOrEqual(480);
+      }
+    }
+    await expect(ui.start).toBeInViewport({ ratio: 1 });
+    await expect(frame.locator('.workspace-side, details[data-fold]')).toHaveCount(0);
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
     await expect(ui.current).toHaveCount(1);
+  });
+
+  test(`${locale}, 390: the bar stays in view, and the options open from below`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    const { frame, ui } = await open(page, locale);
+    // The page comes first. Nothing lies over it, and nothing has to be scrolled to.
+    await expect(ui.strip).toHaveCount(0);
+    for (const part of [ui.tab('text'), ui.tab('pages'), ui.stage, ui.start]) {
+      await expect(part).toBeInViewport({ ratio: 1 });
+    }
+    await press(ui.tab('text'));
+    await expect(ui.tab('text')).toHaveAttribute('aria-expanded', 'true');
+    const [strip, height] = [await ui.strip.boundingBox(), PHONE.height];
+    expect((strip?.y ?? 0) + (strip?.height ?? 0)).toBeGreaterThan(height - 30);
+    // The main button stays in reach.
+    await expect(ui.start).toBeInViewport({ ratio: 1 });
+    expect(strip?.y ?? 0).toBeGreaterThan(height * 0.35);
+    await expect(ui.tab('text')).toBeInViewport({ ratio: 1 });
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
+    // Another tab takes its place, and Escape puts it away with the focus on the tab.
+    await press(ui.tab('pages'));
+    await expect(ui.cells.first()).toBeVisible();
+    await ui.strip.getByRole('button').first().focus();
+    await page.keyboard.press('Escape');
+    await expect(ui.strip).toHaveCount(0);
+    await expect(ui.tab('pages')).toBeFocused();
+    // Something is put on the page from the options, which then make room for it.
+    await press(ui.tab('text'));
+    await press(frame.locator('.editor-strip input[value=tick]'));
+    await press(frame.locator('[data-action=add-item]'));
+    await expect(ui.placed).toHaveCount(1);
+    await expect(ui.strip).toHaveCount(0);
   });
 
   for (const size of [WIDE, PHONE]) {
@@ -183,6 +235,7 @@ for (const locale of own) {
       await expect(ui.start).toBeDisabled();
       await expect(ui.start).toBeInViewport({ ratio: 1 });
       await expect(ui.hint).toHaveText(ui.says('needsOne'));
+      await expect(frame.locator('.editor-note')).toHaveText(ui.says('only'));
       await write(page, ui, 'Hello');
       await expect(ui.start).toBeEnabled();
       await press(ui.start);
@@ -245,29 +298,42 @@ test('a page is carried to the end of a long file, past what the column shows @c
   await expect(ui.current).toBeInViewport({ ratio: 0.5 });
 });
 
-test('where a page stood before fits its small page, however long the file is', async ({
+test('a small page has its present number, a mark if it was moved, and its old number by name', async ({
+  page,
+}) => {
+  const { frame, ui } = await open(page, 'en', pdfFile('report.pdf', 5));
+  await openPages(frame);
+  await dragPage(page, ui, 1, 3);
+  await expect.poll(() => order(ui)).toEqual([2, 3, 1, 4, 5]);
+  await expect(ui.grid.locator('.page-number')).toHaveText(['1', '2', '3', '4', '5']);
+  // The pages that made room for it have no mark.
+  await expect(ui.grid.locator('.page-moved')).toHaveCount(1);
+  await expect(ui.cell(1).locator('.page-moved')).toHaveCount(1);
+  await expect(ui.cell(1)).toHaveAccessibleName(ui.t('pages.pageAt', { page: 1, position: 3 }));
+  await expect(ui.cell(2)).toHaveAccessibleName(ui.t('pages.pageAt', { page: 2, position: 1 }));
+  await press(ui.button(ui.t('pages.undo')));
+  await expect(ui.grid.locator('.page-moved')).toHaveCount(0);
+});
+
+test('the tabs work with the arrow keys, and what is chosen on the page opens its tab', async ({
   page,
 }) => {
   await page.setViewportSize(WIDE);
-  const { frame, ui } = await open(page, 'en', pdfFile('report.pdf', 1100));
-  await ui.cell(1).focus();
-  await page.keyboard.press('Control+End');
-  await page.keyboard.press('Alt+ArrowUp');
-  const was = frame.locator('.page-was').last();
-  await expect(was).toBeInViewport();
-  await frame.locator(':root').evaluate((root) => {
-    root.style.setProperty('--font-body', "Verdana, 'DejaVu Sans'");
-  });
-  const over = await was.evaluate((element) => {
-    const range = document.createRange();
-    range.selectNodeContents(element);
-    const [text, cell] = [range, element.closest('.page-cell') ?? element].map((one) =>
-      one.getBoundingClientRect(),
-    );
-    return Math.max((cell?.left ?? 0) - (text?.left ?? 0), (text?.right ?? 0) - (cell?.right ?? 0));
-  });
-  expect(over).toBeLessThanOrEqual(0);
-  await expect(ui.cell(1100)).toContainText('was 1,100');
+  const { frame, ui } = await open(page);
+  await write(page, ui, 'Hello');
+  await ui.tab('text').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(ui.tab('sign')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(ui.tab('pages')).toBeFocused();
+  await expect(ui.tab('pages')).toHaveAttribute('aria-selected', 'true');
+  await expect(frame.locator('[data-item]')).toHaveCount(0);
+  // A click beside the text adds nothing while the pages are open.
+  await ui.layer.click({ position: { x: 20, y: 20 } });
+  await expect(ui.typing).toHaveCount(0);
+  await ui.placed.click();
+  await expect(ui.tab('text')).toHaveAttribute('aria-selected', 'true');
+  await expect(frame.locator('.editor-strip [data-item=remove]')).toBeVisible();
 });
 
 test('the keys undo once, wherever the focus is @cross', async ({ page }) => {
@@ -294,6 +360,7 @@ test('everything is still there after a look at the result, and gone with the fi
   const { frame, ui } = await open(page);
   await openPages(frame);
   await write(page, ui, 'Hello');
+  await openPages(frame);
   await press(ui.button(ui.t('pages.later')));
   await press(ui.start);
   await expect(resultLink(frame)).toBeVisible(WORK);
@@ -321,6 +388,7 @@ test('a file with a password keeps it, with text and pages changed', async ({ pa
   await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
   await openPages(frame);
   await write(page, ui, 'Hello');
+  await openPages(frame);
   await press(ui.button(ui.t('pages.later')));
   await press(ui.start);
   const { bytes } = await download(page, resultLink(frame));

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import * as mupdf from 'mupdf';
-import { beforeAll, describe, expect, test } from 'vitest';
+import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { fixture } from '../../../../fixtures/index.ts';
 import { bytesSource, type Engine, type FormField, type FormValues } from '../engine.ts';
 import { createMupdfEngine } from '../mupdf-engine.ts';
@@ -53,6 +53,32 @@ function ink(pdf: mupdf.PDFDocument, [x, y, width, height]: FormField['box']): n
   }
   return sum / (255 * width * height * 4);
 }
+
+/**
+ * The engine's fields point to their page and do not keep it. A page that nobody holds goes when the browser
+ * clears its memory, which WebKit does while a file is read: "annotation not bound to any page".
+ */
+describe('a page stays open while its fields are used, and is closed then', () => {
+  test.each([
+    ['reading', (id: number) => engine.formFields(id)],
+    ['filling in', (id: number) => engine.fillForm(id, {}, { flatten: false })],
+    ['making permanent', (id: number) => engine.fillForm(id, {}, { flatten: true })],
+  ])('%s', (_, work) => {
+    const id = open('forms');
+    const spies = {
+      open: vi.spyOn(mupdf.PDFPage.prototype, 'getWidgets'),
+      used: vi.spyOn(mupdf.PDFWidget.prototype, 'getFieldType'),
+      closed: vi.spyOn(mupdf.PDFPage.prototype, 'destroy'),
+    };
+    work(id);
+    const said = Object.entries(spies)
+      .flatMap(([what, { mock }]) => mock.invocationCallOrder.map((at) => ({ what, at })))
+      .sort((one, other) => one.at - other.at)
+      .map(({ what }) => what);
+    for (const spy of Object.values(spies)) spy.mockRestore();
+    expect(said.join(' ')).toMatch(/^(open( used)+ closed ?)+$/);
+  });
+});
 
 describe('reading a form', () => {
   test('every kind of field, with what it holds and where it is', () => {

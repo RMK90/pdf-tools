@@ -623,28 +623,6 @@
   margin-inline-start: var(--space-1);
   color: var(--color-text-muted);
 }
-/* Small pages beside a large one: what the buttons are about is marked below them. */
-[data-strip] .tile-actions {
-  justify-content: center;
-}
-[data-strip] .tile-actions > .hint {
-  display: none;
-}
-/* On the lower edge of the page: beside its number there is no room for "100 was 101". */
-[data-strip] .page-was {
-  position: absolute;
-  inset-block-end: calc(1.5rem + var(--space-2));
-  inset-inline: var(--space-1);
-  margin: 0;
-  background: var(--color-surface);
-  font-size: var(--text-small);
-  text-align: center;
-  white-space: nowrap;
-}
-[data-strip] .page-number {
-  padding-inline: 0;
-}
-
 /* Parts of a split: a colour, and always the number of the part as well. */
 [data-part='0'] {
   --part: var(--part-0);
@@ -1509,6 +1487,19 @@ html:has(.files-sheet[open]) {
   block-size: 100%;
 }
 
+/* Lies on a page that was turned, and is turned with it. */
+.turned {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.turned > canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
 .placed-layer {
   position: absolute;
   inset: 0;
@@ -1949,9 +1940,36 @@ html:has(.files-sheet[open]) {
   resize: none;
 }
 
+/* The letters are sized by the page as it was when the text was put there. */
+.typing-page {
+  container-type: size;
+}
+.typing-page > .typing {
+  pointer-events: auto;
+}
+
+/*
+ * As large as the page. It measures the letters in the fields, so what turns it turns all of them. Beside
+ * the fields, clicks go to what lies below.
+ */
+.form-layer {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  pointer-events: none;
+}
+.form-place {
+  position: absolute;
+}
+.form-place:focus-within {
+  z-index: 1;
+}
 /* On paper, so in the colours of paper whatever the theme. */
 .form-control {
-  position: absolute;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: auto;
   margin: 0;
   padding: 0 0.2em;
   border: 1px solid var(--color-paper-mark);
@@ -1960,6 +1978,7 @@ html:has(.files-sheet[open]) {
   color: var(--color-on-paper);
   color-scheme: light;
   font-family: inherit;
+  font-size: inherit;
   line-height: 1.2;
   resize: none;
 }
@@ -1967,7 +1986,6 @@ html:has(.files-sheet[open]) {
   border-color: var(--color-paper-danger);
 }
 .form-control:focus-visible {
-  z-index: 1;
   outline: 3px solid var(--color-paper-mark);
 }
 .form-control[type='checkbox'],

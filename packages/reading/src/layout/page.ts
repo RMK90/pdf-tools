@@ -543,6 +543,8 @@ interface Tables {
 }
 const NO_TABLES: Tables = { ruled: [], banded: [], bands: [] };
 function tablesOn({ rules, clusters, isRtl, parts, look, turned: aside }: UprightPage): Tables {
+  if (parts.tables !== undefined)
+    return { ...NO_TABLES, ruled: parts.tables.tablesIn(rules, clusters) };
   const ruled = outermost(
     gridsOf(rules).flatMap((grid) => {
       const table = tableIn(grid, clustersIn(grid.box, clusters), aside);

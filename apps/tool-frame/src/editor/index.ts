@@ -1,6 +1,7 @@
 import type { Locale, ToolLabels } from '@pdf-tools/i18n/words';
 import type { PageGridSetup } from '@pdf-tools/tools';
 import type { EditorMode } from '@pdf-tools/ui';
+import '@pdf-tools/ui/editor.css';
 import { editorMode } from '@pdf-tools/ui/editor.tsx';
 import type { WorkspaceSetup } from '../workspace.ts';
 import { saveEdited } from './save.ts';

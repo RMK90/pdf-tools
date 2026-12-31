@@ -1,4 +1,5 @@
 import start from 'tesseract.js-core/tesseract-core-simd-lstm.js';
+import { drawnLines } from './drawn-lines.ts';
 import type { PackedLanguage, ReaderAnswer, ReaderRequest, ReaderStart } from './messages.ts';
 import { readPage } from './read-page.ts';
 import { Tesseract } from './tesseract.ts';
@@ -25,7 +26,8 @@ async function answer(data: ReaderStart | ReaderRequest) {
       self.postMessage({ type: 'ready' });
     } else if (engine !== undefined) {
       const { tesseract, language } = await engine;
-      self.postMessage({ type: 'page', page: readPage(tesseract, data, language) });
+      const linesOf = __SCAN_TABLES__ ? drawnLines : undefined;
+      self.postMessage({ type: 'page', page: readPage(tesseract, data, language, linesOf) });
     }
   } catch {
     self.postMessage({ type: 'failed' });

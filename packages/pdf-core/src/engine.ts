@@ -1,4 +1,5 @@
 import type { PageCrop, SeenBox } from './crop.ts';
+import type { PageTurn } from './turn.ts';
 import type { CleanCopy, Inspected, InspectedPages, Thing } from './inspect/things.ts';
 import type { Left, Promised } from './look-again/index.ts';
 import type { DocumentProperties } from './properties.ts';
@@ -282,10 +283,14 @@ export interface Engine {
   ) => Promise<WordFile>;
   /** On which pages tables are, for about so many milliseconds. Each call goes on where the last ended. */
   readonly lookForTables: (id: DocumentId, time: number, onProgress?: OnProgress) => ExcelLook;
-  /** An Excel file with the tables, or with all lines, which was checked against the pages. */
+  /**
+   * An Excel file with the tables, or with all lines, which was checked against the pages. Those that were
+   * read from their pictures come with that text.
+   */
   readonly toExcel: (
     id: DocumentId,
     wish: ExcelWish,
+    recognised?: readonly RecognisedPage[],
     onProgress?: OnProgress,
   ) => Promise<ExcelFile>;
   /** Finds what is different between two versions of a document. */
@@ -376,9 +381,12 @@ export interface Engine {
   readonly measureText: (text: string, style: TextStyle) => PageSize;
   /** Content of a stamp by itself, see-through around it. "fit" is the longest side in pixels. */
   readonly drawStamp: (content: StampContent, fit: number) => DrawnStamp;
+  /** The same as a PNG to keep, with "scale" pixels for each unit of its size. */
+  readonly stampPicture: (content: StampContent, scale: number) => Blob;
   /**
    * Makes a copy of an opened file with text, pictures or strokes on its pages, as part of what
-   * the pages show (docs/tools/stamps.md). Save it with "protectLike".
+   * the pages show (docs/tools/stamps.md). Save it with "protectLike". A copy that "fillForm" or another
+   * change has made is changed itself, and keeps its number.
    */
   readonly stamp: (
     id: DocumentId,
@@ -398,6 +406,11 @@ export interface Engine {
   readonly flatten: (id: DocumentId, settings: FlattenSettings) => DocumentId;
   /** A copy whose pages show only a part. What lies outside is hidden, not deleted. */
   readonly crop: (id: DocumentId, crops: readonly PageCrop[]) => DocumentId;
+  /**
+   * A copy with some pages turned, which keeps all the rest. A copy that another call has made here is turned
+   * itself, so that no further one is open.
+   */
+  readonly turn: (id: DocumentId, turns: readonly PageTurn[]) => DocumentId;
   /** For each page the box around everything that is not paper. Undefined for empty pages. */
   readonly contentBoxes: (
     id: DocumentId,
@@ -437,6 +450,7 @@ export type EngineCalls = Omit<
   | 'useFonts'
   | 'stamp'
   | 'drawStamp'
+  | 'stampPicture'
   | 'letters'
   | 'lookAgain'
 > & {
@@ -444,6 +458,7 @@ export type EngineCalls = Omit<
   readonly readText: (id: DocumentId, onProgress?: OnProgress) => FileText;
   readonly useFonts: (files: FontSet<Blob>) => void;
   readonly drawStamp: (content: RemoteContent, fit: number) => DrawnStamp;
+  readonly stampPicture: (content: RemoteContent, scale: number) => Blob;
   readonly stamp: (
     id: DocumentId,
     contents: readonly RemoteContent[],

@@ -25,11 +25,16 @@ const texts = (...pages: readonly number[]): StampInput => ({
   })),
 });
 
+interface Edits {
+  readonly stamps?: StampInput;
+  readonly moves?: readonly PageEdit[];
+  /** By the name of the field. */
+  readonly answers?: Readonly<Record<string, string>>;
+  readonly options?: Task['options'];
+}
+
 /** Saves a file of the fixtures after some edits, and opens the result. */
-async function edited(
-  name: string,
-  { stamps, moves = [] }: { stamps?: StampInput; moves?: readonly PageEdit[] },
-) {
+async function edited(name: string, { stamps, moves = [], answers = {}, options = {} }: Edits) {
   const { make, password } = fixture(name);
   const engine = {
     ...nodeEngine(),
@@ -51,15 +56,20 @@ async function edited(
     (state, edit) => editPages(state, edit).state,
     initialPages(sizes.map(([width, height]) => ({ width, height }))),
   );
+  const { fields } = await engine.formFields(id);
+  const formValues = Object.fromEntries(
+    fields.flatMap(({ key, name }) => (name in answers ? [[key, answers[name] ?? '']] : [])),
+  );
   const used = {
+    fillForm: vi.spyOn(engine, 'fillForm'),
     stamp: vi.spyOn(engine, 'stamp'),
     assemble: vi.spyOn(engine, 'assemble'),
     close: vi.spyOn(engine, 'close'),
   };
   const shares: number[] = [];
   const task: Task = {
-    ...{ ids: [id], files: [], names: ['report.pdf'], sizes: [5], options: {}, pages },
-    input: stamps === undefined ? {} : { stamps },
+    ...{ ids: [id], files: [], names: ['report.pdf'], sizes: [5], options, pages },
+    input: { ...(stamps && { stamps }), ...(fields.length > 0 && { formValues }) },
   };
   const result = await saveEdited(engine, task, (share) => shares.push(share));
   const bytes = new Uint8Array(await result.blob.arrayBuffer());
@@ -141,4 +151,36 @@ test('progress goes from the text to the pages, and never back', async () => {
   const { shares } = await edited('form-pages', { stamps: texts(0, 1), moves: [lastFirst] });
   expect(shares).toEqual(shares.toSorted((one, other) => one - other));
   expect(shares.at(-1)).toBeLessThanOrEqual(1);
+});
+
+const answersOf = (pdf: mupdf.PDFDocument) =>
+  Array.from({ length: pdf.countPages() }, (_, page) =>
+    pdf
+      .loadPage(page)
+      .getWidgets()
+      .filter((widget) => widget.isText())
+      .map((widget) => widget.getValue()),
+  );
+
+test('fields come first, then what lies on the pages, then their order, in one file', async () => {
+  const { pdf, used } = await edited('form-pages', {
+    answers: { name: 'Mona' },
+    stamps: texts(1),
+    moves: [lastFirst],
+  });
+  const order = [used.fillForm, used.stamp, used.assemble].map(
+    ({ mock }) => mock.invocationCallOrder[0] ?? 0,
+  );
+  expect(order).toEqual(order.toSorted((one, other) => one - other));
+  expect(order).not.toContain(0);
+  expect(answersOf(pdf).flat()).toContain('Mona');
+  expect(linesOf(pdf).flat()).toContain('Typed on 2');
+  // The copy with the answers and the text, and the new document.
+  expect(used.close).toHaveBeenCalledTimes(2);
+});
+
+test('no copy is made for a part that has nothing to save', async () => {
+  const { used } = await edited('form-pages', { answers: { name: 'Mona' } });
+  expect(used.stamp).not.toHaveBeenCalled();
+  expect(used.assemble).not.toHaveBeenCalled();
 });

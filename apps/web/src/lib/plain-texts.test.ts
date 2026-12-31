@@ -60,7 +60,7 @@ const summaries: Readonly<Record<string, string>> = {
   sign: 'Draw or type your signature on a PDF.',
   'fill-form': 'Fill in PDF form fields.',
   // On staging: the owner has not read this one yet.
-  'edit-pdf': 'Add text to a PDF and change the order of its pages.',
+  'edit-pdf': 'Add text to a PDF, sign it and arrange its pages.',
   flatten: 'Make form fields and comments permanent.',
 };
 
@@ -191,7 +191,11 @@ describe.each(siteLocales.filter((locale) => !isOpen(locale)))('in %s', (locale)
 
   test('only the line below the file field and one question say that nothing is uploaded', () => {
     const read = pageTexts(locale).filter(
-      ([path]) => !path.includes('/faq/') && !path.endsWith('/description'),
+      ([path]) =>
+        !path.includes('/faq/') &&
+        !path.endsWith('/description') &&
+        // The owner has chosen this title.
+        path !== 'edit-pdf/title',
     );
     const own = screenTexts(locale).filter(
       // The home page has no file field, and says it once itself.

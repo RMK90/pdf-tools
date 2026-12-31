@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import { useEffect, useRef } from 'preact/hooks';
 import { Icon, type IconName } from './icon.tsx';
 import { useLanguage } from './text.tsx';
 
@@ -83,6 +84,23 @@ export function HistoryIcons({
       {reset !== undefined && button(reset.icon, reset.label, reset.isPossible, reset.act)}
     </>
   );
+}
+
+/** The keys for undo and redo, wherever the focus is. */
+export function useUndoKeys(onEdit: (edit: HistoryEdit) => void): void {
+  const now = useRef(onEdit);
+  now.current = onEdit;
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      undoKeys(event, (edit) => {
+        now.current(edit);
+      });
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
 }
 
 /** Ctrl or Cmd with Z undoes, and with Shift, or Ctrl with Y, redoes. Text fields keep their own. */

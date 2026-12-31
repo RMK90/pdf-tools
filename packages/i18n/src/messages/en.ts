@@ -573,6 +573,11 @@ export const en = {
   'sign.padHint': 'Draw with your finger, a pen or the mouse.',
   'sign.add': 'Add to page',
   'sign.clear': 'Clear',
+  'sign.saveFile': 'Save signature as a file',
+  'sign.saveNote':
+    'Next time, add it under “Image”. This site keeps no copy, so store the file safely.',
+  // The name of that file, before ".png".
+  'sign.fileName': 'signature',
   'sign.name': 'Your name',
   'sign.date': 'Date',
   'sign.addDate': 'Add date',

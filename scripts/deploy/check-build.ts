@@ -8,7 +8,14 @@ import {
   type SiteConfig,
 } from '@pdf-tools/config';
 import { hasLegalPages, isLocale, toolContent } from '@pdf-tools/i18n';
-import { iconOf, optionNames, publishedTools, tools, type ToolDefinition } from '@pdf-tools/tools';
+import {
+  findsScannedTables,
+  iconOf,
+  optionNames,
+  publishedTools,
+  tools,
+  type ToolDefinition,
+} from '@pdf-tools/tools';
 import { parseHeadersFile } from '../static-server/headers.ts';
 
 /** Text files of a build, by path relative to its folder, with "/" between folders. */
@@ -65,6 +72,7 @@ export function checkBuild(
   problems.push(
     ...scanProblems(files, publishedTools(all, config.siteEnv)),
     ...waitingProblems(files, publishedTools(all, config.siteEnv)),
+    ...scanTableProblems(files, publishedTools(all, config.siteEnv)),
   );
 
   const headers = files.get('_headers') ?? '';
@@ -163,6 +171,25 @@ function scanProblems(files: BuiltFiles, published: readonly ToolDefinition[]): 
       ? [`${name} reads scans, which is not published yet`]
       : [];
   });
+}
+
+/** What only the finder of tables in scans has: a sign that text recognition makes of a drawn line. */
+const FINDER_CODE = /¦|\\xA6|\\u00A6/i;
+
+/** Without the page for scans of the tool for Excel files, no build looks for tables in scans. */
+function scanTableProblems(files: BuiltFiles, published: readonly ToolDefinition[]): string[] {
+  if (findsScannedTables(published)) return [];
+  const says = Object.values(toolContent['pdf-to-excel']?.variants ?? {})
+    .flatMap((page) => Object.values(page))
+    .flatMap(({ description, intro, scans = {} }) => [description, intro, ...Object.values(scans)])
+    .filter((text) => typeof text === 'string')
+    .filter(({ length }) => length >= OWN_LENGTH);
+  return [...files].flatMap(([name, text]) =>
+    (name.endsWith('.js') && FINDER_CODE.test(text)) ||
+    says.some((sentence) => text.includes(sentence))
+      ? [`${name} finds tables in scans, which is not published yet`]
+      : [],
+  );
 }
 
 /** What only the writer of Word files with the layout has: the height of a row. */

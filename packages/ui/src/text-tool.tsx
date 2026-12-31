@@ -1,21 +1,16 @@
 import { marks, type FormInfo } from '@pdf-tools/pdf-core';
 import { longDate, type MessageKey } from '@pdf-tools/i18n/words';
-import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Chips } from './chips.tsx';
-import {
-  HistoryIcons,
-  HistoryTools,
-  letterOf,
-  undoKeys,
-  type HistoryEdit,
-} from './history-tools.tsx';
+import { useFocusPlaced } from './focus-placed.ts';
+import { HistoryTools, letterOf, useUndoKeys, type HistoryEdit } from './history-tools.tsx';
 import type { Thumbnail, ToolModel } from './model.ts';
 import { NumberInput } from './number-input.tsx';
 import { PageStage } from './page-stage.tsx';
-import type { PageShape, PagesState } from './pages.ts';
+import type { PageShape, PagesState, Rotation } from './pages.ts';
 import { ItemTools, PlacedItems } from './placed-items.tsx';
-import { moveBox, scaleBox, type Box } from './placement.ts';
+import { moveBox, newKey, scaleBox, type Box } from './placement.ts';
+import type { StageSetup, StageView } from './stage-view.ts';
 import {
   alignments,
   amend,
@@ -41,7 +36,9 @@ import {
   type TextItem,
   type TextState,
 } from './text-items.ts';
+import { turnedStyle } from './picture.tsx';
 import { useLanguage } from './text.tsx';
+import { ownBox, pageOf, placedOn, seenBox, seenPage, turnShape } from './turned.ts';
 import { Workspace } from './workspace.tsx';
 
 interface Props {
@@ -50,21 +47,6 @@ interface Props {
   readonly form: FormInfo | undefined;
   readonly state: TextState;
   readonly onChange: (change: (state: TextState) => TextState) => void;
-  readonly together?: WithPages;
-}
-
-/** Where the order of the pages is changed in the same tool (docs/tools/edit-pdf.md). */
-export interface WithPages {
-  /** The pages as they follow each other now, by number from 0. */
-  readonly order: readonly number[];
-  /** The steps of both, in place of those of the texts alone. */
-  readonly history: { readonly past: readonly unknown[]; readonly future: readonly unknown[] };
-  /** Returns whether it was a step of the texts. The pages say themselves what became of them. */
-  readonly onHistory: (edit: HistoryEdit) => boolean;
-  /** The pages, in a column before the stage. */
-  readonly column?: ComponentChildren;
-  /** The same among the options, where there is no room for a column. */
-  readonly folded?: ComponentChildren;
 }
 
 const KINDS = ['text', ...marks, 'date'] as const;
@@ -88,13 +70,26 @@ interface Drawn {
   readonly hasFailed?: boolean;
 }
 
-let lastKey = 0;
+interface TextsSetup extends StageSetup, Pick<Props, 'state' | 'onChange'> {}
 
-/** Puts text, marks and dates on pages, where people click. */
-export function TextTool({ model, pages, form, state, onChange, together }: Props) {
+/** Text, marks and dates on the page that is open, where people click. */
+export function useTexts({
+  model,
+  pages,
+  root,
+  selected,
+  onSelect: setSelected,
+  isOpen,
+  positionOf,
+  say: setSaid,
+  state,
+  onChange,
+}: TextsSetup): StageView & {
+  /** Begins a text there, whatever is chosen to be added. */
+  readonly typeAt: (at: Spot) => void;
+} {
   const { locale, t } = useLanguage();
   const id = useId();
-  const root = useRef<HTMLDivElement>(null);
   const [kind, setKind] = useState<Kind>('text');
   const [style, setStyle] = useState<ItemStyle>({
     size: 12,
@@ -103,41 +98,37 @@ export function TextTool({ model, pages, form, state, onChange, together }: Prop
     isBold: false,
     hasPaper: false,
   });
-  const [selected, setSelected] = useState<number>();
   /** The box that is being typed in. It joins the others with its first letter. */
   const [draft, setDraft] = useState<TextBox>();
   const [isFull, setIsFull] = useState(false);
-  const [said, setSaid] = useState('');
   const { items, page } = state;
-  const shape = pages.shapes[page];
+  /** The page as it is turned now. What lies there counts from the page as it was turned before. */
+  const shape = seenPage(pages, page);
   const { drawn, failed } = usePictures(model, state, draft?.key, pages, onChange);
 
-  const focusNext = useRef<number>(undefined);
-  useEffect(() => {
-    if (focusNext.current === undefined) return;
-    const item = root.current?.querySelector<HTMLElement>(
-      `[data-placed="${String(focusNext.current)}"]`,
-    );
-    if (item === null || item === undefined) return;
-    focusNext.current = undefined;
-    // Not when people went on to something else meanwhile.
-    if (document.activeElement === document.body || document.activeElement === null) item.focus();
-    else if (root.current?.contains(document.activeElement) === true) item.focus();
-  });
+  const focusPlaced = useFocusPlaced(root, isOpen);
 
   const extentOf = (item: TextItem) => drawn.get(pictureOf(item).name)?.extent;
+  /** Only for what lies on the page that is open. */
+  const seen = (item: TextItem, extent = extentOf(item)) => {
+    const box = boxOf(item, extent);
+    return shape === undefined ? { box, turn: 0 as const } : seenBox(item, box, shape);
+  };
   const current = items.find(({ key }) => key === selected);
   const shownStyle: ItemStyle = { ...style, ...current, ...draft };
 
-  const add = (at: Spot) => {
+  const add = (at: Spot, what = kind) => {
     if (shape === undefined) return;
     if (items.length >= MAX_ITEMS) {
       setIsFull(true);
       return;
     }
-    const key = ++lastKey;
-    const item = newItem(kind === 'date' ? 'text' : kind, key, page, at, style, shape);
-    if (item.kind === 'text' && kind === 'text') {
+    const key = newKey();
+    const item = {
+      ...newItem(what === 'date' ? 'text' : what, key, page, at, style, shape),
+      ...placedOn(shape),
+    };
+    if (item.kind === 'text' && what === 'text') {
       setSelected(undefined);
       setDraft(item);
       return;
@@ -154,9 +145,8 @@ export function TextTool({ model, pages, form, state, onChange, together }: Prop
         : item;
     onChange((before) => change(before, upsert(before.items, made)));
     setSelected(key);
-    focusNext.current = key;
-    const position = together === undefined ? page : together.order.indexOf(page);
-    setSaid(t('sign.placed', { page: position + 1 }));
+    focusPlaced(key);
+    setSaid(t('sign.placed', { page: positionOf(page) + 1 }));
   };
   const addInTheMiddle = () => {
     const [scroller, stage] = ['.stage-scroller', '.stage'].map((name) =>
@@ -174,7 +164,7 @@ export function TextTool({ model, pages, form, state, onChange, together }: Prop
   const type = (text: string) => {
     if (draft === undefined || shape === undefined) return;
     // Until it has a letter, a box has no direction, and grows from where the page was clicked.
-    const typed = fitted({ ...draft, text }, shape);
+    const typed = fitted({ ...draft, text }, pageOf(draft, shape));
     setDraft({ ...typed, at: text.trim() === '' ? draft.at : typed.at });
     const isEmpty = text.trim() === '';
     onChange((before) => {
@@ -190,7 +180,7 @@ export function TextTool({ model, pages, form, state, onChange, together }: Prop
     settle();
     if (draft.text.trim() === '') return;
     setSelected(draft.key);
-    if (goesToItem) focusNext.current = draft.key;
+    if (goesToItem) focusPlaced(draft.key);
   };
   const open = (key: number) => {
     const item = items.find((one) => one.key === key);
@@ -207,12 +197,14 @@ export function TextTool({ model, pages, form, state, onChange, together }: Prop
   };
   const place = (key: number, box: Box) => {
     const item = items.find((one) => one.key === key);
-    if (item !== undefined) alter(resized(item, box, extentOf(item)), `place ${String(key)}`);
+    if (item === undefined || shape === undefined) return;
+    alter(resized(item, ownBox(item, box, shape), extentOf(item)), `place ${String(key)}`);
   };
   const scale = (by: number) => {
     if (current === undefined || shape === undefined) return;
-    const box = boxOf(current, extentOf(current));
-    alter(resized(current, scaleBox(box, box.width * by, shape), extentOf(current)));
+    const { box } = seen(current);
+    const scaled = ownBox(current, scaleBox(box, box.width * by, shape), shape);
+    alter(resized(current, scaled, extentOf(current)));
   };
   const remove = (key: number) => {
     onChange((before) =>
@@ -222,7 +214,6 @@ export function TextTool({ model, pages, form, state, onChange, together }: Prop
       ),
     );
     setSelected(undefined);
-    setIsFull(false);
     setSaid(t('sign.removed'));
     root.current?.querySelector<HTMLElement>('.stage-scroller')?.focus();
   };
@@ -237,7 +228,8 @@ export function TextTool({ model, pages, form, state, onChange, together }: Prop
       return;
     }
     const { align = current.align, ...others } = wanted;
-    alter(fitted({ ...realigned(current, align, extentOf(current)), ...others }, shape));
+    const own = pageOf(current, shape);
+    alter(fitted({ ...realigned(current, align, extentOf(current)), ...others }, own));
   };
   /** Also while a box is typed in, which stays open. */
   const toggleBold = () => {
@@ -252,59 +244,245 @@ export function TextTool({ model, pages, form, state, onChange, together }: Prop
     // An empty box is not among the others yet.
     if (items.some(({ key }) => key === after.key)) alter(after);
   };
-  const history = together?.history ?? state;
-  const undo = (edit: HistoryEdit) => {
-    const { type: way } = edit;
-    if (history[way === 'undo' ? 'past' : 'future'].length === 0) return;
-    setSelected(undefined);
-    setIsFull(false);
-    if (together === undefined) onChange((before) => undoText(before, way));
-    const isOfTexts = together?.onHistory(edit) ?? true;
-    setSaid(isOfTexts ? t(way === 'undo' ? 'pages.undone' : 'pages.redone') : '');
-  };
-  const undoNow = useRef(undo);
-  undoNow.current = undo;
   /** A click that only ends the typing in a box does not begin another. */
   const endsTyping = useRef(false);
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      undoKeys(event, (edit) => {
-        undoNow.current(edit);
-      });
-    };
     const onPointerDown = () => {
       endsTyping.current = false;
     };
-    document.addEventListener('keydown', onKeyDown);
     document.addEventListener('pointerdown', onPointerDown, { capture: true });
     return () => {
-      document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('pointerdown', onPointerDown, { capture: true });
     };
   }, []);
 
   const nameOf = (item: TextItem) =>
     item.kind === 'text' ? t('text.item', { text: item.text }) : t(NAMES[item.kind]);
-  const problem = isFull
-    ? t('text.tooMany', { count: MAX_ITEMS })
-    : failed
-      ? t('sign.noLetters')
-      : draft !== undefined && draft.text.length >= MAX_LETTERS
-        ? t('text.full', { count: MAX_LETTERS })
-        : undefined;
+  const problem =
+    isFull && items.length >= MAX_ITEMS
+      ? t('text.tooMany', { count: MAX_ITEMS })
+      : failed
+        ? t('sign.noLetters')
+        : draft !== undefined && draft.text.length >= MAX_LETTERS
+          ? t('text.full', { count: MAX_LETTERS })
+          : undefined;
+  return {
+    options: (
+      <>
+        <Chips
+          label={t('text.what')}
+          chips={KINDS.map((one) => ({ value: one, label: t(NAMES[one]) }))}
+          value={kind}
+          onChange={setKind}
+        />
+        <div class="stage-tools">
+          <button
+            type="button"
+            class="button"
+            data-kind="plain"
+            data-action="add-item"
+            onClick={addInTheMiddle}
+          >
+            {t('text.add')}
+          </button>
+          <p class="hint">{t('text.how')}</p>
+        </div>
+        <div class="text-style">
+          <NumberInput
+            label={t('text.size')}
+            value={Math.round(shownStyle.size * 10) / 10}
+            min={SIZES.min}
+            max={SIZES.max}
+            isInteger={false}
+            isInline
+            whenEmpty={12}
+            onChange={(size) => {
+              restyle({ size });
+            }}
+          />
+          <Chips
+            label={t('text.colour')}
+            chips={colourNames.map((one) => ({ value: one, label: t(`colour.${one}`) }))}
+            value={shownStyle.colour}
+            onChange={(colour) => {
+              restyle({ colour });
+            }}
+          />
+          <Chips
+            label={t('text.align')}
+            chips={alignments.map((one) => ({ value: one, label: t(`text.${one}`) }))}
+            value={shownStyle.align}
+            onChange={(align) => {
+              restyle({ align });
+            }}
+          />
+          <div class="text-looks">
+            <button
+              type="button"
+              class="button"
+              data-kind="plain"
+              data-option="bold"
+              aria-pressed={shownStyle.isBold}
+              aria-keyshortcuts="Control+B Meta+B"
+              onMouseDown={(event) => {
+                // The box that is being typed in keeps the focus, and phones their keyboard.
+                if (draft !== undefined) event.preventDefault();
+              }}
+              onClick={toggleBold}
+            >
+              {t('text.bold')}
+            </button>
+            <label class="choice">
+              <input
+                type="checkbox"
+                data-option="paper"
+                checked={shownStyle.hasPaper}
+                aria-describedby={`${id}-paper`}
+                onChange={({ currentTarget }) => {
+                  restyle({ hasPaper: currentTarget.checked });
+                }}
+              />
+              {t('text.paper')}
+            </label>
+            <p id={`${id}-paper`} class="hint choice-hint">
+              {t('text.paperNote')}
+            </p>
+          </div>
+        </div>
+      </>
+    ),
+    things: {
+      items: items
+        .filter((item) => item.page === page && item.key !== draft?.key)
+        .flatMap((item) => {
+          const { picture, extent, hasFailed } = drawn.get(pictureOf(item).name) ?? {};
+          if (item.kind === 'text' && extent === undefined) return [];
+          const isBad = hasFailed === true ? { hasProblem: true } : {};
+          return [{ key: item.key, ...seen(item, extent), picture, name: nameOf(item), ...isBad }];
+        }),
+      onChange: place,
+      onSettle: settle,
+      onRemove: remove,
+      onOpen: open,
+      hint: t('text.keys'),
+    },
+    onBlank: (at) => {
+      if (endsTyping.current) {
+        endsTyping.current = false;
+        setSelected(undefined);
+      } else add(at);
+    },
+    over: shape !== undefined && draft !== undefined && (
+      <Typing
+        key={draft.key}
+        item={draft}
+        page={pageOf(draft, shape)}
+        turn={seen(draft).turn}
+        onText={type}
+        onBold={toggleBold}
+        onMeasured={(extent) => {
+          // Shown in this place until the engine has drawn the text.
+          const { name } = pictureOf(draft);
+          if (!drawn.has(name)) drawn.set(name, { extent });
+        }}
+        onDone={(byKey) => {
+          endsTyping.current = draft.text.trim() !== '';
+          stopTyping(byKey);
+        }}
+      />
+    ),
+    tools: current !== undefined && (
+      <>
+        {(
+          [
+            [
+              'edit',
+              'text.edit',
+              () => {
+                open(current.key);
+              },
+              current.kind === 'text',
+            ],
+            [
+              'smaller',
+              'sign.smaller',
+              () => {
+                scale(1 / 1.2);
+              },
+              true,
+            ],
+            [
+              'larger',
+              'sign.larger',
+              () => {
+                scale(1.2);
+              },
+              true,
+            ],
+            [
+              'remove',
+              'sign.remove',
+              () => {
+                remove(current.key);
+              },
+              true,
+            ],
+          ] as const
+        )
+          .filter(([, , , isPossible]) => isPossible)
+          .map(([action, label, act]) => (
+            <button
+              key={action}
+              type="button"
+              class="button"
+              data-kind="plain"
+              data-item={action}
+              onClick={() => {
+                act();
+              }}
+            >
+              {t(label)}
+            </button>
+          ))}
+      </>
+    ),
+    problem,
+    first: { step: 'first.add-text', isNeeded: items.length === 0 && draft === undefined },
+    help: t('text.keys'),
+    typeAt: (at) => {
+      setKind('text');
+      add(at, 'text');
+    },
+  };
+}
+
+/** Puts text, marks and dates on pages. */
+export function TextTool({ model, pages, form, state, onChange }: Props) {
+  const { t } = useLanguage();
+  const root = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useState<number>();
+  const [said, setSaid] = useState('');
+  const { page } = state;
+  const shape = pages.shapes[page];
+  const { options, things, over, onBlank, tools, problem, first, help } = useTexts({
+    ...{ model, pages, root, selected, state, onChange },
+    onSelect: setSelected,
+    positionOf: (at) => at,
+    say: setSaid,
+  });
+  const undo = ({ type: way }: HistoryEdit) => {
+    if (state[way === 'undo' ? 'past' : 'future'].length === 0) return;
+    setSelected(undefined);
+    onChange((before) => undoText(before, way));
+    setSaid(t(way === 'undo' ? 'pages.undone' : 'pages.redone'));
+  };
+  useUndoKeys(undo);
   const hasFields = form?.kind === 'fields';
-  // Beside the pages there is less room for the options, and undo is for both.
-  const hasColumn = together?.column !== undefined;
-  const historyTools = <HistoryTools pages={history} onEdit={undo} />;
   return (
     <Workspace
       root={root}
-      pages={together?.column}
       side={
         <>
-          {' '}
-          {together?.folded}
-          {together !== undefined && !hasColumn && historyTools}
           {/* Both texts always take their room, so that the height says nothing about the file. */}
           <div class="text-notice">
             <p class="hint" data-shown={!hasFields} aria-hidden={hasFields}>
@@ -314,209 +492,40 @@ export function TextTool({ model, pages, form, state, onChange, together }: Prop
               {t('text.hasFields')}
             </p>
           </div>
-          <Chips
-            label={t('text.what')}
-            chips={KINDS.map((one) => ({ value: one, label: t(NAMES[one]) }))}
-            value={kind}
-            onChange={setKind}
-          />
-          <div class="stage-tools">
-            <button
-              type="button"
-              class="button"
-              data-kind="plain"
-              data-action="add-item"
-              onClick={addInTheMiddle}
-            >
-              {t('text.add')}
-            </button>
-            <p class="hint">{t('text.how')}</p>
-          </div>
-          <div class="text-style">
-            <NumberInput
-              label={t('text.size')}
-              value={Math.round(shownStyle.size * 10) / 10}
-              min={SIZES.min}
-              max={SIZES.max}
-              isInteger={false}
-              isInline
-              whenEmpty={12}
-              onChange={(size) => {
-                restyle({ size });
-              }}
-            />
-            <Chips
-              label={t('text.colour')}
-              chips={colourNames.map((one) => ({ value: one, label: t(`colour.${one}`) }))}
-              value={shownStyle.colour}
-              onChange={(colour) => {
-                restyle({ colour });
-              }}
-            />
-            <Chips
-              label={t('text.align')}
-              chips={alignments.map((one) => ({ value: one, label: t(`text.${one}`) }))}
-              value={shownStyle.align}
-              onChange={(align) => {
-                restyle({ align });
-              }}
-            />
-            <div class="text-looks">
-              <button
-                type="button"
-                class="button"
-                data-kind="plain"
-                data-option="bold"
-                aria-pressed={shownStyle.isBold}
-                aria-keyshortcuts="Control+B Meta+B"
-                onMouseDown={(event) => {
-                  // The box that is being typed in keeps the focus, and phones their keyboard.
-                  if (draft !== undefined) event.preventDefault();
-                }}
-                onClick={toggleBold}
-              >
-                {t('text.bold')}
-              </button>
-              <label class="choice">
-                <input
-                  type="checkbox"
-                  data-option="paper"
-                  checked={shownStyle.hasPaper}
-                  aria-describedby={`${id}-paper`}
-                  onChange={({ currentTarget }) => {
-                    restyle({ hasPaper: currentTarget.checked });
-                  }}
-                />
-                {t('text.paper')}
-              </label>
-              <p id={`${id}-paper`} class="hint choice-hint">
-                {t('text.paperNote')}
-              </p>
-            </div>
-          </div>
+          {options}
           <div role="alert">{problem !== undefined && <p class="problem">{problem}</p>}</div>
-          {together === undefined && historyTools}
+          <HistoryTools pages={state} onEdit={undo} />
         </>
       }
       stage={
         <>
-          {' '}
           <PageStage
             shapes={pages.shapes}
             images={model.pageImages}
             page={page}
-            order={together?.order}
-            tools={hasColumn ? <HistoryIcons pages={history} onEdit={undo} /> : undefined}
             help={
               <p>
-                {t('stage.keys')} {t('text.keys')}
+                {t('stage.keys')} {help}
               </p>
             }
-            first={{ step: 'first.add-text', isNeeded: items.length === 0 && draft === undefined }}
+            first={first}
             onPage={(to) => {
               setSelected(undefined);
               onChange((before) => ({ ...before, page: to, group: undefined }));
             }}
           >
-            {shape !== undefined && (
+            {shape !== undefined && things !== undefined && (
               <PlacedItems
                 page={shape}
                 selected={selected}
-                hint={t('text.keys')}
-                items={items
-                  .filter((item) => item.page === page && item.key !== draft?.key)
-                  .flatMap((item) => {
-                    const { picture, extent, hasFailed } = drawn.get(pictureOf(item).name) ?? {};
-                    if (item.kind === 'text' && extent === undefined) return [];
-                    const box = boxOf(item, extent);
-                    const isBad = hasFailed === true ? { hasProblem: true } : {};
-                    return [{ key: item.key, box, picture, name: nameOf(item), ...isBad }];
-                  })}
                 onSelect={setSelected}
-                onChange={place}
-                onSettle={settle}
-                onRemove={remove}
-                onOpen={open}
-                onBlank={(at) => {
-                  if (endsTyping.current) {
-                    endsTyping.current = false;
-                    setSelected(undefined);
-                  } else add(at);
-                }}
+                {...things}
+                {...(onBlank === undefined ? {} : { onBlank })}
               />
             )}
-            {shape !== undefined && draft !== undefined && (
-              <Typing
-                key={draft.key}
-                item={draft}
-                page={shape}
-                onText={type}
-                onBold={toggleBold}
-                onMeasured={(extent) => {
-                  // Shown in this place until the engine has drawn the text.
-                  const { name } = pictureOf(draft);
-                  if (!drawn.has(name)) drawn.set(name, { extent });
-                }}
-                onDone={(byKey) => {
-                  endsTyping.current = draft.text.trim() !== '';
-                  stopTyping(byKey);
-                }}
-              />
-            )}
+            {over}
           </PageStage>
-          <ItemTools isShown={current !== undefined}>
-            {(
-              [
-                [
-                  'edit',
-                  'text.edit',
-                  () => {
-                    open(current?.key ?? 0);
-                  },
-                  current?.kind === 'text',
-                ],
-                [
-                  'smaller',
-                  'sign.smaller',
-                  () => {
-                    scale(1 / 1.2);
-                  },
-                  current !== undefined,
-                ],
-                [
-                  'larger',
-                  'sign.larger',
-                  () => {
-                    scale(1.2);
-                  },
-                  current !== undefined,
-                ],
-                [
-                  'remove',
-                  'sign.remove',
-                  () => {
-                    remove(current?.key ?? 0);
-                  },
-                  current !== undefined,
-                ],
-              ] as const
-            )
-              .filter(([, , , isPossible]) => isPossible)
-              .map(([action, label, act]) => (
-                <button
-                  key={action}
-                  type="button"
-                  class="button"
-                  data-kind="plain"
-                  data-item={action}
-                  onClick={() => {
-                    act();
-                  }}
-                >
-                  {t(label)}
-                </button>
-              ))}
-          </ItemTools>
+          <ItemTools isShown={tools !== false}>{tools}</ItemTools>
           <p role="status" class="visually-hidden">
             {said}
           </p>
@@ -534,13 +543,13 @@ function usePictures(
   model: ToolModel,
   { items, page }: TextState,
   typing: number | undefined,
-  { shapes }: PagesState,
+  pages: PagesState,
   onChange: Props['onChange'],
 ) {
   const [drawn] = useState(() => new Map<string, Drawn>());
   const [asked] = useState(() => new Set<string>());
   const [, setCount] = useState(0);
-  const shape = shapes[page];
+  const shape = seenPage(pages, page);
   const here = items.filter((item) => item.page === page && item.key !== typing);
   const isShown = useRef(true);
   useEffect(() => {
@@ -573,7 +582,8 @@ function usePictures(
         );
         setCount((count) => count + 1);
         if (shape !== undefined && extent !== undefined && item.kind === 'text') {
-          onChange((before) => amend(before, item.key, (one) => inside(one, extent, name, shape)));
+          const own = pageOf(item, shape);
+          onChange((before) => amend(before, item.key, (one) => inside(one, extent, name, own)));
         }
       });
     }
@@ -594,7 +604,10 @@ function inside(item: TextItem, extent: Extent, name: string, shape: PageShape):
 
 interface TypingProps {
   readonly item: TextBox;
+  /** As it was turned when the box was put there. */
   readonly page: PageShape;
+  /** How far it was turned since. */
+  readonly turn: Rotation;
   readonly onText: (text: string) => void;
   readonly onBold: () => void;
   /** Its size in multiples of the size of its letters. */
@@ -603,7 +616,7 @@ interface TypingProps {
 }
 
 /** The box people type in, as large as its text, with the letters that the file will have. */
-function Typing({ item, page, onText, onBold, onMeasured, onDone }: TypingProps) {
+function Typing({ item, page, turn, onText, onBold, onMeasured, onDone }: TypingProps) {
   const { t } = useLanguage();
   const box = useRef<HTMLDivElement>(null);
   const area = useRef<HTMLTextAreaElement>(null);
@@ -614,7 +627,7 @@ function Typing({ item, page, onText, onBold, onMeasured, onDone }: TypingProps)
   }, []);
   const share = (part: number, whole: number) => `${String((part / whole) * 100)}%`;
   const side = sideOf(item);
-  return (
+  const typing = (
     <div
       ref={box}
       class="typing"
@@ -664,12 +677,20 @@ function Typing({ item, page, onText, onBold, onMeasured, onDone }: TypingProps)
           const own = box.current?.getBoundingClientRect();
           const stage = box.current?.parentElement?.getBoundingClientRect();
           if (own !== undefined && stage !== undefined && stage.width > 0) {
-            const letter = (item.size * stage.width) / page.width;
-            onMeasured([own.width / letter, own.height / letter]);
+            // As they are on the screen, where the text may lie on its side.
+            const [measured, around] = [turnShape(own, turn), turnShape(stage, turn)];
+            const letter = (item.size * around.width) / page.width;
+            onMeasured([measured.width / letter, measured.height / letter]);
           }
           onDone(false);
         }}
       />
+    </div>
+  );
+  if (turn === 0) return typing;
+  return (
+    <div class="turned typing-page" style={turnedStyle(turn, turnShape(page, turn))}>
+      {typing}
     </div>
   );
 }

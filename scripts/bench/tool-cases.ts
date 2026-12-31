@@ -14,6 +14,8 @@ import { makeZip } from '../../fixtures/zips.ts';
 
 /** What "pnpm bench:tools" measures, by the id of the tool. */
 export interface ToolCase {
+  /** The tool or its page, for a second case of one tool. */
+  readonly page?: string;
   /** What it is measured with in browsers, when not with the PDF files of "sizes". */
   readonly inputs?: readonly string[];
   /**
@@ -101,6 +103,40 @@ const withoutTable = (folder: string, size: string) =>
     };
   });
 
+/** A field on every page, which is the most there can be to read, to write and to take along. */
+const withForm = (folder: string, size: string) =>
+  changed(folder, size, 'form', (count) => {
+    const fields = Array.from({ length: sizeOf(size).pages }, (_, page) => count + page);
+    const list = fields.map((field) => `${String(field)} 0 R`).join(' ');
+    return {
+      // The catalogue, the pages and the fonts are where "generatePdf" puts them.
+      objects: new Map([
+        [
+          1,
+          `<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [${list}] ` +
+            '/DR << /Font << /F 3 0 R >> >> /DA (/F 11 Tf 0 g) >> >>',
+        ],
+        ...fields.flatMap((field, page): [number, string][] => {
+          const id = 4 + page * 3;
+          return [
+            [
+              id,
+              `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents ${String(id + 1)} 0 R ` +
+                `/Resources << /Font << /F 3 0 R >> /XObject << /Im ${String(id + 2)} 0 R >> >> ` +
+                `/Annots [${String(field)} 0 R] >>`,
+            ],
+            [
+              field,
+              `<< /Type /Annot /Subtype /Widget /F 4 /P ${String(id)} 0 R /Rect [350 700 560 724] ` +
+                `/FT /Tx /T (answer ${String(page + 1)}) >>`,
+            ],
+          ];
+        }),
+      ]),
+      trailer: '',
+    };
+  });
+
 /** Objects added at the end or in place of others, as an editor does. No engine makes the file. */
 function changed(
   folder: string,
@@ -135,6 +171,39 @@ function whole(folder: string, size: string): string[] {
   writeFile(path, generatePdf(sizeOf(size)));
   return [path];
 }
+
+/** A form in the editor. Run "pnpm bench:tools edit-pdf-form edit-pdf-form-permanent". */
+const editorForm = (flatten: boolean): ToolCase => ({
+  page: 'edit-pdf',
+  files: withForm,
+  prepare: async (frame) => {
+    await frame.locator('.stage[data-drawn=true]').waitFor();
+    await frame.locator('.form-control').fill('Mona Ahmad');
+    if (flatten) await frame.locator('[data-option=permanent]').check();
+    await frame.locator('[data-tab=text]').click();
+    await frame.locator('.choice-row label', { hasText: 'Tick' }).click();
+    await frame.locator('[data-action=add-item]').click();
+    await frame.locator('[data-tab=pages]').click();
+    await frame.getByRole('button', { name: 'Move forward', exact: true }).click();
+  },
+  engine: (engine, [file]) => {
+    if (file === undefined) throw new Error('No file');
+    const id = engine.open(file);
+    const [field] = engine.formFields(id).fields;
+    if (field === undefined) throw new Error('No field');
+    // The mark goes into the same copy, so that no more than three documents are open at once.
+    const copy = engine.fillForm(id, { [field.key]: 'Mona Ahmad' }, { flatten });
+    const curves = [[5, 5, 15, 15, 20, 20]] as const;
+    const line = { type: 'strokes', size: [20, 20], color: [0, 0, 0] } as const;
+    const strokes = [{ width: 2, start: [0, 0], curves }] as const;
+    engine.stamp(copy, [{ ...line, strokes }], [{ content: 0, page: 0, at: [100, 100] }]);
+    const pages = Array.from({ length: engine.pageCount(id) }, (_, page) => ({
+      document: copy,
+      page,
+    }));
+    engine.save(engine.assemble([...pages.slice(1), ...pages.slice(0, 1)]), { protectLike: id });
+  },
+});
 
 const isNew = (path: string, at: number, all: readonly string[]) => all.indexOf(path) === at;
 
@@ -235,6 +304,7 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       await frame.locator('.stage[data-drawn=true]').waitFor();
       await frame.locator('.choice-row label', { hasText: 'Tick' }).click();
       await frame.locator('[data-action=add-item]').click();
+      await frame.locator('[data-tab=pages]').click();
       await frame.getByRole('button', { name: 'Move forward', exact: true }).click();
     },
     engine: (engine, [file]) => {
@@ -252,6 +322,34 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       engine.save(engine.assemble([...pages.slice(1), ...pages.slice(0, 1)]), { protectLike: id });
     },
   },
+  // Turned and not moved, so that the page is turned in the copy that holds the signature.
+  'edit-pdf-signed': {
+    page: 'edit-pdf',
+    files: whole,
+    prepare: async (frame) => {
+      await frame.locator('.stage[data-drawn=true]').waitFor();
+      await frame.locator('[data-tab=sign]').click();
+      await frame.locator('input[value=type]').press('Space');
+      await frame.getByLabel('Your name', { exact: true }).fill('Ann Example');
+      await frame.locator('[data-action=add-name]').click();
+      await frame.locator('[data-placed]').waitFor();
+      await frame.locator('[data-tab=pages]').click();
+      await frame.getByRole('button', { name: 'Rotate right', exact: true }).click();
+    },
+    engine: (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      const id = engine.open(file);
+      const curves = [[5, 5, 15, 15, 20, 20]] as const;
+      const line = { type: 'strokes', size: [20, 20], color: [0, 0, 0] } as const;
+      const strokes = [{ width: 2, start: [0, 0], curves }] as const;
+      const place = { content: 0, page: 0, at: [100, 100] } as const;
+      const copy = engine.stamp(id, [{ ...line, strokes }], [place]);
+      engine.save(engine.turn(copy, [{ page: 0, by: 90 }]), { protectLike: id });
+    },
+  },
+  // An answer, a mark and a moved page, so that all three copies are made.
+  'edit-pdf-form': editorForm(false),
+  'edit-pdf-form-permanent': editorForm(true),
   'header-footer': {
     files: whole,
     // A number on every page, and the date.

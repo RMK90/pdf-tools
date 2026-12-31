@@ -146,6 +146,10 @@ export const pdfToWord: LocalContent = {
           question: 'Do tables stay tables?',
           answer:
             'Sometimes. A table with clear columns can become a Word table. Others become lines of text with tabs between the cells, and the result says on which pages.',
+          next: {
+            text: 'To get only the tables, in Excel, use {page}.',
+            tool: 'pdf-to-excel/scan',
+          },
         },
         {
           question: 'What if only some of the pages are scans?',

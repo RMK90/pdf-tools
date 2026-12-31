@@ -1,11 +1,12 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Picture } from './picture.tsx';
+import { TurnedPicture } from './picture.tsx';
 import { FirstStep, type FirstStepProps } from './first-step.tsx';
 import { Icon } from './icon.tsx';
 import type { PageImages, Thumbnail } from './model.ts';
-import type { PageShape } from './pages.ts';
+import type { PageShape, Rotation } from './pages.ts';
 import { useLanguage } from './text.tsx';
+import { turnShape } from './turned.ts';
 import { Help } from './workspace.tsx';
 
 /** Times the size at which all of it is in view. */
@@ -21,6 +22,8 @@ interface StageProps {
   readonly help?: ComponentChildren;
   /** What to do first, directly above the page. */
   readonly first?: FirstStepProps | undefined;
+  /** Above everything else. */
+  readonly above?: ComponentChildren;
   /** At the start of the line above it. */
   readonly bar?: ComponentChildren;
   /** Told how wide it is shown, in pixels, whenever that changes much. */
@@ -41,6 +44,7 @@ export function Stage({
   isDrawn,
   help,
   first,
+  above,
   bar,
   onWidth,
   onLook,
@@ -85,6 +89,7 @@ export function Stage({
   );
   return (
     <div class="stage-box">
+      {above}
       <div class="stage-pages">
         {bar}
         <span class="stage-gap" />
@@ -140,12 +145,16 @@ interface Props {
   readonly images: PageImages;
   /** Counted from 0. */
   readonly page: number;
+  /** Clockwise, on top of the rotation it has in the file. */
+  readonly turn?: Rotation;
   /** The pages as they follow each other now, by number. Left out where they are in the order of the file. */
   readonly order?: readonly number[] | undefined;
   readonly onPage: (page: number) => void;
   readonly help?: ComponentChildren;
   /** What to do first, directly above the page. */
   readonly first?: FirstStepProps | undefined;
+  /** Above the line with the way to the other pages. */
+  readonly above?: ComponentChildren;
   /** In the line above the page, before the help. */
   readonly tools?: ComponentChildren;
   /** Lies on top of the page. Places in it are shares of its width and height. */
@@ -160,17 +169,20 @@ export function PageStage({
   shapes,
   images,
   page,
+  turn = 0,
   order,
   onPage,
   help,
   first,
+  above,
   tools,
   children,
 }: Props) {
   const { t } = useLanguage();
   const [width, setWidth] = useState(0);
   const [picture, setPicture] = useState<{ readonly page: number; readonly image: Thumbnail }>();
-  const shape = shapes[page] ?? { width: 1, height: 1 };
+  const { width: across, height: down } = turnShape(shapes[page] ?? { width: 1, height: 1 }, turn);
+  const shape = { width: across, height: down };
 
   useEffect(() => {
     if (width === 0) return undefined;
@@ -208,12 +220,13 @@ export function PageStage({
       isDrawn={picture?.page === page}
       help={help}
       first={first}
+      above={above}
       onWidth={setWidth}
       bar={
         <>
           {step('earlier', pageAt(position - 1), t('stage.previous'))}
           <span aria-live="polite">
-            {t('stage.page', { page: position + 1, total: shapes.length })}
+            {t('stage.page', { page: position + 1, total: order?.length ?? shapes.length })}
           </span>
           {step('later', pageAt(position + 1), t('stage.next'))}
           {tools !== undefined && (
@@ -225,7 +238,7 @@ export function PageStage({
         </>
       }
     >
-      {picture?.page === page && <Picture of={picture.image} />}
+      {picture?.page === page && <TurnedPicture of={picture.image} turn={turn} box={shape} />}
       {children}
     </Stage>
   );

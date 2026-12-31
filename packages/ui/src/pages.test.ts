@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { editPages, initialPages, keptPages, type PagesState } from './pages.ts';
+import { editPages, initialPages, keptPages, type PageEdit, type PagesState } from './pages.ts';
 
 const sizes = (count: number) => Array.from({ length: count }, () => ({ width: 1, height: 1 }));
 const start = (count = 6) => initialPages(sizes(count));
@@ -256,5 +256,21 @@ describe('deleting pages while reordering', () => {
       { type: 'remove', positions: [1] },
     );
     expect(back.items[1]?.removed).toBeFalsy();
+  });
+
+  test('in the editor a deleted page leaves the list, and only undo brings it back', () => {
+    const drop = (...positions: number[]): PageEdit => ({
+      type: 'remove',
+      positions,
+      leaves: true,
+    });
+    const { state, notice } = editPages(start(3), drop(1));
+    expect(order(state)).toEqual([0, 2]);
+    expect(notice).toEqual({ type: 'removed', count: 1, isRemoved: true });
+    expect(keptPages(state, 'act').map(({ page }) => page)).toEqual([0, 2]);
+    expect(order(apply(state, { type: 'undo' }))).toEqual([0, 1, 2]);
+    const last = editPages(apply(state, drop(0)), drop(0));
+    expect(order(last.state)).toEqual([2]);
+    expect(last.notice).toEqual({ type: 'last-page' });
   });
 });

@@ -128,6 +128,7 @@ export function tableIn(
   grid: Grid,
   clusters: readonly Cluster[],
   turned: Turned = new Map(),
+  { cuts: mostCuts, letters: mostLetters } = { cuts: CUTS, letters: FRAME },
 ): GridTable | undefined {
   const { xs, ys } = grid;
   const [columns, rows] = [xs.length - 1, ys.length - 1];
@@ -148,7 +149,7 @@ export function tableIn(
     if (!isInk(one)) continue;
     if (last !== undefined && last.cell !== cell && last.one.baseline === one.baseline) {
       const gap = Math.max(one.left - last.one.right, last.one.left - one.right);
-      if (gap < one.size * 0.1 && ++cuts > CUTS) return undefined;
+      if (gap < one.size * 0.1 && ++cuts > mostCuts) return undefined;
     }
     last = { one, cell };
   }
@@ -205,7 +206,7 @@ export function tableIn(
     });
   }
   const used = cells.filter(({ clusters: own }) => own.some(isInk));
-  if (clusters.length / used.length >= FRAME) return undefined;
+  if (clusters.length / used.length >= mostLetters) return undefined;
   return { box: grid.box, widths: across, rows: field.length, cells };
 }
 

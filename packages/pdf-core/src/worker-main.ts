@@ -90,6 +90,7 @@ async function load(more: Partial<EngineParts> | undefined): Promise<EngineCalls
       engine.useFonts(mapFonts(files, blobSource));
     },
     drawStamp: (content, fit) => engine.drawStamp(localContent(content), fit),
+    stampPicture: (content, scale) => engine.stampPicture(localContent(content), scale),
     stamp: (id, contents, places, onProgress) =>
       engine.stamp(id, contents.map(localContent), places, onProgress),
     lookAgain: (files, like) =>

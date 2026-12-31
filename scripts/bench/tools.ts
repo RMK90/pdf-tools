@@ -161,7 +161,8 @@ async function run(
   size: string,
   files: ReadonlyMap<string, string[]>,
 ): Promise<Times> {
-  const address = buildPages(tools, ['en']).find((page) => page.id === id)?.path ?? '';
+  const pageId = toolCases[id]?.page ?? id;
+  const address = buildPages(tools, ['en']).find((page) => page.id === pageId)?.path ?? '';
   // A new browser every time: its memory would otherwise include earlier runs.
   const browser = await type.launch();
   try {

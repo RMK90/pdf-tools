@@ -1,7 +1,7 @@
 import { loadSiteConfig, type SiteConfig } from '@pdf-tools/config';
 import { exampleProduction } from '@pdf-tools/config/example';
 import { toolContent } from '@pdf-tools/i18n';
-import { toolIcons, tools } from '@pdf-tools/tools';
+import { toolIcons, tools, type VariantDefinition } from '@pdf-tools/tools';
 import { expect, test } from 'vitest';
 import { checkBuild, type BuiltFiles } from './check-build.ts';
 
@@ -188,6 +188,32 @@ test('refuses the reader of scans on the public site, and every sentence about i
   );
   // All of it is public since S43.
   expect(found(production, waiting())).toEqual([]);
+});
+
+const open = ({ stagingOnly, ...page }: VariantDefinition): VariantDefinition =>
+  stagingOnly === undefined ? page : { ...page };
+
+test('refuses the finder of tables in scans on the public site, and every sentence of its page', () => {
+  const production = loadSiteConfig(exampleProduction);
+  const problem = (name: string) => `${name} finds tables in scans, which is not published yet`;
+  const page = toolContent['pdf-to-excel']?.variants['scan']?.ar;
+  const files = new Map([
+    ['assets/worker.js', 'new RegExp("^[|¦!]+$")'],
+    ['assets/worker-2.js', 'new RegExp("^[|\\xA6!]+$")'],
+    ['assets/words.js', JSON.stringify({ read: page?.scans?.['read'] })],
+    ['ar/index.html', `<p>${page?.intro ?? ''}</p>`],
+    ['assets/other.js', 'fetch(`/assets/worker.js`)'],
+  ]);
+  const found = (config: SiteConfig, all = tools) =>
+    checkBuild('tool', files, config, all).filter((one) => one.endsWith(problem('')));
+  expect(found(production)).toEqual(
+    ['assets/worker.js', 'assets/worker-2.js', 'assets/words.js', 'ar/index.html'].map(problem),
+  );
+  expect(found(config)).toEqual([]);
+  const opened = tools.map((tool) =>
+    tool.id === 'pdf-to-excel' ? { ...tool, variants: (tool.variants ?? []).map(open) } : tool,
+  );
+  expect(found(production, opened)).toEqual([]);
 });
 
 test('refuses the code of the layout on a public site whose tool does not offer it', () => {

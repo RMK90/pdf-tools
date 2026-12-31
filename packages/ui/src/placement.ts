@@ -12,6 +12,10 @@ export interface Box {
 const [MIN_LONG, MIN_SHORT] = [16, 6];
 const STEP = 16;
 
+let lastKey = 0;
+/** For something new on a page. Never the same twice, whichever part of a tool it belongs to. */
+export const newKey = (): number => ++lastKey;
+
 /** Inside the page, whatever is asked. */
 export function moveBox(
   box: Box,

@@ -1,29 +1,14 @@
-import { fork } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
-import * as mupdf from 'mupdf';
-import { nodeTesseract } from '../../../apps/tool-frame/src/recognise/node.ts';
-import { greyOf, scaleFor, type Drawn } from '../../../apps/tool-frame/src/recognise/picture.ts';
-import { readPage } from '../../../apps/tool-frame/src/recognise/read-page.ts';
-import { pagePartsOf } from '../../../packages/pdf-core/src/blocks/page-parts.ts';
-import { PictureStore } from '../../../packages/pdf-core/src/blocks/pictures.ts';
-import { tagSource } from '../../../packages/pdf-core/src/blocks/tags.ts';
-import { planRepair, writeTables } from '../../../packages/pdf-core/src/repair-arabic/plan.ts';
-import { writeTable } from '../../../packages/pdf-core/src/repair-arabic/table.ts';
 import {
   blocksProblems,
   partsOfRecognised,
   readBlocks,
   textOfBlock,
   withDots,
-  type PageBlocks,
   type PageParts,
-  type RecognisedPage,
 } from '../../../packages/reading/src/index.ts';
-import { poorScan } from '../ocr/pictures.mjs';
 import type { Block } from './blocks.ts';
-import { publicFiles } from './files.ts';
 import { asSpikeBlocks } from './product-blocks.ts';
+import { keptScans } from './scan-pages.ts';
 import { scoreStructure, wordsIn, type Structure, type Wanted } from './score.ts';
 
 /**
@@ -36,107 +21,9 @@ import { scoreStructure, wordsIn, type Structure, type Wanted } from './score.ts
  *
  *   PDF_TOOLS_FILES=<main> node scripts/spikes/word/scans.ts <folder> [--poor] [--pages]
  */
-const PROCESSES = 4;
-const IN_A_ROW = 3;
 const [folder = '', ...flags] = process.argv.slice(2);
 const state = flags.includes('--poor') ? 'poor' : 'clean';
 const showsPages = flags.includes('--pages');
-
-interface Kept {
-  readonly own: PageBlocks[];
-  readonly read: RecognisedPage[];
-  readonly hasFields: boolean;
-}
-const files = readdirSync(publicFiles)
-  .filter((name) => name.endsWith('.pdf'))
-  .sort();
-const keptAs = (name: string) => path.join(folder, `${name.slice(0, -4)}.${state}.json`);
-
-async function readAll(): Promise<void> {
-  await Promise.all(
-    Array.from(
-      { length: PROCESSES },
-      (_, part) =>
-        new Promise<void>((resolve, reject) => {
-          const child = fork(import.meta.filename, [folder, ...flags, String(part)]);
-          child.on('exit', (code) => {
-            if (code === 0) resolve();
-            else reject(new Error(`Part ${String(part)} failed`));
-          });
-        }),
-    ),
-  );
-}
-
-/** A PDF has no other pages, which the types of the engine do not say. */
-function pageOf(document: mupdf.PDFDocument, at: number): mupdf.PDFPage {
-  const page = document.loadPage(at);
-  if (!(page instanceof mupdf.PDFPage)) throw new Error('Not the page of a PDF');
-  return page;
-}
-
-async function read(part: number): Promise<void> {
-  const engines = new Map<string, Awaited<ReturnType<typeof nodeTesseract>>>();
-  for (const [at, name] of files.entries()) {
-    if (at % PROCESSES !== part || existsSync(keptAs(name))) continue;
-    const document = mupdf.Document.openDocument(
-      readFileSync(path.join(publicFiles, name)),
-      'application/pdf',
-    ).asPDF();
-    if (document === null) throw new Error(`${name} is no PDF`);
-    const { fonts } = planRepair(mupdf, document, () => undefined);
-    if (fonts.length > 0)
-      writeTables(document, fonts, ({ after, size }) => writeTable(after, size));
-    const count = document.countPages();
-    const first = Math.max(0, Math.floor((count - IN_A_ROW) / 2));
-    const pages = Array.from({ length: Math.min(IN_A_ROW, count) }, (_, nth) => first + nth);
-    const store = new PictureStore(mupdf);
-    const tags = tagSource(document);
-    const parts = pages.map((page) => pagePartsOf(pageOf(document, page), store, tags));
-    const text = parts.flatMap(({ letters }) => letters.map((one) => one.text)).join('');
-    const arabic = text.match(/\p{Script=Arabic}/gu)?.length ?? 0;
-    const language =
-      arabic * 2 > (text.match(/\p{L}/gu)?.length ?? 0)
-        ? 'ar'
-        : /^www-boe/.test(name)
-          ? 'es'
-          : 'en';
-    const engine = engines.get(language) ?? (await nodeTesseract([language]));
-    engines.set(language, engine);
-    const kept: Kept = {
-      own: readBlocks(parts, store.pictures).pages.map((page) => page),
-      read: pages.map((page, nth) => {
-        const loaded = pageOf(document, page);
-        const [left, top, right, bottom] = loaded.getBounds();
-        const size = [right - left, bottom - top] as const;
-        return readPage(engine, { page: nth, size, drawn: drawn(loaded, size) }, language);
-      }),
-      hasFields: parts.some((one: PageParts) => one.hasFields),
-    };
-    writeFileSync(keptAs(name), JSON.stringify(kept));
-    document.destroy();
-  }
-}
-
-function drawn(page: mupdf.PDFPage, size: readonly [number, number]): Drawn {
-  const scale = scaleFor(size);
-  const pixmap = page.toPixmap(mupdf.Matrix.scale(scale, scale), mupdf.ColorSpace.DeviceRGB, true);
-  const [width, height] = [pixmap.getWidth(), pixmap.getHeight()];
-  const own = pixmap.getPixels();
-  const pixels = new Uint8ClampedArray(width * height * 4);
-  for (let at = 0; at < width * height; at++) {
-    const alpha = own[at * 4 + 3] ?? 255;
-    for (let colour = 0; colour < 3; colour++)
-      pixels[at * 4 + colour] = (own[at * 4 + colour] ?? 0) + 255 - alpha;
-    pixels[at * 4 + 3] = 255;
-  }
-  pixmap.destroy();
-  if (state === 'clean') return { width, height, pixels };
-  const { dots } = greyOf({ width, height, pixels });
-  const poor = poorScan({ width, height, data: Float32Array.from(dots) }, scale * 72);
-  for (const [at, light] of poor.data.entries()) pixels.fill(light, at * 4, at * 4 + 3);
-  return { width, height, pixels };
-}
 
 function wantedOf(block: Block): Wanted {
   if (block.kind === 'table') {
@@ -153,7 +40,7 @@ function wantedOf(block: Block): Wanted {
   return { kind: block.kind, isRtl: block.isRtl, line: text.split(' ').slice(0, 8).join(' ') };
 }
 
-function score(): void {
+async function score(): Promise<void> {
   const sums = new Map<string, Map<string, number>>();
   const add = (group: string, one: Structure, more: Readonly<Record<string, number>>) => {
     const sum = sums.get(group) ?? new Map<string, number>();
@@ -162,9 +49,9 @@ function score(): void {
       sum.set(name, (sum.get(name) ?? 0) + value);
   };
   let problems = 0;
-  for (const [nth, name] of files.entries()) {
+  for (const [nth, { name, kept }] of (await keptScans(folder, 'public', state)).entries()) {
     const half = nth % 2 === 0 ? 'chosen on' : 'judged on';
-    const { own, read, hasFields } = JSON.parse(readFileSync(keptAs(name), 'utf8')) as Kept;
+    const { own, read, hasFields } = kept;
     const pages = withDots(read);
     if (hasFields) continue;
     const parts = partsOfRecognised(pages);
@@ -205,10 +92,5 @@ const textOfSpike = (block: Block): string =>
 const lettersOf = (texts: readonly string[]): number =>
   texts.join('').match(/[\p{L}\p{N}]/gu)?.length ?? 0;
 
-if (process.send !== undefined) await read(Number(flags.find((one) => /^\d+$/.test(one))));
-else {
-  if (folder === '') throw new Error('Name a folder to keep what was read');
-  mkdirSync(folder, { recursive: true });
-  if (files.some((name) => !existsSync(keptAs(name)))) await readAll();
-  score();
-}
+if (folder === '') throw new Error('Name a folder to keep what was read');
+await score();

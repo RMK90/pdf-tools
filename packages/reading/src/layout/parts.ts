@@ -1,5 +1,6 @@
 import type { Cluster } from '../clusters.ts';
 import type { Box, Letter } from '../letter.ts';
+import type { ScannedTables } from './scanned-tables.ts';
 
 /** What a page is made of, before anyone knows what is a paragraph. The engine gives it. */
 export interface PageParts {
@@ -20,6 +21,8 @@ export interface PageParts {
   readonly drawings?: readonly PlacedDrawing[];
   /** Only for the layout: some of its letters are not drawn, as in the text layer over a scan. */
   readonly hasUnseenText?: boolean;
+  /** Only of a page that was read from a picture: what finds its tables by the lines that are drawn there. */
+  readonly tables?: ScannedTables;
 }
 
 export interface Shape {

@@ -30,11 +30,14 @@ test.each(['development', 'staging'] as const)('%s has every tool', (siteEnv) =>
   expect(publishedTools(all, siteEnv)).toBe(all);
 });
 
-test('every tool and every page of a tool is public, but the editor, which waits on staging', () => {
+test('every tool and every page of a tool is public, but those that wait on staging', () => {
   const pagesOf = (all: readonly ToolDefinition[]) =>
     all.flatMap(({ id, variants = [] }) => [id, ...variants.map((one) => `${id}/${one.id}`)]);
   const shown = pagesOf(publishedTools(tools, 'production'));
-  expect(pagesOf(tools).filter((id) => !shown.includes(id))).toEqual(['edit-pdf']);
+  expect(pagesOf(tools).filter((id) => !shown.includes(id))).toEqual([
+    'edit-pdf',
+    'pdf-to-excel/scan',
+  ]);
   expect(shown).toEqual(expect.arrayContaining(['ocr', 'pdf-to-word/scan']));
 });
 

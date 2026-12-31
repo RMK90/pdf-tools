@@ -15,6 +15,7 @@ import type {
   SizeSettings,
   DocumentProperties,
   PageCrop,
+  PageTurn,
   FileText,
   FlattenSettings,
   FontSet,
@@ -137,6 +138,7 @@ export interface SuiteEngine {
   ) => DocumentId | Promise<DocumentId>;
   readonly flatten: (id: DocumentId, settings: FlattenSettings) => DocumentId | Promise<DocumentId>;
   readonly crop: (id: DocumentId, crops: readonly PageCrop[]) => DocumentId | Promise<DocumentId>;
+  readonly turn: (id: DocumentId, turns: readonly PageTurn[]) => DocumentId | Promise<DocumentId>;
   readonly setProperties: (
     id: DocumentId,
     properties: DocumentProperties | 'remove',
@@ -205,6 +207,7 @@ export type Operation =
   | { readonly type: 'fill-form'; readonly values: FormValues; readonly flatten: boolean }
   | { readonly type: 'flatten'; readonly settings: FlattenSettings }
   | { readonly type: 'crop'; readonly crops: readonly PageCrop[] }
+  | { readonly type: 'turn'; readonly turns: readonly PageTurn[] }
   | { readonly type: 'set-properties'; readonly properties: DocumentProperties | 'remove' }
   /** The inputs are pictures. */
   | { readonly type: 'pictures'; readonly layout: PictureLayout }
@@ -354,7 +357,7 @@ export async function runOperation(
   const result = await resultOf(engine, operation, ids, first, inputs[0]?.password);
   // As the tools save: the pages of one file follow the password rule (D-043); merge does not.
   const isOneFile =
-    ['stamp', 'fill-form', 'flatten', 'crop', 'set-properties'].includes(operation.type) ||
+    ['stamp', 'fill-form', 'flatten', 'crop', 'turn', 'set-properties'].includes(operation.type) ||
     (operation.type === 'assemble' && inputs.length === 1);
   const saved = await engine.save(result, isOneFile ? { protectLike: first } : undefined);
   const reopened = await engine.open(saved, inputs[0]?.password);
@@ -462,6 +465,8 @@ async function resultOf(
       return engine.flatten(first, operation.settings);
     case 'crop':
       return engine.crop(first, operation.crops);
+    case 'turn':
+      return engine.turn(first, operation.turns);
     case 'set-properties':
       return engine.setProperties(first, operation.properties);
     case 'page-picture': {

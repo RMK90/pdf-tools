@@ -120,7 +120,7 @@ test('each language loads one font of its own, and English only for headings', a
   expect(await fonts('/ar/')).toEqual(arabic);
 });
 
-/** The tallest area of the list of tools that stands empty beside something else, in rows of a tool. */
+/** The tallest area of the list of tools that stands empty: how much it is over the tallest tool, in rows. */
 const tallestGap = (page: Page) =>
   page.locator('#tools').evaluate((tools) => {
     const seen = '[data-group-panel] > div, [data-tool-card], [data-ad-slot]';
@@ -138,7 +138,8 @@ const tallestGap = (page: Page) =>
       const here = boxes.filter((box) => box.left <= x && box.right >= x);
       return here.map((box, at) => (here[at + 1]?.top ?? bottom) - box.bottom);
     });
-    return Math.max(...gaps) / (rows[Math.floor(rows.length / 2)] ?? 1);
+    // The last tool of a group may stand alone, and be a tall one.
+    return (Math.max(...gaps) - (rows.at(-1) ?? 0)) / (rows[Math.floor(rows.length / 2)] ?? 1);
   });
 
 for (const { path } of pages.filter(({ id }) => id === 'home')) {
@@ -149,7 +150,7 @@ for (const { path } of pages.filter(({ id }) => id === 'home')) {
     const panels = page.locator('[data-group-panel]');
     for (const width of [768, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      expect(await tallestGap(page), `at ${String(width)}`).toBeLessThan(2);
+      expect(await tallestGap(page), `at ${String(width)}`).toBeLessThan(1);
       for (const panel of await panels.all()) {
         const setAll = (hidden: boolean) =>
           panel.locator('[data-tool-card]').evaluateAll((rows, isHidden) => {
@@ -157,7 +158,7 @@ for (const { path } of pages.filter(({ id }) => id === 'home')) {
           }, hidden);
         await setAll(true);
         const group = (await panel.getAttribute('data-group')) ?? '';
-        expect(await tallestGap(page), `one tool in ${group}`).toBeLessThan(2);
+        expect(await tallestGap(page), `one tool in ${group}`).toBeLessThan(1);
         await setAll(false);
       }
     }
@@ -379,10 +380,19 @@ test('every tool with exact-need pages and each of those pages link to one anoth
       [...block.matchAll(/href="([^"]*)"/g)].map(([, href]) => href),
       path,
     ).toEqual(family.map((page) => encodeURI(page.path)));
+    // All its pages may be in other languages, and then there is no heading either.
+    if (family.length === 0) {
+      expect(block, path).toBe('');
+      continue;
+    }
     const t = createTranslator(locale);
     const heading =
       tool?.variantsAre === 'scans'
-        ? JSON.stringify(toolContent[tool.id]?.labels[locale].scans?.['pages']).slice(1, -1)
+        ? JSON.stringify(
+            toolContent[tool.id]?.labels[locale].scans?.['pages'] ??
+              // Where only the page for scans reads them, it has the words.
+              toolContent[tool.id]?.variants['scan']?.[locale]?.scans?.['pages'],
+          ).slice(1, -1)
         : t(tool?.variantsAre === 'formats' ? 'tool.formats' : 'tool.sizes');
     expect(block, path).toContain(heading);
     // It follows the questions.

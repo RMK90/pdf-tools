@@ -1,4 +1,5 @@
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
+import type { RecognisedPage } from '@pdf-tools/reading';
 import { zipFiles } from './archive.ts';
 import { blobOf } from './blob.ts';
 import * as mupdf from 'mupdf';
@@ -19,6 +20,7 @@ import { compressPdf, compressToSize, type Input } from './compress/index.ts';
 import { assemblePdf, mergePdfs } from './merge/index.ts';
 import { addPicture } from './pictures/index.ts';
 import { contentBoxes, cropPages } from './crop.ts';
+import { turnPages } from './turn.ts';
 import { readProperties, writeProperties } from './properties.ts';
 import { lookAgain, type Left } from './look-again/index.ts';
 import { fillForm, flattenPages, readForm } from './forms/index.ts';
@@ -29,7 +31,7 @@ import type { PageLook } from './inspect/pages.ts';
 import { partsBySize } from './parts-by-size.ts';
 import { pageFrame, seenSize } from './page-frame.ts';
 import { lockOptions, preparedPassword, protectionOptions } from './protection.ts';
-import { drawStamp, stampPages } from './stamp/index.ts';
+import { drawStamp, stampPages, stampPicture } from './stamp/index.ts';
 import { mapFonts } from './text/font-set.ts';
 import { loadFonts, type TextFonts } from './text/fonts.ts';
 import { namedLettersOf } from './text/letters.ts';
@@ -90,15 +92,28 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
     };
   };
 
-  const readingOf = (id: DocumentId): TablesReading => {
-    const known = readings.get(id) ?? part('readTables')(mupdf, inputOf(id).open);
-    readings.set(id, known);
-    return known;
+  const { scannedTables } = parts;
+  /** What was found before pages were read from their pictures says nothing of them. */
+  const readingOf = (id: DocumentId, recognised: readonly RecognisedPage[] = []): TablesReading => {
+    const found = readings.get(id);
+    if (found !== undefined && recognised.length === 0) return found;
+    found?.close();
+    readings.delete(id);
+    const reading = part('readTables')(mupdf, inputOf(id).open, recognised, scannedTables);
+    readings.set(id, reading);
+    return reading;
   };
 
-  /** Changes a copy, so that the document in use can be worked on again with other choices. */
+  /**
+   * Changes a copy, so that the document in use can be worked on again with other choices. What is such a
+   * copy already is changed itself: another one would take the memory of the file twice more.
+   */
   const changed = (id: DocumentId, change: (copy: mupdf.PDFDocument) => void): DocumentId =>
     guard(() => {
+      if (changedCopies.has(id)) {
+        change(get(id));
+        return id;
+      }
       const copy = inputOf(id).open();
       try {
         change(copy);
@@ -206,11 +221,16 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
     stillUnreadable: (id, pages, onProgress) =>
       guard(() => part('stillUnreadable')(mupdf, inputOf(id).open, pages, onProgress)),
     toWord: (id, recognised, onProgress) =>
-      guardAsync(() => part('toWord')(mupdf, inputOf(id).open, recognised, onProgress)),
+      guardAsync(() =>
+        part('toWord')(mupdf, inputOf(id).open, recognised, onProgress, undefined, scannedTables),
+      ),
     toWordWithLayout: (id, recognised, onProgress) =>
-      guardAsync(() => part('toWordWithLayout')(mupdf, inputOf(id).open, recognised, onProgress)),
+      guardAsync(() =>
+        part('toWordWithLayout')(mupdf, inputOf(id).open, recognised, onProgress, scannedTables),
+      ),
     lookForTables: (id, time, onProgress) => guard(() => readingOf(id).look(time, onProgress)),
-    toExcel: (id, wish, onProgress) => guardAsync(() => readingOf(id).write(wish, onProgress)),
+    toExcel: (id, wish, recognised, onProgress) =>
+      guardAsync(() => readingOf(id, recognised).write(wish, onProgress)),
     repair: (id, onProgress) =>
       guard(() => {
         const found = damaged.get(id);
@@ -335,6 +355,8 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
         return [width, height] as const;
       }),
     drawStamp: (content, fit) => guard(() => drawStamp(content, fit, textFonts)),
+    stampPicture: (content, scale) =>
+      guard(() => blobOf(stampPicture(content, scale, textFonts), 'image/png')),
     stamp: (id, contents, places, onProgress) =>
       changed(id, (copy) => {
         stampPages(copy, contents, places, textFonts, onProgress);
@@ -349,6 +371,17 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
       changed(id, (copy) => {
         cropPages(copy, crops);
       }),
+    turn: (id, turns) => {
+      if (!changedCopies.has(id)) {
+        return changed(id, (copy) => {
+          turnPages(copy, turns);
+        });
+      }
+      return guard(() => {
+        turnPages(get(id), turns);
+        return id;
+      });
+    },
     contentBoxes: (id, pages, onProgress) => guard(() => contentBoxes(get(id), pages, onProgress)),
     properties: (id) => guard(() => readProperties(get(id))),
     setProperties: (id, properties) =>

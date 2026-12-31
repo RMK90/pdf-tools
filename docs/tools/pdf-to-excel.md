@@ -4,6 +4,8 @@ How `pdf-to-excel` works, for whoever changes it. Built in S41, public in seven 
 
 It takes the tables it finds. It says on which pages it found some, and where it saw something that it could not take. It never says that it finds all of them.
 
+Scans have a page of their own, on staging since S44: `docs/tools/scan-to-excel.md`. This page does not read them, and leads to `ocr`.
+
 ## Before the button
 
 `lookForTables` goes through the pages by itself, a quarter of a second at a time, so that the page in view is drawn in between. The first step waits for that page, half a second at most, since it begins with the repair of Arabic fonts and that can take seconds. What was read is kept in the worker, so the work after the button does not read the pages again.
