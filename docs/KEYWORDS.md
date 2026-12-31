@@ -612,6 +612,14 @@ The tool `pdf-to-excel` (S41), public since S42, in seven languages. Only the En
 | de | pdf-to-excel | `pdf-in-excel` | PDF in Excel umwandeln - kostenlos, ohne Anmeldung | Tabellen aus einer PDF in Excel umwandeln | - |
 | it | pdf-to-excel | `pdf-in-excel` | Convertire PDF in Excel gratis senza registrazione | Convertire le tabelle di un PDF in Excel | - |
 
+The page `scan` of `pdf-to-excel` (S44), on staging only, in English and Arabic. Its Arabic words follow the page for Word above, and were not checked against searches.
+
+| Language | Page | Address | Title | H1 | Also cover |
+| --- | --- | --- | --- | --- | --- |
+| en | pdf-to-excel/scan | `scanned-pdf-to-excel` | Scanned PDF to Excel free - OCR, no upload | Convert a scanned PDF to Excel | - |
+| ar | pdf-to-excel/scan | `تحويل-pdf-ممسوح-ضوئيا-الى-excel` | تحويل PDF ممسوح ضوئيًا إلى Excel مجانًا - يدعم العربية | حوّل ملف PDF ممسوحًا ضوئيًا إلى Excel | - |
+
+
 - **Never said, in any language:** every table, exact, accurate, without errors, 100%. The first answer says that tables without lines are often missed.
 - "Excel" names the format that a person gets. No logo, and no word of a connection with its maker.
 

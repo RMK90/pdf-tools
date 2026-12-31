@@ -2,16 +2,16 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-31 (after S43)
+Last updated: 2026-12-31 (after S44)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 777dfda, published on 2026-12-31 (UTC), with ads off, in English, Arabic, Spanish, Portuguese (Brazil), French, German and Italian
+- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit fc28934, published on 2026-12-31 (UTC), with ads off, in English, Arabic, Spanish, Portuguese (Brazil), French, German and Italian
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
-- **Last session:** S43, six lanes in two batches. Public: every text shorter and plainer, one kind of password in `zip`, `unzip` opens a ZIP inside a locked one, `ocr` and the pages for scans, faster `pdf-to-text`, the icons, and PDF to Word that keeps the layout. On staging: `edit-pdf`, the first frame of an editor, and the guide on copied Arabic. Staging runs the same commit, #148
-- **Checks:** "What runs when" in `docs/TESTING.md`. Last weekly run: green on 2026-12-31, started by hand after the last merge, for the first time since 2026-12-27. Long frames while a page is dragged in WebKit on GitHub are still written down there as warnings. The short checks after both publications of S43: green
-- **Next session:** what the planning chat finds in the layout of PDF to Word, now that it is public, and in the editor. The next steps of the editor are in `docs/studies/editor.md`; its public name is a question to the owner. Persian is postponed
+- **Last session:** S44, six lanes in two batches. Public, #150: Word files with the page count of the PDF in 51 of 55 public files, one stray line less in `ocr`, a home page without empty areas. Merged and on staging, #151 and #152, **not public yet: the owner decides**: forms that open in Safari, signatures whose second stroke does not break off there, a field that stays in its place with an Arabic answer, a drawn signature saved as a file. On staging only: `edit-pdf` with "Text", "Sign", "Pages" and "Form" in seven languages, and tables in scans with the page for scanned PDF to Excel
+- **Checks:** "What runs when" in `docs/TESTING.md`. Last weekly run: green on 2026-12-31, started by hand after #153. An earlier try had found a fault in `sign` in WebKit. Jobs met the limit of 40 minutes, so the phone tests go in two parts now, and Firefox and WebKit in three. It is started by hand at the end of every session that adds tests (D-246). Long frames while a page is dragged in WebKit on GitHub are still written down there as warnings. The short checks after the three publications to staging and the one to the public site in S44: green
+- **Next session:** publish what is on staging, with or without `edit-pdf`, as the owner says (P-006). Then what the planning chat finds in the editor and in tables of scans, and P-005: changing text that is in a file. Persian is postponed
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -65,6 +65,7 @@ Last updated: 2026-12-31 (after S43)
 - S41: public: `pdf-to-word`, with numbers that have a slash the right way round in Word (D-205, D-206); in `pdf-to-text` the commas of WHO, a space between thousands, text drawn twice, last letters below their line, and dots that only a label names (D-208); in `repair-arabic` one kind of digits in a number (D-209). On staging only: in `ocr` Latin words in Arabic scans, «،», the percent sign, one size per language and a way back when no text is found (D-207); a scan to Word in one place (D-210, `docs/tools/scan-to-word.md`); `pdf-to-excel` (D-211, `docs/tools/pdf-to-excel.md`); `zip` and `unzip` (D-212, D-213, `docs/tools/zip.md`, `docs/tools/unzip.md`), with a study of which program opens which password (`docs/studies/zip-passwords.md`)
 - S42: public: `pdf-to-excel` (D-214 to D-216), `zip` and `unzip` with several ZIPs for email and hidden names (D-217, D-218), totals, headings over several columns and upright labels in tables. On staging: PDF to Word keeps the layout, measured page by page with Word itself (D-219, D-220, `docs/tools/pdf-to-word.md`, "How alike the pages are"); `ocr` reads vowelled books and the signs beside numbers (D-223, D-224); 54 public documents in five languages (D-225, `docs/studies/five-languages.md`); 37 icons (D-222, `docs/design/icons.md`); the guide `arabic-text` (D-226). All nine Arabic paragraphs are checked by the owner, and the counts of `repair-arabic` stand
 - S43: public: every text of the site plainer, in seven languages (`docs/texts-s43.md`, rules in `docs/LANGUAGES.md`); `zip` writes AES-256 alone (D-229), `unzip` opens the ZIP inside a locked one (D-230); `ocr` and the pages for scans (D-231, D-232); `pdf-to-text` in half the time; contents pages in order (D-234); PDF to Word keeps the layout, and that is chosen (D-236, D-237). On staging: `edit-pdf`, text and the order of pages in one tool (D-235, `docs/tools/edit-pdf.md`). `bench:pages` judges slow computers fairly (D-233)
+- S44: public: PDF to Word keeps the number of pages far more often, form W-9 is whole (D-248); `ocr` leaves out one more stray line (D-244); groups of the home page at full width (D-245). Merged, not public yet: forms open in Safari whatever their size (D-249), every stroke of a signature is drawn there, a drawn signature can be saved as a file (D-242). On staging only: `edit-pdf` signs, turns, deletes and fills in forms, in seven languages (D-238 to D-241); tables in scans and `pdf-to-excel/scan` (D-243, `docs/tools/scan-to-excel.md`). Study, nothing built: changing text that is in a file, `docs/studies/edit-text.md`
 
 ## Tools against the definition of done
 
@@ -109,7 +110,7 @@ The criteria are those of `SPECS.md` 11.2.
 | `pdf-to-excel` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. Public since S42. Five files of S41 opened in Excel without a complaint, none of S42 was tried yet |
 | `zip` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. Public since S42, writes AES-256 alone since S43. Not tried on a Mac, a phone or Windows 11 |
 | `unzip` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. Public since S42, in English and Arabic |
-| `edit-pdf` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. On staging only, until the owner has chosen its name |
+| `edit-pdf` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. On staging only. Every condition of D-238 holds but one: a form of 200 MB takes 735 to 745 MB of memory, 729 was the limit (P-006) |
 
 ## In progress
 
@@ -119,7 +120,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S44 | What the planning chat finds in the layout of Word files and in the editor. The figures of every file in S43, to compare the next run with, are in `spike-files\word\layout-s43`. The next step of the editor (`docs/studies/editor.md`), after its name. Open in the layout: covers whose colours are blended (USGS), 13 of 55 files with more pages, a look in LibreOffice. The guide on copied Arabic, once its Arabic is read. After that Persian, when the owner says so, then Urdu and Simplified Chinese. Offline use is steps 2 to 5 of the plan in `docs/sessions/S25-report.md`. Waiting: the reading of the Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
+| S45 | First #151 and #152 public, with or without `edit-pdf`, by the owner's answer. How to switch it on: `docs/tools/edit-pdf.md`, "Not on the public site". Then what the planning chat finds in the editor and in tables of scans. Changing text that is in a file, if the owner agrees (P-005). Open in the layout of Word files: FAO ca9692 with 6 pages more, wide tables of scans, a look in LibreOffice. The figures of S44, to compare the next run with, are in `spike-files\s44-d`. The guide on copied Arabic, once its Arabic is read. After that Persian, when the owner says so, then Urdu and Simplified Chinese. Offline use is steps 2 to 5 of the plan in `docs/sessions/S25-report.md`. Waiting: the reading of the Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
 
 ### Candidates from the keyword research
 
@@ -200,6 +201,9 @@ The steps are in `docs/LAUNCH.md`.
 | Compare Word files of the new layout with their PDFs: eight pairs in `spike-files\word\s43`, made before the publication | Ready to start |
 | Read the Arabic of the guide `arabic-text`, on staging | Ready to start |
 | Read `docs/texts-s43.md`: every text that changed, before and after, English beside Arabic | Ready to start |
+| Look at three Word files of S44 beside their PDFs: form W-9, the growth chart of the CDC, a book of the FAO, in `spike-files\s44-d\after` | Ready to start |
+| Look at the pictures of changed text in `spike-files\s44-c`: `cut-2`, `missing-1-word`, `missing-1-line`, `arabic-2`, `arabic-2-ours` | Ready to start |
+| Read the texts of the editor in Arabic, Spanish, Portuguese, French, German and Italian, on staging | Ready to start |
 | Put Arabic scans and phone photos into `spike-files\ocr\owner`, some with ٠ to ٩ | Ready to start |
 | Decide on libpng and libtiff, inside the Tesseract binary | Done: allowed (D-195) |
 | Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Done: approved with four changes, made in S16 (D-096) |
@@ -239,8 +243,8 @@ See `DECISIONS.md`, section Pending.
 - `pdf-to-text`: "carrying ou t" in the UN Charter reads worse than before S42, for about 1,900 right spaces elsewhere. Words that a page or column ends in the middle often stay parted. See `docs/studies/five-languages.md`.
 - Text recognition: of numbers in ٠ to ٩ about one in four is wrong or missing on clean pages and one in two on poor scans, most of all in dense tables. On 13 real scans 480 of 627 numbers, 16 of 18 percent signs and 59 of 73 decimal numbers are right, held against what a model read, and 67 numbers come out that are not on the page. Small old digits, codes of WHO and stretched letters are read badly. Very pale print is darkened first, and 9 of 224 pictures lose one or two words by that. A page with vowel marks takes three times as long. Pages on their side are not read. No phone photo was tried. See `docs/tools/recognition.md` and `docs/tools/ocr.md`.
 - PDF to Word: the check names 34 pages of the public files. A third of the tables without tags are not found. Close columns can come as one. Lists with ١ ٢ ٣ show 1 2 3 in Word and in LibreOffice. See `docs/tools/pdf-to-word.md` and `docs/tools/pdf-to-blocks.md`.
-- PDF to Word with the layout: 13 of 55 public files get more pages, two Arabic books 6 and 13 more, and the growth chart of the CDC a second page. Colours that a cover blends come out plain (USGS 2020-3034). One file looks a little worse than in S42 (IRS p17, 48 instead of 50 of 100). On form W-9 "(Rev." runs into "March 2024", and the black bars behind "Part I" and "Part II" are missing. Crowded pages are not named before the button (D-237). Tried in Word alone: LibreOffice is not on this computer.
-- Scans to Word: on poor Arabic scans almost no headings are found, and few tables stay tables (7 of 24 on clean pages that are not Arabic, 3 of them with the right cells). Bold, italic and images inside a scan are lost. See `docs/tools/scan-to-word.md`.
+- PDF to Word with the layout: 4 of 55 public files get more pages: two Arabic books of the FAO 6 and 1, a magazine of WIPO 2 and a scan of NASA 3. Colours that a cover blends come out plain (USGS 2020-3034). Small numbers of the growth chart of the CDC are a little off their places, and two titles side by side can be read as one (Federal Reserve, page 15). Crowded pages are not named before the button (D-237). Tried in Word alone: LibreOffice is not on this computer.
+- Scans to Word: on poor Arabic scans almost no headings are found. On the public site few tables stay tables (7 of 24 on clean pages that are not Arabic, 3 of them with the right cells). On staging tables with drawn lines are found (31 of 42 on real scans, counted by a model and with rules made on the same pages), those without are not. Misread digits stay wrong in the Excel file. Bold, italic and images inside a scan are lost. See `docs/tools/scan-to-word.md` and `docs/tools/scan-to-excel.md`.
 - Tables in PDF to Word and PDF to Excel: the name of the first column is in no cell on 15 pages of one file of Jordan, upright names of regions on five pages of FAO ca9692ar. The check names them. It does not name `mcs2024` page 14, where a head that comes again is taken for the header of the page. About 5 of 39 pages that it names for Excel are named without reason. See `docs/tools/pdf-to-blocks.md`.
 - PDF to Excel: 12,520 cells with a digit stay text in the public files, 23,489 in S41. Charts with grid lines are read as tables. Tables without lines are often missed. See `docs/tools/pdf-to-excel.md`.
 - ZIP: which passwords open on a Mac, on phones and in Windows 11 is not known for sure, see `docs/studies/zip-passwords.md`.
@@ -325,3 +329,4 @@ Filled in once the test library has files.
 | S41 | 2026-12-30 | s41-0-word, s41-lane-a-ocr to s41-lane-e-zip, s41-report | Done: `pdf-to-word` and corrections to `pdf-to-text` and `repair-arabic` public. `ocr`, scans to Word, `pdf-to-excel`, `zip` and `unzip` on staging. Corpus criterion pending |
 | S42 | 2026-12-30 | s42-tables-zip, s42-layout-ocr-icons, s42-report | Done: `pdf-to-excel`, `zip` and `unzip` public, with corrected tables. PDF to Word that keeps the layout, `ocr` on real scans, five languages, icons and a second guide on staging. Corpus criterion pending |
 | S43 | 2026-12-30 to 2026-12-31 | s43-0-public, s43-batch1, s43-batch2, s43-report | Done: plainer texts, `zip` with one kind of password, `ocr` and the pages for scans, PDF to Word that keeps the layout, all public. A first frame of an editor on staging. Corpus criterion pending |
+| S44 | 2026-12-31 | s44-batch1, s44-batch2, s44-strokes, s44-weekly, s44-weekly2, s44-report | Done: the layout of Word files, a stray line and the home page public. The editor with four tabs and tables in scans on staging. Forms and signatures in Safari and saved signatures merged, waiting for the owner's word to be public. A study of changing text. Corpus criterion pending |

@@ -253,6 +253,8 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-245 | 2026-12-31 | On the home page every group has the full width, with its tools in two columns (owner asked for no tall empty area, the way chosen in S44). The order of D-071 stays | It does not depend on how many tools a group has |
 | D-246 | 2026-12-31 | The weekly run is started by hand at the end of every session that adds tests (owner) | Tests that fail only in Firefox or WebKit were found days later |
 | D-247 | 2026-12-31 | D-237 stands, and "OCR PDF" is the right name (owner). The guide on copied Arabic waits for the owner | |
+| D-248 | 2026-12-31 | PDF to Word with the layout: what stands in one row of a page is one line with tabs, dark bars behind the first words of a line are drawn, text flows around a picture only where several of its lines reach over it, and a page without a footer has room down to 2 pt from its edge (chosen in S44) | 51 of 55 public files have as many pages in Word as the PDF, 42 before. `docs/tools/pdf-to-word.md` |
+| D-249 | 2026-12-31 | Fields, notes and links of the engine are used only while their page is held open, and the page is closed in `finally` (chosen in S44) | WebKit clears its memory during the work: 15 of 24 openings of forms failed there, none after |
 
 ### Conditions of D-026
 
