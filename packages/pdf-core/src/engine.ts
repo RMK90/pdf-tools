@@ -378,7 +378,8 @@ export interface Engine {
   readonly drawStamp: (content: StampContent, fit: number) => DrawnStamp;
   /**
    * Makes a copy of an opened file with text, pictures or strokes on its pages, as part of what
-   * the pages show (docs/tools/stamps.md). Save it with "protectLike".
+   * the pages show (docs/tools/stamps.md). Save it with "protectLike". A copy that "fillForm" or another
+   * change has made is changed itself, and keeps its number.
    */
   readonly stamp: (
     id: DocumentId,

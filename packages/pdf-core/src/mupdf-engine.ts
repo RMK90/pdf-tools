@@ -96,9 +96,16 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
     return known;
   };
 
-  /** Changes a copy, so that the document in use can be worked on again with other choices. */
+  /**
+   * Changes a copy, so that the document in use can be worked on again with other choices. What is such a
+   * copy already is changed itself: another one would take the memory of the file twice more.
+   */
   const changed = (id: DocumentId, change: (copy: mupdf.PDFDocument) => void): DocumentId =>
     guard(() => {
+      if (changedCopies.has(id)) {
+        change(get(id));
+        return id;
+      }
       const copy = inputOf(id).open();
       try {
         change(copy);

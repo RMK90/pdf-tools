@@ -159,6 +159,33 @@ function jpegSize(bytes: Uint8Array): { width: number; height: number } {
   throw new Error('No size in the JPEG');
 }
 
+test('a second change is made in the copy of the first, which saves the memory of another', async () => {
+  const engine = createMupdfEngine();
+  const file = engine.open(bytesSource(fixture('form-pages').make()));
+  const key = engine.formFields(file).fields.find(({ name }) => name === 'name')?.key ?? '';
+  const filled = engine.fillForm(file, { [key]: 'Mona' }, { flatten: false });
+  expect(filled).not.toBe(file);
+  const strokes = [{ width: 2, start: [0, 0], curves: [[5, 5, 15, 15, 20, 20]] }] as const;
+  const mark = { type: 'strokes', size: [20, 20], color: [0, 0, 0], strokes } as const;
+  const places = [{ content: 0, page: 1, at: [300, 300] }] as const;
+  expect(engine.stamp(filled, [mark], places)).toBe(filled);
+  // The file itself is as it was, and the copy has both.
+  const valueIn = (id: DocumentId) =>
+    engine.formFields(id).fields.find(({ name }) => name === 'name')?.value;
+  expect([valueIn(file), valueIn(filled)]).toEqual(['', 'Mona']);
+  const saved = async (id: DocumentId) =>
+    mupdf.Document.openDocument(await engine.save(id).arrayBuffer(), 'application/pdf').asPDF();
+  const drawings = (pdf: mupdf.PDFDocument | null) => {
+    let count = 0;
+    pdf
+      ?.findPage(1)
+      .get('Resources', 'XObject')
+      .forEach(() => count++);
+    return count;
+  };
+  expect([drawings(await saved(file)), drawings(await saved(filled))]).toEqual([0, 1]);
+});
+
 test('an archive holds each file under its name', async () => {
   const engine = createMupdfEngine();
   const one = engine.open(bytesSource(fixture('plain').make()));

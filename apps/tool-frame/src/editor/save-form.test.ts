@@ -40,20 +40,22 @@ interface Edits extends Pick<WorkInput, 'stamps' | 'flattens'> {
 async function saved(name: string, { answers = {}, moves = [], ...input }: Edits) {
   const { make } = fixture(name);
   const own = nodeEngine() as unknown as RemoteEngine;
-  let [isOpen, most] = [0, 0];
+  const isOpen = new Set<number>();
+  let most = 0;
   /** Counts the documents that are open at once. */
   const opens =
-    <Args extends unknown[], Made>(making: (...args: Args) => Made) =>
-    (...args: Args) => {
-      most = Math.max(most, ++isOpen);
-      return making(...args);
+    <Args extends unknown[]>(making: (...args: Args) => Promise<number>) =>
+    async (...args: Args) => {
+      const id = await making(...args);
+      most = Math.max(most, isOpen.add(id).size);
+      return id;
     };
   const engine = {
     ...own,
     ...{ open: opens(own.open), fillForm: opens(own.fillForm) },
     ...{ stamp: opens(own.stamp), assemble: opens(own.assemble) },
     close: (one: Parameters<typeof own.close>[0]) => {
-      isOpen--;
+      isOpen.delete(one);
       return own.close(one);
     },
     lookAgain: async (files: Parameters<RemoteEngine['lookAgain']>[0]) => {
@@ -80,7 +82,7 @@ async function saved(name: string, { answers = {}, moves = [], ...input }: Edits
     input: { formValues, ...input },
   };
   const { blob } = await saveEdited(engine, task, () => undefined);
-  const counted = { most, isOpen };
+  const counted = { most, isOpen: isOpen.size };
   const bytes = new Uint8Array(await blob.arrayBuffer());
   const again = await engine.open(new Blob([bytes]));
   const pdf = mupdf.Document.openDocument(bytes, 'application/pdf').asPDF();
@@ -114,7 +116,7 @@ test('answers go with their page, and can still be changed there', async () => {
     ['size', 2, 'Large'],
     ['name', 2, 'منى أحمد'],
   ]);
-  // The file, the copy with the answers or the text, and what is made of it.
+  // The file, one copy with the answers and the text, and what is made of it.
   expect([most, isOpen]).toEqual([3, 1]);
 });
 
