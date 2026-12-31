@@ -282,6 +282,25 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       );
       await expectSaved(stamped);
     },
+    /** Over the first and the last page. */
+    async annotate() {
+      const last = engine.pageCount(id) - 1;
+      const line = { color: [0.7, 0, 0], line: 2 } as const;
+      const pages = [...new Set([0, last])];
+      const annotated = engine.annotate(
+        id,
+        [],
+        pages.flatMap((page) => [
+          { page, kind: 'arrow', from: [20, 20], to: [90, 60], ...line } as const,
+          {
+            ...{ page, kind: 'box', fill: 'yellow', ...line },
+            area: { x: 20, y: 70, width: 60, height: 30 },
+          } as const,
+          { page, kind: 'note', color: line.color, at: [20, 110], text: 'ملاحظة' } as const,
+        ]),
+      );
+      await expectSaved(annotated);
+    },
     async addText() {
       const last = engine.pageCount(id) - 1;
       const text = { type: 'text', size: 12, direction: 'auto', align: 'start' } as const;

@@ -1,7 +1,13 @@
 import { nodeEngine, nodeFonts } from '@pdf-tools/golden/node';
 import type { DocumentId, RemoteEngine } from '@pdf-tools/pdf-core';
 import { bytesSource, createMupdfEngine } from '@pdf-tools/pdf-core/node';
-import { editPages, initialPages, type PageEdit, type StampInput } from '@pdf-tools/ui';
+import {
+  editPages,
+  initialPages,
+  type DrawnInput,
+  type PageEdit,
+  type StampInput,
+} from '@pdf-tools/ui';
 import * as mupdf from 'mupdf';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { linePages, linesPdf } from '../../../../fixtures/letters-invoices.ts';
@@ -19,6 +25,7 @@ interface Edits {
   readonly wishes: readonly Wish[];
   readonly moves?: readonly PageEdit[];
   readonly stamps?: StampInput;
+  readonly drawn?: DrawnInput;
   readonly answers?: Readonly<Record<string, string>>;
   /** Files whose pages are put in, each before the page at a position. */
   readonly added?: readonly (readonly [file: Uint8Array<ArrayBuffer>, at: number])[];
@@ -32,7 +39,7 @@ const bytes = linesPdf();
 const pageCount = Object.keys(linePages).length;
 
 async function edited({ wishes, moves = [], added = [], meanwhile, ...rest }: Edits) {
-  const { stamps, answers = {}, only } = rest;
+  const { stamps, drawn, answers = {}, only } = rest;
   const inNode = nodeEngine();
   const save = async (id: DocumentId, options?: Parameters<RemoteEngine['save']>[1]) => {
     const file = await inNode.save(id, options);
@@ -82,7 +89,10 @@ async function edited({ wishes, moves = [], added = [], meanwhile, ...rest }: Ed
   const task: Task = {
     ...{ ids: [id], files: [], names: ['letter.pdf'], sizes: [5], options: {}, pages },
     added: others,
-    input: { lines, formValues, ...(stamps && { stamps }), ...(only && { only }) },
+    input: {
+      ...{ lines, formValues, ...(stamps && { stamps }) },
+      ...{ ...(drawn && { drawn }), ...(only && { only }) },
+    },
   };
   const shares: number[] = [];
   const output = await orRefusal(saveEdited(engine, task, (share) => shares.push(share)));
@@ -107,6 +117,18 @@ const over = (page: number, at: readonly [number, number], text = 'Typed'): Stam
   ],
   places: [{ content: 0, page, at, anchor: [0, 0], isContent: true }],
 });
+/** A yellow box right over the street of the letter, on each of these pages. */
+const boxes = (...pages: readonly number[]): DrawnInput => ({
+  contents: [],
+  annotations: pages.map((page) => ({
+    ...{ page, kind: 'box', color: [0, 0, 0], line: 2, fill: 'yellow' },
+    area: { x: 60, y: 60, width: 300, height: 120 },
+  })),
+});
+const typesOn = (pdf: mupdf.Document | undefined, number: number) => {
+  const page = pdf?.loadPage(number);
+  return page instanceof mupdf.PDFPage ? page.getAnnotations().map((one) => one.getType()) : [];
+};
 const street: Wish = [linePages.letter, '27 Mill Road', '84 Mill Road'];
 
 test('a line that was changed is in the file, and the report is about its words', async () => {
@@ -168,6 +190,12 @@ describe('with other work on the same file', () => {
     });
     expect(texts[1]).toContain('Typed');
   });
+  test('something can be drawn over a changed line', async () => {
+    const { texts, pdf, output } = await edited({ wishes: [street], drawn: boxes(0) });
+    expect(texts[0]).toContain('84 Mill Road');
+    expect(typesOn(pdf, 0)).toEqual(['Square']);
+    expect(output).toMatchObject({ report: { outcome: 'done' } });
+  });
   test('answers in fields beside a changed line stay', async () => {
     const { pdf, output } = await edited({
       wishes: [[linePages.fields, 'Name of the child', 'Name of child']],
@@ -212,6 +240,23 @@ describe('with pages of another file', () => {
     expect(texts[0]).toContain('95 Mill Road');
     expect(texts[4]).toContain('84 Mill Road');
     expect(pdf?.loadPage(0).getBounds().slice(2)).toEqual([842, 595]);
+  });
+  test('and when both are drawn on', async () => {
+    const { texts, pdf, output } = await edited({
+      wishes: [street, theirs],
+      added,
+      drawn: boxes(0, first),
+      moves: [
+        { type: 'move', from: 0, to: 4 },
+        { type: 'rotate', pages: [0], turn: 90 },
+      ],
+    });
+    expect(output).toMatchObject({ report: { outcome: 'done' } });
+    expect(texts[0]).toContain('95 Mill Road');
+    expect(texts[4]).toContain('84 Mill Road');
+    expect(Array.from(texts, (_, page) => typesOn(pdf, page).length)).toEqual(
+      texts.map((_, page) => (page === 0 || page === 4 ? 1 : 0)),
+    );
   });
   test('and in a file of some of the pages', async () => {
     const { texts, output } = await edited({

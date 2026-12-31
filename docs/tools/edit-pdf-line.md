@@ -43,6 +43,12 @@ A page of another file (`edit-pdf-add-pages.md`) has its lines too. A question o
 once for each file that has changed lines. That also holds when only some pages are saved. The words that are left are told together, by the
 pages of the new file.
 
+## With drawing
+
+- A changed line can be drawn over. The drawing lies above it, on the screen and in the file, and hides nothing: the words below can be copied.
+- While something draws, a press on a line opens no line. With "Select" in "Draw", its new words can be selected as in the other tabs.
+- A note that has the old word is a comment, so the result says that the word is still there.
+
 ## How a line changes
 
 1. `page-lines.ts` reads the letters of a page from its content, with their fonts and places, and puts them into lines. A cell of a table is a line of its own.

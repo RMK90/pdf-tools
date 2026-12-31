@@ -1,3 +1,5 @@
+@import './draw/draw.css';
+
 /*
  * Several kinds of work on one file (docs/tools/edit-pdf.md): the tabs, the options of the open one in a
  * strip below them, and the page with all the width there is. Logical properties only.

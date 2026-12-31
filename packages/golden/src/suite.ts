@@ -24,6 +24,7 @@ import type {
   RemoteContent,
   RepairedFile,
   SizedParts,
+  PageAnnotation,
   StampPlace,
   RedactColour,
   Redacted,
@@ -140,6 +141,11 @@ export interface SuiteEngine {
     contents: readonly RemoteContent[],
     places: readonly StampPlace[],
   ) => DocumentId | Promise<DocumentId>;
+  readonly annotate: (
+    id: DocumentId,
+    contents: readonly RemoteContent[],
+    annotations: readonly PageAnnotation[],
+  ) => DocumentId | Promise<DocumentId>;
   readonly formFields: (id: DocumentId) => FormInfo | Promise<FormInfo>;
   readonly fillForm: (
     id: DocumentId,
@@ -226,6 +232,11 @@ export type Operation =
       readonly contents: readonly Exclude<RemoteContent, { type: 'picture' }>[];
       readonly places: readonly StampPlace[];
     }
+  | {
+      readonly type: 'annotate';
+      readonly contents: readonly Exclude<RemoteContent, { type: 'picture' }>[];
+      readonly annotations: readonly PageAnnotation[];
+    }
   /** Values by the name of the field. */
   | { readonly type: 'fill-form'; readonly values: FormValues; readonly flatten: boolean }
   | { readonly type: 'flatten'; readonly settings: FlattenSettings }
@@ -259,7 +270,7 @@ export async function runOperation(
   inputs: readonly SuiteInput[],
   fonts: () => Promise<FontSet<Blob>>,
 ): Promise<CaseResult> {
-  if (['stamp', 'fill-form', 'flatten'].includes(operation.type)) {
+  if (['stamp', 'annotate', 'fill-form', 'flatten'].includes(operation.type)) {
     await engine.useFonts(await fonts());
   }
   if (operation.type === 'pictures')
@@ -399,9 +410,16 @@ export async function runOperation(
   const result = await resultOf(engine, operation, ids, first, inputs[0]?.password);
   // As the tools save: the pages of one file follow the password rule (D-043); merge does not.
   const isOneFile =
-    ['stamp', 'fill-form', 'flatten', 'crop', 'turn', 'set-properties', 'change-lines'].includes(
-      operation.type,
-    ) ||
+    [
+      'stamp',
+      'annotate',
+      'fill-form',
+      'flatten',
+      'crop',
+      'turn',
+      'set-properties',
+      'change-lines',
+    ].includes(operation.type) ||
     (operation.type === 'assemble' && inputs.length === 1);
   const saved = await engine.save(result, isOneFile ? { protectLike: first } : undefined);
   const reopened = await engine.open(saved, inputs[0]?.password);
@@ -498,6 +516,8 @@ async function resultOf(
       );
     case 'stamp':
       return engine.stamp(first, operation.contents, operation.places);
+    case 'annotate':
+      return engine.annotate(first, operation.contents, operation.annotations);
     case 'fill-form': {
       const { fields } = await engine.formFields(first);
       const byKey = fields.flatMap(({ key, name }) => {

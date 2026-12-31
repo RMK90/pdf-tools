@@ -4,6 +4,7 @@ import { bytesSource, createMupdfEngine } from '@pdf-tools/pdf-core/node';
 import {
   editPages,
   initialPages,
+  type DrawnInput,
   type PageEdit,
   type StampInput,
   type WorkInput,
@@ -32,6 +33,31 @@ const texts = (...pages: readonly number[]): StampInput => ({
     ...{ content, page, at: [100, 300] as const, anchor: [0, 0] as const, isContent: true },
   })),
 });
+/** A box around the same place of each of these pages, and a stamp of its own on it. */
+const drawings = (...pages: readonly number[]): DrawnInput => ({
+  contents: pages.map((page) => ({
+    ...{ type: 'text', text: `Stamp ${String(page)}`, size: 12, color: [0, 0, 0] },
+    ...{ direction: 'auto', align: 'start' },
+  })),
+  annotations: pages.flatMap((page, content) => [
+    {
+      ...{ page, kind: 'box', color: [0, 0, 0], line: 2, fill: 'yellow' },
+      area: { x: 41, y: 61, width: 98, height: 28 },
+    },
+    { page, kind: 'stamp', content, at: [40, 100], size: [60, 20], name: 'Approved' },
+  ]),
+});
+/** What is drawn over a page: where it is seen, and the letters in it. */
+const drawnOn = (pdf: mupdf.PDFDocument, page: number) =>
+  pdf
+    .loadPage(page)
+    .getAnnotations()
+    .filter((one) => ['Square', 'Stamp'].includes(one.getType()))
+    .map((one) => [
+      one.getType(),
+      one.getBounds().map(Math.round),
+      one.toDisplayList().toStructuredText('').asText().trim(),
+    ]);
 const blobOf = (name: string) => new Blob([fixture(name).make().slice()]);
 
 interface Edits extends Omit<WorkInput, 'formValues'> {
@@ -229,4 +255,44 @@ test('what was put on added pages that are gone is written nowhere, and the file
   });
   expect(lines).toEqual([['Form page 1'], ['Form page 2'], ['Form page 3']]);
   expect(JSON.stringify(fields)).not.toContain('Omar');
+});
+
+test('what is drawn on pages of both files is there after one save, where they stand and as they are turned', async () => {
+  const { lines, pdf } = await saved({
+    added: [[blobOf('collision-first'), 1]],
+    drawn: drawings(4, 0, 3),
+    stamps: texts(3),
+    moves: [
+      { type: 'move', from: 0, to: 4 },
+      { type: 'rotate', pages: [1, 4], turn: 90 },
+    ],
+  });
+  expect(lines.map(([first]) => first)).toEqual([
+    ...['The first file, page 1', 'The first file, page 2'],
+    ...['Form page 2', 'Form page 3', 'Form page 1'],
+  ]);
+  const upright = (number: number) => [
+    ['Square', [40, 60, 140, 90], ''],
+    ['Stamp', [40, 100, 100, 120], `Stamp ${String(number)}`],
+  ];
+  /** The same a quarter further: what was at the top is at the end of the line. */
+  const turned = (number: number, page: number) => {
+    const [, , width] = pdf.loadPage(page).getBounds();
+    return [
+      ['Square', [width - 90, 40, width - 60, 140], ''],
+      ['Stamp', [width - 120, 40, width - 100, 100], `Stamp ${String(number)}`],
+    ];
+  };
+  expect(drawnOn(pdf, 0)).toEqual(upright(3));
+  expect(drawnOn(pdf, 1)).toEqual(turned(4, 1));
+  expect([2, 3].flatMap((page) => drawnOn(pdf, page))).toEqual([]);
+  expect(drawnOn(pdf, 4)).toEqual(turned(0, 4));
+});
+
+test('what is drawn on pages that are not saved is written nowhere', async () => {
+  const input = { added: [[blobOf('collision-first'), 1]] as const, drawn: drawings(3, 0, 4) };
+  const { pdf } = await saved({ ...input, only: [1, 4] });
+  expect(drawnOn(pdf, 0).map(([, , text]) => text)).toEqual(['', 'Stamp 4']);
+  expect(drawnOn(pdf, 1)).toEqual([]);
+  expect(pdf.saveToBuffer('decompress').asString()).not.toContain('Stamp 3');
 });

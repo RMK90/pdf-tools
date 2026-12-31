@@ -522,3 +522,34 @@ test('some pages are saved only when the line that is open on them is finished',
   await press(ui.button(ui.says('addSaveNow')));
   await expect(resultLink(frame)).toBeVisible(WORK);
 });
+
+test('a line is changed and drawn over in one save, and the pen opens no line @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  const box = await ui.line('27 Mill Road').boundingBox();
+  if (box === null) throw new Error('Not visible');
+  await change(ui, '27 Mill Road', '84 Mill Road');
+  await openTab(frame, 'draw');
+  const middle = box.y + box.height / 2;
+  await pull(page, { x: box.x, y: middle }, { x: box.x + box.width, y: middle + 4 });
+  await expect(ui.placed).toHaveCount(1);
+  await expect(ui.field).toHaveCount(0);
+  await expect(ui.pictures).toHaveCount(1);
+  // Each is a step of its own.
+  await press(ui.undo);
+  await expect(ui.placed).toHaveCount(0);
+  await press(ui.undo);
+  await expect(ui.pictures).toHaveCount(0);
+  await press(ui.redo);
+  await press(ui.redo);
+  await expect(ui.placed).toHaveCount(1);
+
+  const pdf = await saved(page, frame, ui);
+  expect(textOf(pdf, 0)).toContain('84 Mill Road');
+  expect(textOf(pdf, 0)).not.toContain('27 Mill Road');
+  const drawn = pdf.findPage(0).get('Annots');
+  expect(drawn.length).toBe(1);
+  expect(drawn.get(0).get('Subtype').asName()).toBe('Ink');
+});

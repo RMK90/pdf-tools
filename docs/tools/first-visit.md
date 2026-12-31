@@ -4,7 +4,7 @@ For criterion 11 of `SPECS.md` 11.2. Keep this table current in the same change 
 `e2e/first-visit.spec.ts`, `e2e/first-window.spec.ts`, `e2e/phone-pages.spec.ts`, `e2e/id-photo.spec.ts`,
 `e2e/inspect.spec.ts`, `e2e/pdf-to-word.spec.ts`, `e2e/pdf-to-excel.spec.ts`, `e2e/ocr.spec.ts`,
 `e2e/scan-to-word.spec.ts`, `e2e/scan-to-excel.spec.ts`, `e2e/zip.spec.ts`, `e2e/unzip.spec.ts`, `e2e/edit-pdf.spec.ts`, `e2e/edit-pdf-sign-pages.spec.ts`,
-`e2e/edit-pdf-form.spec.ts`, `e2e/edit-pdf-line.spec.ts`, `e2e/edit-pdf-add-pages.spec.ts`.
+`e2e/edit-pdf-form.spec.ts`, `e2e/edit-pdf-line.spec.ts`, `e2e/edit-pdf-draw.spec.ts`, `e2e/edit-pdf-add-pages.spec.ts`.
 
 Actions are counted after the file is chosen, down to and with the main button. Typing in one field is one action.
 Downloading is one more, in every tool.
@@ -30,7 +30,7 @@ Downloading is one more, in every tool.
 | `unlock` | The field for the password, and nothing else | | 2: the password, Unlock PDF or Enter. 1 for a file that opens without one |
 | `sign` | The page, and the pad beside it | The pad, then the page | 3: draw, add the signature, Sign PDF |
 | `add-text` | "Click where you want to type." on the page | | 3: a place, the text, Save changes |
-| `edit-pdf` | "Click where you want to type." above the page, and the pages before it | The page. The options and the pages open from below | 2: a move, a turn, a deleted page or a field, Save changes. 3 for a text or another word in a line. 4 for a signature: its tab, draw, add it |
+| `edit-pdf` | "Click where you want to type." above the page, and the pages before it | The page. The options and the pages open from below | 2: a move, a turn, a deleted page or a field, Save changes. 3 for a text or another word in a line. 3 for a drawing. 4 for a signature: its tab, draw, add it |
 | `fill-form` | "Click a field and type." on the page | | 2: a field, Save changes |
 | `flatten` | The first page | | 1: Flatten PDF |
 | `watermark` | The page, and "Draft", "Confidential", "Copy" | | 2: one of the words, Add watermark |

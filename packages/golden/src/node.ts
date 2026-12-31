@@ -6,6 +6,8 @@ import {
   type ByteSource,
   readText,
   type FontSet,
+  type RemoteContent,
+  type StampContent,
 } from '@pdf-tools/pdf-core/node';
 import type { SuiteEngine } from './suite.ts';
 
@@ -25,25 +27,20 @@ export function nodeEngine(): SuiteEngine {
       engine.useFonts(Object.fromEntries(sources) as unknown as FontSet<ByteSource>);
     },
     stamp: async (id, contents, places) =>
-      engine.stamp(
-        id,
-        await Promise.all(
-          contents.map(async (content) => {
-            if (content.type !== 'picture') return content;
-            const { picture } = content;
-            return {
-              ...content,
-              picture: picture instanceof Blob ? await source(picture) : picture,
-            };
-          }),
-        ),
-        places,
-      ),
+      engine.stamp(id, await Promise.all(contents.map(localContent)), places),
+    annotate: async (id, contents, annotations) =>
+      engine.annotate(id, await Promise.all(contents.map(localContent)), annotations),
     lookAtLines: async (id, finished, pages, drawn) =>
       engine.lookAtLines(id, await source(finished), pages, drawn),
     openDamaged: async (file, password) => engine.openDamaged(await source(file), password),
     open: async (file, password) => engine.open(await source(file), password),
   };
+}
+
+async function localContent(content: RemoteContent): Promise<StampContent> {
+  if (content.type !== 'picture') return content;
+  const { picture } = content;
+  return { ...content, picture: picture instanceof Blob ? await source(picture) : picture };
 }
 
 const source = async (blob: Blob) => bytesSource(new Uint8Array(await blob.arrayBuffer()));

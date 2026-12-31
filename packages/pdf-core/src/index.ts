@@ -36,6 +36,8 @@ export {
   type RedactColour,
   type Redacted,
   type ShareBox,
+  type PageAnnotation,
+  type StampName,
   type StampPlace,
   type Stroke,
   type FontSet,
@@ -45,6 +47,23 @@ export {
 export { LADDER, PRESETS, RASTER_LADDER } from './compress/presets.ts';
 export { placePicture } from './pictures/layout.ts';
 export { directionOf } from './text/wrap.ts';
+export {
+  areaOf,
+  boxWay,
+  FILL_OPACITY,
+  FILLS,
+  LINES,
+  lineWays,
+  MAX_LINE,
+  NOTE_LINE,
+  NOTE_SIZE,
+  noteWays,
+  ovalWay,
+  tipReach,
+  type Fill,
+  type LineName,
+  type Way,
+} from './annotate/shapes.ts';
 export { MARK_SIZE, markContent, marks, type Mark } from './stamp/marks.ts';
 export type { RemoteEngine } from './remote.ts';
 export type { ThumbnailClient } from './thumbnail-service.ts';

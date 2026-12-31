@@ -14,6 +14,7 @@ import { useLanguage } from '../text.tsx';
 import { isRearranged, isTurned } from '../unchanged.ts';
 import { EditorBar } from './bar.tsx';
 import { pageAfter } from './open-page.ts';
+import { useDrawing } from './draw/draw-tab.tsx';
 import { PageText } from './page-text.tsx';
 import { PagesView, type PagesHandle } from './pages-view.tsx';
 import { useFormTab } from './form-tab.tsx';
@@ -28,11 +29,12 @@ import type { Size } from './sheet.ts';
 import { beginWith, changePart, openPage, pagesChanged, step, turnOf, type Turn } from './steps.ts';
 
 /** In the order of the bar. */
-const TABS = ['text', 'sign', 'pages', 'form'] as const satisfies readonly Turn[];
+const TABS = ['text', 'sign', 'draw', 'pages', 'form'] as const satisfies readonly Turn[];
 type Tab = (typeof TABS)[number];
 const LABELS: Record<Tab, string> = {
   text: 'tabText',
   sign: 'tabSign',
+  draw: 'tabDraw',
   pages: 'pages',
   form: 'tabForm',
 };
@@ -156,6 +158,7 @@ export function editorMode(
       }),
     };
     const sign = useSigning({ ...common, ...part('sign') });
+    const draw = useDrawing({ ...common, ...part('draw'), says });
     const { column, ...pagesView } = usePagesTab({
       ...{ model, pages, setup, page, says },
       onSave: (only) => {
@@ -190,7 +193,13 @@ export function editorMode(
       },
       says: { how: says('formHow'), none: says('formNone'), keys: says('formKeys') },
     });
-    const views: Record<Tab, StageView> = { text: textView, sign, pages: pagesView, form: fields };
+    const views: Record<Tab, StageView> = {
+      text: textView,
+      sign,
+      draw,
+      pages: pagesView,
+      form: fields,
+    };
 
     const undo = (edit: HistoryEdit) => {
       const turn = turnOf(state, edit);
@@ -206,7 +215,7 @@ export function editorMode(
     const all = TABS.map((name) => ({ name, view: views[name] }));
     const ownerOf = (key: number) =>
       all.find(({ view }) => view.things?.items.some((item) => item.key === key) === true);
-    const { options, onBlank, first = textView.first, help } = views[tab];
+    const { options, onBlank, first = textView.first, help, pulls = false } = views[tab];
     const problem = all.find(({ view }) => view.problem !== undefined)?.view.problem;
     /** Of the chosen thing, whichever tab is open. */
     const tools = all
@@ -233,7 +242,7 @@ export function editorMode(
             size={size}
             onSize={setSize}
             kept={selecting.kept}
-            onPress={selecting.onPointerDown}
+            onPress={pulls ? undefined : selecting.onPointerDown}
             onClickCapture={selecting.onClick}
             tools={
               <>

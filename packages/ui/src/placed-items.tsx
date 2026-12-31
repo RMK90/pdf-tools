@@ -15,6 +15,12 @@ export interface PlacedItem {
   readonly turn?: Rotation;
   /** Undefined until it is drawn, or when it cannot be. */
   readonly picture: Thumbnail | undefined;
+  /** In place of a picture: lines, which lie below what is taken hold of, so that they can be held themselves. */
+  readonly drawing?: ComponentChildren;
+  /** Until it is chosen, only its lines can be taken hold of, and what lies between them stays free. */
+  readonly isHollow?: boolean;
+  /** Its corner changes the proportions as well. */
+  readonly isFree?: boolean;
   /** Marked as something to look at. */
   readonly hasProblem?: boolean;
   /** Said by screen readers, for example "Signature 2". */
@@ -46,6 +52,7 @@ interface Drag {
   readonly pointer: number;
   readonly key: number;
   readonly resizes: boolean;
+  readonly isFree: boolean;
   readonly x: number;
   readonly y: number;
   readonly from: Box;
@@ -56,6 +63,8 @@ const CLICK = 4;
 /** How far an arrow key moves something, in points: a little, and with Shift more. */
 const [NUDGE, STRIDE] = [2, 20];
 const GROWTH = 1.1;
+/** No side gets shorter by the corner, in points. */
+const LEAST_SIDE = 12;
 /** Directions on the page, which are the same in every language. */
 const ARROWS: Readonly<Record<string, readonly [x: number, y: number]>> = {
   ArrowLeft: [-1, 0],
@@ -104,7 +113,11 @@ export function PlacedItems({
     else return;
     event.preventDefault();
   };
-  const begin = (event: PointerEvent, { key, box }: PlacedItem, resizes: boolean) => {
+  const begin = (
+    event: PointerEvent,
+    { key, box, isFree = false }: PlacedItem,
+    resizes: boolean,
+  ) => {
     if (event.button !== 0) return;
     event.stopPropagation();
     press.current = { opens: !resizes && key === selected ? key : undefined, moved: false };
@@ -114,6 +127,7 @@ export function PlacedItems({
       pointer: event.pointerId,
       key,
       resizes,
+      isFree,
       x: event.clientX,
       y: event.clientY,
       from: box,
@@ -129,6 +143,14 @@ export function PlacedItems({
     const points = page.width / width;
     const by = { x: (event.clientX - drag.x) * points, y: (event.clientY - drag.y) * points };
     const { from } = drag;
+    if (drag.resizes && drag.isFree) {
+      const side = (length: number, start: number, whole: number) =>
+        Math.min(Math.max(length, LEAST_SIDE), Math.max(LEAST_SIDE, whole - start));
+      const across = side(from.width + by.x, from.x, page.width);
+      const down = side(from.height + by.y, from.y, page.height);
+      onChange(drag.key, { ...from, width: across, height: down });
+      return;
+    }
     // The corner follows the pointer along the diagonal, whichever way the hand goes.
     const growth = Math.max(by.x, (by.y * from.width) / from.height);
     onChange(
@@ -179,6 +201,7 @@ export function PlacedItems({
           class="placed"
           data-selected={item.key === selected}
           data-problem={item.hasProblem}
+          data-hollow={item.isHollow}
           style={placeStyle(item.box, page)}
         >
           <button
@@ -202,6 +225,21 @@ export function PlacedItems({
               <TurnedPicture of={item.picture} turn={item.turn ?? 0} box={item.box} />
             )}
           </button>
+          {item.drawing !== undefined && (
+            <div
+              class="placed-drawing"
+              onMouseDown={(event) => {
+                // The focus goes to the button above, which the keys work on.
+                event.preventDefault();
+              }}
+              onPointerDown={(event) => {
+                begin(event, item, false);
+                event.currentTarget.parentElement?.querySelector('button')?.focus();
+              }}
+            >
+              {item.drawing}
+            </div>
+          )}
           {/* By keyboard, plus and minus do the same. */}
           {item.key === selected && (
             <span

@@ -1,5 +1,12 @@
-import type { DocumentId, LineChange, OnProgress, RemoteEngine } from '@pdf-tools/pdf-core';
-import { isRearranged, isTurned, keptPages, type PageItem, type StampInput } from '@pdf-tools/ui';
+import type { DocumentId, OnProgress, RemoteEngine } from '@pdf-tools/pdf-core';
+import {
+  isRearranged,
+  isTurned,
+  keptPages,
+  type DrawnInput,
+  type PageItem,
+  type StampInput,
+} from '@pdf-tools/ui';
 import { resultName } from '../names.ts';
 import { makeFrom, onePdf } from '../operations.ts';
 import { pageSuffix } from '../split-plan.ts';
@@ -40,6 +47,17 @@ const steps: readonly Step[] = [
     run: (engine, source, { input }, onProgress) =>
       engine.stamp(source, input.stamps?.contents ?? [], input.stamps?.places ?? [], onProgress),
   },
+  // What is drawn over them, which stays something of its own that other programs can change.
+  {
+    isNeeded: ({ input }) => (input.drawn?.annotations.length ?? 0) > 0,
+    run: (engine, source, { input }, onProgress) =>
+      engine.annotate(
+        source,
+        input.drawn?.contents ?? [],
+        input.drawn?.annotations ?? [],
+        onProgress,
+      ),
+  },
   // Turns alone, in the file itself, so that it keeps the rest. Pages that are made anew are turned as they are made.
   {
     isNeeded: ({ pages }) => pages !== undefined && isTurned(pages) && !isRearranged(pages),
@@ -79,8 +97,9 @@ function sourcesOf(task: Task, kept: readonly PageItem[]): readonly Source[] {
       task: {
         ...task,
         input: {
-          lines: linesIn(task.input.lines, source, numbers),
+          lines: thoseIn(task.input.lines ?? [], source, numbers),
           stamps: stampsIn(task.input.stamps, source, numbers),
+          drawn: drawnIn(task.input.drawn, source, numbers),
           formValues: answersOf(task.input.formValues, key),
           flattens: task.input.flattens === true && hasFields,
         },
@@ -88,33 +107,48 @@ function sourcesOf(task: Task, kept: readonly PageItem[]): readonly Source[] {
     }));
 }
 
-/** Of changed lines, those in one file. One on a page that was deleted, or is not saved, is not written anywhere. */
-const linesIn = (
-  lines: readonly LineChange[] = [],
-  source: Pick<Source, 'first' | 'count'>,
-  kept: ReadonlySet<number>,
-): readonly LineChange[] =>
-  lines
-    .filter(({ page }) => kept.has(page) && isIn(source, page))
-    .map((line) => ({ ...line, page: line.page - source.first }));
-
 /** Of things on pages, those in one file. What lay on a page that was deleted is not written anywhere. */
 function stampsIn(
   { contents, places }: StampInput = { contents: [], places: [] },
   source: Pick<Source, 'first' | 'count'>,
   kept: ReadonlySet<number>,
 ): StampInput {
-  const here = places.filter(({ page }) => kept.has(page) && isIn(source, page));
+  const here = thoseIn(places, source, kept);
   const used = [...new Set(here.map(({ content }) => content))];
   return {
     contents: used.flatMap((content) => contents[content] ?? []),
-    places: here.map((place) => ({
-      ...place,
-      content: used.indexOf(place.content),
-      page: place.page - source.first,
-    })),
+    places: here.map((place) => ({ ...place, content: used.indexOf(place.content) })),
   };
 }
+
+/** The same of what is drawn over them. Only stamps have a content. */
+function drawnIn(
+  { contents, annotations }: DrawnInput = { contents: [], annotations: [] },
+  source: Pick<Source, 'first' | 'count'>,
+  kept: ReadonlySet<number>,
+): DrawnInput {
+  const here = thoseIn(annotations, source, kept);
+  const used = [...new Set(here.flatMap((one) => (one.kind === 'stamp' ? [one.content] : [])))];
+  return {
+    contents: used.flatMap((content) => contents[content] ?? []),
+    annotations: here.map((one) =>
+      one.kind === 'stamp' ? { ...one, content: used.indexOf(one.content) } : one,
+    ),
+  };
+}
+
+/**
+ * With the numbers that the pages have in that file. A changed line on a page that was deleted, or is not
+ * saved, is not written anywhere either.
+ */
+const thoseIn = <One extends { readonly page: number }>(
+  all: readonly One[],
+  source: Pick<Source, 'first' | 'count'>,
+  kept: ReadonlySet<number>,
+): readonly One[] =>
+  all
+    .filter(({ page }) => kept.has(page) && isIn(source, page))
+    .map((one) => ({ ...one, page: one.page - source.first }));
 
 /**
  * Each part of the work in turn, and the pages at the end. So a text stays with its page. New pages are
