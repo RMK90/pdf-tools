@@ -31,11 +31,13 @@ before, and no side is longer than 2,400.
 ## Text
 
 - `pageToRead` gives the words of a page in the order of `packages/reading`, each with its box. `PageText` lays them over the picture, unseen,
-  one element a word, stretched to the next word so that a selection has no gaps. The layer lies below all things and turns with the page.
+  one element a word, stretched to the next word so that a selection has no gaps. How far is measured on the elements themselves: a canvas
+  picks another font for Arabic than the page does. The words are laid out once, with a point as a pixel, and their layer is scaled to the page. Safari
+  makes letters below 9 pixels larger again when their size depends on something else. The layer lies below all things and turns with the page.
 - **A click works as before, and pulling selects.** With "Text" open, a click on a line opens it (`edit-pdf-line.md`), and beside all lines it
   begins a text. Pressing and moving over 4 pixels
   selects. A finger selects as everywhere on its device, by being held on a word. There is no mode and no button for it.
-- A click that takes a selection back does nothing else.
+- A click that takes a selection back does nothing else. Only a link works with it.
 - Pulling selects only where the press was on the page itself. A tab in which pulling means something else, such as drawing, puts a layer
   of its own over the page (`over`), and gets the press there.
 - With the mouse, the ends of a selection come from the places of the words (`nearestLetter`) and not from the browser, which jumps to
@@ -62,6 +64,16 @@ before, and no side is longer than 2,400.
 - **A web link shows its address, with a button to copy it.** The sandbox of the frame (`apps/web/src/components/ToolPage.astro`) lets it open no page, and that stays so.
   Only `http`, `https`, `mailto` and `tel` are shown. Scripts, programs, other files and `file:` are left out by the engine side already (`SAFE`).
 
+## Pages of other files
+
+Added pages (`edit-pdf-add-pages.md`) can be read, selected, copied and searched like all others, and their links work.
+
+- The tool gives `PageText` and the search the number of a page among all of them. `Workspace.reader` finds its file with `#placeOf`, and
+  turns the pages that links lead to into those numbers again. Nothing in `packages/ui` knows of several files.
+- A link to a page that was not kept is not there, as for the file itself.
+- **The contents stay those of the file that was opened.** Bookmarks of an added file are kept in the saved file, as in `merge`.
+- A file is closed when nothing brings its pages back. Its numbers stay, and a search takes them as empty pages.
+
 ## Print
 
 Not possible from the frame: `print()` does nothing in a sandbox without `allow-modals`. The help says to save the file and print it from there.
@@ -80,6 +92,20 @@ Not possible from the frame: `print()` does nothing in a sandbox without `allow-
 
 A field, a text that is typed and a list keep Home, End, Page Up and Page Down. Plus and minus without Ctrl still change the chosen thing. Two fingers, or the
 wheel with Ctrl, change the size around the pointer.
+
+## Speed and memory
+
+Memory of the engine (S45), `node scripts/bench/tool-memory.ts <case> <empty folder>` for 200 MB and the same work with 2,000 pages:
+
+| Case | 200 MB | 2,000 pages |
+| --- | --- | --- |
+| `edit-pdf`: a mark and a moved page | 729 MB | 28 MB |
+| `edit-pdf-read`: every page read, searched and its bookmarks listed first | 730 MB | 28 MB |
+
+So reading costs next to nothing, since the engine lets go of each page. The pictures in the browser have the limit above. The words of 24 pages
+and at most 20 million letters for the search are kept.
+
+`pnpm bench:tools edit-pdf-read` measures the time in browsers. Not measured yet.
 
 ## What crosses to the shell
 

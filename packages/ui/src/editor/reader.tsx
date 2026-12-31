@@ -171,6 +171,7 @@ export function useReader({
     onZoom: (by) => view.current?.zoom(by),
     onWhole: () => view.current?.fit('page'),
     onMove: (to) => view.current?.move(to),
+    onEscape: open === undefined ? undefined : close,
   });
 
   const positionOf = (at: number) => order.indexOf(at);
@@ -261,6 +262,8 @@ interface Keys {
   readonly onZoom: (by: 1 | -1) => void;
   readonly onWhole: () => void;
   readonly onMove: (to: Move) => void;
+  /** Undefined while nothing lies over the pages. */
+  readonly onEscape: (() => void) | undefined;
 }
 
 const MOVES: Readonly<Record<string, Move>> = {
@@ -278,7 +281,7 @@ function useReaderKeys(keys: Keys): void {
   latest.current = keys;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const { onSearch, onZoom, onWhole, onMove } = latest.current;
+      const { onSearch, onZoom, onWhole, onMove, onEscape } = latest.current;
       if (event.defaultPrevented || event.altKey) return;
       // The closer look at a page has keys of its own.
       if (document.querySelector('dialog[open]') !== null) return;
@@ -297,6 +300,8 @@ function useReaderKeys(keys: Keys): void {
           }
           return event.key === '0' ? onWhole : undefined;
         }
+        // Safari gives no button the focus with a click, so the key may come from anywhere.
+        if (event.key === 'Escape') return onEscape;
         const to = MOVES[event.key];
         if (to === undefined || event.shiftKey) return undefined;
         if ((event.target as Element).closest(OWN_KEYS) !== null) return undefined;

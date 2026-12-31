@@ -402,10 +402,11 @@ test.describe('text', () => {
     await makeSmall(ui);
     await scrollTo(ui, 3, -20);
     await expect(wordsOn(ui, 4)).toHaveCount(16);
+    // Letters are two pixels wide now, so the ends are beside the words, where nothing else is.
     await pull(
       page,
-      await spotIn(wordsOn(ui, 3).first(), 0.98),
-      await spotIn(wordsOn(ui, 4).last(), 0.02),
+      await spotIn(wordsOn(ui, 3).first(), 1.2),
+      await spotIn(wordsOn(ui, 4).last(), -0.2),
     );
     expect(await copied(ui)).toBe(arabicLines.flat().join('\n'));
   });
@@ -575,8 +576,8 @@ test('pages of another file are read, copied, searched and linked like all other
   // From the page of the file into the one that was added.
   await pull(
     page,
-    await spotIn(wordsOn(ui, 1).first(), 0.02),
-    await spotIn(wordsOn(ui, 4).nth(5), 0.95),
+    await spotIn(wordsOn(ui, 1).first(), -0.2),
+    await spotIn(wordsOn(ui, 4).nth(5), 1.2),
   );
   expect(await copied(ui)).toMatch(/page 1 line[^]*\nReading this page takes a minute\.$/);
 
@@ -815,6 +816,7 @@ test.describe('390, with two fingers', () => {
     await expect(wordsOn(ui, 1)).toHaveCount(13);
     await putAway(ui);
     const { x, y } = await spotIn(wordsOn(ui, 1).nth(2));
+    await ui.view.focus();
     // As the device does it. No browser on a computer selects with a finger that is held.
     await wordsOn(ui, 1)
       .nth(2)

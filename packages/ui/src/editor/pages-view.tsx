@@ -61,8 +61,16 @@ interface Props {
   readonly menu?: ComponentChildren;
   /** Lies over the pages, and stays there when they move. */
   readonly panel?: ComponentChildren;
-  /** The layer with the things on a page. Every page has one, so that nothing below it is made anew. */
-  readonly layer: (page: number, shape: TurnedPage, isOpen: boolean) => ComponentChildren;
+  /**
+   * The layer with the things on a page. Every page has one, so that nothing below it is made anew. The scale is
+   * that of the page on the screen, in pixels for each point.
+   */
+  readonly layer: (
+    page: number,
+    shape: TurnedPage,
+    isOpen: boolean,
+    scale: number,
+  ) => ComponentChildren;
   /** Above it, on the open page alone. */
   readonly over: ComponentChildren;
   /** The same for each of the others. */
@@ -145,7 +153,9 @@ export function PagesView({
     if (room.width === 0) return;
     const spare = room.height * SPARE;
     const [from, to] = rangeIn(sheet, top - spare, room.height + 2 * spare);
-    const most = mostSeen(sheet, top, room.height, page) ?? page;
+    // Whoever went to a page is there, also when the next one takes more of the view.
+    const isHeld = held.current !== undefined;
+    const most = isHeld ? page : (mostSeen(sheet, top, room.height, page) ?? page);
     setSeen((now) =>
       now.from === from && now.to === to && now.most === most ? now : { from, to, most },
     );
@@ -218,7 +228,7 @@ export function PagesView({
           element.scrollLeft = start + zoomed.across * place.width - zoomed.at.x;
         }
       } else scrollTo(topAfter(was.sheet, sheet, top, room.height, page) ?? 0);
-    }
+    } else if (isFollowed) look();
     const pressed = press.current;
     if (isFollowed && pressed?.waits === true) {
       pressed.waits = false;
@@ -462,7 +472,7 @@ export function PagesView({
                   blockSize: `${String(place.height)}px`,
                 }}
               >
-                {layer(place.page, shape, isOpen)}
+                {layer(place.page, shape, isOpen, place.width / shape.width)}
                 {isOpen ? (
                   over
                 ) : (
