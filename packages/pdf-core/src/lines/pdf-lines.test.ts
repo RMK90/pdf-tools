@@ -1,7 +1,9 @@
+import { textOf } from '@pdf-tools/reading';
 import * as mupdf from 'mupdf';
 import { describe, expect, it } from 'vitest';
 import { linePages, linesPdf } from '../../../../fixtures/letters-invoices.ts';
 import { officePdf, widthOf, type OfficePage } from '../../../../fixtures/office.ts';
+import { bytesSource, createMupdfEngine } from '../node.ts';
 import { PdfLines } from './pdf-lines.ts';
 
 const opened = (bytes: Uint8Array) => {
@@ -242,5 +244,31 @@ describe('the finished file', () => {
   it('is refused if it still has the old line', () => {
     const { lines, changes } = changed(linesPdf(), wish);
     expect(lines.isAsPromised(opened(linesPdf()), [{ page: 0, from: 0, changes }])).toBe(false);
+  });
+});
+
+describe('what a page says while its lines are changed', () => {
+  const open = () => {
+    const engine = createMupdfEngine();
+    const id = engine.open(bytesSource(linesPdf()));
+    const { lines } = engine.textLines(id, linePages.letter);
+    const { line = -1 } = lines.find(({ text }) => text === '27 Mill Road') ?? {};
+    return { engine, id, changes: [{ page: linePages.letter, line, text: '84 Mill Road' }] };
+  };
+  it('has the new words where they will stand, and the file stays as it is', () => {
+    const { engine, id, changes } = open();
+    const old = engine.pageToRead(id, linePages.letter);
+    const now = engine.pageToRead(id, linePages.letter, changes);
+    expect(textOf(now.text)).toBe(textOf(old.text).replace('27 Mill', '84 Mill'));
+    expect(textOf(engine.pageToRead(id, linePages.letter).text)).toBe(textOf(old.text));
+  });
+  it('is found with the new words among the other pages', () => {
+    const { engine, id, changes } = open();
+    const old = engine.textsFrom(id, 0, 1e6).texts;
+    const { texts } = engine.textsFrom(id, 0, 1e6, changes);
+    expect(texts[0]).toContain('84 Mill Road');
+    expect(texts[0]).not.toContain('27 Mill Road');
+    expect(texts.slice(1)).toEqual(old.slice(1));
+    expect(engine.textsFrom(id, 0, 1e6).texts).toEqual(old);
   });
 });

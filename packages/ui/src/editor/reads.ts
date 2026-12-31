@@ -1,4 +1,10 @@
-import { placedWords, textOfPage, type PageToRead, type PlacedWord } from '@pdf-tools/pdf-core';
+import {
+  placedWords,
+  textOfPage,
+  type LineChange,
+  type PageToRead,
+  type PlacedWord,
+} from '@pdf-tools/pdf-core';
 import { useEffect, useState } from 'preact/hooks';
 import type { ToolModel } from '../model.ts';
 
@@ -22,10 +28,30 @@ export class PageReads {
   #ends = new Map<number, ReadPage>();
   /** The words of the pages between, which are copied too. */
   readonly #between = new Map<number, string>();
+  /** Lines of the file that say something else now. */
+  #lines: readonly LineChange[] = [];
+  readonly #editions = new Map<number, number>();
 
   constructor(read: ToolModel['reader']['page']) {
     this.#read = read;
   }
+
+  /** Forgets pages whose lines say something else since the last time, and names them. */
+  follow(lines: readonly LineChange[]): readonly number[] {
+    const changed = pagesThatDiffer(this.#lines, lines);
+    this.#lines = lines;
+    for (const page of changed) {
+      this.#editions.set(page, this.editionOf(page) + 1);
+      this.#known.delete(page);
+      this.#ends.delete(page);
+      this.#coming.delete(page);
+      if (this.#between.delete(page)) void this.#keepBetween(page);
+    }
+    return changed;
+  }
+
+  /** Another number for every time that the words of a page became others. */
+  editionOf = (page: number): number => this.#editions.get(page) ?? 0;
 
   get(page: number): ReadPage | undefined {
     return this.#known.get(page) ?? this.#ends.get(page);
@@ -42,10 +68,13 @@ export class PageReads {
       if (!between.includes(page)) this.#between.delete(page);
     }
     for (const page of between) {
-      if (this.#between.has(page)) continue;
-      const read = await this.load(page);
-      if (read !== undefined) this.#between.set(page, read.written);
+      if (!this.#between.has(page)) await this.#keepBetween(page);
     }
+  }
+
+  async #keepBetween(page: number): Promise<void> {
+    const read = await this.load(page);
+    if (read !== undefined) this.#between.set(page, read.written);
   }
 
   /** All words of a page in a selection. Undefined until they are read. */
@@ -66,7 +95,10 @@ export class PageReads {
   }
 
   async #ask(page: number): Promise<ReadPage | undefined> {
-    const found = await this.#read(page);
+    const edition = this.editionOf(page);
+    const found = await this.#read(page, this.#lines);
+    // These are the words from before a line was changed.
+    if (edition !== this.editionOf(page)) return this.load(page);
     this.#coming.delete(page);
     if (found === undefined) return undefined;
     const read = { ...found, words: placedWords(found.text), written: textOfPage(found.text) };
@@ -79,24 +111,41 @@ export class PageReads {
   }
 }
 
+function pagesThatDiffer(
+  before: readonly LineChange[],
+  now: readonly LineChange[],
+): readonly number[] {
+  if (before === now) return [];
+  const pages = [...new Set([...before, ...now].map(({ page }) => page))];
+  const linesOf = (lines: readonly LineChange[], page: number) =>
+    lines
+      .filter((one) => one.page === page)
+      .map(({ line, text }) => `${String(line)} ${text}`)
+      .sort()
+      .join('\n');
+  return pages.filter((page) => linesOf(before, page) !== linesOf(now, page));
+}
+
 /** In ms: a page that only flies past while people scroll is not read. */
 const READ_AFTER = 80;
 
 /** The words of a page that is there. Undefined until they are read. */
 export function useRead(reads: PageReads, page: number): ReadPage | undefined {
-  const [read, setRead] = useState(() => reads.get(page));
+  const edition = reads.editionOf(page);
+  const [last, setLast] = useState(() => ({ edition, read: reads.get(page) }));
+  const read = last.edition === edition ? last.read : undefined;
   useEffect(() => {
     if (read !== undefined) return undefined;
     let isCurrent = true;
     const timer = setTimeout(() => {
       void reads.load(page).then((found) => {
-        if (isCurrent) setRead(found);
+        if (isCurrent) setLast({ edition, read: found });
       });
     }, READ_AFTER);
     return () => {
       isCurrent = false;
       clearTimeout(timer);
     };
-  }, [reads, page, read]);
+  }, [reads, page, edition, read]);
   return read;
 }

@@ -1,6 +1,7 @@
 import type * as mupdf from 'mupdf';
 import { readPage, textOf, type Box, type PageText } from '@pdf-tools/reading';
 import type { DocumentId } from '../engine.ts';
+import type { LineChange } from '../lines/report.ts';
 import { namedLettersOf } from '../text/letters.ts';
 
 /** What the editor needs to show a file as a reader does (docs/tools/edit-pdf-reader.md). */
@@ -64,20 +65,26 @@ export function textsFrom(
   document: mupdf.PDFDocument,
   from: number,
   time: number,
+  /** Around the work with each page, which can have changed lines then. */
+  around: <Result>(page: number, work: () => Result) => Result = (_, work) => work(),
 ): TextsFrom {
   const until = performance.now() + time;
   const count = document.countPages();
   const texts: string[] = [];
   for (let at = from; at < count; at++) {
-    const page = document.loadPage(at);
-    try {
-      texts.push(textOf(readPage(namedLettersOf(mu, page))));
-    } finally {
-      page.destroy();
-    }
+    texts.push(around(at, () => textOn(mu, document, at)));
     if (performance.now() >= until) break;
   }
   return { texts, next: from + texts.length };
+}
+
+function textOn(mu: typeof mupdf, document: mupdf.PDFDocument, at: number): string {
+  const page = document.loadPage(at);
+  try {
+    return textOf(readPage(namedLettersOf(mu, page)));
+  } finally {
+    page.destroy();
+  }
 }
 
 function linksOf(document: mupdf.PDFDocument, page: mupdf.PDFPage): PageLink[] {
@@ -141,9 +148,17 @@ export const reader = { pageToRead, textsFrom, outlineOf };
 export type ReaderEngine = typeof reader;
 
 export interface ReaderCalls {
-  /** The words of a page in reading order, with their places, and its links. */
-  readonly pageToRead: (id: DocumentId, index: number) => PageToRead;
-  readonly textsFrom: (id: DocumentId, from: number, time: number) => TextsFrom;
+  /**
+   * The words of a page in reading order, with their places, and its links. Lines that were changed say what they
+   * will say in the new file. The open one stays as it is.
+   */
+  readonly pageToRead: (id: DocumentId, index: number, lines?: readonly LineChange[]) => PageToRead;
+  readonly textsFrom: (
+    id: DocumentId,
+    from: number,
+    time: number,
+    lines?: readonly LineChange[],
+  ) => TextsFrom;
   /** The bookmarks as a list, in their order. */
   readonly outline: (id: DocumentId) => readonly OutlineEntry[];
 }

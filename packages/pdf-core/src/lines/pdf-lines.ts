@@ -126,6 +126,12 @@ export class PdfLines {
     );
   }
 
+  /** Does something with the file while lines of a page say something else, for the same reason. */
+  whileChanged<Result>(at: number, changes: readonly LineChange[], work: () => Result): Result {
+    const ready = this.#readyAll(at, changes);
+    return ready.length === 0 ? work() : this.#withLines(at, ready, work);
+  }
+
   /** The same checks as at the end, so that nobody hears only then that a line cannot be changed. */
   #isRight(at: number, ready: readonly Ready[]): boolean {
     const { frame, toSeen } = this.#know(at);

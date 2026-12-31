@@ -1,4 +1,4 @@
-import type { PageGoal } from '@pdf-tools/pdf-core';
+import type { LineChange, PageGoal } from '@pdf-tools/pdf-core';
 import type { ComponentChildren, RefObject } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { letterOf } from '../history-tools.tsx';
@@ -28,6 +28,8 @@ type Goal = PageGoal | { readonly address: string };
 interface Setup {
   readonly model: ToolModel;
   readonly pages: PagesState;
+  /** Lines of the file that say something else now, which is what is found and copied. */
+  readonly lines: readonly LineChange[];
   readonly page: number;
   readonly view: RefObject<PagesHandle | null>;
   readonly root: RefObject<HTMLElement | null>;
@@ -55,9 +57,12 @@ type Open = 'search' | 'contents' | { readonly address: string };
 /** In ms, after the last letter. */
 const SEARCH_AFTER = 150;
 
+const isThere = ({ page, at }: Hit, { counts }: Hits) => at < (counts.get(page) ?? 0);
+
 export function useReader({
   model,
   pages,
+  lines,
   page,
   view,
   root,
@@ -67,36 +72,49 @@ export function useReader({
   onGo,
 }: Setup): Reader {
   const { t } = useLanguage();
+  const order = useMemo(() => pages.items.map((item) => item.page), [pages.items]);
+  const [now, setNow] = useState<Hit>();
+  const latest = useRef({ page, order, pages, lines });
+  latest.current = { page, order, pages, lines };
   const [open, setOpen] = useState<Open>();
-  const [reads] = useState(() => new PageReads((at) => model.reader.page(at)));
-  const [file] = useState(() => new FileSearch((from) => model.reader.texts(from)));
+  const [reads] = useState(() => new PageReads((at, own) => model.reader.page(at, own)));
+  const [file] = useState(
+    () => new FileSearch((from) => model.reader.texts(from, latest.current.lines)),
+  );
   const [query, setQuery] = useState('');
   /** What was looked for last, and what came of it. */
   const [found, setFound] = useState<{ readonly query: string; readonly hits: Hits }>();
-  const [now, setNow] = useState<Hit>();
-  const order = useMemo(() => pages.items.map((item) => item.page), [pages.items]);
+  // Before anything below is drawn, so that nobody gets the old words any more.
+  useMemo(() => {
+    file.forget(reads.follow(lines));
+  }, [reads, file, lines]);
   const total = pages.shapes.length;
-  const latest = useRef({ page, order, pages });
-  latest.current = { page, order, pages };
 
   const isSearching = open === 'search';
   const counts = found?.hits.counts;
+  /** What was looked for and shown last. The next search is for the same if only words of the file have changed. */
+  const lastQuery = useRef<string>(undefined);
   useEffect(() => {
     if (!isSearching || query.trim() === '') {
       setFound(undefined);
       setNow(undefined);
+      lastQuery.current = undefined;
       return undefined;
     }
     const control = new AbortController();
     const timer = setTimeout(() => {
       const from = latest.current.page;
-      let hasOne = false;
-      setNow(undefined);
+      // People stay where they are when they change a line.
+      let hasOne = lastQuery.current === query;
+      if (!hasOne) setNow(undefined);
       void file.run(query, { from, total }, control.signal, (hits) => {
         setFound({ query, hits });
+        if (hits.isDone) setNow((one) => (one && isThere(one, hits) ? one : undefined));
+        if (hits.isDone) lastQuery.current = query;
         if (hasOne) return;
         const first = stepHit(latest.current.order, hits.counts, undefined, 1, from);
         hasOne = first !== undefined;
+        if (hasOne) lastQuery.current = query;
         setNow(first);
       });
     }, SEARCH_AFTER);
@@ -104,7 +122,7 @@ export function useReader({
       control.abort();
       clearTimeout(timer);
     };
-  }, [isSearching, query, total, file]);
+  }, [isSearching, query, total, file, lines]);
 
   /** Brings the place that people are at into view, unless it is. */
   useEffect(() => {

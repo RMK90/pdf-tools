@@ -708,9 +708,10 @@ export interface ToolModel {
  * that cannot be read, or if the file is gone by then. Pages count as in `pages.shapes`.
  */
 export interface ReaderSource {
-  page(page: number): Promise<PageToRead | undefined>;
+  /** With changed lines, what the page will say in the new file. */
+  page(page: number, lines?: readonly LineChange[]): Promise<PageToRead | undefined>;
   /** The text of the pages from this one on, as many as there is time for. */
-  texts(from: number): Promise<TextsFrom | undefined>;
+  texts(from: number, lines?: readonly LineChange[]): Promise<TextsFrom | undefined>;
   outline(): Promise<readonly OutlineEntry[] | undefined>;
 }
 

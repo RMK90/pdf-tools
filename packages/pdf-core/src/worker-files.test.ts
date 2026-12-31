@@ -44,8 +44,11 @@ test('each worker file holds only the parts of the engine that its tools need', 
   expect(text).not.toContain('inspect');
 
   // The tool that changes text of a file has a worker of its own, and no other one loads that code.
-  expect(foldersOf('./worker-lines.ts')).toContain('lines');
-  for (const folder of [small, more, text]) expect(folder).not.toContain('lines');
+  // It also shows the file as a reader does.
+  for (const own of ['lines', 'reader']) {
+    expect(foldersOf('./worker-lines.ts')).toContain(own);
+    for (const folders of [small, more, text]) expect(folders).not.toContain(own);
+  }
 });
 
 test('no worker needs the engine before its message with the WebAssembly module comes', () => {

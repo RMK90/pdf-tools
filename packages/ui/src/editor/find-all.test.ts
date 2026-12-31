@@ -73,3 +73,42 @@ test('from one place to the next, in the order of the pages, and round', () => {
   // A page that was deleted has none.
   expect(stepHit([1], counts, undefined, 1, 1)).toBeUndefined();
 });
+
+test('a page whose lines were changed is read again, and the others are not', async () => {
+  const asked: number[] = [];
+  const now = [...texts];
+  const one = new FileSearch((from) => {
+    asked.push(from);
+    return Promise.resolve({ texts: [now[from] ?? ''], next: from + 1 });
+  });
+  await run(one, 'apple');
+  now[0] = 'one pear';
+  one.forget([0]);
+  const seen = await run(one, 'apple');
+  expect(asked).toEqual([0, 1, 2, 3, 4, 0]);
+  expect(Object.fromEntries(seen.at(-1)?.counts ?? [])).toEqual({ 2: 2, 4: 1 });
+});
+
+test('a text that was read while its lines changed is not kept', async () => {
+  const old = Promise.withResolvers<void>();
+  let text = 'an apple';
+  const one = new FileSearch(async () => {
+    const read = text;
+    if (read === 'an apple') await old.promise;
+    return { texts: [read], next: 1 };
+  });
+  const seen: Hits[] = [];
+  const running = one.run('apple', { from: 0, total: 1 }, new AbortController().signal, (hits) => {
+    seen.push(hits);
+  });
+  text = 'a pear';
+  one.forget([0]);
+  old.resolve();
+  await running;
+  expect(seen).toEqual([]);
+  const again = new AbortController().signal;
+  await one.run('apple', { from: 0, total: 1 }, again, (hits) => {
+    seen.push(hits);
+  });
+  expect(seen.at(-1)?.counts.size).toBe(0);
+});

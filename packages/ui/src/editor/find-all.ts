@@ -26,9 +26,21 @@ export class FileSearch {
   readonly #read: (from: number) => Promise<TextsFrom | undefined>;
   readonly #known = new Map<number, string>();
   #letters = 0;
+  /** Another number after every time that pages were forgotten. */
+  #edition = 0;
 
   constructor(read: (from: number) => Promise<TextsFrom | undefined>) {
     this.#read = read;
+  }
+
+  /** Lines of these pages say something else now. */
+  forget(pages: readonly number[]): void {
+    if (pages.length === 0) return;
+    this.#edition++;
+    for (const page of pages) {
+      this.#letters -= this.#known.get(page)?.length ?? 0;
+      this.#known.delete(page);
+    }
   }
 
   /** Tells what it has after every part. Begins at the page that is open. */
@@ -63,7 +75,10 @@ export class FileSearch {
           say(false);
           await new Promise((resolve) => setTimeout(resolve));
         } else {
+          const edition = this.#edition;
           const found = await this.#read(page);
+          // These may be the words from before a line was changed. Whoever changed it looks again.
+          if (edition !== this.#edition) return;
           // The file is gone, or cannot be read.
           if (found === undefined || found.texts.length === 0) return;
           for (const text of found.texts) {

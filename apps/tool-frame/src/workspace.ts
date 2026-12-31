@@ -5,6 +5,7 @@ import {
   type DrawnStamp,
   type EngineSession,
   type FontSet,
+  type LineChange,
   type OnProgress,
   type PicturePixels,
   type RemoteContent,
@@ -338,8 +339,8 @@ export class Workspace implements ToolModel {
       large: (page, fit) => this.drawPage(0, page, fit),
     };
     this.reader = {
-      page: (page) => this.#readPage(page),
-      texts: (from) => this.#readTexts(from),
+      page: (page, lines) => this.#readPage(page, lines),
+      texts: (from, lines) => this.#readTexts(from, lines),
       outline: () => this.#inFirst((engine, id) => engine.outline(id)),
     };
   }
@@ -1020,9 +1021,15 @@ export class Workspace implements ToolModel {
   }
 
   /** What a page says, whichever file it is in. Its links lead to pages by their numbers among all of them. */
-  async #readPage(page: number): Promise<PageToRead | undefined> {
+  async #readPage(
+    page: number,
+    lines: readonly LineChange[] = [],
+  ): Promise<PageToRead | undefined> {
     const first = this.#added?.sourceOf(page)?.first ?? 0;
-    const read = await this.#inFirst((engine, id, at) => engine.pageToRead(id, at), page);
+    const read = await this.#inFirst(
+      (engine, id, at) => engine.pageToRead(id, at, this.#linesIn(page, lines)),
+      page,
+    );
     if (read === undefined || first === 0) return read;
     const links = read.links.map(({ box, to }) => ({
       box,
@@ -1031,14 +1038,17 @@ export class Workspace implements ToolModel {
     return { ...read, links };
   }
 
-  async #readTexts(from: number): Promise<TextsFrom | undefined> {
+  async #readTexts(
+    from: number,
+    lines: readonly LineChange[] = [],
+  ): Promise<TextsFrom | undefined> {
     const { pages } = this.#state;
     const source = this.#added?.sourceOf(from);
     // The file of this page was let go, since nothing brings its pages back.
     if (pages !== undefined && from >= pages.own && source === undefined)
       return { texts: [''], next: from + 1 };
     const read = await this.#inFirst(
-      (engine, id, at) => engine.textsFrom(id, at, SEARCH_SLICE),
+      (engine, id, at) => engine.textsFrom(id, at, SEARCH_SLICE, this.#linesIn(from, lines)),
       from,
     );
     return read && { ...read, next: from + read.texts.length };
@@ -1061,6 +1071,15 @@ export class Workspace implements ToolModel {
     } catch {
       return undefined;
     }
+  }
+
+  /** Changed lines of the file that a page is in, with the numbers of pages that it has itself. */
+  #linesIn(page: number, lines: readonly LineChange[]): readonly LineChange[] {
+    const own = { first: 0, count: this.#state.pages?.own ?? 0 };
+    const { first, count } = this.#added?.sourceOf(page) ?? own;
+    return lines
+      .filter((one) => one.page >= first && one.page < first + count)
+      .map(({ page: at, line, text }) => ({ page: at - first, line, text }));
   }
 
   /** The document that a page of the first file is in, which can be one that was added, and its number there. */

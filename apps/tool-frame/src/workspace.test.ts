@@ -1,4 +1,9 @@
-import { EngineError, type EngineSession, type RemoteEngine } from '@pdf-tools/pdf-core';
+import {
+  EngineError,
+  type EngineSession,
+  type LineChange,
+  type RemoteEngine,
+} from '@pdf-tools/pdf-core';
 import { editPages } from '@pdf-tools/ui';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { statusOf } from './status.ts';
@@ -74,8 +79,9 @@ function fakeEngine() {
       ),
     outlinePages: () => Promise.resolve([0, 2]),
     // Each page has its number in its own file as its text, and a link to the page after it.
-    pageToRead: (id: number, page: number) => {
-      log.push(`read ${open.get(id)?.name ?? '?'} ${String(page)}`);
+    pageToRead: (id: number, page: number, lines: readonly LineChange[] = []) => {
+      const said = lines.map((line) => ` ${String(line.page)}: ${line.text}`).join('');
+      log.push(`read ${open.get(id)?.name ?? '?'} ${String(page)}${said}`);
       const box = [0, 0, 1, 1];
       const links = [
         { box, to: { page: page + 1, share: 0 } },
@@ -83,8 +89,11 @@ function fakeEngine() {
       ];
       return Promise.resolve({ text: { lines: [] }, links });
     },
-    textsFrom: (id: number, from: number) =>
-      Promise.resolve({ texts: [`${open.get(id)?.name ?? '?'} ${String(from)}`], next: from + 1 }),
+    textsFrom: (id: number, from: number, _time: number, lines: readonly LineChange[] = []) => {
+      const said = lines.map((line) => ` ${String(line.page)}: ${line.text}`).join('');
+      const text = `${open.get(id)?.name ?? '?'} ${String(from)}${said}`;
+      return Promise.resolve({ texts: [text], next: from + 1 });
+    },
     outline: (id: number) =>
       behaviours.get(open.get(id)?.name ?? '')?.hasOddFonts === true
         ? Promise.reject(new EngineError('engine-failure'))
@@ -813,6 +822,15 @@ describe('the pages of a file', () => {
     expect(fake.log.at(-1)).toBe('read more.pdf 1');
     expect(await reader.texts(2)).toEqual({ texts: ['a.pdf 2'], next: 3 });
     expect(await reader.texts(4)).toEqual({ texts: ['more.pdf 1'], next: 5 });
+    // Changed lines go with the file that they are in, by its own numbers.
+    const lines = [
+      { page: 2, line: 7, text: 'one' },
+      { page: 4, line: 0, text: 'two' },
+    ];
+    await reader.page(4, lines);
+    expect(fake.log.at(-1)).toBe('read more.pdf 1 1: two');
+    expect((await reader.texts(2, lines))?.texts).toEqual(['a.pdf 2 2: one']);
+    expect((await reader.texts(4, lines))?.texts).toEqual(['more.pdf 1 1: two']);
     // A page whose file was let go has none, and does not end a search.
     expect(await reader.texts(6)).toEqual({ texts: [''], next: 7 });
 

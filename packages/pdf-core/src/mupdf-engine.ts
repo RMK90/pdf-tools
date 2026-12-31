@@ -27,6 +27,7 @@ import { fillForm, flattenPages, readForm } from './forms/index.ts';
 import { examine, fillLostPages, openDamaged, savedBytes, wasPdf, type Damaged } from './repair.ts';
 import type { EngineParts } from './more.ts';
 import type { PdfLines } from './lines/pdf-lines.ts';
+import type { LineChange } from './lines/report.ts';
 import type { TablesReading } from './xlsx/reading.ts';
 import type { PageLook } from './inspect/pages.ts';
 import { partsBySize } from './parts-by-size.ts';
@@ -103,6 +104,12 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
     lineReadings.set(id, lines);
     return lines;
   };
+  const withLines =
+    (id: DocumentId, lines: readonly LineChange[] = []) =>
+    <Result>(page: number, work: () => Result): Result =>
+      lines.some((line) => line.page === page)
+        ? linesOf(id).whileChanged(page, lines, work)
+        : work();
 
   const { scannedTables } = parts;
   /** What was found before pages were read from their pictures says nothing of them. */
@@ -316,8 +323,10 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
           page.destroy();
         }
       }),
-    pageToRead: (id, index) => guard(() => part('pageToRead')(mupdf, get(id), index)),
-    textsFrom: (id, from, time) => guard(() => part('textsFrom')(mupdf, get(id), from, time)),
+    pageToRead: (id, index, lines) =>
+      guard(() => withLines(id, lines)(index, () => part('pageToRead')(mupdf, get(id), index))),
+    textsFrom: (id, from, time, lines) =>
+      guard(() => part('textsFrom')(mupdf, get(id), from, time, withLines(id, lines))),
     outline: (id) => guard(() => part('outlineOf')(get(id))),
     merge: (ids, options = { outline: 'keep' }, onProgress) =>
       guard(() => add(mergePdfs(ids.map(get), options, onProgress))),
