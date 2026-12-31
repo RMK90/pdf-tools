@@ -1,5 +1,5 @@
 import type { Run, TabStop } from '@pdf-tools/reading';
-import type { Fonts } from './fonts.ts';
+import { isArabicRun, type Fonts } from './fonts.ts';
 
 /**
  * Word breaks lines by its own fonts, which are never quite as wide as those of the PDF. This breaks them
@@ -19,6 +19,8 @@ interface Room {
 
 /** Widths are measured, and Word rounds: so much is left over. */
 const SPARE = 1.0005;
+/** Words in Arabic letters are up to so much wider in Word than their font says (measured). */
+const SPARE_ARABIC = 1.012;
 /** In hundredths. Closer or wider than this, letters look like others. */
 const [CLOSEST, WIDEST] = [86, 108];
 const SLACK = 0.1;
@@ -46,15 +48,19 @@ export function fitOf(runs: readonly Run[], room: Room, fonts: Fonts): number {
   }
   const wanted = room.ends;
   let best = { fit: 100, wrong: Infinity };
-  for (const fit of TRIES) {
-    const ends = endsOf(words, (fit / 100) * SPARE, room);
+  const wrongAt = (more: number) => {
+    const ends = endsOf(words, more, room);
     // A line too many moves everything below it.
-    const more = Math.abs(ends.length + 1 - room.lines) * 10;
+    const lines = Math.abs(ends.length + 1 - room.lines) * 10;
     const others =
       wanted === undefined
         ? 0
         : wanted.filter((end) => !ends.some((own) => Math.abs(own - end) <= 1)).length;
-    const wrong = more + others;
+    return lines + others;
+  };
+  const spares = runs.some(isArabicRun) ? [SPARE, SPARE_ARABIC] : [SPARE];
+  for (const fit of TRIES) {
+    const wrong = Math.max(...spares.map((spare) => wrongAt((fit / 100) * spare)));
     if (wrong < best.wrong) best = { fit, wrong };
     if (wrong === 0) break;
   }

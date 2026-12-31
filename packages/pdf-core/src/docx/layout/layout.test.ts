@@ -1273,6 +1273,17 @@ describe('lines', () => {
     expect(fitOf([text], { ...room, width: wide(5) + 2, lines: 2 }, fonts)).toBe(100);
   });
 
+  // Measured in Word: its Arabic words are up to 1.3 hundredths wider than the figures of the font.
+  test('Arabic words have a little more room than their figures say', () => {
+    const arabic = { ...ar.run('كلمة '.repeat(9).trim()), size: 10 };
+    const [one, gap] = [fonts.widthOf(arabic, 'كلمة'), fonts.widthOf(arabic, ' ')];
+    const width = 5 * one + 4 * gap + 0.2;
+    const fit = fitOf([arabic], { ...room, width, lines: 2, ends: [25] }, fonts);
+    expect(fit).toBeLessThan(100);
+    expect(((width - 0.2) * fit * 1.01) / 100).toBeLessThan(width);
+    expect(fitOf([text], { ...room, width: wide(5) + 0.2, lines: 2 }, fonts)).toBe(100);
+  });
+
   test('letters stand closer where a line would get longer than its room', () => {
     const fit = fitOf([text], { ...room, width: wide(5) - 3, lines: 2 }, fonts);
     expect(fit).toBeLessThan(100);
