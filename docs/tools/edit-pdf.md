@@ -56,7 +56,7 @@ What it adds, in this order. The types ask for most of it.
    with the same `group` are one step, such as a drag. `undo` also goes to the page where something changes.
 2. **What it shows:** a hook that takes `StageSetup` and returns a `StageView`. `things` are what can be moved on the page, with keys from
    `newKey()`, since all parts share one layer and one choice. `over` lies above them: a box that is typed in, or fields. `onBlank` is a
-   click beside all things, and only the open tab gets it. `tools` are the buttons for the chosen thing. `still` shows what it has on a page
+   click beside all things, and only the open tab gets it. `pulls` says that pulling over a page is its own, so that no words are selected. `tools` are the buttons for the chosen thing. `still` shows what it has on a page
    that is not the open one, as a picture that nobody can press (`edit-pdf-reader.md`, "The pages").
 3. **Its place in the bar:** its name in `TABS` and `LABELS`, its view in `views` (`index.tsx`), its words in `says`.
 4. **Its part of the save:** `input` gives `stamps`, `drawn`, or `formValues` and `flattens`. The order is in `apps/tool-frame/src/editor/save.ts`.

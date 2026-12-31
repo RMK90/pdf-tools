@@ -37,6 +37,8 @@ Each is an annotation of the PDF standard, over the page and not part of it: `In
 - The engine has functions of its own for annotations. They write the date, and work only while their page is open (D-249). `annotatePages` writes the entries itself,
   on the page that it has open, and closes that in `finally`.
 
+Drawings on added pages go into the copy of their own file, with the numbers it has: `drawnIn` in `save.ts` (`edit-pdf-add-pages.md`).
+
 `annotate` of the engine runs after `stamp` and before `turn` and `assemble` (`save.ts`), in the same copy. What lies on a deleted page is not written. The places
 follow the page as those of texts do (`edit-pdf.md`, "Turned pages").
 
@@ -48,14 +50,17 @@ The saved page was looked at in the viewers of Chrome and Edge (S45). Both show 
   stroke is a step of its own for undo.
 - The places are shares of the box of the drawing. Making it larger moves the lines apart, and they stay as thick as they were.
 - Safari drags a selected drawing like a picture at the next stroke, which then ends. So the layer prevents what the browser does at `mousedown`, as the pad for signatures does.
-- A second finger ends a stroke without a trace: it makes the page larger.
+- A second finger ends a stroke without a trace: it makes the pages larger.
 
 ## What can be pressed
 
 - With a tool that draws, a layer lies over the page and all else is paper: also fields, and what was drawn before. Only what is chosen can be moved, which is what was drawn last.
 - With "Select", or in another tab, a box without a fill, a line and a drawing are held by their lines, 20 pixels wide. What lies between can
   be pressed. So a text can go into a box.
-- On a phone the first stroke puts the options away. To scroll a page with one finger, choose "Select".
+- **While something draws, pulling draws, and selects no words, on every page** (`pulls` in `stage-view.ts`). With "Select", and with images, stamps and codes, words
+  can be selected as in the other tabs (`edit-pdf-reader.md`, "Text").
+- The mouse draws on a page that is not open with the first press, which opens it. A finger scrolls there, and a tap opens the page.
+- On a phone the first stroke puts the options away. To scroll the open page with one finger, choose "Select".
 - Choosing a drawing from another tab opens this one with "Select", so that the next press does not draw.
 - The pen needs a pointer. All else has "Add to the middle of the page" for the keyboard, then the arrows, plus, minus and Delete.
 - To give a line another direction, draw it again. Its corner changes only how long it is.
