@@ -1,9 +1,11 @@
 import { EngineError, type EngineSession, type RemoteEngine } from '@pdf-tools/pdf-core';
+import { editPages } from '@pdf-tools/ui';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { statusOf } from './status.ts';
 import {
   LOADING_SHOWS,
   Workspace,
+  type AddingHost,
   type Operation,
   type Output,
   type WorkspaceSetup,
@@ -743,6 +745,61 @@ describe('the pages of a file', () => {
     await vi.waitFor(() => {
       expect(thumbnail()).toBeDefined();
     });
+  });
+
+  test('pages of another file are drawn from it, and work gets both files', async () => {
+    const more = { key: 'added 1', file: file('more.pdf'), first: 3, count: 3, hasFields: true };
+    let host: AddingHost | undefined;
+    let isGone = false;
+    workspace = new Workspace(
+      setup({
+        showsPages: 'grid',
+        addsPages: (given) => {
+          host = given;
+          return {
+            add: () => {
+              const { pages } = given.state();
+              const shapes = Array.from({ length: 3 }, () => ({ width: 1, height: 1 }));
+              if (pages !== undefined) {
+                given.update({ pages: editPages(pages, { type: 'insert', at: 0, shapes }).state });
+              }
+              return Promise.resolve([3, 4, 5]);
+            },
+            answer: () => undefined,
+            sourceOf: (page) => (page >= 3 ? more : undefined),
+            follow: () => undefined,
+            end: () => {
+              isGone = true;
+            },
+          };
+        },
+      }),
+    );
+    workspace.add([file('a.pdf')]);
+    await settle();
+    expect(await workspace.addPages('blank', { page: 0, side: 'before' })).toEqual([3, 4, 5]);
+
+    workspace.pageImages.want([5, 0]);
+    await vi.waitFor(() => {
+      expect(fake.log).toContain('open more.pdf');
+      expect(fake.wishes.slice(-2).map(([, pages]) => pages)).toEqual([[0], [2]]);
+    });
+    fake.deliver(fake.wishes.at(-1)?.[0] ?? 0, 2);
+    expect(workspace.pageImages.get(5)).toMatch(/^blob:/);
+    expect(workspace.pageImages.get(2)).toBeUndefined();
+    await workspace.pageImages.large(4, 700);
+    expect(fake.renders).toContain('1 at 700');
+
+    await workspace.start({});
+    const [, task] = operate.mock.lastCall ?? [];
+    expect(task?.added).toMatchObject([{ key: 'added 1', first: 3, count: 3, hasFields: true }]);
+    expect(fake.namesOf(task?.added?.map(({ id }) => id) ?? [])).toEqual(['more.pdf']);
+
+    host?.close('added 1');
+    expect(fake.log.at(-1)).toBe('close more.pdf');
+    isGone = false;
+    workspace.restart();
+    expect(isGone).toBe(true);
   });
 
   test('a page is drawn larger on request, to the size asked for', async () => {

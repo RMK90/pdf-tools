@@ -2,7 +2,7 @@ import type { ToolRunner } from '@pdf-tools/tools';
 import { describe, expect, test } from 'vitest';
 import type { FileEntry, OptionValues, PictureFormat, PixelSize, ToolState } from './model.ts';
 import { editPages, initialPages, type PageEdit } from './pages.ts';
-import { suggestedFormat, unchangedProblem } from './unchanged.ts';
+import { isRearranged, suggestedFormat, unchangedProblem } from './unchanged.ts';
 
 const shapes = Array.from({ length: 4 }, () => ({ width: 1, height: 1 }));
 const picture = (format?: PictureFormat, pixels: PixelSize = { width: 200, height: 100 }) =>
@@ -106,4 +106,15 @@ test.each<[readonly (PictureFormat | undefined)[], PictureFormat]>([
   [['jpg', 'png', 'webp'], 'jpg'],
 ])('for %j the choice begins with %s', (formats, expected) => {
   expect(suggestedFormat(formats.map((format) => picture(format)))).toBe(expected);
+});
+
+test('a file is rearranged with pages from elsewhere, and no longer once they are taken back', () => {
+  const insert: PageEdit = { type: 'insert', at: 4, shapes: [{ width: 1, height: 1 }] };
+  const isChanged = (...edits: readonly PageEdit[]) =>
+    isRearranged(edits.reduce((pages, edit) => editPages(pages, edit).state, initialPages(shapes)));
+  expect(isChanged(insert)).toBe(true);
+  expect(isChanged(insert, { type: 'undo' })).toBe(false);
+  expect(isChanged(insert, { type: 'remove', positions: [4], leaves: true })).toBe(false);
+  // As many pages as before, and one of them from elsewhere.
+  expect(isChanged(insert, { type: 'remove', positions: [3], leaves: true })).toBe(true);
 });

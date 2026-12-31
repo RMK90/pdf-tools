@@ -274,3 +274,39 @@ describe('deleting pages while reordering', () => {
     expect(last.notice).toEqual({ type: 'last-page' });
   });
 });
+
+describe('pages from elsewhere', () => {
+  const two = [
+    { width: 3, height: 4 },
+    { width: 4, height: 3 },
+  ];
+  const insert = (at: number, shapes = two): PageEdit => ({ type: 'insert', at, shapes });
+
+  test('they go where they are wanted, with numbers that go on after the last one', () => {
+    const state = apply(start(3), insert(1));
+    expect(order(state)).toEqual([0, 3, 4, 1, 2]);
+    expect(state.shapes[4]).toEqual({ width: 4, height: 3 });
+    expect(state.own).toBe(3);
+    // The next ones go on from there, also when the first are gone.
+    expect(order(apply(state, { type: 'undo' }, insert(3)))).toEqual([0, 1, 2, 5, 6]);
+  });
+
+  test('undo takes them away and redo brings them back, with the same numbers and shapes', () => {
+    const added = apply(start(3), insert(3), { type: 'move', from: 4, to: 0 });
+    expect(order(added)).toEqual([4, 0, 1, 2, 3]);
+    const before = apply(added, { type: 'undo' }, { type: 'undo' });
+    expect(order(before)).toEqual([0, 1, 2]);
+    const again = apply(before, { type: 'redo' });
+    expect([order(again), again.shapes[3]]).toEqual([[0, 1, 2, 3, 4], two[0]]);
+  });
+
+  test('a place outside is the nearest one, and nothing at all is no step', () => {
+    expect(order(apply(start(2), insert(9)))).toEqual([0, 1, 2, 3]);
+    expect(order(apply(start(2), insert(-1)))).toEqual([2, 3, 0, 1]);
+    expect(apply(start(2), insert(0, [])).past).toEqual([]);
+  });
+
+  test('the order of the file has none of them', () => {
+    expect(order(apply(start(2), insert(0), { type: 'reset' }))).toEqual([0, 1]);
+  });
+});
