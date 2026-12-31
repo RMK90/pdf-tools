@@ -30,6 +30,9 @@ const TRIES = Array.from({ length: 2 * (100 - CLOSEST) + 1 }, (_, at) =>
   at % 2 === 0 ? 100 - at / 2 : 100 + (at + 1) / 2,
 ).filter((one) => one <= WIDEST);
 
+/** Only where a line too many would be left, which can push a page over its end. */
+const CLOSER = [85, 84, 83, 82, 81, 80];
+
 /** In hundredths: 100 where nothing has to change. */
 export function fitOf(runs: readonly Run[], room: Room, fonts: Fonts): number {
   if (room.lines <= 0 || room.width <= 0) return 100;
@@ -74,6 +77,11 @@ export function fitOf(runs: readonly Run[], room: Room, fonts: Fonts): number {
     if (wrong < best.wrong || later < best.later) best = { fit, wrong, later };
     if (wrong === 0 && later === 0) break;
   }
+  if (best.wrong >= 10)
+    for (const fit of CLOSER) {
+      const ends = endsOf(wordsOf(runs, fonts, fit), SPARE, room);
+      if (ends.length + 1 === room.lines) return fit;
+    }
   return best.wrong >= 10 && wanted === undefined ? 100 : best.fit;
 }
 

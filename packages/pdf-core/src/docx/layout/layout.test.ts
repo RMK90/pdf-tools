@@ -1410,6 +1410,18 @@ describe('lines', () => {
     expect(linesOf([text], none, fonts)).toEqual({ scale: 100, narrower: 0, breaks: [] });
   });
 
+  // In a full column one line too many is a page more. Nobody sees whether letters stand 14 or 18 per cent closer.
+  test('letters come closer than usual only where a line too many would be left', () => {
+    const given = { ...room, lines: 2, ends: [25] };
+    expect(fitOf([text], { ...given, width: wide(5) * 0.83 }, fonts)).toBe(82);
+    // Three lines whatever is done: as few letters as possible look different.
+    expect(fitOf([text], { ...given, width: wide(5) * 0.7 }, fonts)).toBeGreaterThanOrEqual(86);
+    // An end that is wrong moves nothing.
+    expect(
+      fitOf([text], { ...given, width: wide(5) * 0.83, lines: 3 }, fonts),
+    ).toBeGreaterThanOrEqual(86);
+  });
+
   // Word breaks a word that has no room, and the numbers at the side of a chart took two lines each.
   test('a column that is narrower than its longest word gets as much room as that needs', () => {
     const width = word * 0.7;
