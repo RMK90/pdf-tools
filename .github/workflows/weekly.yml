@@ -47,10 +47,12 @@ jobs:
         include:
           - { project: chromium, part: 1, parts: 2 }
           - { project: chromium, part: 2, parts: 2 }
-          - { project: firefox, part: 1, parts: 2 }
-          - { project: firefox, part: 2, parts: 2 }
-          - { project: webkit, part: 1, parts: 2 }
-          - { project: webkit, part: 2, parts: 2 }
+          - { project: firefox, part: 1, parts: 3 }
+          - { project: firefox, part: 2, parts: 3 }
+          - { project: firefox, part: 3, parts: 3 }
+          - { project: webkit, part: 1, parts: 3 }
+          - { project: webkit, part: 2, parts: 3 }
+          - { project: webkit, part: 3, parts: 3 }
           - { project: mobile, packages: chromium, part: 1, parts: 2 }
           - { project: mobile, packages: chromium, part: 2, parts: 2 }
           - { project: dark, packages: chromium }
