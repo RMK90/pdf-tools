@@ -7,7 +7,8 @@ import {
   type RecognisedPage,
 } from '@pdf-tools/reading';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { pale, scanPdf, scans } from '../../../../fixtures/scans.ts';
+import { pale, scanPdf, scans, tablePdf, tables } from '../../../../fixtures/scans.ts';
+import { drawnLines } from './drawn-lines.ts';
 import { nodeTesseract } from './node.ts';
 import { darkened, DPI, evenLight, greyOf, type Drawn } from './picture.ts';
 import { readAgain, readPage } from './read-page.ts';
@@ -258,4 +259,21 @@ describe('readPage', () => {
     const pixels = new Uint8ClampedArray(4 * 1653 * 2339).fill(255);
     expect(read({ width: 1653, height: 2339, pixels })).toMatchObject({ lines: [], unread: 0 });
   });
+});
+
+test('the lines of a table are looked for only by whoever gives the function for it', async () => {
+  const [table] = tables;
+  if (table === undefined) throw new Error('There is no table');
+  const english = await nodeTesseract(['en']);
+  const bytes = new Uint8Array(await tablePdf(table).arrayBuffer());
+  const picture = engine.renderPage(engine.open(bytesSource(bytes)), 0, DPI / 72);
+  const wanted = { page: 0, size: [595, 842], drawn: picture } as const;
+  expect(readPage(english, wanted, 'en')).not.toHaveProperty('drawnLines');
+  const page = readPage(english, wanted, 'en', drawnLines);
+  expect(recognisedProblems({ languages: ['en'], pages: [page] })).toEqual([]);
+  const across = page.drawnLines?.filter(
+    ([left, top, right, bottom]) => right - left > bottom - top,
+  );
+  expect(across?.map(([, top]) => Math.round(top / 10) * 10)).toEqual([130, 160, 280]);
+  expect(page.drawnLines?.length).toBeGreaterThanOrEqual(5);
 });

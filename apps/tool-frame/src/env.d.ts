@@ -5,6 +5,8 @@ declare const __DIAGNOSTICS__: boolean;
 declare const __ID_PHOTO__: boolean;
 /** False in builds without the tool that reads scans. */
 declare const __SCANS__: boolean;
+/** False in builds that do not look for the tables of scanned pages (docs/tools/scan-to-excel.md). */
+declare const __SCAN_TABLES__: boolean;
 /** False in builds without the tool that makes Excel files. */
 declare const __EXCEL__: boolean;
 /** False in builds without the tool for several kinds of work on one file. */

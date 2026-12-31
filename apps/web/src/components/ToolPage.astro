@@ -51,7 +51,7 @@ const repairPage =
     : undefined;
 // The page of the tool offers to read scans, above the field for the file.
 const offersScans =
-  page.variant === undefined && tool.variants?.some(({ readsScans }) => readsScans)
+  page.variant === undefined && tool.variants?.some(({ readsScans }) => readsScans === true)
     ? true
     : undefined;
 const next = details && nextPage(page, details.next.variant);
@@ -185,7 +185,7 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
           data-locale={locale}
           data-tool={tool.id}
           data-variant={page.variant?.id}
-          data-languages={tool.run.recognises ?? page.variant?.readsScans}
+          data-languages={tool.run.recognises ?? (page.variant?.readsScans ? true : undefined)}
           data-scan-choice={offersScans}
           data-onward={JSON.stringify(onwardPages(page))}
           sandbox="allow-scripts allow-same-origin allow-downloads"

@@ -157,6 +157,9 @@ function checkPage(
       problems.push(`"faq" has a sentence without one "${LINK}", or with nothing else`);
     }
     problems.push(...checkDetails(text.details, reference?.details));
+    const first = locales[0] ?? '';
+    const said = { [first]: reference?.scans ?? {}, [locale]: text.scans ?? {} };
+    problems.push(...checkCatalogues(said, first).map((one) => `"scans" ${one}`));
     return problems.map((problem) => `${id} (${locale}): ${problem}`);
   });
 }

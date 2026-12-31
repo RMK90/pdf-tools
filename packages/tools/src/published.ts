@@ -17,7 +17,8 @@ export function publishedTools(
     .filter(({ id }) => !hidden.has(id))
     .map(({ variants, variantsAre, waitingOptions = [], ...tool }) => {
       const shown = (variants ?? []).filter(
-        ({ stagingOnly, readsScans }) => stagingOnly !== true && (readsScans !== true || canRead),
+        ({ stagingOnly, readsScans }) =>
+          stagingOnly !== true && (readsScans === undefined || canRead),
       );
       return {
         ...tool,
@@ -31,6 +32,13 @@ export function publishedTools(
       };
     });
 }
+
+/** Whether a build looks for the tables of scanned pages, for an Excel file and with it for a Word file. */
+export const findsScannedTables = (tools: readonly ToolDefinition[]): boolean =>
+  tools.some(
+    ({ run, variants = [] }) =>
+      run.operation === 'pdf-to-excel' && variants.some(({ readsScans }) => readsScans),
+  );
 
 const withoutOptions = (options: z.ZodType, names: readonly string[]): z.ZodType =>
   options instanceof z.ZodObject && names.length > 0

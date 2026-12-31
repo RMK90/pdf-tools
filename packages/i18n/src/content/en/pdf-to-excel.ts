@@ -124,5 +124,91 @@ export const pdfToExcel: LocalContent = {
       readFirst: 'To get the text out of images first, choose the file there again:',
     },
   },
-  variants: {},
+  variants: {
+    scan: {
+      title: 'Scanned PDF to Excel free - OCR, no upload',
+      description:
+        'Convert a scanned PDF to Excel: tables with printed lines are read from the page images into cells. Check the numbers. Free, and nothing is uploaded.',
+      h1: 'Convert a scanned PDF to Excel',
+      intro:
+        'Get the tables of a scan as an Excel file (.xlsx), one sheet per table. Digits can be misread, so the result names the pages to check first.',
+      howTo: [
+        'Wait until the language is ready, then choose your scan.',
+        'Click Convert to Excel.',
+        'Check every number against the scan, then download.',
+      ],
+      faq: [
+        {
+          question: 'Which tables does it miss?',
+          answer:
+            'Mostly those without printed lines between the columns, and those on pale or blurred pages. You can convert whole pages instead: each line of text becomes a row.',
+        },
+        {
+          question: 'Can I rely on the numbers?',
+          answer:
+            'Not before you check them. A 3 can be read as an 8, and a decimal point can disappear. Nothing in the Excel file shows which digits are wrong.',
+        },
+        {
+          question: 'Can I convert a photo of a table?',
+          answer:
+            'Yes, once it is a PDF. The page should be flat, sharp and evenly lit, and fill most of the photo.',
+          next: { text: 'To make a PDF of your photos, use {page}.', tool: 'images-to-pdf' },
+        },
+        {
+          question: 'Is my scan uploaded?',
+          answer:
+            'No. Your device does the OCR. It only downloads the data for the language, and that happens before you choose the file.',
+        },
+      ],
+      goodToKnow: [
+        'Handwritten numbers, stamps and signatures are left out.',
+        'Two numbers printed close together can end up in one cell.',
+        'Pages that already have text are converted without OCR.',
+        'If you stop halfway, the file has only the pages read so far.',
+        'Turn sideways pages upright with “Rotate pages” first.',
+      ],
+      details: {
+        heading: 'What to look for in the Excel file',
+        note: 'Seen on scanned pages of budgets, official journals and yearbooks in seven languages.',
+        items: [
+          {
+            name: 'Totals',
+            text: 'Add up a column in Excel and compare it with the printed total. If they differ, a digit was misread or a row is missing.',
+          },
+          {
+            name: 'Rows and columns',
+            text: 'Printed lines may be broken or missing at the edges. Where a name takes two lines, look whether its number is still in the same row.',
+          },
+          {
+            name: 'Text that is no table',
+            text: 'Newspaper columns and the boxes of a form get no sheet. A chart sometimes does, so delete that sheet.',
+          },
+        ],
+        next: {
+          text: 'Can you select the numbers in your PDF? Then they need no OCR, and {page} reads them as they are.',
+        },
+      },
+      keywords: [
+        'scanned pdf to excel',
+        'ocr pdf to excel',
+        'scan to excel',
+        'image pdf to excel',
+        'scanned table to xlsx',
+      ],
+      scans: {
+        pages: 'For scans',
+        text: 'The cells are read from the images. Check every number.',
+        willRead: 'Images. Their tables will be read.',
+        ifStopped: "If you stop, the pages that weren't read won't be in the Excel file.",
+        read: 'Read from images. Check every number here against the scan.',
+        doubtful: 'Some numbers here were hard to read. Start with these pages.',
+        unread: 'Hard to read. Much of the page may be missing.',
+        notReached: "Not read because you stopped. They're not in the file.",
+        withoutWords: 'No words were found here.',
+        compared:
+          "The cells were compared with what was read from the images, but that doesn't catch a misread number.",
+        noWords: "No words were found in the images, so there's nothing to convert.",
+      },
+    },
+  },
 };

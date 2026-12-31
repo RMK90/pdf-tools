@@ -4,26 +4,29 @@ import type { ComponentProps } from 'preact';
 import { useId } from 'preact/hooks';
 import type { ExcelMode } from './excel-mode.ts';
 import type { OptionValues } from './model.ts';
-import type { WordRow } from './word-scan-mode.ts';
+import type { WordRow, WordScanMode } from './word-scan-mode.ts';
 import { hasNothingToEdit, usePages, Way, type Before, type PagesProps } from './word-tool.tsx';
 import { Workspace } from './workspace.tsx';
 
 type Says = ReturnType<typeof createSays>;
 
-/** The parts of the tool that makes Excel files, see "excel-mode.ts". */
-export function excelMode(locale: Locale, labels: ToolLabels): ExcelMode {
+/** The parts of the tool that makes Excel files, see "excel-mode.ts". With "scan", it reads scans first. */
+export function excelMode(locale: Locale, labels: ToolLabels, scan?: WordScanMode): ExcelMode {
   const known = {
     labels,
     says: createSays(locale, labels.says),
     saysOfScans: labels.scans && createSays(locale, labels.scans),
+    scan,
   };
   const { says, saysOfScans } = known;
   return {
     Tool: (props) => <ExcelTool {...known} {...props} />,
     Result: (props) => <ExcelResult {...known} {...props} />,
-    Answer: ({ report: { why }, before, onRows }) =>
+    Answer: ({ report: { why, reading }, before, onRows }) =>
       why === 'tables' ? (
         <AsRows says={says} name="noTables" onRows={onRows} />
+      ) : scan !== undefined && reading !== undefined ? (
+        <p>{scan.noWords}</p>
       ) : (
         <>
           <p>{says(why === 'pictures' ? 'onlyScans' : 'empty')}</p>
@@ -34,7 +37,8 @@ export function excelMode(locale: Locale, labels: ToolLabels): ExcelMode {
     willSay: (options) =>
       says(wantsRows(options) ? 'willRows' : wantsOneSheet(options) ? 'willOne' : 'willTables'),
     isBlocked: (sight, options) =>
-      hasNothingToEdit(sight) || (!wantsRows(options) && hasNoTable(sight)),
+      !hasScansToRead(scan, sight) &&
+      (hasNothingToEdit(sight) || (!wantsRows(options) && hasNoTable(sight))),
   };
 }
 
@@ -43,12 +47,18 @@ interface Known {
   readonly says: Says;
   /** Only on a site with the tool that reads text from images. */
   readonly saysOfScans: Says | undefined;
+  /** Only on the page for scans, which reads them itself. */
+  readonly scan: WordScanMode | undefined;
 }
 
 const wantsRows = ({ what }: OptionValues) => what === 'rows';
 const wantsOneSheet = ({ sheets }: OptionValues) => sheets === 'one';
 const hasNoTable = (sight: ExcelLook | undefined) =>
   sight?.isDone === true && sight.tables.length === 0;
+
+/** What is on these pages is not known before they are read. */
+const hasScansToRead = (scan: WordScanMode | undefined, sight: ExcelLook | undefined) =>
+  scan !== undefined && sight !== undefined && sight.scans.length > 0;
 
 /** The tool that reads text from images. A site without it shows no way to it, and has no sentence about it. */
 const READER = 'ocr';
@@ -69,11 +79,12 @@ function ReadFirst({ says, before }: { readonly says: Says | undefined; readonly
 
 /** The page beside the words, as for Word files. Only the way for scans is another one. */
 function useExcelPages(
-  { says, saysOfScans }: Pick<Known, 'says' | 'saysOfScans'>,
+  { says, saysOfScans, scan }: Omit<Known, 'labels'>,
   props: Omit<PagesProps, 'scan'>,
 ) {
   const { rowsOf, ...pages } = usePages({ ...props, scan: undefined });
-  const way = <ReadFirst says={saysOfScans} before={props.before} />;
+  const way =
+    scan === undefined ? <ReadFirst says={saysOfScans} before={props.before} /> : undefined;
   /** What the file will not have. A page as rows has the words of whatever looked like a table. */
   const missingRows = (found: ExcelPages, isRows: boolean): WordRow[] => [
     ...(isRows ? [] : [{ name: 'unsure', text: says('unsure'), pages: found.unsure }]),
@@ -112,6 +123,7 @@ function AsRows(props: {
 function ExcelTool({
   says,
   saysOfScans,
+  scan,
   sight,
   options,
   pages,
@@ -120,17 +132,23 @@ function ExcelTool({
   ...props
 }: Known & ComponentProps<ExcelMode['Tool']>) {
   const { isBeside, view, list, missingRows } = useExcelPages(
-    { says, saysOfScans },
+    { says, saysOfScans, scan },
     {
       ...props,
       shapes: pages.shapes,
     },
   );
+  const reads = hasScansToRead(scan, sight);
   const isDone = sight?.isDone === true;
   const isRows = wantsRows(options);
-  const isEmpty = hasNothingToEdit(sight);
-  const hasNone = !isEmpty && hasNoTable(sight);
-  const missing = sight === undefined ? [] : missingRows(sight, isRows);
+  const isEmpty = !reads && hasNothingToEdit(sight);
+  const hasNone = !reads && !isEmpty && hasNoTable(sight);
+  // What is read comes into the file, so it is not among what is missing there.
+  const willBeRead = reads
+    ? [{ name: 'scans', text: scan?.willRead ?? '', pages: sight?.scans ?? [] }]
+    : [];
+  const missing =
+    sight === undefined ? [] : missingRows(reads ? { ...sight, scans: [] } : sight, isRows);
   const found = [{ name: 'tables', text: says('tables'), pages: sight?.tables ?? [] }];
   const side = (
     <div class="inspect word" data-looked={isDone}>
@@ -147,10 +165,12 @@ function ExcelTool({
         </div>
       )}
       {!isRows && !isEmpty && list(found)}
+      {list(willBeRead)}
+      {reads && <p>{scan?.aboutImages}</p>}
       {/* Said once, when it is known. */}
       <p class="word-says" role="status">
         {isDone && isEmpty && says(sight.scans.length > 0 ? 'onlyScans' : 'empty')}
-        {isDone && !isEmpty && !areThere(missing) && !hasNone && says('nothing')}
+        {isDone && !isEmpty && !reads && !areThere(missing) && !hasNone && says('nothing')}
       </p>
       {hasNone && !isRows && <AsRows says={says} name="noTables" onRows={onRows} />}
       {isEmpty
@@ -172,28 +192,46 @@ function ExcelTool({
 function ExcelResult({
   says,
   saysOfScans,
+  scan,
   report,
   pages,
   onRows,
   ...props
 }: Known & ComponentProps<ExcelMode['Result']>) {
   const { isBeside, view, list, missingRows } = useExcelPages(
-    { says, saysOfScans },
+    { says, saysOfScans, scan },
     {
       ...props,
       shapes: pages.shapes,
     },
   );
+  const { reading } = report;
+  const isRead = scan !== undefined && reading !== undefined;
+  // What became of the pages that had to be read is said by itself.
+  const said = new Set(
+    reading && [...reading.unread, ...reading.notReached, ...reading.withoutWords],
+  );
+  const readRows = isRead
+    ? [
+        ...scan.rowsOf(reading),
+        { name: 'doubtful', text: saysOfScans?.('doubtful') ?? '', pages: reading.doubtful ?? [] },
+      ]
+    : [];
   const isRows = report.what === 'rows';
   const isUnsure = !isRows && report.unsure.length > 0;
-  const missing = missingRows(report, isRows);
+  const missing = missingRows(
+    { ...report, scans: report.scans.filter((page) => !said.has(page)) },
+    isRows,
+  );
   const side = (
     <div class="inspect word" data-checked="">
       <p>{says('sheets', { count: report.sheets })}</p>
       <p>
-        {`${says('compared')} `}
+        {`${isRead ? scan.compared : says('compared')} `}
         {report.differs.length === 0 && says('same')}
       </p>
+      {list(readRows)}
+      {isRead && <scan.Digits reading={reading} />}
       {list([
         { name: 'differs', text: says('differs'), pages: report.differs },
         { name: 'by-file', text: says('byFile'), pages: report.byFile },

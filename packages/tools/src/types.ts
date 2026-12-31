@@ -136,9 +136,10 @@ export interface VariantDefinition {
   readonly idPhoto?: IdPhotoStart;
   /**
    * Reads the pages without text before the work, and loads a language before it has a file
-   * (docs/tools/scan-to-word.md). The page of the tool itself then offers it as a choice.
+   * (docs/tools/scan-to-word.md). The page of the tool itself then offers it as a choice, but not with
+   * "here": then this page alone does it, and what the tool says of it is "scans" in the text of the page.
    */
-  readonly readsScans?: true;
+  readonly readsScans?: true | 'here';
   /** In place of those of the tool. */
   readonly next?: readonly string[];
   /** Has a card of its own on the home page, beside that of the tool. */

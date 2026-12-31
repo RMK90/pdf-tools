@@ -1,5 +1,6 @@
 import { UNREAD_LIMIT, type NothingRead, type RecognisedPage } from '@pdf-tools/reading';
 import { withArabicCommas } from './commas.ts';
+import type { drawnLines } from './drawn-lines.ts';
 import { seenIn, unpackedNet, type Net } from './digit-net.ts';
 import { stripOf } from './digit-strip.ts';
 import { digitWeights } from './digit-weights.ts';
@@ -37,12 +38,14 @@ interface Attempt {
 /**
  * Reads one page as it was drawn. Every page is straightened. Where much print was left out, it is read
  * once more with even light, and the attempt that left out less counts. The numbers of Arabic lines are
- * read a second time (docs/tools/recognition.md).
+ * read a second time (docs/tools/recognition.md). The lines of its tables are looked for only by whoever gives
+ * the function for it (docs/tools/scan-to-excel.md).
  */
 export function readPage(
   engine: Tesseract,
   { page, size, drawn }: PageToRead,
   language: string,
+  linesOf?: typeof drawnLines,
 ): RecognisedPage {
   const { width, height } = drawn;
   const dpi = dpiOf(drawn, size);
@@ -73,7 +76,7 @@ export function readPage(
   const lines = withoutStrays(
     engine.canReadNumbers ? readAgain(engine, best, even, dpi) : best.lines,
   );
-  return recognisedPage(lines, {
+  const read = recognisedPage(lines, {
     page,
     size,
     picture: { width, height },
@@ -82,6 +85,9 @@ export function readPage(
     language,
     ...(nothing && { nothing }),
   });
+  if (linesOf === undefined || read.lines.length === 0) return read;
+  const words = read.lines.flatMap((line) => line.words.map(({ box }) => box));
+  return { ...read, drawnLines: linesOf(light, { size, dpi, slant: read.slant, words }) };
 }
 
 /**

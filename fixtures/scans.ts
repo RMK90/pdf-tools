@@ -172,6 +172,78 @@ export const reports: readonly ScannedReport[] = [
 export const reportPdf = ({ languages, pages }: ScannedReport): Blob =>
   drawnPdf(pages, languages[0] === 'ar', {});
 
+/** A list of prices on paper, with lines around its columns that are broken here and there. */
+export interface ScannedTable {
+  readonly name: string;
+  readonly languages: readonly string[];
+  readonly title: string;
+  /** From the side where the text begins. */
+  readonly rows: readonly (readonly string[])[];
+}
+export const tables: readonly ScannedTable[] = [
+  {
+    name: 'table-english',
+    languages: ['en'],
+    title: 'Paper and ink for the public library',
+    rows: [
+      ['Month', 'Paper', 'Ink'],
+      ['January', '1,204.50', '316.20'],
+      ['February', '987.10', '285.75'],
+      ['March', '1,450.00', '402.30'],
+      ['April', '1,118.40', '297.60'],
+    ],
+  },
+  {
+    name: 'table-arabic',
+    languages: ['ar'],
+    title: 'مصاريف المكتبة العامة',
+    rows: [
+      ['الشهر', 'الورق', 'الطباعة'],
+      ['محرم', '1204.50', '316.20'],
+      ['صفر', '987.10', '285.75'],
+      ['رجب', '1450.00', '402.30'],
+      ['شعبان', '1118.40', '297.60'],
+    ],
+  },
+];
+
+export function tablePdf({ languages, title, rows }: ScannedTable): Blob {
+  const isRtl = languages[0] === 'ar';
+  const [start, end, top, step] = [70, 525, 130, 30];
+  const width = (end - start) / (rows[0]?.length ?? 1);
+  const x = (column: number) => (isRtl ? end - column * width : start + column * width);
+  const bottom = top + rows.length * step;
+  const placed = rows.flatMap((row, at) =>
+    row.map((text, column): Placed => ({
+      text,
+      at: [x(column) + (isRtl ? -10 : 10), top + 6 + at * step],
+    })),
+  );
+  const inner = rows[0]?.slice(1).map((_, at) => x(at + 1)) ?? [];
+  const rules: Rule[] = [
+    ...[top, top + step, bottom].map((y): Rule => [start, y, end - 4, y + 0.8]),
+    ...inner.flatMap((at): Rule[] => [
+      [at, top + 3, at + 0.8, top + 2 * step],
+      [at + 0.5, top + 2 * step + 7, at + 1.3, bottom - 2],
+    ]),
+  ];
+  return drawnPdf([[{ text: title, at: [x(0), 70], size: 18 }, ...placed]], isRtl, {}, rules);
+}
+/** In points, from the top left corner. */
+type Rule = readonly [left: number, top: number, right: number, bottom: number];
+
+function withRules(page: Pixels, rules: readonly Rule[], scale: number): Pixels {
+  const pixels = page.pixels.slice();
+  for (const rule of rules) {
+    const [left = 0, top = 0, right = 0, bottom = 0] = rule.map((one) => Math.round(one * scale));
+    for (let y = top; y < bottom; y++)
+      pixels.fill(0, 4 * (y * page.width + left), 4 * (y * page.width + right));
+    for (let y = top; y < bottom; y++)
+      for (let at = left; at < right; at++) pixels[4 * (y * page.width + at) + 3] = 255;
+  }
+  return { ...page, pixels };
+}
+
 /** The scan as a PDF file of one page. The fonts are those that our tools write with. */
 export const scanPdf = (scan: Scan): Blob =>
   drawnPdf([scan.text.map((text) => ({ text }))], scan.languages[0] === 'ar', scan);
@@ -181,6 +253,7 @@ function drawnPdf(
   pages: readonly (readonly (Pick<Placed, 'text'> & Partial<Placed>)[])[],
   isRtl: boolean,
   how: Pick<Scan, 'slant' | 'isTurned'>,
+  rules: readonly Rule[] = [],
 ): Blob {
   const engine = createMupdfEngine();
   const font = (file: string) => bytesSource(readFileSync(file));
@@ -204,7 +277,8 @@ function drawnPdf(
         return { content, page: 0, at, anchor: [isRtl ? 1 : 0, 0] as const };
       });
       const written = engine.stamp(blankPage(engine), contents, places);
-      const drawn = rotated(engine.renderPage(written, 0, 200 / 72), how);
+      const scale = 200 / 72;
+      const drawn = rotated(withRules(engine.renderPage(written, 0, scale), rules, scale), how);
       engine.addPicture(
         document,
         { ...drawn, isPhoto: false },
