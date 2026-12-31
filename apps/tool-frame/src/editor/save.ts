@@ -32,6 +32,12 @@ const steps: readonly Step[] = [
     run: (engine, source, task, onProgress) =>
       engine.stamp(source, task.input.stamps?.contents ?? [], placesOn(task), onProgress),
   },
+  // What is drawn over them, which stays something of its own that other programs can change.
+  {
+    isNeeded: (task) => drawnOn(task).length > 0,
+    run: (engine, source, task, onProgress) =>
+      engine.annotate(source, task.input.drawn?.contents ?? [], drawnOn(task), onProgress),
+  },
   // Turns alone, in the file itself, so that it keeps the rest. Pages that are made anew are turned as they are made.
   {
     isNeeded: ({ pages }) => pages !== undefined && isTurned(pages) && !isRearranged(pages),
@@ -46,9 +52,12 @@ const steps: readonly Step[] = [
 ];
 
 /** What lay on a page that was deleted is not written anywhere. */
-function placesOn({ input, pages }: Task) {
+const placesOn = ({ input, pages }: Task) => onKept(input.stamps?.places ?? [], pages);
+const drawnOn = ({ input, pages }: Task) => onKept(input.drawn?.annotations ?? [], pages);
+
+function onKept<One extends { readonly page: number }>(all: readonly One[], pages: Task['pages']) {
   const kept = new Set(pages?.items.map(({ page }) => page));
-  return (input.stamps?.places ?? []).filter(({ page }) => kept.has(page));
+  return all.filter(({ page }) => kept.has(page));
 }
 
 /**

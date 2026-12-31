@@ -3,6 +3,7 @@ import { emptyForm, formInput, isFormChanged, undoForm, type FormState } from '.
 import type { HistoryEdit } from '../history-tools.tsx';
 import type { StampInput, WorkInput } from '../model.ts';
 import { emptySigning, signingInput, undoSigning, type SignState } from '../sign-tool.tsx';
+import { drawnInput, emptyDrawn, isSaved, undoDrawn, type DrawState } from './draw/drawn.ts';
 import { emptyText, textInput, undoText, type TextState } from '../text-items.ts';
 
 /**
@@ -27,7 +28,7 @@ export interface EditorPart<State extends PartState> {
   /** Whether it has something to save. */
   hasWork(state: State): boolean;
   /** Its part of the save: answers of fields, or things on pages. "save.ts" of the tool frame has the order. */
-  input(state: State): Pick<WorkInput, 'stamps' | 'formValues' | 'flattens'>;
+  input(state: State): Pick<WorkInput, 'stamps' | 'drawn' | 'formValues' | 'flattens'>;
 }
 
 /** Each part that keeps its state here. The pages are the state of the tool itself. */
@@ -35,6 +36,7 @@ export interface PartStates {
   readonly text: TextState;
   /** Holds the signatures themselves, and goes with the file (docs/tools/signing.md). */
   readonly sign: SignState;
+  readonly draw: DrawState;
   readonly form: FormState;
 }
 export type PartName = keyof PartStates;
@@ -54,6 +56,12 @@ export const editorParts: EditorParts = {
     undo: undoSigning,
     hasWork: ({ placed }) => placed.length > 0,
     input: (state) => ({ stamps: signingInput(state) }),
+  },
+  draw: {
+    begin: emptyDrawn,
+    undo: undoDrawn,
+    hasWork: ({ items }) => items.some(isSaved),
+    input: (state) => ({ drawn: drawnInput(state) }),
   },
   form: {
     begin: emptyForm,
@@ -83,8 +91,11 @@ export function inputOf(states: PartStates, parts: AnyParts = editorParts): Work
   const formValues: FormValues = Object.fromEntries(
     inputs.flatMap((one) => Object.entries(one.formValues ?? {})),
   );
+  // Only one part draws over the pages.
+  const drawn = inputs.find((one) => (one.drawn?.annotations.length ?? 0) > 0)?.drawn;
   return {
     stamps: joinStamps(inputs.flatMap(({ stamps }) => stamps ?? [])),
+    ...(drawn === undefined ? {} : { drawn }),
     ...(Object.keys(formValues).length === 0 ? {} : { formValues }),
     ...(inputs.some(({ flattens }) => flattens === true) ? { flattens: true } : {}),
   };

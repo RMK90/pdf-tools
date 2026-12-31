@@ -65,13 +65,14 @@ function findCorners(picture: Grey): readonly [Spot, Spot, Spot, number] | undef
   if (a === undefined || b === undefined || c === undefined) return undefined;
   const between = (one: Spot, other: Spot) => Math.hypot(one.x - other.x, one.y - other.y);
   // Across from the longest side.
-  const [corner, one, other] = (
-    [
-      [a, b, c],
-      [b, a, c],
-      [c, a, b],
-    ] as const
-  ).toSorted(([, p, q], [, r, s]) => between(r, s) - between(p, q))[0] as [Spot, Spot, Spot];
+  const ways: readonly (readonly [Spot, Spot, Spot])[] = [
+    [a, b, c],
+    [b, a, c],
+    [c, a, b],
+  ];
+  const [corner, one, other] = ways.reduce((best, way) =>
+    between(way[1], way[2]) > between(best[1], best[2]) ? way : best,
+  );
   const cross =
     (one.x - corner.x) * (other.y - corner.y) - (one.y - corner.y) * (other.x - corner.x);
   const unit = (a.unit + b.unit + c.unit) / 3;

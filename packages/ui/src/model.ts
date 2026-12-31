@@ -8,6 +8,7 @@ import type {
   Elsewhere,
   FormInfo,
   FormValues,
+  PageAnnotation,
   PicturePixels,
   RedactMark,
   Removed,
@@ -42,10 +43,17 @@ export interface StampInput {
   readonly places: readonly StampPlace[];
 }
 
+/** What the editor draws over the pages, with the contents of its stamps. */
+export interface DrawnInput {
+  readonly contents: readonly RemoteContent[];
+  readonly annotations: readonly PageAnnotation[];
+}
+
 /** What people entered besides the options. Goes to the work, and is not part of the state. */
 export interface WorkInput {
   readonly newPassword?: string;
   readonly stamps?: StampInput;
+  readonly drawn?: DrawnInput;
   readonly formValues?: FormValues;
   /** Of the editor: the answers in fields become part of the page. */
   readonly flattens?: boolean;
