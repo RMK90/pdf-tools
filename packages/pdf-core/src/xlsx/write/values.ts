@@ -434,7 +434,7 @@ const decimalsOf = ({ digits, reading }: NumberShape) =>
 /**
  * "(150.25)" in a column of numbers with two decimals is a loss, also without a sign of money. Without
  * decimals it can be a count, and with others than its column a share. A minus elsewhere in the table says
- * that brackets say something else there.
+ * that brackets say something else there, but for that of a share, which is written with one beside money too.
  */
 function hasLosses(column: readonly Shape[], table: readonly Shape[]): boolean {
   const numbers = column.filter((shape) => shape.kind === 'number');
@@ -444,8 +444,9 @@ function hasLosses(column: readonly Shape[], table: readonly Shape[]): boolean {
   ];
   const isMinus = (own: Shape) =>
     own.kind === 'number' && (own.minus === 'before' || own.minus === 'behind');
-  if (inBrackets.length === 0 || inBrackets.length >= others.length || table.some(isMinus))
-    return false;
+  const isElsewhere = (own: Shape) => isMinus(own) && own.kind === 'number' && !own.isPercent;
+  if (inBrackets.length === 0 || inBrackets.length >= others.length) return false;
+  if (column.some(isMinus) || table.some(isElsewhere)) return false;
   const counts = Map.groupBy(others, decimalsOf);
   const [usual = 0] = [...counts].sort(([, a], [, b]) => b.length - a.length)[0] ?? [];
   return usual > 0 && inBrackets.every((own) => decimalsOf(own) === usual);
@@ -563,6 +564,7 @@ function numberOf(
 ): CellValue | undefined {
   const { cell, minus, hasPlus, isPercent, currency, digits, reading } = shape;
   const known =
+    evident(shape) ??
     settled(reading, own, table) ??
     byFile(reading, own, table, file) ??
     // The columns beside it have spaces for thousands.
@@ -602,6 +604,16 @@ function numberOf(
       minus === 'brackets' ? `${format};(${format})` : hasPlus ? `+${format};-${format}` : format,
     ...('isByFile' in known ? { isByFile: true } : {}),
   };
+}
+
+/**
+ * "23,1 %" and "1.118,40" can be read in one way only, also in a column that writes its other numbers the other
+ * way. "1,2" can be the number of a chapter, and "1.234 %" is open.
+ */
+function evident({ reading, isPercent }: NumberShape) {
+  if (reading.is !== 'clear' || (reading.point !== '.' && reading.point !== ',')) return undefined;
+  const { point, between } = reading;
+  return isPercent || between === '.' || between === ',' ? { point, between } : undefined;
 }
 
 /** What the signs of a number are, by itself or by what stands around it. */
