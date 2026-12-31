@@ -8,6 +8,7 @@ import {
   type DocumentBlocks,
   type FontFacts,
   type Furniture,
+  type ListItem,
   type PageBlocks,
   type PageLayout,
   type Paragraph,
@@ -1096,6 +1097,66 @@ describe('lines', () => {
     // Nothing has to change: the page breaks it as Word does.
     expect(xml).not.toMatch(/<w:w |<w:br/);
     expect(xml).toContain('w:right="0"');
+  });
+
+  describe('items', () => {
+    const [fourWords, fiveWords] = [20, 25];
+    const written = (own: Partial<ListItem>, layout: Partial<TextLayout>) => {
+      const item = at({ ...en.says(), runs: [text] }, 90, {
+        ...{ lines: 3, lineEnds: [fourWords, fourWords + fiveWords] },
+        box: [COLUMN[0], 90, COLUMN[0] + wide(5) + 2, 132],
+        ...layout,
+      });
+      const { runs, layout: place } = item;
+      const list = {
+        ...{ kind: 'list', direction: 'ltr' },
+        items: [{ direction: 'ltr', align: 'start', depth: 0, runs, layout: place, ...own }],
+      } as unknown as Block;
+      const places: Box[] = [[COLUMN[0], 90, COLUMN[0] + wide(5) + 2, 700]];
+      const sections = [{ columns: 1, direction: 'ltr' as const, blocks: [list], places }];
+      const fonts = new Map([[0, facts('ArialMT')]]);
+      const [xml = ''] = paragraphs(bodyOf(documentOf([page(0, [], {}, { sections })], { fonts })));
+      return xml;
+    };
+
+    // A file can call something an item whose sign is no letter of the page. Its text begins the line then,
+    // and Word would push it to the next tab, wherever that is.
+    test('a sign that the page does not have stands where the first line has room for it', () => {
+      const xml = written({ label: '•', textAt: 12 }, { firstLine: 12 });
+      expect(xml).toContain('w:pos="240"');
+      expect(xml).toMatch(/w:ind w:left="0" w:right="-?\d+" w:firstLine="0"/);
+    });
+
+    test('and before the text, where the first line has none', () => {
+      const xml = written({ label: '•', textAt: 0 }, { firstLine: 0 });
+      expect(xml).toMatch(/w:ind w:left="0" w:right="-?\d+" w:hanging="200"/);
+    });
+
+    test('also of a single line, whose text stays where it is', () => {
+      const box: Box = [COLUMN[0] + 30, 90, COLUMN[0] + 80, 104];
+      const own = { box, lines: 1, lineEnds: [], indentStart: 30, firstLine: 0 };
+      const xml = written({ label: '•', textAt: 30, runs: [run('aaaa')] }, own);
+      expect(xml).toMatch(/w:ind w:left="600" w:right="-?\d+" w:hanging="200"/);
+    });
+
+    test('one that has its room stays where it is', () => {
+      const xml = written({ label: '•', textAt: 14 }, { indentStart: 14, firstLine: -14 });
+      expect(xml).toMatch(/w:ind w:left="280" w:right="-?\d+" w:hanging="280"/);
+    });
+
+    test('the lines of one whose label is text end where they did', () => {
+      const xml = written({ label: 'A-1b', textAt: 0 }, { firstLine: -30, lineEnds: [15, 40] });
+      expect(xml).toContain('<w:tab/>');
+      // Three words and then five: the page ended the first line by hand.
+      expect(xml.match(/<w:br\/>/g)).toHaveLength(1);
+    });
+  });
+
+  test('two numbers part at the end of a line, and nowhere else', () => {
+    const numbers = run('1,450 1,750 1,300 1,900');
+    const own = at({ ...en.says(), runs: [numbers] }, 90, { lines: 2, lineEnds: [12] });
+    const xml = bodyOf(documentOf([page(0, [own])]));
+    expect(xml).toContain('1,450\u00A01,750 1,300\u00A01,900');
   });
 
   test('text in a column that has no room comes out all the same', () => {
