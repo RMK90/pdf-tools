@@ -637,7 +637,20 @@ The tools `zip`, in seven languages, and `unzip`, in English and Arabic (S41), p
 
 ## The editor
 
-The tool `edit-pdf` (S43), in English and Arabic, on staging alone until the owner has chosen its name.
+The tool `edit-pdf` (S43, S44): text, a signature, pages and forms in one file, in seven languages. The owner has chosen the name "Edit PDF", and the titles and addresses.
+
+| Language | Address | Title |
+| --- | --- | --- |
+| en | `edit-pdf` | Edit PDF online free - no sign up, nothing uploaded |
+| ar | `تعديل-ملف-pdf` | تعديل PDF مجانًا أون لاين - يدعم العربية وبدون رفع |
+| es | `editar-pdf` | Editar PDF online gratis - sin registro |
+| pt | `editar-pdf` | Editar PDF online grátis - sem cadastro |
+| fr | `modifier-pdf` | Modifier un PDF en ligne gratuit - sans inscription |
+| de | `pdf-bearbeiten` | PDF bearbeiten kostenlos online - ohne Anmeldung |
+| it | `modificare-pdf` | Modificare PDF online gratis - senza registrazione |
+
+- Searched on 2026-12-31: "edit pdf online free no sign up", "edit pdf text", «تعديل pdf مجاني اون لاين», «تعديل pdf عربي», «تعديل pdf حذف صفحات», "editar pdf online gratis sin registro", "editar pdf online gratuito", "modifier pdf en ligne gratuit sans inscription", "pdf bearbeiten online kostenlos ohne anmeldung", "modificare pdf online gratis senza registrazione".
+- The signature is called visual, never digital.
 
 - Also cover: edit pdf, pdf editor, تعديل ملف pdf.
 - The page never says that it changes words or images that are already in the file, and its first answer says that it cannot.

@@ -128,5 +128,16 @@ every such tool.
 The longest stall was 53 ms. **The engine takes 729 MB for a file of 200 MB**, since up to three documents are open at once.
 
 A form is measured with `pnpm bench:tools edit-pdf-form edit-pdf-form-permanent`: a field on every page, one answer, one mark and one moved page.
-The engine takes 733 to 743 MB for 200 MB (S44), against 732 for the same file without an answer. It took 1,082 while the mark went
-into a copy of its own.
+It took 1,082 MB while the mark went into a copy of its own.
+
+Memory of the engine for 200 MB, `node scripts/bench/tool-memory.ts <case> <empty folder>`, the same in three runs (S44):
+
+| Case | MB |
+| --- | --- |
+| `edit-pdf`: a mark and a moved page | 729 |
+| `edit-pdf-signed`: a signature and a turned page | 526 |
+| `edit-pdf-form` | 733 |
+| `edit-pdf-form-permanent` | 744 |
+
+All of the peak comes at the end, when the new document is written: 23 MB with the answers and the mark, 248 with the new document, then
+the peak. The engine writes into a buffer that it makes larger and copies again and again, and has no other way to write. Closing the copy before that changes nothing.
