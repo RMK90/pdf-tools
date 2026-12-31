@@ -20,4 +20,9 @@ export const more = {
 };
 
 /** All that a worker file can hold besides the parts that every tool may use. */
-export type EngineParts = typeof more & TextEngine & ExcelEngine & LayoutEngine & ScansEngine & ReaderEngine;
+export type EngineParts = typeof more &
+  TextEngine &
+  ExcelEngine &
+  LayoutEngine &
+  ScansEngine &
+  ReaderEngine;

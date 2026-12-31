@@ -4,7 +4,15 @@ import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
 import * as mupdf from 'mupdf';
 import { photoJpeg } from '../fixtures/pictures.ts';
 import { readQr } from '../fixtures/qr-reader.ts';
-import { chooseFiles, openTab, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
+import {
+  chooseFiles,
+  fixtureFile,
+  openTab,
+  openTool,
+  pdfFile,
+  resultLink,
+  toolPages,
+} from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { controls, download, openPdf, press, pull, swipe, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
@@ -465,4 +473,184 @@ test('what is drawn goes with its page', async ({ page }) => {
   await expect(ui.cells).toHaveCount(2);
   const pdf = openPdf((await save(page, ui)).bytes);
   expect([typesOf(pdf, 0), typesOf(pdf, 1)]).toEqual([[], ['Ink']]);
+});
+
+/** With the other pages in view, by their number in the file from 1. */
+const sheet = (ui: Editor, number: number) =>
+  ui.frame.locator(`.stage-page[data-number="${String(number - 1)}"]`);
+const wordsOn = (ui: Editor, number: number) => sheet(ui, number).locator('[data-word]');
+const selected = (ui: Editor) => ui.frame.evaluate(() => getSelection()?.toString() ?? '');
+/** Scrolls until the next page begins in the lower part of the view, and the first one is still open. */
+async function showNext(ui: Editor) {
+  await ui.stage.evaluate((view) => {
+    const open = view.querySelector('.stage');
+    if (open === null) throw new Error('No page is open');
+    const { top, height } = view.getBoundingClientRect();
+    view.scrollTop += open.getBoundingClientRect().bottom - top - height * 0.6;
+  });
+  await expect(wordsOn(ui, 2).first()).toBeVisible(WORK);
+  await expect(sheet(ui, 1)).toHaveClass(/\bstage\b/);
+}
+const middleOf = async (locator: Locator) => {
+  const { x, y, width, height } = await boxOf(locator);
+  return { x: x + width / 2, y: y + height / 2 };
+};
+
+test('the mouse draws on another page with the first press, also over its words @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const ui = await open(page, 'en', 3);
+  await drag(page, ui, [200, 200], [300, 230]);
+  await expect(ui.placed).toHaveCount(1);
+  await showNext(ui);
+  const from = await middleOf(wordsOn(ui, 2).first());
+  await pull(page, from, { x: from.x + 160, y: from.y + 30 });
+  await expect(sheet(ui, 2)).toHaveClass(/\bstage\b/);
+  await expect(ui.placed).toHaveCount(1);
+  expect(await selected(ui)).toBe('');
+  // It begins where the button was pressed, and what is on the other page is still seen there.
+  expect((await boxOf(ui.placed)).width).toBeGreaterThan(155);
+  await expect(sheet(ui, 1).locator('.draw-still')).toHaveCount(1);
+
+  // A note is typed in at once as well.
+  await choose(ui, 'note');
+  await press(ui.cell(1));
+  await expect(sheet(ui, 1)).toHaveClass(/\bstage\b/);
+  await showNext(ui);
+  const spot = await middleOf(wordsOn(ui, 2).nth(3));
+  await page.mouse.click(spot.x + 200, spot.y);
+  await expect(ui.note).toBeFocused();
+  await page.keyboard.type('Here');
+  await expect(ui.note).toHaveValue('Here');
+  const pdf = openPdf((await save(page, ui)).bytes);
+  expect([0, 1, 2].map((at) => typesOf(pdf, at))).toEqual([['Ink'], ['Ink', 'Text'], []]);
+});
+
+test('words are selected while nothing draws, and not while something does @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const ui = await open(page);
+  await expect(wordsOn(ui, 1).first()).toBeVisible(WORK);
+  const [from, to] = [await middleOf(wordsOn(ui, 1).nth(1)), await middleOf(wordsOn(ui, 1).nth(8))];
+  for (const [at, name] of ['select', 'stamp', 'pen', 'box'].entries()) {
+    await choose(ui, name);
+    // The options of a tool may have moved the page.
+    const [first, last] = [
+      await middleOf(wordsOn(ui, 1).nth(1)),
+      await middleOf(wordsOn(ui, 1).nth(8)),
+    ];
+    expect(first.x).toBeCloseTo(from.x, 0);
+    expect(last.x).toBeCloseTo(to.x, 0);
+    await pull(page, first, { x: last.x + 40, y: last.y + 30 });
+    if (at < 2) {
+      expect(await selected(ui), name).not.toBe('');
+      await expect(ui.placed, name).toHaveCount(0);
+    } else {
+      expect(await selected(ui), name).toBe('');
+      await expect(ui.placed, name).toHaveCount(at - 1);
+    }
+  }
+});
+
+test.describe('390, by a finger', () => {
+  test.use({ hasTouch: true, viewport: PHONE });
+
+  test('one finger draws on the open page, and scrolls with "Select" or on another page', async ({
+    page,
+  }) => {
+    const ui = await open(page, 'en', 3);
+    await putAway(ui);
+    const top = () => ui.stage.evaluate((view) => view.scrollTop);
+    const { x, y } = await boxOf(ui.stage);
+    const up = [
+      { x: x + 150, y: y + 200 },
+      { x: x + 150, y: y + 80 },
+    ] as const;
+    await swipe(page, ...up);
+    await expect(ui.placed).toHaveCount(1);
+    expect(await top()).toBe(0);
+    // It scrolls where nothing is drawn: the page below the open one.
+    await showNext(ui);
+    const next = await boxOf(sheet(ui, 2));
+    const before = await top();
+    await swipe(page, { x: x + 150, y: next.y + 90 }, { x: x + 150, y: next.y - 60 });
+    await expect.poll(top).toBeGreaterThan(before + 50);
+    await choose(ui, 'select');
+    await putAway(ui);
+    await press(ui.frame.locator('[data-page=earlier]'));
+    const start = await top();
+    await swipe(page, ...up);
+    await expect.poll(top).toBeGreaterThan(start + 50);
+  });
+
+  test('two fingers make the page larger, and leave no trace on it', async ({ page }) => {
+    const ui = await open(page);
+    await putAway(ui);
+    const { x, y, width, height } = await boxOf(ui.stage);
+    const before = await boxOf(ui.paper);
+    const middle = { x: x + width / 2, y: y + height / 2 };
+    const cdp = await page.context().newCDPSession(page);
+    const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...sides: readonly number[]) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: sides.map((side, id) => ({ x: middle.x + side, y: middle.y, id })),
+      });
+    // The second finger comes a little later, as it does.
+    await send('touchStart', -40);
+    await send('touchMove', -44);
+    await send('touchStart', -44, 40);
+    for (let apart = 45; apart <= 80; apart += 5) await send('touchMove', -apart, apart);
+    await send('touchEnd');
+    await expect
+      .poll(async () => (await boxOf(ui.paper)).width)
+      .toBeGreaterThan(before.width * 1.5);
+    await expect(ui.placed).toHaveCount(0);
+    await expect(ui.start).toBeDisabled();
+  });
+});
+
+test('one save has what is drawn on the file itself and on an added page, moved and turned @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const ui = await open(page);
+  await choose(ui, 'box');
+  await drag(page, ui, [100, 100], [200, 140]);
+  await openTab(ui.frame, 'pages');
+  await press(ui.button(ui.says('addPages')));
+  await ui.frame
+    .locator('.page-panel input[type=file]')
+    .setInputFiles([fixtureFile('collision-first')]);
+  await expect(ui.cells).toHaveCount(4, WORK);
+  // The first added page is open now.
+  await expect(sheet(ui, 3)).toHaveClass(/\bstage\b/);
+  await expect(ui.frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
+  await choose(ui, 'oval');
+  await drag(page, ui, [100, 100], [200, 140]);
+  await expect(ui.placed).toHaveCount(1);
+  await openTab(ui.frame, 'pages');
+  await ui.frame.locator('.page-cell[aria-current]').focus();
+  await page.keyboard.press('Alt+ArrowUp');
+  await press(ui.button(ui.t('pages.rotateRight')));
+  await expect(ui.placed).toHaveCount(1);
+  const seen = await boxOf(ui.placed);
+  expect(seen.height).toBeGreaterThan(seen.width);
+  const paper = await boxOf(ui.paper);
+  const pdf = openPdf((await save(page, ui)).bytes);
+  // The added file has fields, a note and links of its own.
+  const drawn = [0, 1, 2, 3].map((at) =>
+    typesOf(pdf, at).filter((type) => ['Circle', 'Square'].includes(type)),
+  );
+  expect(drawn).toEqual([['Circle'], ['Square'], [], []]);
+  const added = pdf.loadPage(0);
+  expect(added.toStructuredText('').asText()).toContain('The first file, page 1');
+  // Where it was seen, in shares of the page.
+  const [, , width] = added.getBounds();
+  const circle = added.getAnnotations().find((one) => one.getType() === 'Circle');
+  const bounds = circle?.getBounds() ?? [0, 0, 0, 0];
+  const scale = width / paper.width;
+  expect(bounds[0]).toBeCloseTo((seen.x - paper.x) * scale, -1);
+  expect(bounds[1]).toBeCloseTo((seen.y - paper.y) * scale, -1);
 });

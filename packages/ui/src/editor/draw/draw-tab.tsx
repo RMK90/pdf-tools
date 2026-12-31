@@ -512,6 +512,7 @@ export function useDrawing({
           );
         });
     },
+    pulls: canDraw(tool),
     ...(isOpen && tool === 'select'
       ? {
           onBlank: () => {

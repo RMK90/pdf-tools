@@ -17,7 +17,7 @@ export const editPdf: LocalContent = {
       {
         question: 'Posso mudar ou esconder palavras que já estão no PDF?',
         answer:
-          'Não. O que você adiciona fica por cima da página, e as de baixo ainda podem ser copiadas. Para mudar uma palavra, edite o documento original. “Tarjar um PDF” remove palavras para sempre.',
+          'Não. O que você adiciona fica por cima, e as palavras de baixo ainda podem ser copiadas. Para mudar uma palavra, edite o documento original. “Tarjar um PDF” remove palavras para sempre.',
       },
       {
         question: 'O que acontece com o que adicionei se eu mover a página?',

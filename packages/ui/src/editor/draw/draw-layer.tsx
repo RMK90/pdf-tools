@@ -20,7 +20,7 @@ interface Props {
 /** Lies over the page while something can be drawn, and shows it until the pointer is lifted. */
 export function DrawLayer({ tool, style, page, onBegin, onStroke, onShape }: Props) {
   const layer = useRef<HTMLDivElement>(null);
-  const pointer = useRef<number>(undefined);
+  const pointer = useRef<{ readonly id: number; readonly type: string }>(undefined);
   /** Not in the state, which can be a movement behind when the pointer is lifted. */
   const points = useRef<Spot[]>([]);
   const [, setCount] = useState(0);
@@ -75,8 +75,15 @@ export function DrawLayer({ tool, style, page, onBegin, onStroke, onShape }: Pro
         event.preventDefault();
       }}
       onPointerDown={(event) => {
+        // A second finger makes the pages larger. The first was no stroke then, and neither is this one.
+        if (event.pointerType === 'touch' && !event.isPrimary) {
+          if (pointer.current?.type === 'touch') stop();
+          return;
+        }
         if (event.button !== 0 || pointer.current !== undefined) return;
-        pointer.current = event.pointerId;
+        pointer.current = { id: event.pointerId, type: event.pointerType };
+        // Words that were selected before are no longer what somebody works on.
+        getSelection()?.removeAllRanges();
         event.currentTarget.setPointerCapture(event.pointerId);
         // What was typed in is finished, and a phone puts the options away.
         event.currentTarget.focus({ preventScroll: true });
@@ -85,16 +92,16 @@ export function DrawLayer({ tool, style, page, onBegin, onStroke, onShape }: Pro
         redraw();
       }}
       onPointerMove={(event) => {
-        if (pointer.current !== event.pointerId) return;
+        if (pointer.current?.id !== event.pointerId) return;
         points.current.push(...spotsOf(event));
         redraw();
       }}
       onPointerUp={(event) => {
-        if (pointer.current === event.pointerId) finish();
+        if (pointer.current?.id === event.pointerId) finish();
       }}
       onPointerCancel={(event) => {
-        if (pointer.current !== event.pointerId) return;
-        // A second finger came, to make the page larger. That was no stroke.
+        if (pointer.current?.id !== event.pointerId) return;
+        // The device took the finger for something of its own. That was no stroke.
         if (event.pointerType === 'touch') stop();
         else finish();
       }}

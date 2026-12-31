@@ -51,7 +51,7 @@ interface Props {
   /** Pages that stay there while they are out of view, because a selection begins or ends in them. */
   readonly kept: readonly number[];
   /** Before anything on the pages hears of a press or a click. */
-  readonly onPress: (event: PointerEvent) => void;
+  readonly onPress: ((event: PointerEvent) => void) | undefined;
   readonly onClickCapture: (event: MouseEvent) => void;
   readonly help?: ComponentChildren;
   readonly first?: FirstStepProps | undefined;

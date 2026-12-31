@@ -5,8 +5,17 @@
   inset: 0;
   outline: none;
   cursor: crosshair;
-  /* One finger draws, and two still make the page larger. */
-  touch-action: pinch-zoom;
+  /* One finger draws. Two make the pages larger, which "pinch.ts" does. */
+  touch-action: none;
+}
+/* Pulling draws, on every page, so the words below cannot be selected (`pulls` in "stage-view.ts"). */
+.stage-sheet:has(.draw-layer) > .stage-page {
+  cursor: crosshair;
+}
+.stage-sheet:has(.draw-layer) .page-words > [data-word] {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: inherit;
 }
 .lines {
   display: block;

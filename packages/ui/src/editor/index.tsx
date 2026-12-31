@@ -164,7 +164,7 @@ export function editorMode(
     const all = TABS.map((name) => ({ name, view: views[name] }));
     const ownerOf = (key: number) =>
       all.find(({ view }) => view.things?.items.some((item) => item.key === key) === true);
-    const { options, onBlank, first = text.first, help } = views[tab];
+    const { options, onBlank, first = text.first, help, pulls = false } = views[tab];
     const problem = all.find(({ view }) => view.problem !== undefined)?.view.problem;
     /** Of the chosen thing, whichever tab is open. */
     const tools = all
@@ -191,7 +191,7 @@ export function editorMode(
             size={size}
             onSize={setSize}
             kept={selecting.kept}
-            onPress={selecting.onPointerDown}
+            onPress={pulls ? undefined : selecting.onPointerDown}
             onClickCapture={selecting.onClick}
             tools={
               <>

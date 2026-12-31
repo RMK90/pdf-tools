@@ -41,6 +41,8 @@ export interface StageView {
    * page apart, such as "data-placed" (docs/tools/edit-pdf-reader.md).
    */
   readonly still?: (page: number) => ComponentChildren;
+  /** Pulling over a page does something of its own now, such as drawing, and selects no words. */
+  readonly pulls?: boolean;
   /** A click on the page beside all things. */
   readonly onBlank?: PlacedProps['onBlank'];
   /** Buttons for the chosen thing, if it is one of these. */
