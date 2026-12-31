@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import * as mupdf from 'mupdf';
 import { describe, expect, test } from 'vitest';
 import { sfnt, listTable } from '../../../../fixtures/font-list.ts';
+import { Steps } from '../../../../fixtures/steps.ts';
 import { fontFiles } from '../text/font-files.ts';
 import { lettersInFont } from './font-list.ts';
 
@@ -62,8 +63,12 @@ describe('a broken font', () => {
 
   test('ranges of millions, over and over, are given up at once', () => {
     const many = Array.from({ length: 5000 }, () => [0, 0x7fffffff, 0] as const);
-    const start = performance.now();
-    lettersInFont(sfnt({ cmap: listTable(many, 12) }));
-    expect(performance.now() - start).toBeLessThan(500);
+    const file = sfnt({ cmap: listTable(many, 12) });
+    // The first range alone is more than any font has, so not one more is read.
+    const steps = new Steps(30);
+    steps.ofCalls(DataView.prototype, 'getUint32', () => lettersInFont(file));
+    // A look too many ends the reading like a broken file does, so the count itself is asked.
+    expect(steps.taken).toBeGreaterThan(3);
+    expect(steps.taken).toBeLessThanOrEqual(30);
   });
 });

@@ -1,21 +1,31 @@
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
 import { defineConfig } from 'vitest/config';
+import { HANGS, NEVER_COMES } from './scripts/unit/limits.ts';
+
+/** A project takes the limits only when it says that it extends this file. */
+const project = (name: string, include: string, setupFiles: readonly string[] = []) => ({
+  extends: true as const,
+  test: { name, include: [`${include}/**/*.test.ts`], setupFiles: [...setupFiles] },
+});
 
 export default defineConfig({
   test: {
+    // Limits in time stand here alone, never in a test: scripts/unit/no-clock.test.ts.
+    testTimeout: HANGS,
+    hookTimeout: HANGS,
+    expect: { poll: { timeout: NEVER_COMES } },
+    setupFiles: [path.join(import.meta.dirname, 'scripts/unit/patience.ts')],
     projects: [
-      'packages/!(ui)',
-      {
-        test: {
-          name: 'ui',
-          include: ['packages/ui/src/**/*.test.ts'],
-          // In the frame, the words of one language are loaded. The tests ask for all of them.
-          setupFiles: ['packages/i18n/src/index.ts'],
-        },
-      },
-      { test: { name: 'web', include: ['apps/web/src/**/*.test.ts'] } },
-      { test: { name: 'tool-frame', include: ['apps/tool-frame/src/**/*.test.ts'] } },
-      { test: { name: 'fixtures', include: ['fixtures/**/*.test.ts'] } },
-      { test: { name: 'scripts', include: ['scripts/**/*.test.ts'] } },
+      ...readdirSync('packages')
+        .filter((name) => name !== 'ui')
+        .map((name) => project(`@pdf-tools/${name}`, `packages/${name}`)),
+      // In the frame, the words of one language are loaded. The tests ask for all of them.
+      project('ui', 'packages/ui/src', ['packages/i18n/src/index.ts']),
+      project('web', 'apps/web/src'),
+      project('tool-frame', 'apps/tool-frame/src'),
+      project('fixtures', 'fixtures'),
+      project('scripts', 'scripts'),
     ],
   },
 });

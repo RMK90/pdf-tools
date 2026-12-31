@@ -1,7 +1,7 @@
 import { deflateSync } from 'node:zlib';
 import * as mupdf from 'mupdf';
 import { onPage, type RecognisedText } from '@pdf-tools/reading';
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import {
   addScan,
   laidOut,
@@ -19,7 +19,6 @@ import { looksTheSame, onlyLayersDiffer } from './check-file.ts';
 import { saysWhatWasRead } from './check-text.ts';
 import { addTextLayer, textOnPages } from './index.ts';
 
-vi.setConfig({ testTimeout: 30_000 });
 const engine = createMupdfEngine();
 
 function layered(

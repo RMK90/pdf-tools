@@ -1,12 +1,9 @@
 import * as mupdf from 'mupdf';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { fixture } from '../../../fixtures/index.ts';
 import { bytesSource, type DocumentId, type Engine } from './engine.ts';
 import { createMupdfEngine } from './mupdf-engine.ts';
 import { protectionOptions } from './protection.ts';
-
-// Saving with AES-256 derives keys slowly by design.
-vi.setConfig({ testTimeout: 30_000 });
 
 let engine: Engine;
 beforeEach(() => {

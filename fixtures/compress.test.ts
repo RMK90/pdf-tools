@@ -13,4 +13,4 @@ test('pages of photographs, each its own picture, for benchmarks of any size', (
   }
   expect(streams.size).toBe(6);
   expect(bytes.length / 6).toBeGreaterThan(1_000_000);
-}, 30_000);
+});
