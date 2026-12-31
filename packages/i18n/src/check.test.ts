@@ -216,6 +216,26 @@ describe('checkContent', () => {
     expect(checkContent(content, locales).join()).toMatch(/t\/v \(ar\): "howTo"/);
   });
 
+  test('a link of the questions is missed, unless its page is in some languages alone', () => {
+    const faq = [{ question: 'Q', answer: 'A', next: { text: 'See {page}.', tool: 't/v' } }];
+    const problemsOf = (variant: Readonly<Record<string, PageContent>>) =>
+      checkContent(
+        {
+          t: {
+            page: { en: { ...page, faq }, ar: page },
+            labels,
+            name,
+            summary,
+            keywords,
+            variants: { v: variant },
+          },
+        },
+        locales,
+      );
+    expect(problemsOf(both)).toEqual(['t (ar): "faq" leads to other tools than in the reference']);
+    expect(problemsOf({ en: page })).toEqual([]);
+  });
+
   test.each(['start', 'working', 'done'])('reports a blank "%s" label', (field) => {
     const ar = { ...label, [field]: ' ' };
     const content = {
