@@ -1,5 +1,6 @@
 import { goldenText, runOperation, type Operation } from '@pdf-tools/golden';
 import { boldTextFonts, startEngine, type EngineKind } from '@pdf-tools/pdf-core/browser';
+import { startLinesEngine } from '@pdf-tools/pdf-core/browser-lines';
 
 interface GoldenResult {
   /** The snapshot, exactly as it stands in a golden file. */
@@ -28,7 +29,8 @@ const kinds: Partial<Record<Operation['type'], EngineKind>> = {
 
 /** Runs one case of the golden suite with the engine in its worker, as the tools use it. */
 globalThis.runGolden = async (operation, inputs) => {
-  const session = startEngine(kinds[operation.type]);
+  const session =
+    operation.type === 'change-lines' ? startLinesEngine() : startEngine(kinds[operation.type]);
   try {
     const files = inputs.map(({ base64, password }) => ({
       bytes: Uint8Array.fromBase64(base64),

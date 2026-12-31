@@ -41,4 +41,8 @@ test('each worker file holds only the parts of the engine that its tools need', 
   const text = foldersOf('./worker-text.ts');
   for (const folder of [...reading, 'xlsx']) expect(text).toContain(folder);
   expect(text).not.toContain('inspect');
+
+  // The tool that changes text of a file has a worker of its own, and no other one loads that code.
+  expect(foldersOf('./worker-lines.ts')).toContain('lines');
+  for (const folder of [small, more, text]) expect(folder).not.toContain('lines');
 });

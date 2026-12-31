@@ -37,6 +37,10 @@ import type {
   RecognisedText,
   TextLayer,
   TextState,
+  LineChange,
+  LooksAtLines,
+  PromisedPage,
+  TextLines,
   Thing,
   ExcelFile,
   ExcelWish,
@@ -137,6 +141,16 @@ export interface SuiteEngine {
     options: { readonly flatten: boolean },
   ) => DocumentId | Promise<DocumentId>;
   readonly flatten: (id: DocumentId, settings: FlattenSettings) => DocumentId | Promise<DocumentId>;
+  readonly textLines: (id: DocumentId, page: number) => TextLines | Promise<TextLines>;
+  readonly changeLines: (
+    id: DocumentId,
+    changes: readonly LineChange[],
+  ) => DocumentId | Promise<DocumentId>;
+  readonly lookAtLines: (
+    id: DocumentId,
+    finished: Blob,
+    pages: readonly PromisedPage[],
+  ) => LooksAtLines | Promise<LooksAtLines>;
   readonly crop: (id: DocumentId, crops: readonly PageCrop[]) => DocumentId | Promise<DocumentId>;
   readonly turn: (id: DocumentId, turns: readonly PageTurn[]) => DocumentId | Promise<DocumentId>;
   readonly setProperties: (
@@ -206,6 +220,15 @@ export type Operation =
   /** Values by the name of the field. */
   | { readonly type: 'fill-form'; readonly values: FormValues; readonly flatten: boolean }
   | { readonly type: 'flatten'; readonly settings: FlattenSettings }
+  /** Lines that say "from" get other words. */
+  | {
+      readonly type: 'change-lines';
+      readonly changes: readonly {
+        readonly page: number;
+        readonly from: string;
+        readonly to: string;
+      }[];
+    }
   | { readonly type: 'crop'; readonly crops: readonly PageCrop[] }
   | { readonly type: 'turn'; readonly turns: readonly PageTurn[] }
   | { readonly type: 'set-properties'; readonly properties: DocumentProperties | 'remove' }
@@ -357,7 +380,9 @@ export async function runOperation(
   const result = await resultOf(engine, operation, ids, first, inputs[0]?.password);
   // As the tools save: the pages of one file follow the password rule (D-043); merge does not.
   const isOneFile =
-    ['stamp', 'fill-form', 'flatten', 'crop', 'turn', 'set-properties'].includes(operation.type) ||
+    ['stamp', 'fill-form', 'flatten', 'crop', 'turn', 'set-properties', 'change-lines'].includes(
+      operation.type,
+    ) ||
     (operation.type === 'assemble' && inputs.length === 1);
   const saved = await engine.save(result, isOneFile ? { protectLike: first } : undefined);
   const reopened = await engine.open(saved, inputs[0]?.password);
@@ -463,6 +488,23 @@ async function resultOf(
     }
     case 'flatten':
       return engine.flatten(first, operation.settings);
+    case 'change-lines': {
+      const changes: LineChange[] = [];
+      for (const { page, from, to } of operation.changes) {
+        const found = (await engine.textLines(first, page)).lines.find(({ text }) => text === from);
+        if (found === undefined) throw new Error('The case names a line that is not there');
+        changes.push({ page, line: found.line, text: to });
+      }
+      const changed = await engine.changeLines(first, changes);
+      const finished = await engine.save(changed, { protectLike: first });
+      const pages = Array.from(
+        Map.groupBy(changes, ({ page }) => page),
+        ([page, own]) => ({ page, from: page, changes: own }),
+      );
+      const { isAsPromised } = await engine.lookAtLines(first, finished, pages);
+      if (!isAsPromised) throw new Error('The finished file does not hold the new lines');
+      return changed;
+    }
     case 'crop':
       return engine.crop(first, operation.crops);
     case 'turn':

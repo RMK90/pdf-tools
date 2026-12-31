@@ -293,6 +293,28 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       );
       await expectSaved(engine.stamp(id, boxes, places));
     },
+    /**
+     * On the first page with a line that can be changed, two lines lose their first word: that always fits, and
+     * no font lacks a letter for it. The engine compares the pages itself.
+     */
+    async changeLines() {
+      const count = Math.min(engine.pageCount(id), 20);
+      for (let page = 0; page < count; page++) {
+        const changes = engine
+          .textLines(id, page)
+          .lines.filter(({ text, why }) => why === undefined && text.includes(' '))
+          .slice(0, 2)
+          .map(({ line, text }) => ({ page, line, text: text.slice(text.indexOf(' ') + 1) }));
+        if (changes.length === 0) continue;
+        const changed = engine.changeLines(id, changes);
+        const saved = new Uint8Array(await engine.save(changed, { protectLike: id }).arrayBuffer());
+        const pages = [{ page, from: page, changes }];
+        const { isAsPromised } = engine.lookAtLines(id, bytesSource(saved), pages, changed);
+        if (!isAsPromised) throw new WrongResult('refused');
+        await expectSaved(changed);
+        return;
+      }
+    },
     /** Every text field that may be changed gets a value, and is then made part of the page. */
     async fillForm() {
       const { fields } = engine.formFields(id);

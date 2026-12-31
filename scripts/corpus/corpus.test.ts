@@ -182,6 +182,7 @@ describe('with files', () => {
         'unlock',
         'stamp',
         'addText',
+        'changeLines',
         'fillForm',
         'flatten',
         'crop',

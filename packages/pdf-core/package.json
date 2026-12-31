@@ -11,6 +11,7 @@
     ".": "./src/index.ts",
     "./archive": "./src/archive.ts",
     "./browser": "./src/browser.ts",
+    "./browser-lines": "./src/browser-lines.ts",
     "./load-file": "./src/load-file.ts",
     "./jpeg-steps": "./src/pictures/jpeg-steps.ts",
     "./clean-jpeg": "./src/pictures/jpeg.ts",

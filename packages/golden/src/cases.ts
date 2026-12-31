@@ -24,6 +24,7 @@ import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
 import { printedPages, printedPdf } from '../../../fixtures/printed-page.ts';
 import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
 import { layerCases as textLayers } from '../../../fixtures/text-layer.ts';
+import { linePages, linesPdf } from '../../../fixtures/letters-invoices.ts';
 import { excelPdf } from '../../../fixtures/excel.ts';
 import { tableEdgesPdf } from '../../../fixtures/table-edges.ts';
 import { wordPdf } from '../../../fixtures/word.ts';
@@ -443,6 +444,29 @@ export const goldenCases: readonly GoldenCase[] = [
     fill('form-xfa', { name: 'Zoë' }, flatten),
     fill('forms', { ...filledIn, الاسم: 'علاء الأحمد' }, flatten, 'pairs'),
   ]),
+  // Other words in lines of the file, in fonts of both kinds (docs/tools/edit-pdf-line.md).
+  ...(['word', 'writer'] as const).map((style): GoldenCase => ({
+    name: `change-lines-${style}`,
+    operation: {
+      type: 'change-lines',
+      changes: [
+        { page: linePages.letter, from: '12 March 2026', to: '16 March 2026' },
+        { page: linePages.letter, from: 'Dear Mr and Mrs Harper,', to: 'Dear Mrs Harper,' },
+        { page: linePages.invoice, from: '192.00', to: '1192.00' },
+        {
+          page: linePages.linked,
+          from: 'The opening times are on our website and at the door.',
+          to: 'The new opening times are on our website and at the door.',
+        },
+        {
+          page: linePages.turned,
+          from: 'The page is turned in the file',
+          to: 'The page is not turned in the file',
+        },
+      ],
+    },
+    inputs: () => [{ bytes: linesPdf(style) }],
+  })),
   {
     name: 'crop-turned',
     operation: { type: 'crop', crops: [{ page: 0, box: [40, 30, 300, 200] }] },

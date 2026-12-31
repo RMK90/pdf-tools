@@ -6,6 +6,14 @@ import type { DocumentProperties } from './properties.ts';
 import type { DocumentBlocks } from '@pdf-tools/reading';
 import type { ArabicReport, RepairedArabic } from './repair-arabic/report.ts';
 import type { TextLayer, TextState } from './text-layer/report.ts';
+import type {
+  LineChange,
+  LinePicture,
+  LineTry,
+  LooksAtLines,
+  PromisedPage,
+  TextLines,
+} from './lines/report.ts';
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import type { WordFile, WordLook } from './docx/report.ts';
 import type { ExcelFile, ExcelLook, ExcelWish } from './xlsx/report.ts';
@@ -417,6 +425,37 @@ export interface Engine {
     pages: readonly number[],
     onProgress?: OnProgress,
   ) => (SeenBox | undefined)[];
+  /** The lines of a page, and which of them can be changed (docs/tools/edit-pdf-line.md). */
+  readonly textLines: (id: DocumentId, page: number) => TextLines;
+  /** Whether a line can say something else, beside the other changes of its page. */
+  readonly tryLine: (id: DocumentId, change: LineChange, others: readonly LineChange[]) => LineTry;
+  /** The changed lines of a page as the saved file will show them. */
+  readonly drawLines: (
+    id: DocumentId,
+    page: number,
+    changes: readonly LineChange[],
+    scale: number,
+  ) => readonly LinePicture[];
+  /**
+   * A copy with other words in some lines. Each page was compared with the file: it looks the same but for
+   * its lines.
+   */
+  readonly changeLines: (
+    id: DocumentId,
+    changes: readonly LineChange[],
+    onProgress?: OnProgress,
+  ) => DocumentId;
+  /**
+   * Opens a finished file and looks for its changed lines. "drawn" is the copy that it was saved from, if its
+   * pages stand in the same order.
+   */
+  readonly lookAtLines: (
+    id: DocumentId,
+    finished: ByteSource,
+    pages: readonly PromisedPage[],
+    drawn?: DocumentId,
+    onProgress?: OnProgress,
+  ) => LooksAtLines;
   readonly properties: (id: DocumentId) => DocumentProperties;
   /** A copy that says something else about itself, or nothing at all. */
   readonly setProperties: (id: DocumentId, properties: DocumentProperties | 'remove') => DocumentId;
@@ -453,6 +492,7 @@ export type EngineCalls = Omit<
   | 'stampPicture'
   | 'letters'
   | 'lookAgain'
+  | 'lookAtLines'
 > & {
   /** The text of all pages in reading order (docs/tools/pdf-to-text.md). */
   readonly readText: (id: DocumentId, onProgress?: OnProgress) => FileText;
@@ -477,6 +517,13 @@ export type EngineCalls = Omit<
     files: readonly { readonly file: Blob; readonly promised: Promised }[],
     like?: DocumentId,
   ) => Promise<readonly Left[]>;
+  readonly lookAtLines: (
+    id: DocumentId,
+    finished: Blob,
+    pages: readonly PromisedPage[],
+    drawn?: DocumentId,
+    onProgress?: OnProgress,
+  ) => LooksAtLines;
 };
 
 /**

@@ -83,6 +83,17 @@ export {
   type TextLayout,
 } from '@pdf-tools/reading';
 export type { ArabicExample, ArabicReport, RepairedArabic } from './repair-arabic/report.ts';
+export type {
+  LineChange,
+  LinePicture,
+  LineRefusal,
+  LineTry,
+  LooksAtLines,
+  PromisedPage,
+  TextLine,
+  TextLines,
+  WordsLeft,
+} from './lines/report.ts';
 export type { TextLayer, TextState } from './text-layer/report.ts';
 export type { RecognisedText } from '@pdf-tools/reading';
 export {

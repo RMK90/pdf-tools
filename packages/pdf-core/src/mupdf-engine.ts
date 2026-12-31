@@ -26,6 +26,7 @@ import { lookAgain, type Left } from './look-again/index.ts';
 import { fillForm, flattenPages, readForm } from './forms/index.ts';
 import { examine, fillLostPages, openDamaged, savedBytes, wasPdf, type Damaged } from './repair.ts';
 import type { EngineParts } from './more.ts';
+import type { PdfLines } from './lines/pdf-lines.ts';
 import type { TablesReading } from './xlsx/reading.ts';
 import type { PageLook } from './inspect/pages.ts';
 import { partsBySize } from './parts-by-size.ts';
@@ -55,6 +56,8 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
   const looks = new Map<DocumentId, Map<number, PageLook>>();
   /** The tables that were found so far, for the file that is made of them. */
   const readings = new Map<DocumentId, TablesReading>();
+  /** What was read of the lines of open files, since a person types in them letter by letter. */
+  const lineReadings = new Map<DocumentId, PdfLines>();
   let lastId = 0;
   let fonts: TextFonts | undefined;
   const textFonts = (): TextFonts => {
@@ -80,6 +83,7 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
     looks.delete(id);
     readings.get(id)?.close();
     readings.delete(id);
+    lineReadings.delete(id);
   };
   const inputOf = (id: DocumentId): Input => {
     const known = sources.get(id);
@@ -90,6 +94,14 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
       bytes: () => source.read(0, source.size),
       size: source.size,
     };
+  };
+
+  const linesOf = (id: DocumentId): PdfLines => {
+    const known = lineReadings.get(id);
+    if (known !== undefined) return known;
+    const lines = new (part('PdfLines'))(mupdf, get(id));
+    lineReadings.set(id, lines);
+    return lines;
   };
 
   const { scannedTables } = parts;
@@ -382,6 +394,24 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
         return id;
       });
     },
+    textLines: (id, page) => guard(() => linesOf(id).linesOn(page)),
+    tryLine: (id, change, others) => guard(() => linesOf(id).tryLine(change, others)),
+    drawLines: (id, page, changes, scale) =>
+      guard(() => linesOf(id).drawLines(page, changes, scale)),
+    changeLines: (id, changes, onProgress) =>
+      changed(id, (copy) => {
+        linesOf(id).change(copy, changes, onProgress);
+      }),
+    lookAtLines: (id, finished, pages, drawn, onProgress) =>
+      guard(() => {
+        const file = openPdf(finished, sources.get(id)?.password);
+        try {
+          const copy = drawn === undefined ? undefined : get(drawn);
+          return part('lookAtLines')(mupdf, linesOf(id), file, pages, copy, onProgress);
+        } finally {
+          file.destroy();
+        }
+      }),
     contentBoxes: (id, pages, onProgress) => guard(() => contentBoxes(get(id), pages, onProgress)),
     properties: (id) => guard(() => readProperties(get(id))),
     setProperties: (id, properties) =>

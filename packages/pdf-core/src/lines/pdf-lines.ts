@@ -18,7 +18,7 @@ import type {
   LineChange,
   LinePicture,
   LineTry,
-  PromisedLines,
+  PromisedPage,
   TextLine,
   TextLines,
 } from './report.ts';
@@ -144,7 +144,7 @@ export class PdfLines {
   }
 
   /** Whether each page of a finished file shows its changed lines, and no longer the old ones. */
-  isAsPromised(finished: mupdf.PDFDocument, promised: readonly PromisedLines[]): boolean {
+  isAsPromised(finished: mupdf.PDFDocument, promised: readonly PromisedPage[]): boolean {
     return promised.every(({ page: at, changes }) => {
       const [first] = changes;
       if (first === undefined) return true;

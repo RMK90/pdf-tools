@@ -46,10 +46,12 @@ export interface LinePicture {
   readonly png: Blob;
 }
 
-/** What a finished file has to show, wherever its pages are now. */
-export interface PromisedLines {
-  /** Its place in the finished file. */
+/** A page of a finished file, and the lines that were changed on it. Without any, it has to look as it did. */
+export interface PromisedPage {
+  /** Its place in the finished file, counted from 0. */
   readonly page: number;
+  /** Its place in the file that was opened. */
+  readonly from: number;
   readonly changes: readonly LineChange[];
 }
 
@@ -60,4 +62,10 @@ export interface WordsLeft {
   readonly pages: readonly number[];
   /** Also in the title, the bookmarks, a comment or an answer. */
   readonly isUnseen: boolean;
+}
+
+export interface LooksAtLines {
+  /** Every new line stands at its place, and no old one. */
+  readonly isAsPromised: boolean;
+  readonly left: WordsLeft;
 }

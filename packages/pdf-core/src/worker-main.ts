@@ -98,6 +98,8 @@ async function load(more: Partial<EngineParts> | undefined): Promise<EngineCalls
         files.map(({ file, promised }) => ({ source: blobSource(file), promised })),
         like,
       ),
+    lookAtLines: (id, finished, pages, drawn, onProgress) =>
+      engine.lookAtLines(id, blobSource(finished), pages, drawn, onProgress),
     archive: (files) =>
       engine.archive(files.map(({ name, file }) => ({ name, source: blobSource(file) }))),
   };

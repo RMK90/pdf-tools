@@ -156,12 +156,12 @@ describe('the finished file', () => {
   const wish = [[linePages.letter, '27 Mill Road', '84 Mill Road']] as const;
   it('is as promised, also when its pages stand in another order', () => {
     const { lines, changes, after } = changed(linesPdf(), wish);
-    expect(lines.isAsPromised(after, [{ page: 0, changes }])).toBe(true);
+    expect(lines.isAsPromised(after, [{ page: 0, from: 0, changes }])).toBe(true);
     after.rearrangePages([1, 0]);
-    expect(lines.isAsPromised(after, [{ page: 1, changes }])).toBe(true);
+    expect(lines.isAsPromised(after, [{ page: 1, from: 0, changes }])).toBe(true);
   });
   it('is refused if it still has the old line', () => {
     const { lines, changes } = changed(linesPdf(), wish);
-    expect(lines.isAsPromised(opened(linesPdf()), [{ page: 0, changes }])).toBe(false);
+    expect(lines.isAsPromised(opened(linesPdf()), [{ page: 0, from: 0, changes }])).toBe(false);
   });
 });
