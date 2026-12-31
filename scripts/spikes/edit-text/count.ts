@@ -17,7 +17,7 @@ import {
 import { Learned, shapesInLine } from './arabic.ts';
 import { bytesOfFile, listed, own, type Listed } from './files.ts';
 import type { Kind, PageFont } from './font.ts';
-import { directionOf, eachLetter, glyphsOf, walkText, type Fonts, type Glyph } from './walk.ts';
+import { directionOf, eachLetter, walkText, type Fonts, type Glyph } from './walk.ts';
 
 /**
  * In which fonts the text of the public files stands, and which words could be written with them. For
@@ -111,7 +111,9 @@ function ourWidth(letter: string): number {
   const known = widths.get(letter);
   if (known !== undefined) return known;
   const sign =
-    [...letter].length === 1 && !isArabicWord(letter) ? ours.latin.encodeCharacter(letter) : 0;
+    Array.from(letter).length === 1 && !isArabicWord(letter)
+      ? ours.latin.encodeCharacter(letter)
+      : 0;
   const width = sign === 0 ? 0 : ours.latin.advanceGlyph(sign) * 1000;
   widths.set(letter, width);
   return width;
@@ -322,7 +324,8 @@ function countFont(
   const language = isArabicFont ? 'ar' : ofFile === 'ar' ? 'en' : ofFile;
   const held = new Set(font.held);
   const typed = new Set(font.typed.keys());
-  for (const shape of tally.learned.codes().keys()) {
+  for (const [shape, code] of tally.learned.codes()) {
+    if (!font.agrees(code, shape.slice(0, -1))) continue;
     held.add(shape);
     typed.add(shape);
   }

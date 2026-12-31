@@ -51,5 +51,10 @@ export function learnShapes(
         learned.set(from.font, own);
       }
   }
-  return new Map([...learned].map(([font, shapes]) => [font, shapes.codes()]));
+  return new Map(
+    [...learned].map(([font, shapes]) => [
+      font,
+      new Map([...shapes.codes()].filter(([shape, code]) => font.agrees(code, shape.slice(0, -1)))),
+    ]),
+  );
 }

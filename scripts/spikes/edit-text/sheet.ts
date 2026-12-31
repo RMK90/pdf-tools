@@ -1,8 +1,7 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as mupdf from 'mupdf';
 import { bytesOf, itemsOf } from '../../../packages/pdf-core/src/redact/walk.ts';
-import { fontFiles } from '../../../packages/pdf-core/src/text/font-files.ts';
 import { bytesOfFile, listed, own } from './files.ts';
 import type { PageFont } from './font.ts';
 import { learnShapes } from './learn.ts';
@@ -36,7 +35,6 @@ const file = ['FontFile', 'FontFile2', 'FontFile3']
 if (file === undefined) throw new Error('The font has no program');
 const drawn = new mupdf.Font(font.name, bytesOf(file));
 const label = new mupdf.Font('Helvetica');
-const arabic = new mupdf.Font('arabic', readFileSync(fontFiles.arabic));
 
 const signs = font.program.signs
   .filter(({ isDrawn, letters }) => isDrawn && letters.size > 0)

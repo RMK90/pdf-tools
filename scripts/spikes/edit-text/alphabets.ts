@@ -37,7 +37,7 @@ const alphabets = new Map<Language, readonly string[]>([
   ...Object.entries(MORE).map(([language, more]): [Language, readonly string[]] => {
     const small = PLAIN + more;
     const only = SMALL_ONLY[language as Language] ?? '';
-    return [language as Language, [...small, ...small.toUpperCase(), ...only]];
+    return [language as Language, Array.from(small + small.toUpperCase() + only)];
   }),
 ]);
 export const alphabetOf = (language: Language): readonly string[] => alphabets.get(language) ?? [];

@@ -274,6 +274,7 @@ export class PageFont {
       if (this.kind === 'outside' && this.step === 1 && !this.#hasWidth(code)) continue;
       const plain = letter.normalize('NFKC');
       this.held.add(plain);
+      if (!this.agrees(code, plain)) continue;
       if (!this.typed.has(plain)) this.typed.set(plain, code);
       const shapes = letter === plain ? [] : shapeOfListed(letter.codePointAt(0) ?? 0);
       const name = this.#nameOf(code) ?? this.signOf(code)?.name;
@@ -282,6 +283,15 @@ export class PageFont {
         if (!this.typed.has(shape)) this.typed.set(shape, code);
       }
     }
+  }
+
+  /**
+   * Whether the program says nothing else of the sign than the table. Tables can be wrong: one of the public
+   * files calls the stretching sign a yeh, and a yeh written with it would be a line.
+   */
+  agrees(code: number, letter: string): boolean {
+    const letters = this.signOf(code)?.letters;
+    return letters === undefined || letters.size === 0 || letters.has(letter);
   }
 
   #hasWidth(code: number): boolean {
