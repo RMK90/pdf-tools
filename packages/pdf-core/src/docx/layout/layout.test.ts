@@ -198,6 +198,35 @@ describe('places', () => {
     expect(inTable(written(12)).match(/<w:t[ >]/g)).toHaveLength(4);
   });
 
+  // In a scan the scraps of a table stand close: one below the other they are higher than the page.
+  test('what would push a page over its end gets its place, and all else stays in the text', () => {
+    const scraps = (count: number, step: number): Block[] =>
+      Array.from({ length: count }, (_, nth) =>
+        at(en.says(`Scrap ${String(nth)}`), 100 + nth * step, { lineHeight: 10 }),
+      );
+    const list: Block = {
+      ...{ kind: 'list', direction: 'ltr' },
+      items: Array.from({ length: 100 }, (_, nth): ListItem => {
+        const { layout, runs } = at(en.says('Item'), 100 + nth * 7, { lineHeight: 10 });
+        return {
+          ...{ level: 0, ordered: false, label: '-', direction: 'ltr', align: 'start', runs },
+          ...(layout === undefined ? {} : { layout }),
+        };
+      }),
+    };
+    const inText = (...blocks: Block[]) => {
+      const xml = bodyOf(documentOf([page(0, blocks)]));
+      const own = xml.replace(/<w:txbxContent>.*?<\/w:txbxContent>/gs, '');
+      return own.match(/Scrap|Item/g)?.length ?? 0;
+    };
+    // 100 lines of 10 points on a page of 842.
+    expect(inText(list)).toBeLessThan(76);
+    expect(inText(list)).toBeGreaterThan(40);
+    expect(inText(...scraps(100, 7))).toBeLessThan(76);
+    // Laps this small are no fault.
+    expect(inText(...scraps(50, 9.9))).toBe(50);
+  });
+
   test('of two pictures behind the text the one drawn first is written first', () => {
     const behind = (box: Box) => ({ kind: 'picture', picture: 1, box, stands: 'behind' }) as const;
     const xml = bodyOf(

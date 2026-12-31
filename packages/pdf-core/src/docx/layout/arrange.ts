@@ -28,8 +28,38 @@ export function arrange(
   [width, height]: readonly [number, number] = [Infinity, Infinity],
   /** What lies behind the text of the page, without its paper. */
   drawings: readonly Box[] = [],
+  /** Where Word is on the page, and where its text ends. */
+  [from, until]: readonly [number, number] = [-Infinity, Infinity],
 ): Arranged {
-  const blocks = given.flatMap(inRows);
+  const own = arrangedWith(given.flatMap(inRows), [width, height], drawings);
+  if (endOf(own.inFlow, from) <= until) return own;
+  // Laps that nobody sees one by one add up. Then each block counts as high as Word makes it.
+  return arrangedWith(given.flatMap(inItems), [width, height], drawings, from);
+}
+
+/** Where Word ends, with every line as high as it makes it. */
+const endOf = (blocks: readonly Block[], from: number): number =>
+  blocks.reduce((y, block) => {
+    const box = boxOf(block);
+    if (box === undefined) return y;
+    const texts = block.kind === 'list' ? block.items : 'runs' in block ? [block] : [];
+    if (texts.length === 0) return Math.max(y, box[1]) + box[3] - box[1];
+    return texts.reduce(
+      (end, { layout }) =>
+        layout === undefined
+          ? end
+          : Math.max(end, layout.box[1]) + layout.lines * layout.lineHeight,
+      y,
+    );
+  }, from);
+
+function arrangedWith(
+  blocks: readonly Block[],
+  [width, height]: readonly [number, number],
+  drawings: readonly Box[],
+  /** Where Word is on the page, if its own heights count. Otherwise those of the page do. */
+  from?: number,
+): Arranged {
   const placed = blocks.flatMap((block, at) => {
     const box = boxOf(block);
     return box === undefined ? [] : [{ block, at, box }];
@@ -68,13 +98,13 @@ export function arrange(
   for (const [at, block] of running.entries())
     if (isUnder(block)) running[at] = under.next().value ?? block;
   // Many small laps, one after the other, would push a page over its end.
-  let y = -Infinity;
+  let y = from ?? -Infinity;
   for (const block of running) {
     const box = boxOf(block);
     if (box === undefined) continue;
     const top = Math.max(y, box[1]);
-    if (top - box[1] > MOST && block.kind !== 'table') apart.add(block);
-    else y = top + box[3] - box[1];
+    if (top - box[1] > MOST && block.kind !== 'table' && !isGoingOn(block)) apart.add(block);
+    else y = from === undefined ? top + box[3] - box[1] : endOf([block], y);
   }
   return {
     inFlow: running.filter((block) => !apart.has(block)),
@@ -162,6 +192,10 @@ function inRows(block: Block): readonly Block[] {
   }
   return lists.length < 2 ? [block] : lists.map((items) => ({ ...block, items }));
 }
+
+/** Each item by itself, so that one alone can get its place. */
+const inItems = (block: Block): readonly Block[] =>
+  block.kind === 'list' ? block.items.map((item) => ({ ...block, items: [item] })) : [block];
 
 const needsPlace = (block: Block) => block.kind !== 'rule' && block.kind !== 'picture';
 const isUnder = (block: Block) => block.kind === 'picture' && block.stands === 'behind';
