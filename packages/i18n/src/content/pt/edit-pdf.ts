@@ -7,27 +7,27 @@ export const editPdf: LocalContent = {
       'Edite um PDF online: adicione texto, assine, preencha formulários e mova, gire ou exclua páginas. Grátis, sem cadastro e sem enviar seu arquivo.',
     h1: 'Editar um PDF',
     intro:
-      'Adicione texto, assine, preencha formulários e organize as páginas de um PDF, e salve tudo em um só arquivo.',
+      'Adicione texto e páginas a um PDF, desenhe, assine, preencha formulários e organize as páginas, e salve tudo em um só arquivo.',
     howTo: [
       'Clique na página ou em um campo e digite, ou desenhe em “Desenho”.',
-      'Assine em “Assinatura”, e mova, gire ou exclua páginas em “Páginas”.',
+      'Assine em “Assinatura”, e adicione, mova, gire ou exclua páginas em “Páginas”.',
       'Clique em Salvar alterações e baixe.',
     ],
     faq: [
       {
-        question: 'Posso esconder palavras desenhando por cima?',
+        question: 'Posso mudar ou esconder palavras que já estão no PDF?',
         answer:
-          'Não. Desenhos, imagens e carimbos ficam por cima da página, e as palavras de baixo ainda podem ser copiadas. “Tarjar um PDF” remove de verdade.',
-      },
-      {
-        question: 'Posso mudar o texto que já está no PDF?',
-        answer:
-          'Não. Você pode adicionar texto, mas as palavras e imagens que já estão no arquivo ficam como estão. Para mudar uma palavra, edite o documento original e salve de novo como PDF.',
+          'Não. O que você adiciona fica por cima da página, e as de baixo ainda podem ser copiadas. Para mudar uma palavra, edite o documento original. “Tarjar um PDF” remove palavras para sempre.',
       },
       {
         question: 'O que acontece com o que adicionei se eu mover a página?',
         answer:
           'Vai junto com a página e fica no mesmo lugar. Se você girar a página, o texto gira também. O texto que você adicionar depois fica reto.',
+      },
+      {
+        question: 'Posso desfazer um passo?',
+        answer:
+          'Sim. “Desfazer” anula a última coisa que você fez, e “Refazer” traz de volta. Dá para voltar até 100 passos.',
       },
       {
         question: 'É uma assinatura digital?',
@@ -41,9 +41,9 @@ export const editPdf: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Ao mover ou excluir uma página, perdem-se os anexos, o título, o autor e as tags para leitores de tela. As outras mudanças mantêm tudo isso.',
-      'Links, marcadores e campos continuam funcionando depois de mover páginas. Os de uma página excluída vão embora com ela.',
-      'Se o PDF precisa de senha, o arquivo novo abre com a mesma. Uma assinatura digital que já esteja no arquivo deixa de ser válida.',
+      'Ao adicionar, mover ou excluir uma página, ou salvar só algumas, perdem-se os anexos, o título, o autor e as tags para leitores de tela.',
+      'Links, marcadores e campos continuam funcionando, também os de um PDF adicionado. Um campo com nome já usado ganha um número.',
+      'Se o PDF precisa de senha, o arquivo novo abre com a mesma. A de um PDF adicionado não é mantida. Assinaturas digitais deixam de ser válidas.',
       'Os campos de assinatura ficam vazios, e os totais de um formulário não são calculados. Digite você mesmo.',
       'Até 500 textos e marcas e 500 desenhos por arquivo, e 1.000 caracteres por caixa de texto ou nota.',
     ],
@@ -67,6 +67,8 @@ export const editPdf: LocalContent = {
     'carimbo',
     'adicionar qr code',
     'adicionar imagem em pdf',
+    'adicionar páginas',
+    'inserir página',
   ],
   labels: {
     start: 'Salvar alterações',
@@ -134,6 +136,44 @@ export const editPdf: LocalContent = {
       drawLongLink:
         'Este endereço é longo demais para um QR code que o celular consiga ler. Use um mais curto.',
       drawTooMany: 'Um arquivo pode ter até {count} desenhos. Remova um para adicionar outro.',
+      readerView: 'Exibição',
+      readerSearch: 'Buscar',
+      readerSearchFor: 'Buscar no PDF',
+      readerPrevious: 'Resultado anterior',
+      readerNext: 'Próximo resultado',
+      readerFound: '{at} de {count}',
+      readerSearching: 'Buscando…',
+      readerNone: 'Não está no texto deste PDF',
+      readerNoText: 'Este PDF não tem texto para buscar. Talvez seja uma digitalização.',
+      readerContents: 'Sumário',
+      readerNoContents: 'Este PDF não tem sumário.',
+      readerGoTo: 'Ir para a página {page}',
+      readerLink: 'Link',
+      readerAddress: 'Link para {address}',
+      readerAddressHow: 'Este link leva para fora do PDF. Copie e abra em uma nova aba.',
+      readerCopy: 'Copiar link',
+      readerHelp:
+        'Arraste sobre as palavras para copiá-las. Ctrl+F busca, e Ctrl com mais, menos ou 0 muda o zoom. Page Up e Page Down rolam a página, e Home e End vão para a primeira e a última. Para imprimir, salve o arquivo e imprima a partir dele.',
+      // Pages from elsewhere, and pages as a file of their own.
+      addPages: 'Adicionar páginas',
+      addWhere: 'Onde',
+      addBefore: 'Antes da página {page}',
+      addAfter: 'Depois da página {page}',
+      addBlank: 'Página em branco',
+      addFiles: 'PDF ou imagens',
+      addOut: 'Não adicionar',
+      addLocked: 'Digite a senha do PDF adicionado ou não o adicione.',
+      addName: 'Página adicionada, na posição {position}',
+      addDone: {
+        one: '{count} página adicionada.',
+        many: '{count} páginas adicionadas.',
+        other: '{count} páginas adicionadas.',
+      },
+      addSave: 'Salvar algumas páginas',
+      addSaveHow:
+        'Marque as páginas pequenas ou digite os números delas. Elas viram um PDF novo, com tudo o que você adicionou.',
+      addSaveNow: 'Salvar como PDF novo',
+      addPick: 'Selecionar a página {page}',
     },
   },
   variants: {},

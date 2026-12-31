@@ -35,8 +35,10 @@ export interface Arrangement {
 export interface PagesState {
   /** In their present order. */
   readonly items: readonly PageItem[];
-  /** By number in the document, from 0. */
+  /** By number in the document, from 0. Pages from elsewhere have the numbers after those of the file. */
   readonly shapes: readonly PageShape[];
+  /** How many pages the file itself has. */
+  readonly own: number;
   /** Pages that top-level bookmarks lead to, from 0, in order. */
   readonly chapters: readonly number[];
   /** The chosen pages, by number in the document. */
@@ -76,11 +78,19 @@ export type PageEdit =
       /** They leave the list instead, and only undo brings them back. */
       readonly leaves?: true;
     }
+  /** Puts pages from elsewhere before the page at this position. */
+  | { readonly type: 'insert'; readonly at: number; readonly shapes: readonly PageShape[] }
   | { readonly type: 'parts'; readonly edit: PartEdit }
   | { readonly type: 'undo' }
   | { readonly type: 'redo' }
   /** The pages in the order of the file, turned and kept as they were. */
   | { readonly type: 'reset' };
+
+/** Beside which page something goes, by its number in the document. */
+export interface PagePlace {
+  readonly page: number;
+  readonly side: 'before' | 'after';
+}
 
 /** What changed, to be said to people who cannot see it. Pages are counted from 1. */
 export type PageNotice =
@@ -134,6 +144,7 @@ export function initialPages(
   return {
     items: shapes.map((_, page) => ({ page, rotation: 0 })),
     shapes,
+    own: shapes.length,
     chapters,
     selected: new Set(),
     rangeText: '',
@@ -320,9 +331,28 @@ function editOnce(state: PagesState, edit: Exclude<PageEdit, { type: 'undo' | 'r
         notice: { type: 'removed', count: marking.size, isRemoved },
       };
     }
+    case 'insert': {
+      const { shapes } = state;
+      if (edit.shapes.length === 0) return { state, notice: undefined };
+      const inserted = [...items];
+      inserted.splice(
+        Math.max(edit.at, 0),
+        0,
+        // Numbers are never given out twice, so that redo finds the same pages.
+        ...edit.shapes.map((_, index) => ({ page: shapes.length + index, rotation: 0 }) as const),
+      );
+      // The editor says itself what became of them.
+      return {
+        state: { ...state, items: inserted, shapes: [...shapes, ...edit.shapes] },
+        notice: undefined,
+      };
+    }
     case 'reset':
       return {
-        state: { ...state, items: state.shapes.map((_, page) => ({ page, rotation: 0 })) },
+        state: {
+          ...state,
+          items: Array.from({ length: state.own }, (_, page) => ({ page, rotation: 0 })),
+        },
         notice: { type: 'reset' },
       };
     case 'parts':

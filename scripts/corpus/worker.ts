@@ -166,6 +166,18 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       const { pages } = readText(engine, id);
       if (truthFile !== undefined) measured = score(pages.join('\n'), truthFile);
     },
+    /** As the editor shows it: every page with its links, the bookmarks, and all text for a search. */
+    reader() {
+      const count = engine.pageCount(id);
+      for (let page = 0; page < count; page++) {
+        for (const { to } of engine.pageToRead(id, page).links) {
+          if ('page' in to && to.page >= count) throw new WrongResult('page-missing');
+        }
+      }
+      engine.outline(id);
+      let read = 0;
+      while (read < count) read = engine.textsFrom(id, read, 1000).next;
+    },
     blocks() {
       const [problem] = blocksProblems(engine.documentBlocks(id));
       if (problem !== undefined) throw new WrongResult('not-by-the-contract');

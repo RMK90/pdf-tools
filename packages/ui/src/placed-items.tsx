@@ -42,6 +42,10 @@ export interface PlacedProps {
   readonly onSettle?: () => void;
   /** What else the keyboard does. */
   readonly hint?: string;
+  /** Lies below all things, such as the words of the page. A click there is one on the page. */
+  readonly under?: ComponentChildren;
+  /** The page is not the one that is open: nothing on it can be used. */
+  readonly isStill?: boolean;
 }
 
 interface Drag {
@@ -81,6 +85,8 @@ export function PlacedItems({
   onBlank,
   onSettle,
   hint,
+  under,
+  isStill = false,
 }: PlacedProps) {
   const { t } = useLanguage();
   const keysId = useId();
@@ -93,6 +99,8 @@ export function PlacedItems({
   const press = useRef<{ readonly opens: number | undefined; moved: boolean }>(undefined);
 
   const onKeyDown = (event: KeyboardEvent, { key, box }: PlacedItem) => {
+    // With Ctrl they are about the size of the page, and not of what lies on it.
+    if ((event.ctrlKey || event.metaKey) && '+=-'.includes(event.key)) return;
     const arrow = ARROWS[event.key];
     const step = event.shiftKey ? STRIDE : NUDGE;
     if (arrow !== undefined) {
@@ -165,7 +173,10 @@ export function PlacedItems({
     const item = (event.target as Element).closest('[data-placed]');
     // A screen reader clicks without a pointer.
     if (item !== null) onOpen?.(Number(item.getAttribute('data-placed')));
-    if (event.target !== layer.current || layer.current === null) return;
+    if (layer.current === null) return;
+    const isOnPage =
+      event.target === layer.current || (event.target as Element).closest('[data-under]') !== null;
+    if (!isOnPage) return;
     const { left, top, width } = layer.current.getBoundingClientRect();
     const points = page.width / width;
     onBlank?.({ x: (event.clientX - left) * points, y: (event.clientY - top) * points });
@@ -173,7 +184,7 @@ export function PlacedItems({
   return (
     <div
       ref={layer}
-      class="placed-layer"
+      class={isStill ? 'still-layer' : 'placed-layer'}
       data-adds={onBlank !== undefined}
       onPointerDown={() => {
         press.current = undefined;
@@ -183,6 +194,7 @@ export function PlacedItems({
       onPointerUp={end}
       onPointerCancel={end}
     >
+      {under}
       {items.map((item) => (
         <div
           key={item.key}
@@ -239,11 +251,22 @@ export function PlacedItems({
           )}
         </div>
       ))}
-      <span id={keysId} hidden>
-        {t('stage.keys')} {hint}
-      </span>
+      {!isStill && (
+        <span id={keysId} hidden>
+          {t('stage.keys')} {hint}
+        </span>
+      )}
     </div>
   );
+}
+
+/** The same on a page that is not open. The picture alone. */
+export function StillItems({ items, page }: Pick<PlacedProps, 'items' | 'page'>) {
+  return items.map(({ key, box, turn, picture }) => (
+    <div key={key} class="still-item" style={placeStyle(box, page)}>
+      {picture !== undefined && <TurnedPicture of={picture} turn={turn ?? 0} box={box} />}
+    </div>
+  ));
 }
 
 /** What can be done to the chosen item. The room is there all the time, so that the page stays. */

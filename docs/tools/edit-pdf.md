@@ -9,12 +9,14 @@ and the tests for every page tool in `e2e/page-tools.spec.ts`.
 
 - One file. Text, a tick, a cross, a dot or a date on any page, as in `add-text.md`. A signature that is drawn, typed or an
   image, as in `sign` (`signing.md`). Drawings, notes, images, stamps and QR codes (`edit-pdf-draw.md`). Pages moved, turned and deleted (`pages.md`). Fields of a form, as in `fill-form` (`signing.md`).
+- Pages of other files, images and empty pages can be added, and some pages saved as a file: `edit-pdf-add-pages.md`.
 - The signature lives in the state of the open tool alone, as in `sign`. It is gone with the file.
 - What was added belongs to its page and goes with it when the page moves. "Page 2 of 8" above the page, and its two
   arrows, follow the new order.
 - A deleted page leaves the small pages, unlike in `reorder`, where it stays with a mark until the save. What lies on it goes with it, and
   undo brings both back. The next page is open then. One page always stays, and the tab says so.
 - One undo for all, in the order in which things were done, with buttons and keys. One button saves everything.
+- The pages stand one under the other, and can be read, searched and copied from in every tab: `edit-pdf-reader.md`.
 - The main button waits until something would change. A page that was moved back, or turned all the way round, counts as unchanged, and
   so does an answer typed as it was.
 
@@ -22,7 +24,7 @@ and the tests for every page tool in `e2e/page-tools.spec.ts`.
 
 A frame of its own (`packages/ui/src/editor/`), and in it what the single tools have:
 
-- `index.tsx` holds the page, the bar, the strip and the small pages. `bar.tsx` is the bar with one tab open at a time.
+- `index.tsx` holds the pages (`pages-view.tsx`), the bar, the strip and the small pages. `bar.tsx` is the bar with one tab open at a time.
 - A tab is a hook that gives back a `StageView` (`stage-view.ts`). `useTexts` is the same code in `add-text` and here,
   and `useSigning` in `sign` and here.
 - `useFormFields` in `form-fill.tsx` is the fields, for `fill-form` and here. `form-tab.tsx` adds what is said, and `form-state.ts`
@@ -54,9 +56,9 @@ What it adds, in this order. The types ask for most of it.
    with the same `group` are one step, such as a drag. `undo` also goes to the page where something changes.
 2. **What it shows:** a hook that takes `StageSetup` and returns a `StageView`. `things` are what can be moved on the page, with keys from
    `newKey()`, since all parts share one layer and one choice. `over` lies above them: a box that is typed in, or fields. `onBlank` is a
-   click beside all things, and only the open tab gets it. `tools` are the buttons for the chosen thing.
+   click beside all things, and only the open tab gets it. `tools` are the buttons for the chosen thing. `still` shows what it has on a page
+   that is not the open one, as a picture that nobody can press (`edit-pdf-reader.md`, "The pages").
 3. **Its place in the bar:** its name in `TABS` and `LABELS`, its view in `views` (`index.tsx`), its words in `says`.
-   `still` is what it shows on a page that is not open.
 4. **Its part of the save:** `input` gives `stamps`, `drawn`, or `formValues` and `flattens`. The order is in `apps/tool-frame/src/editor/save.ts`.
 
 Things of every tab are always on the page. Choosing one opens its tab.
@@ -80,7 +82,7 @@ Things of every tab are always on the page. Choosing one opens its tab.
 ## Where everything stands
 
 - The options lie in a strip under the bar, in two lines at 1280 px, so that the page has the width: 832 px there, 415 before
-  S44. It begins as wide as its room, up to 52 rem, and scrolls. Minus shows all of it.
+  S44. It begins as wide as its room, up to 52 rem, and scrolls on to the next one. "Fit page" under "View" shows all of it.
 - From 48 rem in the frame the small pages stand in a column before the page, which scrolls by itself. The main button is in the line of the file
   from 64 rem, and below the page under that.
 - The pad for a signature stands in the strip, with its buttons beside it. On a phone it has the whole width of the options.
@@ -97,7 +99,7 @@ Things of every tab are always on the page. Choosing one opens its tab.
 2. What lies on the pages. Every page still has its place.
 3. What is drawn over the pages, as annotations.
 4. If pages were turned and none has moved or gone, `turn` of the engine sets that.
-5. If a page has moved or was deleted, a new document is made of the pages of that copy, turned as they are.
+5. If a page has moved, was added or deleted, or only some are saved, a new document is made of the pages of that copy, turned as they are.
 
 The first of them that is needed makes a copy of the file, and the others up to the fourth go on in that copy.
 What lies on a deleted page is not written into any copy, and a test looks for it, and for the page, in the saved bytes.
@@ -107,9 +109,10 @@ What lies on a deleted page is not written into any copy, and a test looks for i
 - "Make answers permanent" stands beside the main button, only when the file has fields, and is off at first. It is no step for undo, and a new file
   begins without it. By itself it is enough to save: it makes the answers permanent that the file has already.
 
-So a file whose pages were only written on, signed or turned keeps everything. With a page that moved or went, attachments,
+So a file whose pages were only written on, signed or turned keeps everything. With a page that moved, came or went, attachments,
 the title and author, and the tags for screen readers go, as in `reorder`. The page says so under "Good to know". The password
-rule (D-043) follows the file that was opened. In memory there are up to three documents for a moment.
+rule (D-043) follows the file that was opened. In memory there are up to three documents for a moment, and two more for each added file
+that is written on.
 
 ## Not on the public site
 
@@ -148,6 +151,7 @@ Memory of the engine for 200 MB, `node scripts/bench/tool-memory.ts <case> <empt
 | `edit-pdf-signed`: a signature and a turned page | 526 |
 | `edit-pdf-form` | 735 |
 | `edit-pdf-form-permanent` | 745 |
+| `edit-pdf-add`: 40 pages of another file with 20 MB, and a mark in each file (S45) | 754 |
 
 All of the peak comes at the end, when the new document is written: 23 MB with the answers and the mark, 248 with the new document, then
 the peak. The engine writes into a buffer that it makes larger and copies again and again, and has no other way to write. Closing the copy before that changes nothing.

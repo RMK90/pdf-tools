@@ -7,27 +7,27 @@ export const editPdf: LocalContent = {
       'PDF online bearbeiten: Text einfügen, unterschreiben, Formulare ausfüllen, Seiten verschieben, drehen oder löschen. Kostenlos, nichts wird hochgeladen.',
     h1: 'PDF bearbeiten',
     intro:
-      'Fügen Sie Text ein, unterschreiben Sie, füllen Sie Formulare aus und ordnen Sie die Seiten, und speichern Sie alles in einer Datei.',
+      'Fügen Sie Text und Seiten ein, zeichnen und unterschreiben Sie, füllen Sie Formulare aus und ordnen Sie die Seiten. Gespeichert wird alles in einer Datei.',
     howTo: [
       'Klicken Sie auf die Seite und schreiben Sie, oder zeichnen Sie unter „Zeichnen“.',
-      'Unterschreiben Sie unter „Unterschrift“. Unter „Seiten“ verschieben, drehen oder löschen Sie Seiten.',
+      'Unterschreiben Sie unter „Unterschrift“. Unter „Seiten“ können Sie Seiten einfügen, verschieben, drehen oder löschen.',
       'Klicken Sie auf „Änderungen speichern“ und laden Sie das Ergebnis herunter.',
     ],
     faq: [
       {
-        question: 'Kann ich Wörter verdecken, indem ich darüber zeichne?',
+        question: 'Kann ich Wörter ändern oder verdecken, die schon in der PDF stehen?',
         answer:
-          'Nein. Zeichnungen, Bilder und Stempel liegen über der Seite, und die Wörter darunter lassen sich weiter kopieren. „PDF schwärzen“ entfernt sie.',
-      },
-      {
-        question: 'Kann ich Text ändern, der schon in der PDF steht?',
-        answer:
-          'Nein. Sie können Text einfügen, aber Wörter und Bilder, die schon in der Datei sind, bleiben, wie sie sind. Um ein Wort zu ändern, bearbeiten Sie das Originaldokument und speichern Sie es neu als PDF.',
+          'Nein. Was Sie einfügen, liegt über der Seite, und die Wörter darunter lassen sich weiter markieren und kopieren. Um ein Wort zu ändern, bearbeiten Sie das Originaldokument. „PDF schwärzen“ entfernt Wörter endgültig.',
       },
       {
         question: 'Was passiert mit meinem Text, wenn ich die Seite verschiebe?',
         answer:
           'Er wandert mit und bleibt an derselben Stelle. Drehen Sie die Seite, dreht er sich mit. Text, den Sie danach einfügen, steht gerade.',
+      },
+      {
+        question: 'Kann ich einen Schritt zurücknehmen?',
+        answer:
+          'Ja. „Rückgängig“ nimmt den letzten Schritt zurück, und „Wiederholen“ holt ihn wieder. Das geht bis zu 100 Schritte weit.',
       },
       {
         question: 'Ist das eine digitale Signatur?',
@@ -41,9 +41,9 @@ export const editPdf: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Beim Verschieben oder Löschen einer Seite gehen Anhänge, Titel und Verfasser und die Tags für Screenreader verloren. Bei allen anderen Änderungen bleiben sie erhalten.',
-      'Links, Lesezeichen und Felder funktionieren auch nach dem Verschieben. Die einer gelöschten Seite verschwinden mit ihr.',
-      'Ist die PDF mit einem Passwort geschützt, gilt es auch für die neue Datei. Eine digitale Signatur in der Datei wird ungültig.',
+      'Wenn Sie Seiten einfügen, verschieben, löschen oder nur einige speichern, gehen Anhänge, Titel, Verfasser und die Tags für Screenreader verloren. Sonst bleiben sie erhalten.',
+      'Links, Lesezeichen und Felder funktionieren weiter, auch die einer eingefügten PDF. Ein Feld, dessen Name schon vorkommt, bekommt eine Nummer dazu.',
+      'Ist die PDF mit einem Passwort geschützt, gilt es auch für die neue Datei, das einer eingefügten PDF nicht. Digitale Signaturen werden ungültig.',
       'Unterschriftsfelder bleiben leer, und Summen im Formular werden nicht berechnet. Tragen Sie sie selbst ein.',
       'Höchstens 500 Texte und Zeichen und 500 Zeichnungen je Datei und 1.000 Zeichen je Textfeld oder Notiz.',
     ],
@@ -67,6 +67,8 @@ export const editPdf: LocalContent = {
     'stempel',
     'qr-code einfügen',
     'bild in pdf einfügen',
+    'Seiten einfügen',
+    'Seite hinzufügen',
   ],
   labels: {
     start: 'Änderungen speichern',
@@ -138,6 +140,41 @@ export const editPdf: LocalContent = {
         'Diese Adresse ist zu lang für einen QR-Code, den Handys scannen können. Verwenden Sie eine kürzere.',
       drawTooMany:
         'Eine Datei kann bis zu {count} Zeichnungen haben. Entfernen Sie eine, um eine neue einzufügen.',
+      readerView: 'Ansicht',
+      readerSearch: 'Suchen',
+      readerSearchFor: 'In der PDF suchen',
+      readerPrevious: 'Vorheriger Treffer',
+      readerNext: 'Nächster Treffer',
+      readerFound: '{at} von {count}',
+      readerSearching: 'Suche läuft…',
+      readerNone: 'Nicht im Text dieser PDF',
+      readerNoText: 'Diese PDF hat keinen Text zum Durchsuchen. Vielleicht ist sie ein Scan.',
+      readerContents: 'Inhalt',
+      readerNoContents: 'Diese PDF hat kein Inhaltsverzeichnis.',
+      readerGoTo: 'Zu Seite {page}',
+      readerLink: 'Link',
+      readerAddress: 'Link zu {address}',
+      readerAddressHow:
+        'Dieser Link führt aus der PDF hinaus. Kopieren Sie ihn und öffnen Sie ihn in einem neuen Tab.',
+      readerCopy: 'Link kopieren',
+      readerHelp:
+        'Ziehen Sie über Wörter, um sie zu kopieren. Strg+F sucht, und Strg mit Plus, Minus oder 0 ändert die Größe der Ansicht. Bild auf und Bild ab blättern, Pos1 und Ende führen zur ersten und letzten Seite. Zum Drucken speichern Sie die Datei und drucken sie von dort.',
+      // Pages from elsewhere, and pages as a file of their own.
+      addPages: 'Seiten einfügen',
+      addWhere: 'Wo',
+      addBefore: 'Vor Seite {page}',
+      addAfter: 'Nach Seite {page}',
+      addBlank: 'Leere Seite',
+      addFiles: 'PDF oder Bilder',
+      addOut: 'Weglassen',
+      addLocked: 'Geben Sie das Passwort der eingefügten PDF ein, oder lassen Sie sie weg.',
+      addName: 'Eingefügte Seite, an Stelle {position}',
+      addDone: { one: '{count} Seite eingefügt.', other: '{count} Seiten eingefügt.' },
+      addSave: 'Einige Seiten speichern',
+      addSaveHow:
+        'Haken Sie die kleinen Seiten an oder tippen Sie ihre Nummern ein. Daraus wird eine neue PDF, mit allem, was Sie darauf ergänzt haben.',
+      addSaveNow: 'Als neue PDF speichern',
+      addPick: 'Seite {page} auswählen',
     },
   },
   variants: {},

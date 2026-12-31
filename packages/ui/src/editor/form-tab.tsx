@@ -32,7 +32,7 @@ export function useFormTab({
   says,
 }: Props): StageView {
   const { t } = useLanguage();
-  const { options, over, first } = useFormFields({
+  const { options, over, still, first } = useFormFields({
     ...{ pages, form, page: state.page, values: state.values, onPage, positionOf },
     onAnswer: (field, value) => {
       onChange((before) => answer(before, field, value));
@@ -58,6 +58,7 @@ export function useFormTab({
       </>
     ),
     over,
+    ...(still === undefined ? {} : { still }),
     onBlank: onBeside,
     ...(first === undefined ? {} : { first }),
     help: says.keys,

@@ -7,27 +7,27 @@ export const editPdf: LocalContent = {
       'Modifiez un PDF en ligne : ajoutez du texte, signez, remplissez un formulaire, déplacez ou supprimez des pages. Gratuit, sans rien envoyer.',
     h1: 'Modifier un PDF',
     intro:
-      "Ajoutez du texte, signez, remplissez un formulaire et réorganisez les pages d'un PDF, puis enregistrez le tout dans un seul fichier.",
+      'Ajoutez du texte et des pages à un PDF, dessinez, signez, remplissez un formulaire et réorganisez les pages, puis enregistrez le tout dans un seul fichier.',
     howTo: [
       'Cliquez sur la page ou dans un champ et tapez, ou dessinez sous « Dessin ».',
-      'Signez sous « Signature », et déplacez, pivotez ou supprimez des pages sous « Pages ».',
+      'Signez sous « Signature ». Ajoutez, déplacez, pivotez ou supprimez des pages sous « Pages ».',
       'Cliquez sur Enregistrer et téléchargez.',
     ],
     faq: [
       {
-        question: 'Puis-je cacher des mots en dessinant dessus ?',
+        question: 'Puis-je changer ou cacher des mots déjà présents dans le PDF ?',
         answer:
-          'Non. Les dessins, images et tampons sont posés sur la page, et les mots dessous peuvent encore être copiés. Pour les supprimer, utilisez « Caviarder un PDF ».',
-      },
-      {
-        question: 'Puis-je changer le texte déjà présent dans le PDF ?',
-        answer:
-          "Non. Vous pouvez ajouter du texte, mais les mots et les images déjà présents dans le fichier restent tels quels. Pour changer un mot, corrigez le document d'origine et enregistrez-le à nouveau en PDF.",
+          "Non. Vos ajouts sont posés sur la page, et les mots dessous peuvent encore être sélectionnés et copiés. Pour changer un mot, corrigez le document d'origine. « Caviarder un PDF » supprime des mots définitivement.",
       },
       {
         question: "Que devient ce que j'ai ajouté si je déplace la page ?",
         answer:
           'Vos ajouts suivent la page et gardent leur place. Si vous pivotez la page, le texte tourne avec elle. Le texte ajouté ensuite est droit.',
+      },
+      {
+        question: 'Puis-je revenir en arrière ?',
+        answer:
+          "Oui. « Annuler » défait la dernière action et « Rétablir » la refait. Vous pouvez revenir jusqu'à 100 étapes en arrière.",
       },
       {
         question: 'Est-ce une signature électronique avec certificat ?',
@@ -41,9 +41,9 @@ export const editPdf: LocalContent = {
       },
     ],
     goodToKnow: [
-      "Déplacer ou supprimer une page fait perdre les pièces jointes, le titre, l'auteur et les balises pour lecteurs d'écran. Les autres changements les conservent.",
-      "Les liens, les signets et les champs fonctionnent encore après un déplacement. Ceux d'une page supprimée partent avec elle.",
-      "Si le PDF est protégé par un mot de passe, le nouveau fichier garde le même. Une signature avec certificat déjà présente n'est plus valable.",
+      "Ajouter, déplacer ou supprimer une page, ou n'en enregistrer que certaines, fait perdre les pièces jointes, le titre, l'auteur et les balises pour lecteurs d'écran.",
+      "Les liens, les signets et les champs fonctionnent encore, aussi ceux d'un PDF ajouté. Un champ dont le nom est déjà pris reçoit un numéro.",
+      "Le nouveau fichier garde le mot de passe du PDF d'origine, mais pas celui d'un PDF ajouté. Les signatures avec certificat ne sont plus valables.",
       "Les champs de signature restent vides et les totaux d'un formulaire ne sont pas calculés. Saisissez-les vous-même.",
       "Jusqu'à 500 textes et signes et 500 dessins par fichier, et 1 000 caractères par zone de texte ou note.",
     ],
@@ -67,6 +67,8 @@ export const editPdf: LocalContent = {
     'tampon',
     'ajouter un qr code',
     'ajouter une image à un pdf',
+    'ajouter des pages',
+    'insérer une page',
   ],
   labels: {
     start: 'Enregistrer',
@@ -135,6 +137,44 @@ export const editPdf: LocalContent = {
         "Cette adresse est trop longue pour un QR code qu'un téléphone peut scanner. Utilisez-en une plus courte.",
       drawTooMany:
         "Un fichier peut contenir jusqu'à {count} dessins. Retirez-en un pour en ajouter un autre.",
+      readerView: 'Affichage',
+      readerSearch: 'Rechercher',
+      readerSearchFor: 'Rechercher dans le PDF',
+      readerPrevious: 'Résultat précédent',
+      readerNext: 'Résultat suivant',
+      readerFound: '{at} sur {count}',
+      readerSearching: 'Recherche…',
+      readerNone: 'Absent du texte de ce PDF',
+      readerNoText: "Ce PDF n'a pas de texte où chercher. C'est peut-être un scan.",
+      readerContents: 'Sommaire',
+      readerNoContents: "Ce PDF n'a pas de sommaire.",
+      readerGoTo: 'Aller à la page {page}',
+      readerLink: 'Lien',
+      readerAddress: 'Lien vers {address}',
+      readerAddressHow: 'Ce lien mène hors du PDF. Copiez-le et ouvrez-le dans un nouvel onglet.',
+      readerCopy: 'Copier le lien',
+      readerHelp:
+        'Faites glisser la souris sur des mots pour les copier. Ctrl+F recherche, et Ctrl avec plus, moins ou 0 change le zoom. Page préc. et Page suiv. font défiler, Début et Fin vont à la première et à la dernière page. Pour imprimer, enregistrez le fichier et imprimez-le ensuite.',
+      // Pages from elsewhere, and pages as a file of their own.
+      addPages: 'Ajouter des pages',
+      addWhere: 'Emplacement',
+      addBefore: 'Avant la page {page}',
+      addAfter: 'Après la page {page}',
+      addBlank: 'Page blanche',
+      addFiles: 'PDF ou images',
+      addOut: "Ne pas l'ajouter",
+      addLocked: "Saisissez le mot de passe du PDF ajouté, ou ne l'ajoutez pas.",
+      addName: 'Page ajoutée, en position {position}',
+      addDone: {
+        one: '{count} page ajoutée.',
+        many: '{count} pages ajoutées.',
+        other: '{count} pages ajoutées.',
+      },
+      addSave: 'Enregistrer certaines pages',
+      addSaveHow:
+        'Cochez les petites pages ou tapez leurs numéros. Elles forment un nouveau PDF, avec tout ce que vous y avez ajouté.',
+      addSaveNow: 'Enregistrer en nouveau PDF',
+      addPick: 'Sélectionner la page {page}',
     },
   },
   variants: {},

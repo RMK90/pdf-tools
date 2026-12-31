@@ -214,6 +214,7 @@ function show(page: FrameTool, language: Language, own: Page): Workspace {
     // For a page of Excel files that reads scans, it has the work of both.
     ...excel?.setup,
     ...archives?.setup,
+    ...editor?.setup,
     ...(takesPictures(tool) ? { readPicture: look } : {}),
   });
   if (takesPictures(tool)) {

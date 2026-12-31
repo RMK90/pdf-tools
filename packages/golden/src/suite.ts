@@ -41,11 +41,14 @@ import type {
   Thing,
   ExcelFile,
   ExcelWish,
+  OutlineEntry,
+  PageToRead,
   WordFile,
 } from '@pdf-tools/pdf-core';
 import { linesOfBlocks } from './block-lines.ts';
 import { snapshotPdf, type PdfSnapshot } from './snapshot.ts';
 import { linesOfExcel } from './excel-lines.ts';
+import { linesOfReader } from './reader-lines.ts';
 import { linesOfWord } from './word-lines.ts';
 
 /** What the suite needs from an engine. Fits the one in a worker and one that is called directly. */
@@ -95,6 +98,8 @@ export interface SuiteEngine {
   ) => readonly Blob[] | Promise<readonly Blob[]>;
   readonly partsBySize: (id: DocumentId, maxBytes: number) => SizedParts | Promise<SizedParts>;
   readonly readText: (id: DocumentId) => FileText | Promise<FileText>;
+  readonly pageToRead: (id: DocumentId, index: number) => PageToRead | Promise<PageToRead>;
+  readonly outline: (id: DocumentId) => readonly OutlineEntry[] | Promise<readonly OutlineEntry[]>;
   readonly save: (id: DocumentId, options?: SaveOptions) => Blob | Promise<Blob>;
   readonly compress: (
     id: DocumentId,
@@ -182,6 +187,8 @@ export type Operation =
   | { readonly type: 'unlock' }
   /** Makes no file. The input is looked at, with its text as it was read. */
   | { readonly type: 'read-text' }
+  /** Makes no file. The input is looked at, with what the editor shows of it to read. */
+  | { readonly type: 'reader' }
   /** Makes no file. The first input is looked at, with what is different in the second. */
   | { readonly type: 'compare' }
   /** Marks in shares of the page, as the tool gives them. */
@@ -263,6 +270,16 @@ export async function runOperation(
     const file = new Blob([input?.bytes ?? new Uint8Array()]);
     const { snapshot, picture } = await finish(engine, file, input?.password);
     return { snapshot: { ...snapshot, read: pages }, picture };
+  }
+  if (operation.type === 'reader') {
+    const count = await engine.pageCount(first);
+    const pages: PageToRead[] = [];
+    for (let at = 0; at < count; at++) pages.push(await engine.pageToRead(first, at));
+    const reader = linesOfReader(pages, await engine.outline(first));
+    const [input] = inputs;
+    const file = new Blob([input?.bytes ?? new Uint8Array()]);
+    const { snapshot, picture } = await finish(engine, file, input?.password);
+    return { snapshot: { ...snapshot, reader }, picture };
   }
   if (operation.type === 'compare') {
     const [, second] = ids;
@@ -435,6 +452,7 @@ async function resultOf(
         | 'unlock'
         | 'repair'
         | 'read-text'
+        | 'reader'
         | 'compare'
         | 'redact'
         | 'inspect'

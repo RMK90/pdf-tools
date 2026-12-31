@@ -50,6 +50,14 @@ export interface PageStrip {
   readonly moves: number;
   /** What the keys do, for screen readers. */
   readonly keys: string;
+  /** Of the page at a position from 0, if its number in the document would mean nothing to people. */
+  readonly nameOf?: (position: number) => string | undefined;
+  /** Small pages can be chosen too, each with a box of its own, so that a click on it still opens it. */
+  readonly choice?: {
+    readonly has: (page: number) => boolean;
+    readonly toggle: (page: number) => void;
+    readonly labelOf: (position: number) => string;
+  };
 }
 
 export type PageSize = 'small' | 'medium' | 'large';
@@ -410,6 +418,8 @@ export function PageGrid({
   }, [drag]);
 
   const onKeyDown = (event: KeyboardEvent) => {
+    // The box in a small page knows what Space does.
+    if (event.key === ' ' && isInBox(event)) return;
     if (event.key === 'Escape' && (drag !== undefined || sweep !== undefined)) return;
     const forward = dir === 'rtl' ? -1 : 1;
     const perPage = Math.max(1, Math.floor(view.height / layout.row)) * layout.columns;
@@ -520,7 +530,7 @@ export function PageGrid({
     if (position === undefined) return;
     const target = event.target as Element;
     const isHandle = target.closest('[data-handle]') !== null;
-    if (!isHandle && target.closest('button') !== null) return;
+    if (!isHandle && (target.closest('button') !== null || isInBox(event))) return;
     const { pointerId: pointer, clientX: x, clientY: y } = event;
     if (setup.canMove) {
       const item = pages.items[position];
@@ -616,7 +626,7 @@ export function PageGrid({
       wasDragged.current = false;
       return;
     }
-    if (isCuts || (event.target as Element).closest('button') !== null) return;
+    if (isCuts || (event.target as Element).closest('button') !== null || isInBox(event)) return;
     const position = positionOf(event);
     const item = position === undefined ? undefined : items[position];
     if (position === undefined || item === undefined) return;
@@ -686,13 +696,14 @@ export function PageGrid({
       const isRemoved = item.removed === true;
       const isMarked = (setup.choice === 'remove' && pages.selected.has(item.page)) || isRemoved;
       const label =
-        owner !== undefined
+        strip?.nameOf?.(position) ??
+        (owner !== undefined
           ? t('parts.pageIn', { page: number, part: owner + 1 })
           : isOut
             ? t('parts.pageOut', { page: number })
             : place !== undefined
               ? t('pages.pageAt', { page: number, position: place })
-              : t('pages.page', { number });
+              : t('pages.page', { number }));
       const isSwept = swept !== undefined && position >= swept[0] && position <= swept[1];
       cells.push(
         <div
@@ -742,7 +753,8 @@ export function PageGrid({
                   (strip === undefined ? (
                     <span class="page-was">{t('pages.was', { page: number })}</span>
                   ) : (
-                    item.moved === true && (
+                    item.moved === true &&
+                    item.page < pages.own && (
                       <span class="page-moved" title={t('pages.was', { page: number })} />
                     )
                   ))}
@@ -751,6 +763,19 @@ export function PageGrid({
               number
             )}
           </span>
+          {strip?.choice !== undefined && (
+            <label class="page-pick">
+              <input
+                type="checkbox"
+                tabIndex={position === focused ? 0 : -1}
+                aria-label={strip.choice.labelOf(position)}
+                checked={strip.choice.has(item.page)}
+                onChange={() => {
+                  strip.choice?.toggle(item.page);
+                }}
+              />
+            </label>
+          )}
           {/* Drawn by CSS, so that the name of the page is all that its text says. */}
           {owner !== undefined && <span class="part-badge" data-text={owner + 1} />}
           {/* A state, not a part of the name: drawn by CSS, read from the description. */}
@@ -915,9 +940,18 @@ export function PageGrid({
       {t('pages.willGo')}
     </span>
   );
+  const rangeField = (
+    <RangeField
+      range={pages}
+      count={pages.items.length}
+      onText={(text) => {
+        onEdit({ type: 'ranges', text });
+      }}
+    />
+  );
   const tools = (
     <>
-      {choosing && <RangeField pages={pages} onEdit={onEdit} />}
+      {choosing && rangeField}
       {choosing && (
         <div role="group" aria-label={t('pages.choose')} class="page-tools">
           {allOrNone}
@@ -965,7 +999,7 @@ export function PageGrid({
         {isParts && <SplitWays pages={pages} onEdit={onEdit} onPartsBySize={onPartsBySize} />}
         {above && choosing && (
           <div class="page-choose">
-            <RangeField pages={pages} onEdit={onEdit} />
+            {rangeField}
             <div role="group" aria-label={t('pages.choose')} class="page-tools">
               {allOrNone}
             </div>
@@ -1140,6 +1174,8 @@ interface TileActionsProps {
   readonly canDelete: boolean;
   /** As icons in one line, which stays in view as the pages scroll. */
   readonly isInLine: boolean;
+  /** Of the focused page, if its number would mean nothing to people. */
+  readonly name?: string | undefined;
   readonly onMove: (positions: readonly number[], step: number) => void;
   readonly onEdit: (edit: PageEdit) => void;
 }
@@ -1152,6 +1188,7 @@ export function TileActions({
   canRotate,
   canDelete,
   isInLine,
+  name,
   onMove,
   onEdit,
 }: TileActionsProps) {
@@ -1207,21 +1244,18 @@ export function TileActions({
       : []),
   ];
   const page = (pages.items[focused]?.page ?? 0) + 1;
+  const about = name ?? t('pages.actionsFor', { page });
   return (
     <div
       role="group"
       class={isInLine ? 'page-tools tile-actions page-sticky' : 'page-tools tile-actions'}
-      aria-label={
-        targets.length > 1
-          ? t('pages.actionsForMany', { count: targets.length })
-          : t('pages.actionsFor', { page })
-      }
+      aria-label={targets.length > 1 ? t('pages.actionsForMany', { count: targets.length }) : about}
     >
       <p class="hint" aria-hidden="true">
         {targets.length > 1 ? (
           <Parts of={parts('pages.actionsForMany', { count: targets.length })} />
         ) : (
-          t('pages.actionsFor', { page })
+          about
         )}
       </p>
       {actions.map(({ key, icon, text, isPossible, act }) => (
@@ -1313,11 +1347,20 @@ function Sheet({ item, shape, url, box }: SheetProps) {
   );
 }
 
-function RangeField({ pages, onEdit }: { pages: PagesState; onEdit: (edit: PageEdit) => void }) {
+const isInBox = ({ target }: Event) => (target as Element).closest('.page-pick') !== null;
+
+interface RangeFieldProps {
+  readonly range: Pick<PagesState, 'rangeText' | 'rangeError'>;
+  /** How many pages there are. */
+  readonly count: number;
+  readonly onText: (text: string) => void;
+}
+
+export function RangeField({ range, count, onText }: RangeFieldProps) {
   const { t } = useLanguage();
   const id = useId();
   const isBeside = useIsBeside();
-  const { rangeError: problem } = pages;
+  const { rangeError: problem } = range;
   return (
     <div class="number page-ranges">
       <label for={id}>{t('pages.ranges')}</label>
@@ -1329,12 +1372,12 @@ function RangeField({ pages, onEdit }: { pages: PagesState; onEdit: (edit: PageE
         inputMode="text"
         autoComplete="off"
         spellcheck={false}
-        value={pages.rangeText}
+        value={range.rangeText}
         placeholder={isBeside ? undefined : '1-3, 5, 8-'}
         aria-invalid={problem !== undefined}
         aria-describedby={`${id}-hint ${id}-problem`}
         onInput={({ currentTarget }) => {
-          onEdit({ type: 'ranges', text: currentTarget.value });
+          onText(currentTarget.value);
         }}
       />
       <p id={`${id}-hint`} class="hint">
@@ -1342,7 +1385,7 @@ function RangeField({ pages, onEdit }: { pages: PagesState; onEdit: (edit: PageE
       </p>
       <p id={`${id}-problem`} class="problem" aria-live="polite">
         {problem !== undefined &&
-          t(`pages.rangeError.${problem.error}`, { part: problem.part, count: pages.items.length })}
+          t(`pages.rangeError.${problem.error}`, { part: problem.part, count })}
       </p>
     </div>
   );

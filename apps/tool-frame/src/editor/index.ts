@@ -4,11 +4,12 @@ import type { EditorMode } from '@pdf-tools/ui';
 import '@pdf-tools/ui/editor.css';
 import { editorMode } from '@pdf-tools/ui/editor.tsx';
 import type { WorkspaceSetup } from '../workspace.ts';
+import { PagesFromElsewhere } from './added-pages.ts';
 import { saveEdited } from './save.ts';
 
 interface Editor {
   readonly mode: EditorMode;
-  readonly setup: Pick<WorkspaceSetup, 'operate'>;
+  readonly setup: Pick<WorkspaceSetup, 'operate' | 'addsPages'>;
 }
 
 /**
@@ -16,5 +17,8 @@ interface Editor {
  * other tool, and no build without it, has any of it.
  */
 export function startEditor(locale: Locale, labels: ToolLabels, pages: PageGridSetup): Editor {
-  return { mode: editorMode(locale, labels, pages), setup: { operate: saveEdited } };
+  return {
+    mode: editorMode(locale, labels, pages),
+    setup: { operate: saveEdited, addsPages: (host) => new PagesFromElsewhere(host) },
+  };
 }

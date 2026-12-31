@@ -7,27 +7,27 @@ export const editPdf: LocalContent = {
       "Edit a PDF online: add text, sign it, fill in forms, and move, rotate or delete pages. Free, no sign-up, and your file isn't uploaded.",
     h1: 'Edit a PDF',
     intro:
-      'Add text to a PDF, sign it, fill in forms and arrange the pages, then save it all as one file.',
+      'Add text, draw, sign, fill in forms, and add or arrange the pages of a PDF, then save it all as one file.',
     howTo: [
       'Click the page or a field and type, or draw under “Draw”.',
-      'Sign under “Sign”, and move, rotate or delete pages under “Pages”.',
+      'Sign under “Sign”, and add, move, rotate or delete pages under “Pages”.',
       'Click Save changes and download.',
     ],
     faq: [
       {
-        question: 'Can I hide words by drawing over them?',
+        question: 'Can I change or hide words that are already in the PDF?',
         answer:
-          'No. Drawings, images and stamps sit on top of the page, and the words below can still be copied. “Redact a PDF” removes them.',
-      },
-      {
-        question: 'Can I change text that is already in the PDF?',
-        answer:
-          'No. You can add text, but the words and images that are already in the file stay as they are. To change a word, edit the original document and save it as a PDF again.',
+          'No. What you add sits on top of the page, and the words below can still be selected and copied. To change a word, edit the original document. “Redact a PDF” removes words permanently.',
       },
       {
         question: 'What happens to what I added when I move its page?',
         answer:
           'It moves with the page and stays in the same spot. If you rotate the page, the text rotates with it. Text you add afterwards is upright.',
+      },
+      {
+        question: 'Can I take back a step?',
+        answer:
+          'Yes. “Undo” takes back the last thing you did, and “Redo” brings it back. You can go back up to 100 steps.',
       },
       {
         question: 'Is this a digital signature?',
@@ -41,9 +41,9 @@ export const editPdf: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Moving or deleting a page drops attachments, the title and author, and the tags for screen readers. All other changes keep them.',
-      'Links, bookmarks and form fields still work after a move. Those of a deleted page go with it.',
-      'If the PDF needs a password, the new file opens with the same one. A digital signature in the file is no longer valid after a change.',
+      'Attachments, title, author and screen reader tags are lost when you add, move or delete a page, or save only some. Other changes keep them.',
+      "Links, bookmarks and form fields still work, also in added PDFs, and go with a deleted page. A field name that's already used gets a number.",
+      "If the PDF needs a password, the new file opens with the same one. An added PDF's password isn't kept. Digital signatures are no longer valid.",
       "Signature fields stay empty, and totals in a form aren't calculated. Enter those yourself.",
       'Up to 500 texts and marks and 500 drawings per file, and 1,000 characters per text box or note.',
     ],
@@ -68,6 +68,8 @@ export const editPdf: LocalContent = {
     'stamp',
     'add qr code to pdf',
     'add image to pdf',
+    'insert pages',
+    'add pages to pdf',
   ],
   labels: {
     start: 'Save changes',
@@ -134,6 +136,40 @@ export const editPdf: LocalContent = {
       drawLongLink:
         'This address is too long for a QR code that phones can scan. Use a shorter one.',
       drawTooMany: 'A file can have up to {count} drawings. Remove one to add another.',
+      readerView: 'View',
+      readerSearch: 'Search',
+      readerSearchFor: 'Search this PDF',
+      readerPrevious: 'Previous match',
+      readerNext: 'Next match',
+      readerFound: '{at} of {count}',
+      readerSearching: 'Searching…',
+      readerNone: 'Not in the text of this PDF',
+      readerNoText: 'This PDF has no text to search. It may be a scan.',
+      readerContents: 'Contents',
+      readerNoContents: 'This PDF has no table of contents.',
+      readerGoTo: 'Go to page {page}',
+      readerLink: 'Link',
+      readerAddress: 'Link to {address}',
+      readerAddressHow: 'This link leads out of the PDF. Copy it and open it in a new tab.',
+      readerCopy: 'Copy link',
+      readerHelp:
+        'Drag over words to copy them. Ctrl+F searches, and Ctrl with plus, minus or 0 zooms. Page Up and Page Down scroll, and Home and End go to the first and last page. To print, save the file and print it from there.',
+      // Pages from elsewhere, and pages as a file of their own.
+      addPages: 'Add pages',
+      addWhere: 'Where',
+      addBefore: 'Before page {page}',
+      addAfter: 'After page {page}',
+      addBlank: 'Blank page',
+      addFiles: 'PDF or images',
+      addOut: 'Leave it out',
+      addLocked: 'Enter the password of the added PDF, or leave it out.',
+      addName: 'Added page, at position {position}',
+      addDone: { one: '{count} page added.', other: '{count} pages added.' },
+      addSave: 'Save some pages',
+      addSaveHow:
+        'Tick the small pages or type their numbers. They become a new PDF, with everything you added to them.',
+      addSaveNow: 'Save as new PDF',
+      addPick: 'Select page {page}',
     },
   },
   variants: {},
