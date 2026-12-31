@@ -335,10 +335,19 @@ test('every tool with exact-need pages and each of those pages link to one anoth
       [...block.matchAll(/href="([^"]*)"/g)].map(([, href]) => href),
       path,
     ).toEqual(family.map((page) => encodeURI(page.path)));
+    // All its pages may be in other languages, and then there is no heading either.
+    if (family.length === 0) {
+      expect(block, path).toBe('');
+      continue;
+    }
     const t = createTranslator(locale);
     const heading =
       tool?.variantsAre === 'scans'
-        ? JSON.stringify(toolContent[tool.id]?.labels[locale].scans?.['pages']).slice(1, -1)
+        ? JSON.stringify(
+            toolContent[tool.id]?.labels[locale].scans?.['pages'] ??
+              // Where only the page for scans reads them, it has the words.
+              toolContent[tool.id]?.variants['scan']?.[locale]?.scans?.['pages'],
+          ).slice(1, -1)
         : t(tool?.variantsAre === 'formats' ? 'tool.formats' : 'tool.sizes');
     expect(block, path).toContain(heading);
     // It follows the questions.

@@ -39,11 +39,13 @@ const recorded = (name: string) =>
   JSON.parse(
     readFileSync(new URL(`../fixtures/recognised/${name}.json`, import.meta.url), 'utf8'),
   ) as RecognisedText;
+/** Without the lines that are drawn on a page: only a build that makes tables of scans looks for them. */
 const rounded = (text: RecognisedText) =>
   JSON.parse(
-    JSON.stringify(text, (_key, value: unknown) =>
-      typeof value === 'number' ? Math.round(value * 100) / 100 : value,
-    ),
+    JSON.stringify(text, (key, value: unknown) => {
+      if (key === 'drawnLines') return undefined;
+      return typeof value === 'number' ? Math.round(value * 100) / 100 : value;
+    }),
   ) as unknown;
 
 test('reads a page without a network, and starts again after a cancel @cross', async ({ page }) => {
