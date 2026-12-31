@@ -90,7 +90,8 @@ function readTrueType(file: Uint8Array, view: DataView): Program | undefined {
     if (id < count && to - from >= 10 && to <= drawings.length && depth < 6) {
       const at = drawings.at + from;
       const lines = view.getInt16(at);
-      own = lines > 0 || (lines < 0 && partsOf(view, at + 10).some((one) => isDrawn(one, depth + 1)));
+      own =
+        lines > 0 || (lines < 0 && partsOf(view, at + 10).some((one) => isDrawn(one, depth + 1)));
     }
     drawn.set(id, own);
     return own;
@@ -189,9 +190,7 @@ function readList(view: DataView, at: number, into: Map<number, number>): void {
       const offset = view.getUint16(place + twice * 3 + 2);
       for (let code = first; code <= last && code < 0xffff; code++) {
         const id =
-          offset === 0
-            ? code
-            : view.getUint16(place + twice * 3 + 2 + offset + (code - first) * 2);
+          offset === 0 ? code : view.getUint16(place + twice * 3 + 2 + offset + (code - first) * 2);
         add(code, id === 0 ? 0 : (id + step) & 0xffff);
       }
     }
@@ -235,7 +234,11 @@ function rulesOf(view: DataView, table: Table | undefined): Set<string> {
   if (table === undefined || table.length < 10) return rules;
   const list = table.at + view.getUint16(table.at + 6);
   for (let nth = 0; nth < view.getUint16(list); nth++)
-    rules.add([0, 1, 2, 3].map((by) => String.fromCharCode(view.getUint8(list + 2 + nth * 6 + by))).join(''));
+    rules.add(
+      [0, 1, 2, 3]
+        .map((by) => String.fromCharCode(view.getUint8(list + 2 + nth * 6 + by)))
+        .join(''),
+    );
   return rules;
 }
 
@@ -261,11 +264,14 @@ function readCff(file: Uint8Array, unicode?: ReadonlyMap<number, number>): Progr
     const size = view.getUint8(at + 2);
     const placeOf = (nth: number) => {
       let place = 0;
-      for (let by = 0; by < size; by++) place = place * 256 + view.getUint8(at + 3 + nth * size + by);
+      for (let by = 0; by < size; by++)
+        place = place * 256 + view.getUint8(at + 3 + nth * size + by);
       return at + 2 + (count + 1) * size + place;
     };
     return {
-      items: Array.from({ length: count }, (_, nth) => file.subarray(placeOf(nth), placeOf(nth + 1))),
+      items: Array.from({ length: count }, (_, nth) =>
+        file.subarray(placeOf(nth), placeOf(nth + 1)),
+      ),
       end: placeOf(count),
     };
   };
@@ -304,7 +310,11 @@ function readCff(file: Uint8Array, unicode?: ReadonlyMap<number, number>): Progr
 }
 
 /** Numbers and signs of a drawing or of the first table: how many bytes a number has, and its value. */
-function numberAt(data: ArrayLike<number>, at: number, form: 0 | 1 | 2): [number, number] | undefined {
+function numberAt(
+  data: ArrayLike<number>,
+  at: number,
+  form: 0 | 1 | 2,
+): [number, number] | undefined {
   const first = data[at] ?? 0;
   const byte = (by: number) => data[at + by] ?? 0;
   if (first >= 32 && first <= 246) return [first - 139, 1];
@@ -459,8 +469,12 @@ function readType1(marked: Uint8Array): Program | undefined {
   const from = start.index + start[0].length;
   const isHex = /^[\s0-9A-Fa-f]{8}/.test(text.slice(from, from + 8));
   const packed = isHex
-    ? Uint8Array.from(text.slice(from).replace(/[^0-9A-Fa-f]/g, '').match(/../g) ?? [], (one) =>
-        Number.parseInt(one, 16),
+    ? Uint8Array.from(
+        text
+          .slice(from)
+          .replace(/[^0-9A-Fa-f]/g, '')
+          .match(/../g) ?? [],
+        (one) => Number.parseInt(one, 16),
       )
     : file.subarray(from);
   const inside = shown(packed, 55665);
@@ -479,7 +493,11 @@ function readType1(marked: Uint8Array): Program | undefined {
     const drawing = shown(inside.subarray(at, at + Number(length)), 4330).subarray(extra);
     signs.push(signOf(signs.length, name, hasDrawing(drawing, 1)));
     entry.lastIndex = at + Number(length);
-    if (/^\s*(?:ND|\|-|\S+(?:\s+\S+)?)\s+end\b/.test(words.slice(entry.lastIndex, entry.lastIndex + 40)))
+    if (
+      /^\s*(?:ND|\|-|\S+(?:\s+\S+)?)\s+end\b/.test(
+        words.slice(entry.lastIndex, entry.lastIndex + 40),
+      )
+    )
       break;
   }
   const plain = text.slice(0, start.index);

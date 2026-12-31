@@ -59,9 +59,15 @@ const long = (value: number) => [29, 0, 0, value >> 8, value & 255];
 
 /** A CFF font with three signs: ".notdef", "a", which is drawn, and "b", which is only named. */
 function smallCff(): Uint8Array {
-  const [start, names, strings, shared] = [[1, 0, 4, 1], list([bytes('Small')]), list([]), list([])];
+  const [start, names, strings, shared] = [
+    [1, 0, 4, 1],
+    list([bytes('Small')]),
+    list([]),
+    list([]),
+  ];
   const top = (charset: number, signs: number) => [...long(charset), 15, ...long(signs), 17];
-  const before = start.length + names.length + list([top(0, 0)]).length + strings.length + shared.length;
+  const before =
+    start.length + names.length + list([top(0, 0)]).length + strings.length + shared.length;
   const charset = [0, 0, 66, 0, 67];
   const signs = list([[14], [139, 139, 21, 150, 150, 5, 14], [139, 14]]);
   return Uint8Array.from([
@@ -112,12 +118,15 @@ describe('the letters that a Type 1 font can draw', () => {
       return [...bytes(`/${name} ${String(own.length)} RD `), ...own, ...bytes(' ND\n')];
     };
     const inside = [
-      ...bytes('dup /Private 8 dict dup begin /lenIV 4 def 2 index /CharStrings 2 dict dup begin\n'),
+      ...bytes(
+        'dup /Private 8 dict dup begin /lenIV 4 def 2 index /CharStrings 2 dict dup begin\n',
+      ),
       ...sign('eacute', [139, 239, 13, 139, 21, 150, 150, 5, 9, 14]),
       ...sign('space', [139, 239, 13, 14]),
       ...bytes('end end'),
     ];
-    const plain = '%!PS-AdobeFont-1.0\n/Encoding 256 array\ndup 5 /eacute put\nreadonly def\ncurrentfile eexec\n';
+    const plain =
+      '%!PS-AdobeFont-1.0\n/Encoding 256 array\ndup 5 /eacute put\nreadonly def\ncurrentfile eexec\n';
     const program = readProgram(
       Uint8Array.from([...bytes(plain), ...hidden([1, 2, 3, 4, ...inside], 55665)]),
     );

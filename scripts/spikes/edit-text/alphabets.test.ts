@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { canWrite, COMMON_WORDS, formsOf, holdsAlphabet, shapeOfListed, shapeOfName } from './alphabets.ts';
+import {
+  canWrite,
+  COMMON_WORDS,
+  formsOf,
+  holdsAlphabet,
+  shapeOfListed,
+  shapeOfName,
+} from './alphabets.ts';
 
 const latin = (letters: string) => new Set(letters);
 const ALL = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -14,7 +21,8 @@ describe('"holds the whole alphabet"', () => {
   });
   it('asks for every shape of an Arabic letter', () => {
     const shapes = new Set<string>();
-    for (let code = 0xfe80; code <= 0xfefc; code++) for (const one of shapeOfListed(code)) shapes.add(one);
+    for (let code = 0xfe80; code <= 0xfefc; code++)
+      for (const one of shapeOfListed(code)) shapes.add(one);
     expect(holdsAlphabet(shapes, 'ar')).toBe(true);
     shapes.delete('عm');
     expect(holdsAlphabet(shapes, 'ar')).toBe(false);
