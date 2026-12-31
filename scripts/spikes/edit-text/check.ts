@@ -122,7 +122,7 @@ export function judge(
       else outside++;
     }
   for (const { pixmap } of pictures) pixmap.destroy();
-  const oldAtPlace = linesOf(after.findPage(at), new Fonts(shapeNames))
+  const oldAtPlace = linesOf(after.findPage(at), new Fonts(mupdf, shapeNames))
     .filter(
       (line) => Math.abs(line.across - word.line.across) < 0.5 && line.turn === word.line.turn,
     )

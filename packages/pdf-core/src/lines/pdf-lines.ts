@@ -71,13 +71,14 @@ const MOST_PAGES = 6;
 export class PdfLines {
   readonly #mu: typeof mupdf;
   readonly #document: mupdf.PDFDocument;
-  readonly #fonts = new Fonts();
+  readonly #fonts: Fonts;
   readonly #pages = new Map<number, Known>();
   #isSigned: boolean | undefined;
   #look: { readonly at: number; readonly look: Look } | undefined;
 
   constructor(mu: typeof mupdf, document: mupdf.PDFDocument) {
     this.#mu = mu;
+    this.#fonts = new Fonts(mu);
     this.#document = document;
   }
 

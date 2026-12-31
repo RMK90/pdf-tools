@@ -11,7 +11,7 @@ const opened = (bytes: Uint8Array) => {
   return document;
 };
 const linesOn = (bytes: Uint8Array, page = 0) =>
-  linesOf(opened(bytes).findPage(page), new Fonts()).lines;
+  linesOf(opened(bytes).findPage(page), new Fonts(mupdf)).lines;
 const texts = (bytes: Uint8Array, page = 0) => linesOn(bytes, page).map(({ text }) => text);
 
 describe.each(['word', 'writer'] as const)('the lines of a page in the style "%s"', (style) => {

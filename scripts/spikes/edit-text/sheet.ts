@@ -19,7 +19,7 @@ const [name = '', page = '1', nth = '1'] = process.argv.slice(2);
 const one = listed().find((file) => file.name.includes(name));
 if (one === undefined) throw new Error('There is no such file');
 const document = new mupdf.PDFDocument(bytesOfFile(one));
-const fonts = new Fonts(shapeNames);
+const fonts = new Fonts(mupdf, shapeNames);
 const counts = new Map<PageFont, number>();
 walkText(document.findPage(Number(page) - 1), {
   fonts,

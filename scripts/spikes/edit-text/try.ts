@@ -1,7 +1,7 @@
 import { fork } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import type * as mupdf from 'mupdf';
+import * as mupdf from 'mupdf';
 import { fontFiles } from '../../../packages/pdf-core/src/text/font-files.ts';
 import { loadFonts } from '../../../packages/pdf-core/src/text/fonts.ts';
 import { COMMON_WORDS, isArabicWord, shapeNames } from './alphabets.ts';
@@ -44,7 +44,7 @@ export interface Facts {
 
 /** What has to be known of the whole file before a word can change. */
 export function factsOf(document: mupdf.PDFDocument, isArabic: boolean): Facts {
-  const fonts = new Fonts(shapeNames);
+  const fonts = new Fonts(mupdf, shapeNames);
   const drawn = new Map<number, number>();
   const pages = Array.from({ length: document.countPages() }, (_, at) => at);
   for (const at of pages)

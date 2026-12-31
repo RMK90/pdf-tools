@@ -89,7 +89,8 @@ function linesOfFile(name: string): Found {
         (common) => common !== word.text && Math.abs(common.length - word.text.length) <= 2,
       ),
     );
-    const key = `${String(at)} ${word.line.across.toFixed(0)}`;
+    // Headings are often the same on many pages.
+    const key = word.line.words.map(({ text }) => text).join(' ');
     if (to === undefined || seen.has(key)) continue;
     seen.add(key);
     const page = document.findPage(at);
@@ -115,11 +116,8 @@ function linesOfFile(name: string): Found {
         verdict.inside > 0;
       if (isRight) {
         const areaFor = (transform: mupdf.Matrix) => areaOf(result, word, transform, SCALE);
-        const words = word.line.words.map(({ text }) => text);
         made.push({
           ...{ file: name, page: at + 1, from: word.text, to },
-          line: words.join(' '),
-          changed: words.map((text, place) => (place === word.nth ? to : text)).join(' '),
           before: strip(first, at, areaFor),
           after: strip(after, at, areaFor),
         });

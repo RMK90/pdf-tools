@@ -5,14 +5,11 @@ export interface ShownLine {
   readonly page: number;
   readonly from: string;
   readonly to: string;
-  /** All words of the line, before and after. */
-  readonly line: string;
-  readonly changed: string;
 }
 
 export function linesPage(lines: readonly ShownLine[]): string {
-  const shown = lines.map(({ file, page, from, to, line, changed }, nth) => ({
-    ...{ id: String(nth + 1).padStart(2, '0'), file, page, from, to, line, changed },
+  const shown = lines.map(({ file, page, from, to }, nth) => ({
+    ...{ id: String(nth + 1).padStart(2, '0'), file, page, from, to },
   }));
   const data = JSON.stringify(shown).replaceAll('<', String.raw`\u003c`);
   return PAGE.replace('/*LINES*/', () => data).replaceAll('{count}', String(lines.length));
@@ -35,7 +32,7 @@ const PAGE = `<!doctype html>
     h2 { margin: 0 0 10px; font-size: 17px; }
     figure { margin: 0 0 10px; }
     figcaption { font-weight: 600; font-size: 14px; }
-    img { display: block; max-width: 100%; max-height: 260px; border: 1px solid #ccc; margin-inline-start: auto; }
+    img { display: block; max-width: 100%; max-height: 260px; border: 1px solid #ccc; }
     .words { font: 21px/1.9 'Segoe UI', Tahoma, sans-serif; margin: 0 0 6px; }
     .words mark { background: #ffe08a; padding: 0 4px; border-radius: 4px; }
     .words .new { background: #bfe3ff; }
@@ -48,7 +45,7 @@ const PAGE = `<!doctype html>
     <p>
       <b>In each line one word was replaced by another.</b> The new word is only an example, so the sentence need not
       make sense. Look at the picture after: are the letters of the new word right and joined as they should be, and
-      do they look like the words beside it? Is the space around it right? Then press "Right" or "Wrong".
+      do they look like the words beside it? Is the space around it right? The yellow word became the blue one. Then press "Right" or "Wrong".
     </p>
     <span id="count" aria-live="polite"></span>
     <button id="next">Next without an answer</button>
@@ -71,23 +68,19 @@ const PAGE = `<!doctype html>
       const wrong = done.filter((line) => own(line).answer === 'wrong').length;
       document.querySelector('#count').textContent = done.length + ' of ' + lines.length + ' answered, ' + wrong + ' wrong';
     };
-    const words = (text, word, kind) => {
+    // Right to left, so the old word stands on the right and the new one after it.
+    const words = ({ from, to }) => {
       const row = make('p', '', { className: 'words', dir: 'rtl', lang: 'ar' });
-      let isMarked = false;
-      for (const one of text.split(' ')) {
-        const isIt = one === word && !isMarked;
-        isMarked ||= isIt;
-        row.append(isIt ? make('mark', one, { className: kind }) : one, ' ');
-      }
+      row.append(make('mark', from), ' \u2190 ', make('mark', to, { className: 'new' }));
       return row;
     };
     for (const line of lines) {
       const section = make('section', '', { id: 'line-' + line.id });
-      section.append(make('h2', line.id + '. ' + line.file + ', page ' + line.page));
-      for (const [kind, text, word] of [['before', line.line, line.from], ['after', line.changed, line.to]]) {
+      section.append(make('h2', line.id + '. ' + line.file + ', page ' + line.page), words(line));
+      for (const kind of ['before', 'after']) {
         const figure = make('figure', '');
         const picture = make('img', '', { src: 'lines-pictures/' + line.id + '-' + kind + '.png', alt: 'The line ' + kind });
-        figure.append(make('figcaption', kind === 'before' ? 'Before' : 'After'), picture, words(text, word, kind === 'after' ? 'new' : 'old'));
+        figure.append(make('figcaption', kind === 'before' ? 'Before' : 'After'), picture);
         section.append(figure);
       }
       const answer = make('div', '', { className: 'answer' });

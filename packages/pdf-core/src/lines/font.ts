@@ -1,4 +1,4 @@
-import * as mupdf from 'mupdf';
+import type * as mupdf from 'mupdf';
 import { latin, numberOf, readOperators, stringBytes, type Token } from '../redact/content.ts';
 import { bytesOf, itemsOf } from '../redact/walk.ts';
 import { saysNothing } from '../repair-arabic/letters.ts';
@@ -25,9 +25,12 @@ export interface ShapeNames {
 export class Fonts {
   readonly #fonts = new Map<string, PageFont>();
   readonly #programs = new Map<string, Program | undefined>();
+  /** Given, and not loaded here: a worker has no engine yet when it starts. */
+  readonly mu: typeof mupdf;
   readonly shapes: ShapeNames | undefined;
 
-  constructor(shapes?: ShapeNames) {
+  constructor(mu: typeof mupdf, shapes?: ShapeNames) {
+    this.mu = mu;
     this.shapes = shapes;
   }
 
@@ -153,7 +156,7 @@ export class PageFont {
     this.#usualWidth = this.#readWidths(font, described, descriptor);
     this.#standard =
       this.kind === 'outside' && this.#widths.size === 0 && this.step === 1
-        ? new mupdf.Font(standardFor(this.name, this.isBold, this.isItalic))
+        ? new fonts.mu.Font(standardFor(this.name, this.isBold, this.isItalic))
         : undefined;
     this.blank = this.#fill(fonts.shapes);
   }

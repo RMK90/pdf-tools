@@ -9,7 +9,7 @@ import { alignmentOf } from './paragraph.ts';
 const kindsOn = (bytes: Uint8Array, at = 0) => {
   const document = mupdf.Document.openDocument(bytes, 'application/pdf').asPDF();
   if (document === null) throw new Error('Not a PDF');
-  const { lines } = linesOf(document.findPage(at), new Fonts());
+  const { lines } = linesOf(document.findPage(at), new Fonts(mupdf));
   return new Map(lines.map((line) => [line.text, alignmentOf(line, lines, [0, 595])]));
 };
 const page = (runs: readonly Run[]) => officePdf([{ runs }], 'word');

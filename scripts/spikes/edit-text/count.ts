@@ -127,7 +127,7 @@ function ourWidth(letter: string): number {
 
 function countFile(one: Listed): FileCount {
   const document = new mupdf.PDFDocument(bytesOfFile(one));
-  const fonts = new Fonts(shapeNames);
+  const fonts = new Fonts(mupdf, shapeNames);
   const tallies = new Map<PageFont, Tally>();
   const tallyOf = (font: PageFont) => {
     let tally = tallies.get(font);
