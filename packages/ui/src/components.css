@@ -1487,6 +1487,19 @@ html:has(.files-sheet[open]) {
   block-size: 100%;
 }
 
+/* Lies on a page that was turned, and is turned with it. */
+.turned {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.turned > canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
 .placed-layer {
   position: absolute;
   inset: 0;
@@ -1925,6 +1938,14 @@ html:has(.files-sheet[open]) {
   background: none;
   color: inherit;
   resize: none;
+}
+
+/* The letters are sized by the page as it was when the text was put there. */
+.typing-page {
+  container-type: size;
+}
+.typing-page > .typing {
+  pointer-events: auto;
 }
 
 /* On paper, so in the colours of paper whatever the theme. */

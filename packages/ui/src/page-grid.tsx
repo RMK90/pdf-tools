@@ -19,6 +19,7 @@ import { SplitFiles } from './split-files.tsx';
 import { drawnParts, type PartEdit } from './split-parts.ts';
 import { SplitHistory, SplitWays } from './split-ways.tsx';
 import { Parts, useLanguage } from './text.tsx';
+import { turnShape } from './turned.ts';
 import { useViewer } from './viewer.tsx';
 import { Help } from './workspace.tsx';
 
@@ -67,6 +68,7 @@ const CELL_PADDING = 8;
 const EDGE = { beside: 6, phone: 12 };
 /** Times its width that a picture gets in height at most. Longer pages are drawn narrower. */
 const MAX_RATIO = 1.45;
+const NO_SHAPE: PageShape = { width: 1, height: 1 };
 /** Rows drawn above and below the visible ones, so that scrolling shows no gaps. */
 const SPARE_ROWS = 2;
 /** Pictures asked for beyond the visible rows, so that they are ready when scrolled to. */
@@ -210,7 +212,15 @@ export function PageGrid({
     Math.max(view.width - edge, 0),
     minCell,
     size === 'large' || strip !== undefined ? 1 : 2,
-    ratioOf(pages.shapes, setup.canRotate),
+    strip === undefined
+      ? ratioOf(pages.shapes, setup.canRotate)
+      : // There is no room to spare beside a large page, so for the pages as they are turned.
+        ratioOf(
+          pages.items.map(({ page, rotation }) =>
+            turnShape(pages.shapes[page] ?? NO_SHAPE, rotation),
+          ),
+          false,
+        ),
   );
   const rowCount = Math.ceil(count / layout.columns);
   const topRow = Math.floor(view.top / layout.row);
@@ -474,7 +484,9 @@ export function PageGrid({
         onEdit({ type: 'toggle', position: focused });
       } else if (canDelete) {
         event.preventDefault();
-        onEdit({ type: 'remove', positions: targets() });
+        // Beside a large page the keys are about the small one with the focus, as with R.
+        onEdit({ type: 'remove', positions: strip === undefined ? targets() : [focused] });
+        if (strip !== undefined) moveFocus(Math.min(focused, count - 2));
       }
     }
   };

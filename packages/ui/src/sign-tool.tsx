@@ -1,5 +1,6 @@
 import { longDate } from '@pdf-tools/i18n/words';
 import type { RemoteContent } from '@pdf-tools/pdf-core';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { Chips } from './chips.tsx';
 import { Picture } from './picture.tsx';
@@ -10,7 +11,18 @@ import type { PagesState } from './pages.ts';
 import { ItemTools, PlacedItems } from './placed-items.tsx';
 import { PicturePicker } from './picture-picker.tsx';
 import { firstPlace, newKey, scaleBox, type Box } from './placement.ts';
+import type { StageSetup, StageView } from './stage-view.ts';
 import { useLanguage } from './text.tsx';
+import {
+  ownBox,
+  placedOn,
+  placeInFile,
+  seenBox,
+  seenPage,
+  turnBetween,
+  turnShape,
+  type OnPage,
+} from './turned.ts';
 import { Workspace } from './workspace.tsx';
 
 /** Something that was drawn, typed or chosen, and can go on any number of pages. */
@@ -22,10 +34,11 @@ interface Made {
   readonly size: readonly [width: number, height: number];
 }
 
-interface Placement {
+interface Placement extends OnPage {
   readonly key: number;
   readonly made: number;
   readonly page: number;
+  /** On the page as it was turned when this was put there. */
   readonly box: Box;
 }
 
@@ -36,19 +49,56 @@ export interface SignState {
   readonly page: number;
   /** Something was put into its place. */
   readonly hasMoved: boolean;
+  /** What was placed before, for the editor, which can undo. They hold places, never a signature. */
+  readonly past: readonly (readonly Placement[])[];
+  readonly future: readonly (readonly Placement[])[];
+  /** Changes of one group are one step, such as a drag. */
+  readonly group: string | undefined;
 }
 
-export const emptySigning: SignState = { made: [], placed: [], page: 0, hasMoved: false };
+export const emptySigning: SignState = {
+  ...{ made: [], placed: [], page: 0, hasMoved: false },
+  ...{ past: [], future: [], group: undefined },
+};
+
+const MAX_STEPS = 100;
+
+export function changePlaced(
+  state: SignState,
+  placed: readonly Placement[],
+  group?: string,
+): SignState {
+  const isSame = group !== undefined && group === state.group;
+  const past = isSame ? state.past : [...state.past, state.placed].slice(-MAX_STEPS);
+  return { ...state, placed, past, future: [], group };
+}
+
+/** What was made stays at hand, to be placed again. */
+export function undoSigning(state: SignState, way: 'undo' | 'redo'): SignState {
+  const [from, to] = way === 'undo' ? (['past', 'future'] as const) : (['future', 'past'] as const);
+  const placed = state[from].at(-1);
+  if (placed === undefined) return state;
+  const [old, now] = [new Set(state.placed), new Set(placed)];
+  const changed = placed.find((one) => !old.has(one)) ?? state.placed.find((one) => !now.has(one));
+  return {
+    ...state,
+    placed,
+    [from]: state[from].slice(0, -1),
+    [to]: [...state[to], state.placed],
+    group: undefined,
+    page: changed?.page ?? state.page,
+  };
+}
 
 /** What the work needs: each thing once, and all its places. */
 export function signingInput({ made, placed }: SignState): StampInput {
   const used = made.filter(({ id }) => placed.some((one) => one.made === id));
   return {
     contents: used.map(({ content }) => content),
-    places: placed.map(({ made: id, page, box }) => ({
+    places: placed.map(({ made: id, page, box, on }) => ({
       content: used.findIndex((one) => one.id === id),
       page,
-      at: [box.x, box.y] as const,
+      ...placeInFile(on === undefined ? {} : { on }, box),
       size: [box.width, box.height] as const,
     })),
   };
@@ -73,21 +123,40 @@ const WAYS = ['draw', 'type', 'image'] as const;
 const PICTURE_PIXELS = 900;
 const DATE_SIZE = 12;
 
-/** Makes signatures and dates, and puts them on pages. */
-export function SignTool({ model, pages, state, onChange }: Props) {
+interface SigningSetup extends StageSetup, Pick<Props, 'state' | 'onChange'> {}
+
+/** What a signature is made with, in the parts that the tool shows apart from each other. */
+interface SigningView extends StageView {
+  /** The way to make one, with its colour and its field. */
+  readonly making: ComponentChildren;
+  readonly dating: ComponentChildren;
+  /** What was made, to be placed again. */
+  readonly again: ComponentChildren;
+}
+
+/** Signatures and dates on the page that is open. */
+export function useSigning({
+  model,
+  pages,
+  root,
+  selected,
+  onSelect: setSelected,
+  positionOf,
+  say: setSaid,
+  state,
+  onChange,
+}: SigningSetup): SigningView {
   const { locale, t } = useLanguage();
-  const root = useRef<HTMLDivElement>(null);
   const [way, setWay] = useState<(typeof WAYS)[number]>('draw');
   const [colour, setColour] = useState<Colour>('black');
   // Kept here, as a phone that is turned shows the pad in another place.
   const [strokes, setStrokes] = useState<Strokes>([]);
   const [name, setName] = useState('');
   const [date, setDate] = useState(() => longDate(locale, new Date()));
-  const [selected, setSelected] = useState<number>();
   const [problem, setProblem] = useState<'sign.noLetters' | 'sign.noPicture'>();
-  const [said, setSaid] = useState('');
   const { made, placed, page, hasMoved } = state;
-  const shape = pages.shapes[page];
+  const file = model.state.files[0]?.key;
+  const shape = seenPage(pages, page);
 
   /**
    * The focus goes to what has just been put on the page, so that arrows move it at once. Not when
@@ -110,18 +179,23 @@ export function SignTool({ model, pages, state, onChange }: Props) {
     if (shape === undefined) return;
     const key = newKey();
     onChange((current) => {
-      const others = current.placed.filter((one) => one.page === page).map(({ box }) => box);
+      const others = current.placed
+        .filter((one) => one.page === page)
+        .map((one) => seenBox(one, one.box, shape).box);
       const box = firstPlace(size, shape, others, kind === 'date');
-      return { ...current, placed: [...current.placed, { key, made: madeId, page, box }] };
+      const one = { key, made: madeId, page, box, ...placedOn(shape) };
+      return changePlaced(current, [...current.placed, one]);
     });
     setSelected(key);
     focusNext.current = { key, from };
-    setSaid(t('sign.placed', { page: page + 1 }));
+    setSaid(t('sign.placed', { page: positionOf(page) + 1 }));
   };
   const make = async (kind: Made['kind'], content: RemoteContent) => {
     setProblem(undefined);
     const from = document.activeElement;
     const drawn = await model.drawStamp(content, PICTURE_PIXELS);
+    // Another file has taken its place meanwhile. A signature is never carried over by itself.
+    if (model.state.files[0]?.key !== file) return;
     if (drawn === undefined) {
       setProblem(content.type === 'picture' ? 'sign.noPicture' : 'sign.noLetters');
       return;
@@ -143,18 +217,29 @@ export function SignTool({ model, pages, state, onChange }: Props) {
     });
   };
 
-  const change = (key: number, box: Box) => {
+  const change = (key: number, seen: Box) => {
+    if (shape === undefined) return;
     onChange((current) => ({
-      ...current,
+      ...changePlaced(
+        current,
+        current.placed.map((one) =>
+          one.key === key ? { ...one, box: ownBox(one, seen, shape) } : one,
+        ),
+        `place ${String(key)}`,
+      ),
       hasMoved: true,
-      placed: current.placed.map((one) => (one.key === key ? { ...one, box } : one)),
     }));
   };
+  const settle = () => {
+    onChange((current) => ({ ...current, group: undefined }));
+  };
   const remove = (key: number) => {
-    onChange((current) => ({
-      ...current,
-      placed: current.placed.filter((one) => one.key !== key),
-    }));
+    onChange((current) =>
+      changePlaced(
+        current,
+        current.placed.filter((one) => one.key !== key),
+      ),
+    );
     setSelected(undefined);
     setSaid(t('sign.removed'));
     root.current?.querySelector<HTMLElement>('.stage-scroller')?.focus();
@@ -162,27 +247,33 @@ export function SignTool({ model, pages, state, onChange }: Props) {
   const current = placed.find(({ key }) => key === selected);
   const resize = (by: number) => {
     if (current === undefined || shape === undefined) return;
-    change(current.key, scaleBox(current.box, current.box.width * by, shape));
+    const { box } = seenBox(current, current.box, shape);
+    change(current.key, scaleBox(box, box.width * by, shape));
   };
   const onEveryPage = () => {
-    if (current === undefined) return;
+    if (current === undefined || shape === undefined) return;
+    const { box, turn } = seenBox(current, current.box, shape);
     onChange((before) => {
       const has = new Set(
         before.placed.filter((one) => one.made === current.made).map((one) => one.page),
       );
-      const more = pages.shapes.flatMap((other, at) => {
-        if (has.has(at)) return [];
-        const { box } = current;
+      const more = pages.items.flatMap(({ page: at }) => {
+        const other = seenPage(pages, at);
+        if (has.has(at) || other === undefined) return [];
         // The same place, or as near to it as a smaller page allows.
         const width = Math.min(box.width, other.width, (other.height * box.width) / box.height);
         const height = (width * box.height) / box.width;
         const x = Math.min(box.x, other.width - width);
         const y = Math.min(box.y, other.height - height);
-        return [{ key: newKey(), made: current.made, page: at, box: { x, y, width, height } }];
+        // As seen, it stands there as it stands here, however the two pages are turned.
+        const by = turnBetween(turn, other.by);
+        const on = placedOn({ by, ...turnShape(other, turnBetween(other.by, by)) });
+        const own = ownBox(on, { x, y, width, height }, other);
+        return [{ key: newKey(), made: current.made, page: at, box: own, ...on }];
       });
-      return { ...before, placed: [...before.placed, ...more] };
+      return changePlaced(before, [...before.placed, ...more]);
     });
-    setSaid(t('sign.everywhere', { count: pages.shapes.length }));
+    setSaid(t('sign.everywhere', { count: pages.items.length }));
   };
 
   const labelOf = (madeId: number) => {
@@ -191,90 +282,174 @@ export function SignTool({ model, pages, state, onChange }: Props) {
     const number = alike.findIndex((candidate) => candidate.id === madeId) + 1;
     return t(one?.kind === 'date' ? 'sign.dateNumber' : 'sign.number', { number });
   };
+  const making = (
+    <>
+      <Chips
+        label={t('sign.how')}
+        chips={WAYS.map((one) => ({ value: one, label: t(`sign.${one}`) }))}
+        value={way}
+        onChange={(one) => {
+          setWay(one);
+          setProblem(undefined);
+        }}
+      />
+      <Chips
+        label={t('sign.colour')}
+        chips={colourNames.map((one) => ({ value: one, label: t(`colour.${one}`) }))}
+        value={colour}
+        onChange={setColour}
+      />
+      {way === 'draw' && (
+        <DrawPad
+          strokes={strokes}
+          onStrokes={setStrokes}
+          color={COLOURS[colour]}
+          onDone={(content) => void make('signature', content)}
+        />
+      )}
+      {way === 'type' && (
+        <TextRow
+          label={t('sign.name')}
+          value={name}
+          onInput={setName}
+          action="add-name"
+          button={t('sign.add')}
+          onAdd={() => {
+            write('signature', name, 40);
+          }}
+        />
+      )}
+      {way === 'image' && (
+        <PicturePicker
+          model={model}
+          label={t('sign.choosePicture')}
+          cutsPaper
+          onDone={(picture) => {
+            if (picture === undefined) setProblem('sign.noPicture');
+            else void make('signature', { type: 'picture', picture });
+          }}
+        />
+      )}
+    </>
+  );
+  const dating = (
+    <TextRow
+      label={t('sign.date')}
+      value={date}
+      onInput={setDate}
+      action="add-date"
+      button={t('sign.addDate')}
+      onAdd={() => {
+        write('date', date, DATE_SIZE);
+      }}
+    />
+  );
+  const again = made.length > 0 && (
+    <ul class="sign-made" aria-label={t('sign.made')}>
+      {made.map((one) => (
+        <li key={one.id}>
+          <button
+            type="button"
+            class="sign-again"
+            aria-label={t('sign.putAgain', { name: labelOf(one.id) })}
+            onClick={() => {
+              put(one);
+            }}
+          >
+            <Picture of={one.picture} />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+  return {
+    ...{ making, dating, again },
+    options: (
+      <>
+        {making}
+        {dating}
+        {again}
+      </>
+    ),
+    things: {
+      items: placed
+        .filter((one) => one.page === page)
+        .flatMap((one) => {
+          const own = made.find((candidate) => candidate.id === one.made);
+          if (own === undefined || shape === undefined) return [];
+          const { box, turn } = seenBox(one, one.box, shape);
+          return [{ key: one.key, box, turn, picture: own.picture, name: labelOf(one.made) }];
+        }),
+      onChange: change,
+      onSettle: settle,
+      onRemove: remove,
+    },
+    tools: current !== undefined && (
+      <>
+        {(
+          [
+            [
+              'smaller',
+              () => {
+                resize(1 / 1.2);
+              },
+            ],
+            [
+              'larger',
+              () => {
+                resize(1.2);
+              },
+            ],
+            ['everyPage', onEveryPage],
+            [
+              'remove',
+              () => {
+                remove(current.key);
+              },
+            ],
+          ] as const
+        ).map(([action, act]) => (
+          <button
+            key={action}
+            type="button"
+            class="button"
+            data-kind="plain"
+            data-item={action}
+            onClick={act}
+          >
+            {t(`sign.${action}`)}
+          </button>
+        ))}
+      </>
+    ),
+    problem: problem && t(problem),
+    first: { step: 'first.sign', isNeeded: made.length > 0 && !hasMoved },
+  };
+}
+
+/** Makes signatures and dates, and puts them on pages. */
+export function SignTool({ model, pages, state, onChange }: Props) {
+  const { t } = useLanguage();
+  const root = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useState<number>();
+  const [said, setSaid] = useState('');
+  const { page } = state;
+  const shape = pages.shapes[page];
+  const { making, dating, again, things, tools, problem, first } = useSigning({
+    ...{ model, pages, root, selected, state, onChange },
+    onSelect: setSelected,
+    positionOf: (at) => at,
+    say: setSaid,
+  });
   return (
     <Workspace
       root={root}
-      first={
-        <>
-          <Chips
-            label={t('sign.how')}
-            chips={WAYS.map((one) => ({ value: one, label: t(`sign.${one}`) }))}
-            value={way}
-            onChange={(one) => {
-              setWay(one);
-              setProblem(undefined);
-            }}
-          />
-          <Chips
-            label={t('sign.colour')}
-            chips={colourNames.map((one) => ({ value: one, label: t(`colour.${one}`) }))}
-            value={colour}
-            onChange={setColour}
-          />
-          {way === 'draw' && (
-            <DrawPad
-              strokes={strokes}
-              onStrokes={setStrokes}
-              color={COLOURS[colour]}
-              onDone={(content) => void make('signature', content)}
-            />
-          )}
-          {way === 'type' && (
-            <TextRow
-              label={t('sign.name')}
-              value={name}
-              onInput={setName}
-              action="add-name"
-              button={t('sign.add')}
-              onAdd={() => {
-                write('signature', name, 40);
-              }}
-            />
-          )}
-          {way === 'image' && (
-            <PicturePicker
-              model={model}
-              label={t('sign.choosePicture')}
-              cutsPaper
-              onDone={(picture) => {
-                if (picture === undefined) setProblem('sign.noPicture');
-                else void make('signature', { type: 'picture', picture });
-              }}
-            />
-          )}
-        </>
-      }
+      first={making}
       side={
         <>
-          <TextRow
-            label={t('sign.date')}
-            value={date}
-            onInput={setDate}
-            action="add-date"
-            button={t('sign.addDate')}
-            onAdd={() => {
-              write('date', date, DATE_SIZE);
-            }}
-          />
-          <div role="alert">{problem !== undefined && <p class="problem">{t(problem)}</p>}</div>
-          {made.length > 0 && (
-            <ul class="sign-made" aria-label={t('sign.made')}>
-              {made.map((one) => (
-                <li key={one.id}>
-                  <button
-                    type="button"
-                    class="sign-again"
-                    aria-label={t('sign.putAgain', { name: labelOf(one.id) })}
-                    onClick={() => {
-                      put(one);
-                    }}
-                  >
-                    <Picture of={one.picture} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          {dating}
+          <div role="alert">{problem !== undefined && <p class="problem">{problem}</p>}</div>
+          {again}
         </>
       }
       stage={
@@ -285,65 +460,17 @@ export function SignTool({ model, pages, state, onChange }: Props) {
             images={model.pageImages}
             page={page}
             help={<p>{t('stage.keys')}</p>}
-            first={{ step: 'first.sign', isNeeded: made.length > 0 && !hasMoved }}
+            first={first}
             onPage={(to) => {
               setSelected(undefined);
               onChange((before) => ({ ...before, page: to }));
             }}
           >
-            {shape !== undefined && (
-              <PlacedItems
-                page={shape}
-                selected={selected}
-                items={placed
-                  .filter((one) => one.page === page)
-                  .flatMap(({ key, made: madeId, box }) => {
-                    const one = made.find((candidate) => candidate.id === madeId);
-                    if (one === undefined) return [];
-                    return [{ key, box, picture: one.picture, name: labelOf(madeId) }];
-                  })}
-                onSelect={setSelected}
-                onChange={change}
-                onRemove={remove}
-              />
+            {shape !== undefined && things !== undefined && (
+              <PlacedItems page={shape} selected={selected} onSelect={setSelected} {...things} />
             )}
           </PageStage>
-          <ItemTools isShown={current !== undefined}>
-            {(
-              [
-                [
-                  'smaller',
-                  () => {
-                    resize(1 / 1.2);
-                  },
-                ],
-                [
-                  'larger',
-                  () => {
-                    resize(1.2);
-                  },
-                ],
-                ['everyPage', onEveryPage],
-                [
-                  'remove',
-                  () => {
-                    if (current !== undefined) remove(current.key);
-                  },
-                ],
-              ] as const
-            ).map(([action, act]) => (
-              <button
-                key={action}
-                type="button"
-                class="button"
-                data-kind="plain"
-                data-item={action}
-                onClick={act}
-              >
-                {t(`sign.${action}`)}
-              </button>
-            ))}
-          </ItemTools>
+          <ItemTools isShown={tools !== false}>{tools}</ItemTools>
           <p role="status" class="visually-hidden">
             {said}
           </p>

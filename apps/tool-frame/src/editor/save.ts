@@ -1,5 +1,5 @@
 import type { DocumentId, OnProgress, RemoteEngine } from '@pdf-tools/pdf-core';
-import { isRearranged, keptPages } from '@pdf-tools/ui';
+import { isRearranged, isTurned, keptPages } from '@pdf-tools/ui';
 import { resultName } from '../names.ts';
 import { makeFrom, onePdf } from '../operations.ts';
 import type { NamedBlob, Task } from '../workspace.ts';
@@ -27,19 +27,34 @@ const steps: readonly Step[] = [
   },
   // What lies on the pages.
   {
-    isNeeded: ({ input }) => (input.stamps?.places.length ?? 0) > 0,
-    run: (engine, source, { input }, onProgress) => {
-      const { contents, places } = input.stamps ?? { contents: [], places: [] };
-      return engine.stamp(source, contents, places, onProgress);
-    },
+    isNeeded: (task) => placesOn(task).length > 0,
+    run: (engine, source, task, onProgress) =>
+      engine.stamp(source, task.input.stamps?.contents ?? [], placesOn(task), onProgress),
+  },
+  // Turns alone, in the file itself, so that it keeps the rest. Pages that are made anew are turned as they are made.
+  {
+    isNeeded: ({ pages }) => pages !== undefined && isTurned(pages) && !isRearranged(pages),
+    run: (engine, source, { pages }) =>
+      engine.turn(
+        source,
+        (pages?.items ?? []).flatMap(({ page, rotation }) =>
+          rotation === 0 ? [] : [{ page, by: rotation }],
+        ),
+      ),
   },
 ];
 
+/** What lay on a page that was deleted is not written anywhere. */
+function placesOn({ input, pages }: Task) {
+  const kept = new Set(pages?.items.map(({ page }) => page));
+  return (input.stamps?.places ?? []).filter(({ page }) => kept.has(page));
+}
+
 /**
  * Each part of the work in turn, and the pages at the end. So a text stays with its page. New pages are
- * only made when one was changed: that leaves out what belongs to the whole file, such as attachments
- * (docs/tools/pages.md), and writing on a page does not. A copy is closed as soon as the next one is
- * made, so that no more than three documents are open at once.
+ * only made when one was moved or deleted: that leaves out what belongs to the whole file, such as attachments
+ * (docs/tools/pages.md), and writing on a page or turning it does not. A copy is closed as soon as the next
+ * one is made, so that no more than three documents are open at once.
  */
 export async function saveEdited(
   engine: RemoteEngine,
@@ -60,7 +75,8 @@ export async function saveEdited(
     for (const [index, { run }] of needed.entries()) {
       const before = source;
       source = await run(engine, before, task, partOf(index));
-      if (before !== id) await engine.close(before);
+      // A turn is made in the copy that is there already.
+      if (before !== id && before !== source) await engine.close(before);
     }
     const blob = makesPages
       ? await makeFrom(engine, source, keptPages(pages, 'act'), {
