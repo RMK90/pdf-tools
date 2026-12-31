@@ -1,5 +1,16 @@
 import type * as mupdf from 'mupdf';
-import { readPages, type Letter, type PageText, type Table } from '@pdf-tools/reading';
+import {
+  partsOfRecognised,
+  readPages,
+  recognisedProblems,
+  withDots,
+  type Letter,
+  type PageParts,
+  type PageText,
+  type RecognisedPage,
+  type ScannedTables,
+  type Table,
+} from '@pdf-tools/reading';
 import { drawnOnce } from '../text/drawn-twice.ts';
 import { BlocksReading } from '../blocks/index.ts';
 import { PagesSeen, seenIn } from '../docx/look.ts';
@@ -21,7 +32,8 @@ interface FoundTable extends WantedSheet {
 
 /**
  * The tables of one document. What is read to show where they are is kept, and so the file needs no
- * second reading. No picture is drawn for it.
+ * second reading. No picture is drawn for it. A page that was read from its picture comes with that text
+ * (docs/tools/scan-to-excel.md).
  */
 export class TablesReading {
   readonly #document: mupdf.PDFDocument;
@@ -29,14 +41,27 @@ export class TablesReading {
   /** For the check, by page. */
   readonly #pages: PageSeen[] = [];
   readonly #count: number;
+  /** What was read from the picture of a page stands for all that is on it. */
+  readonly #recognised: ReadonlyMap<number, PageParts>;
   #reading: BlocksReading | undefined;
   #isRepaired = false;
   #tables: readonly FoundTable[] = [];
   #found: Pick<ExcelPages, 'tables' | 'unsure'> = { tables: [], unsure: [] };
 
-  constructor(mu: typeof mupdf, open: () => mupdf.PDFDocument) {
+  constructor(
+    mu: typeof mupdf,
+    open: () => mupdf.PDFDocument,
+    recognised: readonly RecognisedPage[] = [],
+    tables?: ScannedTables,
+  ) {
+    if (recognisedProblems({ languages: ['und'], pages: recognised }).length > 0)
+      throw new Error('Not as the contract says');
+    // Where nothing was read, the page stays a picture.
+    const read = withDots(recognised).filter(({ lines }) => lines.length > 0);
+    this.#recognised = partsOfRecognised(read, tables);
     this.#reading = new BlocksReading(mu, open, {
       withoutPictures: true,
+      recognised: this.#recognised,
       onPage: (page, parts) => {
         this.#seen.add(page, seenIn(parts));
         this.#pages.push({ ...seenOn(parts.letters), pieces: piecesOn(parts) });
@@ -198,16 +223,20 @@ export class TablesReading {
     );
   }
 
+  #lettersOn(at: number): Letter[] {
+    const page = this.#document.loadPage(at);
+    try {
+      return drawnOnce(lettersOf(page));
+    } finally {
+      page.destroy();
+    }
+  }
+
   /** Those of a page at a time. Only the digits are kept, for their size. */
   *#letters(digits: Letter[][], onProgress: OnProgress): Generator<Letter[]> {
     for (let at = 0; at < this.#count; at++) {
-      const page = this.#document.loadPage(at);
-      let letters: Letter[];
-      try {
-        letters = drawnOnce(lettersOf(page));
-      } finally {
-        page.destroy();
-      }
+      const read = this.#recognised.get(at);
+      const letters = read === undefined ? this.#lettersOn(at) : [...read.letters];
       digits.push(letters.filter(({ text }) => /\p{Nd}/u.test(text)));
       yield letters;
       onProgress((at + 1) / this.#count);

@@ -6,7 +6,7 @@ How `pdf-to-word` makes a Word file of a scan, for whoever changes it. Built in 
 | --- | --- |
 | Recognised words as letters with places | `packages/reading/src/layout/recognised.ts` |
 | The Word file of pages that were read | `toWord(id, recognised)`, `packages/pdf-core/src/docx/from-pdf.ts` |
-| The work: which pages, reading, writing, what the result says | `apps/tool-frame/src/scan/scan-to-word.ts` |
+| The work: which pages, reading, writing, what the result says | `apps/tool-frame/src/scan/scan-to-word.ts`, with `read-first.ts` |
 | Whether scans are read, and waiting for the language | `apps/tool-frame/src/scan/word.ts` (`ReadScans`) |
 | What is seen | `packages/ui/src/word-scan.tsx`, with the contract in `word-scan-mode.ts` |
 | Its sentences | `labels.scans` in `packages/i18n/src/content/<locale>/pdf-to-word.ts`. About the languages: `says` of `ocr` |
@@ -25,7 +25,7 @@ A tool that goes on to `pdf-to-word` with its result shows it without the choice
 ## From the file to the result
 
 1. `textOnPages` says which pages have no text, or fewer than 100 signs on an image. Only these are read, several at a time. The bar counts them.
-2. The words go through the rules for blocks (`docs/tools/pdf-to-blocks.md`) as letters with places, together with the pages that have text. There are no rules of their own for scans.
+2. The words go through the rules for blocks (`docs/tools/pdf-to-blocks.md`) as letters with places, together with the pages that have text. There are no rules of their own for scans, except for tables with drawn lines, on staging (`docs/tools/scan-to-excel.md`).
 3. The Word file is written and checked. For a page that was read, the check holds the file against the words that were read, letter by letter. It says nothing about whether they were read right.
 
 **Stopping** keeps the pages that were read, as in `ocr`. The others stay images in the Word file, and the result names them. The screen says so beside the button. While no page is read yet, the button is "Cancel".
@@ -54,7 +54,7 @@ What fails one of them is as large as the text, and so a paragraph. The rule for
 ## Limits
 
 - **Bold and italic are not known**, so a heading is found by its size alone. One in the size of the text is a paragraph, and so are many others: the rule above misses more than it finds. A page that was read badly has none.
-- **Tables** come through the rules for tables without lines (`docs/tools/pdf-to-blocks.md`), at no cost, so few of them stay tables. The others are lines with tabs, and the result names their pages.
+- **Tables** come through the rules for tables without lines (`docs/tools/pdf-to-blocks.md`), at no cost, so few of them stay tables. The others are lines with tabs, and the result names their pages. A build with the page for scans of `pdf-to-excel` also finds them by the lines that are drawn on the paper: on staging since S44, `docs/tools/scan-to-excel.md`, with the figures before and after.
 - **Images inside a scan are not found**, and the image of a page that was read is not in the Word file.
 - An item whose number was read without its dot is a paragraph.
 - Words that stand at the same place on several pages are left out as headers, as in every file.

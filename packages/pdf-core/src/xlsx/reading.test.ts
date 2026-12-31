@@ -1,4 +1,5 @@
 import * as mupdf from 'mupdf';
+import { scannedTables, type RecognisedLine, type RecognisedPage } from '@pdf-tools/reading';
 import { afterEach, describe, expect, test } from 'vitest';
 import { blocksPdf } from '../../../../fixtures/blocks.ts';
 import { opened } from '../../../../fixtures/broken-arabic.ts';
@@ -201,4 +202,57 @@ test('says how far it is, never back', async () => {
   await reading.write({ what: 'rows', name: NAME }, (share) => shares.push(share));
   expect(shares).toEqual([...new Set(shares)].sort((a, b) => a - b));
   expect(shares.at(-1)).toBe(1);
+});
+
+/** A price list on paper: what was read from its picture, with the lines that are drawn on it. */
+function listPage(page: number): RecognisedPage {
+  const rows = [
+    ['Item', '2025', '2026'],
+    ['Copper', '104.5', '1,204'],
+    ['Nickel', '98.1', '87'],
+    ['Tin', '12', '15.5'],
+  ];
+  const line = ([name = '', ...figures]: readonly string[], at: number): RecognisedLine[] =>
+    [name, ...figures].map((text, column) => {
+      const [left, baseline] = [60 + column * 120, 105 + at * 20];
+      const box = [left, baseline - 7, left + text.length * 5, baseline + 1] as const;
+      const word = { text, box, direction: 'ltr' as const, confidence: 0.9 };
+      return { box, baseline, direction: 'ltr' as const, words: [word] };
+    });
+  return {
+    ...{ page, width: 595, height: 842, slant: 0, direction: 'ltr', unread: 0 },
+    lines: rows.flatMap(line),
+    drawnLines: [
+      ...[92, 112, 176].map((y) => [50, y, 400, y + 1] as const),
+      ...[170, 290].map((x) => [x, 92, x + 1, 176] as const),
+    ],
+  };
+}
+
+describe('pages that were read from their pictures', () => {
+  const written = async (what: ExcelWish['what'], pages: readonly RecognisedPage[]) => {
+    const reading = new TablesReading(mupdf, () => opened(scannedPdf(2)), pages, scannedTables);
+    open.push(reading);
+    return reading.write({ what, name: NAME });
+  };
+  const wanted = [
+    'Item | #2025 | #2026',
+    'Copper | #104.5 | #1,204',
+    'Nickel | #98.1 | #87',
+    'Tin | #12 | #15.5',
+  ];
+
+  test.each(['tables', 'rows'] as const)('%s: numbers, and no page that differs', async (what) => {
+    const result = await written(what, [listPage(1)]);
+    if (result.outcome !== 'done') throw new Error('No file');
+    expect(result).toMatchObject({ scans: [0], tables: [1], unsure: [], differs: [] });
+    const [sheet] = await readXlsx(result.file);
+    expect(sheet?.name).toBe('Page 2');
+    expect(rowsOf(sheet)).toEqual(wanted);
+  });
+
+  test('one on which there was nothing to read stays a picture', async () => {
+    const nothing = { ...listPage(0), lines: [], drawnLines: [] };
+    expect(await written('tables', [nothing])).toEqual({ outcome: 'nothing', why: 'pictures' });
+  });
 });

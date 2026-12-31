@@ -263,11 +263,20 @@ export function familyPages({ id, tool, locale }: Page): Page[] {
 }
 
 /** What stands above the pages for exact needs. */
-export function familyHeading({ id, variantsAre }: ToolDefinition, locale: Locale): string {
+export function familyHeading(
+  { id, variantsAre, variants = [] }: ToolDefinition,
+  locale: Locale,
+): string {
   const t = createTranslator(locale);
   if (variantsAre === 'formats') return t('tool.formats');
   if (variantsAre !== 'scans') return t('tool.sizes');
-  const heading = toolContent[id]?.labels[locale].scans?.['pages'];
+  const content = toolContent[id];
+  const heading = [
+    content?.labels[locale].scans,
+    ...variants.map((variant) => content?.variants[variant.id]?.[locale]?.scans),
+  ]
+    .map((says) => says?.['pages'])
+    .find((says) => says !== undefined);
   if (typeof heading !== 'string') throw new Error(`No heading for the pages of "${id}"`);
   return heading;
 }

@@ -35,6 +35,11 @@ export interface RecognisedPage {
   readonly unread: number;
   /** Why there is no line although there is print, where the page itself says so. */
   readonly nothing?: NothingRead;
+  /**
+   * Thin boxes: the lines that are drawn on the page, such as those of a table, on the level page as well. Not
+   * here if nobody looked for them.
+   */
+  readonly drawnLines?: readonly Box[];
 }
 
 /** The page lies on its head or its side, or its letters are not those of the language that was asked for. */
@@ -90,7 +95,7 @@ export function recognisedProblems({ languages, pages }: RecognisedText): string
   const problems: string[] = [];
   if (languages.length === 0) problems.push('no language');
   let before = -1;
-  for (const { page, width, height, slant, lines, unread, nothing } of pages) {
+  for (const { page, width, height, slant, lines, unread, nothing, drawnLines } of pages) {
     const at = `page ${String(page)}`;
     if (!Number.isInteger(page) || page <= before) problems.push(`${at}: not in order`);
     before = page;
@@ -98,6 +103,7 @@ export function recognisedProblems({ languages, pages }: RecognisedText): string
     if (!(Math.abs(slant) <= 45)) problems.push(`${at}: slant`);
     if (!(unread >= 0 && unread <= 1)) problems.push(`${at}: unread`);
     if (nothing !== undefined && lines.length > 0) problems.push(`${at}: lines, and why not`);
+    if (drawnLines?.some((line) => !isBox(line)) === true) problems.push(`${at}: drawn line`);
     for (const [index, line] of lines.entries()) {
       const own = `${at}, line ${String(index)}`;
       if (!isBox(line.box)) problems.push(`${own}: box`);

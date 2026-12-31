@@ -1,0 +1,87 @@
+import type { ExcelFile, RemoteEngine, TextState } from '@pdf-tools/pdf-core';
+import { toolContent } from '@pdf-tools/i18n';
+import type { RecognisedPage } from '@pdf-tools/reading';
+import type { WordScanMode } from '@pdf-tools/ui';
+import { beforeEach, expect, test, vi } from 'vitest';
+import type { Recogniser } from '../recognise/index.ts';
+import type { Operation, Task } from '../workspace.ts';
+import { startExcel } from './index.ts';
+import { doubtfulNumbers } from './scans.ts';
+
+const page = (number: number, text = '1,204', confidence = 0.9) =>
+  ({
+    ...{ page: number, unread: 0 },
+    lines: [{ words: [{ text, confidence }] }],
+  }) as unknown as RecognisedPage;
+
+const made = {
+  ...{ outcome: 'done', file: new Blob(['PK']), sheets: 1, byFile: 0, unsure: [] },
+  ...{ tables: [0], scans: [], forms: [], unreadable: [], differs: [] },
+} as unknown as ExcelFile;
+
+const labels = toolContent['pdf-to-excel']?.labels.en;
+if (labels === undefined) throw new Error('The tool has no texts');
+let states: TextState[];
+const toExcel = vi.fn();
+const engine = {
+  textOnPages: () => Promise.resolve(states),
+  toExcel: (...args: unknown[]) => {
+    toExcel(...args);
+    return Promise.resolve(made);
+  },
+} as unknown as RemoteEngine;
+const read = vi.fn<Recogniser['read']>((_engine, _document, { pages, onPage }) => {
+  const all = pages.map((number) => page(number));
+  for (const [at, one] of all.entries()) onPage?.(at + 1, all.length, one);
+  return Promise.resolve({ languages: ['en'], pages: all });
+});
+const loaded = () => ({ languages: ['en'], recogniser: { read, end: vi.fn() } });
+const scan = { mode: {} as WordScanMode, loaded };
+
+const task = (options: Record<string, string> = {}, id = 1) =>
+  ({ ids: [id], names: ['scan.pdf'], sizes: [1], options }) as unknown as Task;
+const signals = () => ({
+  stop: new AbortController().signal,
+  cancelled: new AbortController().signal,
+});
+const started = (...scans: [] | [typeof scan]) => {
+  const operate = startExcel('en', labels, ...scans).setup.operate as Operation;
+  return (one: Task) => operate(engine, one, vi.fn(), signals());
+};
+const givenAt = (call: number) =>
+  (toExcel.mock.calls[call]?.[2] as RecognisedPage[]).map((one) => one.page);
+
+beforeEach(() => {
+  states = ['none', 'text', 'none'];
+  toExcel.mockClear();
+  read.mockClear();
+});
+
+test('without the page for scans, nothing is read', async () => {
+  const work = started();
+  const output = await work(task());
+  expect(read).not.toHaveBeenCalled();
+  expect(givenAt(0)).toEqual([]);
+  expect(output).not.toHaveProperty('report.reading');
+});
+
+test('scans are read first, and once for the tables and the whole pages', async () => {
+  const work = started(scan);
+  const output = await work(task());
+  expect(output).toMatchObject({
+    name: 'scan.xlsx',
+    report: { type: 'excel', reading: { read: [0, 2], notReached: [], doubtful: [] } },
+  });
+  expect(givenAt(0)).toEqual([0, 2]);
+  await work(task({ what: 'rows' }));
+  expect(read).toHaveBeenCalledOnce();
+  expect(givenAt(1)).toEqual([0, 2]);
+  // Another file is another matter.
+  await work(task({}, 2));
+  expect(read).toHaveBeenCalledTimes(2);
+});
+
+test('pages with a number that was read with doubt are named, and those with such a word are not', () => {
+  const pages = [page(0), page(1, '8', 0.2), page(2, 'Tin', 0.1), page(3, '٤٥', 0.1)];
+  expect(doubtfulNumbers(pages)).toEqual([1, 3]);
+});

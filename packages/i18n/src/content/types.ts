@@ -42,6 +42,8 @@ export interface PageContent {
   readonly keywords?: readonly string[];
   /** Of a page with a card on the home page: the line below its name. */
   readonly summary?: string;
+  /** Of a page that alone reads scans: what the tool says there. Beside "scans" of its labels. */
+  readonly scans?: Readonly<Record<string, Message>>;
 }
 
 /** Texts of one option of a tool. */

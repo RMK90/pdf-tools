@@ -454,6 +454,8 @@ export interface ReadForWord extends Omit<ScanPages, 'hadText'> {
   readonly languages: readonly string[];
   /** Their text is in the Word file, also that of pages that were read badly. */
   readonly read: readonly number[];
+  /** With a number that was hard to read. Only for an Excel file. */
+  readonly doubtful?: readonly number[];
 }
 
 /** What a Word file does not have, and where it may differ. Pages counted from 0. */
@@ -492,6 +494,8 @@ export interface MadeExcel extends ExcelPages {
   readonly byFile: readonly number[];
   /** By the check of the finished file. */
   readonly differs: readonly number[];
+  /** Undefined if no page had to be read. */
+  readonly reading?: ReadForWord;
 }
 
 /** There is no Excel file: no table was found, or no text at all. */
@@ -499,6 +503,7 @@ export interface NoExcel {
   readonly type: 'excel';
   readonly outcome: 'nothing';
   readonly why: 'tables' | 'pictures' | 'empty';
+  readonly reading?: ReadForWord;
 }
 
 /** What compressing did. Stays in the frame, like everything about a document. */

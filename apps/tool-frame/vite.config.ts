@@ -4,6 +4,7 @@ import { isHiddenFromSearch, loadSiteConfig, robotsTxt } from '@pdf-tools/config
 import { catalogues, idPhotoWords, isLocale, toolContent, type Locale } from '@pdf-tools/i18n';
 import {
   buildPages,
+  findsScannedTables,
   frameTexts,
   frameTools,
   optionNames,
@@ -169,6 +170,7 @@ export default defineConfig(({ mode }) => {
       __TOOLS__: JSON.stringify(frameTools(tools, siteLocales)),
       __ID_PHOTO__: JSON.stringify(hasIdPhotos),
       __SCANS__: JSON.stringify(tools.some(({ run }) => run.recognises === true)),
+      __SCAN_TABLES__: JSON.stringify(findsScannedTables(tools)),
       __LAYOUT__: JSON.stringify(
         tools.some((tool) => tool.id === 'pdf-to-word' && optionNames(tool).includes('result')),
       ),

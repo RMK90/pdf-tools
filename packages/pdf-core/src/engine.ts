@@ -283,10 +283,14 @@ export interface Engine {
   ) => Promise<WordFile>;
   /** On which pages tables are, for about so many milliseconds. Each call goes on where the last ended. */
   readonly lookForTables: (id: DocumentId, time: number, onProgress?: OnProgress) => ExcelLook;
-  /** An Excel file with the tables, or with all lines, which was checked against the pages. */
+  /**
+   * An Excel file with the tables, or with all lines, which was checked against the pages. Those that were
+   * read from their pictures come with that text.
+   */
   readonly toExcel: (
     id: DocumentId,
     wish: ExcelWish,
+    recognised?: readonly RecognisedPage[],
     onProgress?: OnProgress,
   ) => Promise<ExcelFile>;
   /** Finds what is different between two versions of a document. */

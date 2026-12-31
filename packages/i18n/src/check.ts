@@ -79,11 +79,17 @@ export function checkContent(
   content: Readonly<Record<string, ToolContent>>,
   everyLocale: readonly string[],
 ): string[] {
+  /** Whoever has no such page cannot lead to it, such as "pdf-to-excel/scan". */
+  const isInSome = (target: string) => {
+    const [tool = '', variant = ''] = target.split('/');
+    const texts = content[tool]?.variants[variant];
+    return texts !== undefined && everyLocale.some((locale) => texts[locale] === undefined);
+  };
   return Object.entries(content).flatMap(
     ([id, { only, page, labels, name, summary, keywords, variants }]) => {
       const locales = everyLocale.filter((locale) => only?.includes(locale) ?? true);
       return [
-        ...checkPage(id, page, locales, true),
+        ...checkPage(id, page, locales, { needsLists: true, isInSome }),
         // The types promise both. This check exists for when they are bypassed.
         ...Object.entries({ name, summary }).flatMap(([field, text]) =>
           locales
@@ -107,7 +113,7 @@ export function checkContent(
             `${id}/${variant}`,
             text,
             locales.filter((locale) => text[locale] !== undefined),
-            false,
+            { needsLists: false, isInSome },
           ),
         ),
       ];
@@ -119,7 +125,10 @@ function checkPage(
   id: string,
   byLocale: Readonly<Partial<Record<string, PageContent>>>,
   locales: readonly string[],
-  needsLists: boolean,
+  {
+    needsLists,
+    isInSome,
+  }: { readonly needsLists: boolean; readonly isInSome: (target: string) => boolean },
 ): string[] {
   const reference = byLocale[locales[0] ?? ''];
 
@@ -149,7 +158,7 @@ function checkPage(
       problems.push('"faq" has a blank question or answer');
     }
     const leadsTo = (faq: PageContent['faq'] | undefined) =>
-      faq?.map(({ next }) => next?.tool ?? '').join();
+      faq?.map(({ next }) => (next === undefined || isInSome(next.tool) ? '' : next.tool)).join();
     if (leadsTo(text.faq) !== leadsTo(reference?.faq)) {
       problems.push('"faq" leads to other tools than in the reference');
     }
@@ -157,6 +166,9 @@ function checkPage(
       problems.push(`"faq" has a sentence without one "${LINK}", or with nothing else`);
     }
     problems.push(...checkDetails(text.details, reference?.details));
+    const first = locales[0] ?? '';
+    const said = { [first]: reference?.scans ?? {}, [locale]: text.scans ?? {} };
+    problems.push(...checkCatalogues(said, first).map((one) => `"scans" ${one}`));
     return problems.map((problem) => `${id} (${locale}): ${problem}`);
   });
 }

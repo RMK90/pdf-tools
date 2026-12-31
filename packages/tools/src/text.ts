@@ -79,6 +79,18 @@ export const pdfToExcel: ToolDefinition = {
     stage: 'tables',
     needsTextEngine: true,
   },
+  variantsAre: 'scans',
+  variants: [
+    {
+      id: 'scan',
+      slugs: slugsOf('pdf-to-excel/scan'),
+      only: ['en', 'ar'],
+      options: {},
+      readsScans: 'here',
+      // Without it, the tables of scans are found for Word files too (docs/tools/scan-to-excel.md).
+      stagingOnly: true,
+    },
+  ],
 };
 
 /** Shows what is different between two versions, see docs/tools/compare.md. */

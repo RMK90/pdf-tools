@@ -1,5 +1,6 @@
-import { UNREAD_LIMIT, type NothingRead, type RecognisedPage } from '@pdf-tools/reading';
+import { UNREAD_LIMIT, type Box, type NothingRead, type RecognisedPage } from '@pdf-tools/reading';
 import { withArabicCommas } from './commas.ts';
+import type { drawnLines } from './drawn-lines.ts';
 import { seenIn, unpackedNet, type Net } from './digit-net.ts';
 import { stripOf } from './digit-strip.ts';
 import { digitWeights } from './digit-weights.ts';
@@ -31,18 +32,22 @@ interface Attempt {
   readonly slant: number;
   readonly lines: readonly RawLine[];
   readonly unread: number;
+  /** Of the words, in dots on the level page. */
+  readonly boxes: readonly Box[];
   readonly nothing?: NothingRead;
 }
 
 /**
  * Reads one page as it was drawn. Every page is straightened. Where much print was left out, it is read
  * once more with even light, and the attempt that left out less counts. The numbers of Arabic lines are
- * read a second time (docs/tools/recognition.md).
+ * read a second time (docs/tools/recognition.md). The lines of its tables are looked for only by whoever gives
+ * the function for it (docs/tools/scan-to-excel.md).
  */
 export function readPage(
   engine: Tesseract,
   { page, size, drawn }: PageToRead,
   language: string,
+  linesOf?: typeof drawnLines,
 ): RecognisedPage {
   const { width, height } = drawn;
   const dpi = dpiOf(drawn, size);
@@ -61,6 +66,7 @@ export function readPage(
       slant,
       lines,
       unread: unreadShare(even, { dpi, slant, boxes }),
+      boxes,
       ...(nothing && { nothing }),
     };
   };
@@ -73,7 +79,7 @@ export function readPage(
   const lines = withoutStrays(
     engine.canReadNumbers ? readAgain(engine, best, even, dpi) : best.lines,
   );
-  return recognisedPage(lines, {
+  const read = recognisedPage(lines, {
     page,
     size,
     picture: { width, height },
@@ -82,6 +88,21 @@ export function readPage(
     language,
     ...(nothing && { nothing }),
   });
+  if (linesOf === undefined || read.lines.length === 0) return read;
+  const words = read.lines.flatMap((line) => line.words.map(({ box }) => box));
+  const rules = linesOf(light, { size, dpi, slant: read.slant, words });
+  // A line holds no words, so it is not among what is missing.
+  const around = dpi / 24;
+  const [across, down] = [width / size[0], height / size[1]];
+  const covered = rules.map(([left, top, right, bottom]): Box => [
+    left * across - around,
+    top * down - around,
+    right * across + around,
+    bottom * down + around,
+  ]);
+  const boxes = [...best.boxes, ...covered];
+  const unread = Math.min(read.unread, unreadShare(even, { dpi, slant: best.slant, boxes }));
+  return { ...read, unread, drawnLines: rules };
 }
 
 /**

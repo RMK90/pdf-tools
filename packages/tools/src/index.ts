@@ -4,7 +4,7 @@ export { guides, publishedGuides } from './guides.ts';
 export { groups, groupTools, type ToolGroup } from './groups.ts';
 export { iconOf, toolIcons, type ToolIcon, type ToolId } from './icons.ts';
 export * from './pages.ts';
-export { publishedTools } from './published.ts';
+export { findsScannedTables, publishedTools } from './published.ts';
 export { tools } from './registry.ts';
 export type * from './types.ts';
 export * from './id-photos/index.ts';

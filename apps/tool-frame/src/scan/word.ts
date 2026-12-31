@@ -4,6 +4,7 @@ import { wordScanMode } from '@pdf-tools/ui/word-scan.tsx';
 import { loadRecogniser } from '../recognise/index.ts';
 import type { Operation, WorkspaceSetup } from '../workspace.ts';
 import { ScanLanguages } from './languages.ts';
+import type { Loaded } from './read-first.ts';
 import { scanToWord } from './scan-to-word.ts';
 
 /** Whether scans are read. A yes begins to load the languages. */
@@ -78,6 +79,8 @@ interface WordScan {
   readonly setup: Pick<WorkspaceSetup, 'beforeFile' | 'operate'>;
   /** Above the field for the file. */
   readonly showsLanguages: () => boolean;
+  /** For a tool that reads scans itself, and makes something else of them. */
+  readonly loaded: Loaded;
 }
 
 /**
@@ -105,5 +108,6 @@ export function startWordScan({ locale, labels, reader, all, isFixed, ordinary }
     },
     // The page for scans has room for them from the start.
     showsLanguages: () => choice.isOn && !isFixed,
+    loaded: () => languages.loaded,
   };
 }

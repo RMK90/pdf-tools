@@ -60,6 +60,7 @@ export const en: Addresses = {
   'pdf-to-word': 'pdf-to-word',
   'pdf-to-word/scan': 'scanned-pdf-to-word',
   'pdf-to-excel': 'pdf-to-excel',
+  'pdf-to-excel/scan': 'scanned-pdf-to-excel',
   ocr: 'ocr-pdf',
   compare: 'compare-pdf',
   'crop-image': 'crop-image',

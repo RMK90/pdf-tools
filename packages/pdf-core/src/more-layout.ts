@@ -13,7 +13,15 @@ export const moreLayout = {
     open: Given[1],
     recognised?: Given[2],
     onProgress?: Given[3],
+    tables?: Given[5],
   ): ReturnType<ToWord> =>
-    toWord(mu, open, recognised, onProgress, { reads: keepsLayout, write: writeLayoutFile }),
+    toWord(
+      mu,
+      open,
+      recognised,
+      onProgress,
+      { reads: keepsLayout, write: writeLayoutFile },
+      tables,
+    ),
 };
 export type LayoutEngine = typeof moreLayout;

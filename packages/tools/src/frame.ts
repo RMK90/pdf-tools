@@ -99,8 +99,22 @@ export function frameTools(
     );
 }
 
-const isForScans = ({ readsScans: reads }: VariantDefinition) => reads === true;
+const isForScans = ({ readsScans: reads }: VariantDefinition) => reads !== undefined;
 const readsScans = (variants: readonly VariantDefinition[] = []) => variants.some(isForScans);
+
+/** What the tool says of scans in this build: its own sentences, and those of its page for them. */
+function scansOf(
+  { variants = [] }: ToolDefinition,
+  own: ToolLabels['scans'],
+  pages: ToolContent<Locale>['variants'],
+  locale: Locale,
+): ToolLabels['scans'] {
+  const here = variants
+    .filter(isForScans)
+    .map(({ id }) => pages[id]?.[locale]?.scans)
+    .find((some) => some !== undefined);
+  return own === undefined && here === undefined ? undefined : { ...own, ...here };
+}
 
 /**
  * Leaves the languages of the build in the options that name them: "words-en" and so on, and
@@ -146,7 +160,8 @@ export function frameTexts(
         if (text === undefined) throw new Error(`No content for tool "${id}"`);
         const { h1, description } = text.page[locale];
         const { name } = text;
-        const { scans, ...labels } = labelsFor(text.labels[locale], optionNames(tool));
+        const { scans: own, ...labels } = labelsFor(text.labels[locale], optionNames(tool));
+        const scans = scansOf(tool, own, text.variants, locale);
         const hasReader = readsScans(variants) || before.some((other) => readers.has(other));
         const all = scans !== undefined && hasReader ? { ...labels, scans } : labels;
         return [id, { h1, name: name[locale], description, labels: all }];

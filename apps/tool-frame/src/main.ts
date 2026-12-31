@@ -110,10 +110,14 @@ async function scanOf({ id, run }: FrameTool, language: Language): Promise<Scan 
 }
 
 /** For the tool that makes Excel files. Nothing of it is in a build without that tool. */
-async function excelOf({ id, run }: FrameTool, language: Language): Promise<Excel | undefined> {
+async function excelOf(
+  { id, run }: FrameTool,
+  language: Language,
+  scan?: WordScan,
+): Promise<Excel | undefined> {
   if (!__EXCEL__ || run.operation !== 'pdf-to-excel') return undefined;
   const { startExcel } = await import('./excel/index.ts');
-  return startExcel(language.locale, textOf(language, id).labels);
+  return startExcel(language.locale, textOf(language, id).labels, scan);
 }
 
 /** For the tool that does several kinds of work on one file. Nothing of it is in a build without it. */
@@ -123,13 +127,16 @@ async function editorOf({ id, run }: FrameTool, language: Language): Promise<Edi
   return startEditor(language.locale, textOf(language, id).labels, run.pages);
 }
 
-/** For the tool that writes Word files, in a build that can read scans first. */
+/** For the tool that writes Word files, and the page of Excel files for scans, in a build that can read them. */
 async function wordScanOf(
-  { id, scans = [] }: FrameTool,
+  { id, run, scans = [] }: FrameTool,
   language: Language,
   variant: string | undefined,
 ): Promise<WordScan | undefined> {
   if (!__SCANS__ || scans.length === 0) return undefined;
+  const isFixed = variant !== undefined && scans.includes(variant);
+  // Its own page says that it reads no scans, and leads to the one that does.
+  if (run.operation === 'pdf-to-excel' && !isFixed) return undefined;
   const { startWordScan } = await import('./scan/word.ts');
   const reader = tools.find((tool) => tool.run.recognises === true);
   const ordinary = operations['pdf-to-word'];
@@ -139,7 +146,7 @@ async function wordScanOf(
     labels: textOf(language, id).labels,
     reader: textOf(language, reader.id).labels,
     all: Object.keys(locales).filter(isLocale),
-    isFixed: variant !== undefined && scans.includes(variant),
+    isFixed,
     ordinary,
   });
 }
@@ -203,8 +210,9 @@ function show(page: FrameTool, language: Language, own: Page): Workspace {
     startEngine: () => (session = startEngine(engineFor(tool.run))),
     operate: operationOf(tool, own),
     ...scan?.setup,
-    ...excel?.setup,
     ...wordScan?.setup,
+    // For a page of Excel files that reads scans, it has the work of both.
+    ...excel?.setup,
     ...archives?.setup,
     ...(takesPictures(tool) ? { readPicture: look } : {}),
   });
@@ -313,9 +321,9 @@ function waitForShell(): void {
         const language = { locale, texts };
         const idPhoto = await idPhotoOf(tool, language, message.variant);
         const scan = await scanOf(tool, language);
-        const excel = await excelOf(tool, language);
-        const editor = await editorOf(tool, language);
         const wordScan = await wordScanOf(tool, language, message.variant);
+        const excel = await excelOf(tool, language, wordScan);
+        const editor = await editorOf(tool, language);
         const archives = await archivesOf(tool, language);
         start(tool, language, { ...message, idPhoto, scan, excel, editor, wordScan, archives });
       });
