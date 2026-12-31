@@ -150,7 +150,8 @@ function rowsOf({ cells }: Awaited<ReturnType<typeof readXlsx>>[number]): string
     return { row: Number(row) - 1, column: column - 1, text };
   });
   const width = Math.max(...placed.map(({ column }) => column)) + 1;
-  const out: string[][] = [];
+  // A row without any cell has a gap here.
+  const out: (string[] | undefined)[] = [];
   for (const { row, column, text } of placed)
     (out[row] ??= Array.from({ length: width }, () => ''))[column] = text;
   return Array.from(out, (row) => row ?? Array.from({ length: width }, () => ''));

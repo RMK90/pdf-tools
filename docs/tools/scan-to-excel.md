@@ -98,7 +98,7 @@ The third is a page of NASA with a table of 16 columns, which its own text does 
 | Poor, S44 | 28 of 42 | 20 | 24 | 564 of 1,049 | 0 |
 | Poor, S45 | 28 of 42 | 20 | 25 | 590 of 1,049 | 0 |
 
-The rules were made while looking at these same pages, so new scans do worse. **Pages kept aside** show by how much. They are other pages of the same files, and nobody looked at them before the rules of S45 were done:
+The rules were made while looking at these same pages, so new scans do worse. **Pages kept aside** show by how much. They are other pages of the same files, and what came out of them was not looked at before the rules of S45 were done:
 
 | 84 pages, 21 tables | Found | With the right rows and columns | With the right columns | Rows with figures in those | Wrong tables |
 | --- | --- | --- | --- | --- | --- |
@@ -109,7 +109,7 @@ The rules were made while looking at these same pages, so new scans do worse. **
 
 One thing was changed after that look, and only taken away: an `S` is no longer made a 5. The sets are `--set=real-aside` and `--set=public-aside`. They have been looked at now, so the next change of the rules needs new pages.
 
-On the public files kept aside (206 pages, 76 tables by their own text) 29 were found before and after S45, with 9 and then 10 wholly right. 11 count as wrong, the same as before S45, 6 of them on pages without a table by their text. By their pictures five of those six are tables that the text of the file does not show. The sixth is wrong: **footnotes of a report of the IPCC became a table of four rows**. A page of a gazette (`dz-1968#2`) and a chart became one too. None of these three is mended.
+On the public files kept aside (206 pages, 76 tables by their own text) 29 were found before and after S45, with 9 and then 10 wholly right. 11 count as wrong, the same as before S45, 6 of them on pages without a table by their text. By their pictures five of those six are tables that the text of the file does not show. The sixth is wrong: **footnotes of a report of the IPCC became a table of four rows**. A page of a gazette (`dz-1968#2`) and a chart became one too. None of these three is mended. Poor, 17 were found and 7 wholly right, before and after, with 19 and then 21 wrong: the two new ones are tables that came out in a wrong shape. One file of these, `it-entrate-2003`, could not be read when poor and counts as without words: Tesseract did not come to an end on two of its pages.
 
 On the 13 pages of real scans that S41 looked at there are 4 tables: none was found before S44, and one after. S45 did not count these again.
 
