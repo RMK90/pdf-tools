@@ -245,7 +245,7 @@ describe('places', () => {
       ...{ kind: 'rule', box: [72, 97, 110, 97], width: 16, colour: '000000' },
     };
     const words = en.says('Part');
-    const runs = (words.runs ?? []).flatMap((run) => [
+    const runs = words.runs.flatMap((run) => [
       { ...run, text: 'Part I ', colour: 'ffffff' },
       { ...run, text: 'Certification' },
     ]);
