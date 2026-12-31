@@ -18,7 +18,8 @@ if (branch === '' || branch === 'main') stop('Be on a branch of your own.');
 const tree = cleanTree();
 if (tree === undefined)
   stop('Commit all changes first, so that what is checked is what is pushed.');
-const problem = () => pushProblem({ files: changedFiles('HEAD'), tree, result: lastResult() });
+const problem = () =>
+  pushProblem({ branch, files: changedFiles('HEAD'), tree, result: lastResult() });
 
 if (problem() !== undefined) {
   spawnSync(process.execPath, ['scripts/e2e/changed.ts'], { stdio: 'inherit' });

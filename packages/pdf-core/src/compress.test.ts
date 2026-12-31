@@ -1,13 +1,10 @@
 import * as mupdf from 'mupdf';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vitest';
 import { fixture } from '../../../fixtures/index.ts';
 import { photograph } from '../../../fixtures/quality.ts';
 import { compressPdf, PRESETS, type CompressPreset } from './compress/index.ts';
 import { bytesSource, type Engine } from './engine.ts';
 import { createMupdfEngine } from './mupdf-engine.ts';
-
-// Files of photographs of several MB take seconds to make and compress on a slow CI runner.
-vi.setConfig({ testTimeout: 30_000 });
 
 let engine: Engine;
 beforeEach(() => {

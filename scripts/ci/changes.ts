@@ -1,7 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
+import { chooseSpecs } from '../e2e/choose.ts';
+import { chosenAs } from '../e2e/chosen.ts';
+import { kindOf } from './needs.ts';
 import { canChangeSpeed } from './speed.ts';
-import { isTextOnly } from './text-only.ts';
 
 /** Says to CI what a pull request changes, so that it leaves out what the change cannot affect. */
 
@@ -12,7 +14,12 @@ const files = execFileSync('git', ['diff', '--name-only', '--no-renames', '-z', 
 })
   .split('\0')
   .filter(Boolean);
-const answers = { 'text-only': isTextOnly(files), speed: canChangeSpeed(files) };
+const answers = {
+  // "none", "unit" or "code".
+  kind: kindOf(files),
+  specs: chosenAs(chooseSpecs(files, 'github')),
+  speed: canChangeSpeed(files),
+};
 console.log(`${files.join('\n')}\n`, answers);
 const output = process.env['GITHUB_OUTPUT'];
 if (output !== undefined) {

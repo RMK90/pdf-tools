@@ -1,7 +1,9 @@
 import { readdirSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { chooseSpecs, siteSpecs } from './choose.ts';
+import { siteSpecs } from '../ci/needs.ts';
+import { chooseSpecs as choose, reachOf } from './choose.ts';
 
+const chooseSpecs = (files: string[]) => choose(files, 'here');
 const specs = readdirSync('e2e').filter((name) => name.endsWith('.spec.ts'));
 
 test('a test file runs itself, and a text runs nothing', () => {
@@ -42,4 +44,20 @@ test('scripts and workflows have unit tests, and run only what imports them', ()
   expect(chooseSpecs(['.github/workflows/ci.yml', 'scripts/deploy/steps.ts'])).toEqual([]);
   expect(chooseSpecs(['scripts/bench/trace.ts'])).toEqual(['stall-trace.spec.ts']);
   expect(chooseSpecs(['docs/THIRD_PARTY.md'])).toEqual(['notices.spec.ts']);
+});
+
+test('a made document in the page with the golden files runs the tests of that page', () => {
+  expect(chooseSpecs(['fixtures/compare.ts'])).toEqual(
+    expect.arrayContaining(['compare.spec.ts', 'golden.spec.ts', 'recognise.spec.ts']),
+  );
+  expect(reachOf('e2e/golden.spec.ts')).toContain('packages/golden/src/cases.ts');
+  // Read by its address, not imported.
+  expect(chooseSpecs(['fixtures/recognised/arabic.json'])).toBe('all');
+});
+
+test('GitHub takes no guess for an answer, and otherwise chooses the same', () => {
+  expect(choose(['apps/web/src/layouts/Base.astro'], 'github')).toBe('all');
+  expect(choose(['.github/actions/browsers/action.yml'], 'github')).toBe('all');
+  for (const files of [['e2e/merge.spec.ts'], ['fixtures/pictures.ts'], ['docs/KEYWORDS.md']])
+    expect(choose(files, 'github')).toEqual(chooseSpecs(files));
 });

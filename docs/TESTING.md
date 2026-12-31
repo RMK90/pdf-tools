@@ -8,39 +8,124 @@
 
 ## What runs when
 
-Decided in S27b (D-145 to D-150). Each check runs once for a change, at the place that is fastest for it.
+Decided in S27b (D-145 to D-150), and rebuilt in S45. Each check runs once for a change, at the place that is fastest for it,
+and what has passed with the same files is not run again.
 
 | When | What | Where |
 | --- | --- | --- |
 | Push | `pnpm push:checked`, which pushes only when nothing failed in `pnpm test:changed`: the unit tests, and in Chromium the browser tests that the change calls for, with everything marked `@cross` | This computer. Never the five browser projects |
-| Pull request | Lint, types, unit tests, licences, the production dry run. Chromium and the phone profile in full, dark as listed, Firefox and WebKit what is marked `@cross`. Largest Contentful Paint. `pnpm bench --ci` only if `scripts/ci/speed.ts` says that the change can alter speed | GitHub |
+| Pull request | Lint, types, unit tests, licences, the production dry run. Chromium and the phone profile in full, dark as listed, Firefox and WebKit what is marked `@cross`. Largest Contentful Paint. `pnpm bench --ci` only if `scripts/ci/speed.ts` says that the change can alter speed. Less for a change that needs less, see the next heading | GitHub |
 | After the merge | Nothing: `main` holds the files that were tested, and the deployment checks that | |
 | Deployment | Lint, types, unit tests, licences, budgets and the checks of the build, with `--browser-tests-from-ci` | This computer |
 | After each deployment | The short checks of that site, marked `@smoke`. The deployment starts them and waits (D-162) | GitHub, `live.yml` with the suite `smoke` |
 | Monday, 03:17 UTC, and by hand | Every browser test in all five projects, all live checks of the public site, all benchmarks, and a warning for official photo sizes read over a year ago. Of the live pages every one in Chromium, and in Firefox and WebKit a fixed sample (D-163) | GitHub, `weekly.yml` |
 
-- **Never left out of a run with browser tests:** the proofs that a tool sends nothing, with and without ads, the headers
-  and policies, and the golden files. They are marked `@cross`, and `scripts/e2e/tags.test.ts` fails when one is not. The
-  licence check is part of every pull request, deployment and weekly run. The guard before a deployment always runs.
+- **Never left out of a run that holds code,** whatever has passed before: the proofs that a tool sends nothing, with and
+  without ads, the headers and policies (`@policy`), and the golden files. `scripts/e2e/never-left-out.ts` names them, and
+  `scripts/e2e/tags.test.ts` fails when one is not marked `@cross`. The licence check is part of every pull request with
+  code, every deployment and every weekly run. The guard before a deployment always runs.
 - **`@cross` in the title of a test** also makes it run in Firefox and WebKit on a pull request. Mark a test for a new
   tool's whole flow, for dragging, for working by keyboard alone, for the layout from right to left, and for whatever browsers do
   differently. The keyboard is there because only Firefox once showed that a new signature lost the focus (S19).
 - **`@once`** marks the test that opens every page of every language and reads what it holds. On a pull request it runs in
   Chromium only, not on the phone profile: 116 addresses, and each language more adds 58. The weekly run has it everywhere.
 - **`@smoke`** marks what runs on the real sites after a deployment.
-- **A failed browser test on GitHub:** run and fix that file alone. If it passes when run alone, note it in the report.
-  Before that, if it is about places or sizes: the letters on GitHub are DejaVu Sans, which is much wider than what Windows
+- **`@policy`** marks a test that asks for a header or a policy, in a file that is not about them.
+- **A failed browser test on GitHub** has failed twice, the second time alone, so it is a fault: run and fix that file alone.
+  Then push: the tests that passed do not run again. If the machine was at fault, run only the failed jobs again:
+  `gh run rerun <id> --failed`.
+  If it is about places or sizes: the letters on GitHub are DejaVu Sans, which is much wider than what Windows
   shows. Write `Verdana,` first in both lines `--font-body` of `packages/ui/src/fonts.css`, build, and the same numbers come
   out here. Take it out again before the commit. Visitors with Linux see those letters too.
 - **Benchmarks on this computer** only after a change of the engine, the workers, the grid of pages or the viewer.
 - **`pnpm push:checked`** (D-178) is the only way to push a branch with code. The counts come from the JSON reports of Vitest
   and Playwright, kept in `.git/push-check/` with the tree that was tested. No report, no test in it, or other files than
-  those tested: no push. A flaky test counts as failed. The hook before a push asks the same, so a plain `git push` of code is refused.
-  Documents that `scripts/ci/text-only.ts` lists need no check.
+  those tested: no push. A test that failed and then passed alone counts as passed, and is named. The hook before a push asks the same, so a plain `git push` of code is refused.
+  Files of the kind "none" need no check.
+- **The pull request of a report** holds only files of the kind "none", so it starts no test. A document that tests read, such as
+  `docs/KEYWORDS.md`, travels with the code that changes it. `pnpm push:checked` and the hook refuse any other push of a branch whose name ends in `-report`.
 - **Two copies side by side**, such as the worktrees of lanes: `E2E_PORTS=100 SHELL_ORIGIN=http://localhost:4421 TOOL_ORIGIN=http://localhost:4422`
   for the build and the tests moves every port. Set `E2E_WORKERS=2` as well, since all share the memory.
-- **`pnpm test:changed --list`** says what would run. `scripts/e2e/choose.ts` holds the rules: a shared package, the tool
-  frame or a place that it does not know runs all of Chromium.
+- **`pnpm test:changed --list`** says what would run. A shared package, the tool
+  frame or a file that no rule knows runs all of Chromium.
+
+### What a changed file needs
+
+`scripts/ci/needs.ts` says it, in one table, for the check before a push, the hook, GitHub and the memory of passes. The first rule that
+fits decides, and **a file that no rule names needs everything**.
+
+| Kind | Which files | What runs |
+| --- | --- | --- |
+| none | Reports in `docs/sessions/`, the documents of tools, studies and spikes, the documents at the top of the repo, and those that the table names | `lint` and `typecheck` on GitHub, nothing here |
+| unit | `docs/KEYWORDS.md`, `docs/tools/inspect.md` and two studies, whose words and figures tests compare with the pages. Unit tests themselves, outside of `apps/web` | Also the unit tests, the build, the dry run and the licences. No browser |
+| code | Everything else | Also the browser tests that the change calls for |
+
+- **Which browser tests a change of code calls for:** all of them, or those that import the file, also through others, or a list in the
+  table. Whatever is marked `@cross` runs with them each time.
+- **GitHub runs more where the list is a guess and no proof:** a change in `apps/web` runs 23 test files here and all there,
+  and so does a change of `ci.yml`.
+- **A document in the wrong kind is found twice.** `scripts/ci/needs.test.ts` looks through the code for names of files. And a unit
+  test that opens a document of the kind "none" fails (`scripts/unit/setup.ts`). In S45 this found two studies that tests read and
+  that a pull request could have changed without any test.
+- The required check `e2e` passes when the browser tests passed, or were skipped because the job `changes` said "none" or "unit".
+  If `changes` fails, everything runs. Do not use `paths-ignore`: the check would never report, and the pull request could not be merged.
+
+### What has passed is not run again
+
+`scripts/e2e/passes.ts`. A pass is kept for what was tested, not for a commit. The word for it is made from
+
+- the content of every file that a build or a test can depend on, by the table above: `apps/`, `packages/`, `fixtures/`, the lockfile,
+  the settings of Playwright with this memory itself, and every file that no rule names,
+- the test file and all that it imports, the title of the test, and the name and settings of the browser project,
+- the packages that are installed, the site config with its environment, the ports, the version of Node, and the system with its version.
+
+If any of it differs, the test runs. The sources stand for the built site: they are known before the build, and cover the builds with ads
+and for production too. The commit in the link to the source is the one thing that differs in a build of the same files.
+
+- **Only a pass at the first try is kept.** No failure, no skipped test, no unsteady one.
+- **In doubt every test runs, and nothing is kept:** changes that are in no commit, files that changed during the run, a file `.env`, a memory
+  that cannot be read, any error. A pass counts for seven days, since a browser or a system can change in ways that nobody lists.
+- **Here** it is `browser-passes.json` in the git folder of the worktree, and only `pnpm test:changed` uses it. Delete the file to begin again.
+- **On GitHub** each job has its own, in a cache of the pull request. GitHub gives such a cache to no other pull request. One from a
+  fork reads and writes none, because its author could put a false pass there. The first run of each pull request has no memory.
+- Each job takes its part of the tests by their names, so that no test falls between two jobs that remember different things.
+- The weekly run, `pnpm test:e2e` and a deployment have no memory. They run everything that they ran before.
+- **Saved:** after one failed test, a change of that test file runs the tests of that file. A commit with documents, scripts or unit tests alone runs only
+  what is never left out. **Not saved:** a change in `apps/`, `packages/` or `fixtures/` runs all again, because no one can prove which
+  tests such a change cannot reach. Passes from here do not count on GitHub, which has another system and other fonts.
+
+### A test that fails and then passes
+
+A browser test that fails runs again once, alone, after all others (`scripts/e2e/failed-tests.ts`). If it fails again it is a fault. If it
+passes it is **unsteady**: the run stays green and names it, on the screen and as a warning on the page of the run. With ten failures no test runs
+a second time after that: something is broken for all of them.
+
+At the end of a session, `pnpm test:unsteady S45` reads these names from the runs on GitHub and on this computer since the report before, adds them to
+`docs/sessions/unsteady.json` and prints the table for the report, with how often. **A test that is named in two sessions is mended or
+written anew** before the session ends.
+
+### No clock in unit tests
+
+A unit test does not fail because the computer is busy. All of them have one limit, ten minutes, which only says that something
+hangs (`scripts/unit/limits.ts`), and `no-clock.test.ts` there refuses any other. What has to be quick is proved by counting its steps
+(`fixtures/steps.ts`). Time is measured by the benchmarks.
+
+### The main way with a real file
+
+`e2e/real-files.spec.ts` goes the main way of every tool once in Chromium, Firefox and WebKit, up to the download, with a file as people have
+them. Forms failed in Safari on the public site, because every form in our tests was small (D-249). `scripts/e2e/tags.test.ts` names a tool without one.
+
+**The size:** what three of four of the 63 public files do not exceed. A form is as large as the largest of them, since the fault in Safari
+came most of all with large files.
+
+| Kind | Size |
+| --- | --- |
+| Document | 70 pages, 3 MB |
+| Form | 12 pages, 456 fields. The largest of the 16 public forms has 450 on 12 pages |
+| Photograph | 12 megapixels, as a phone takes it |
+| Scan to read | 3 pages, since each takes seconds |
+
+A new tool adds its line to `e2e/real-files.ts`. The phone profile leaves this file out, because its engine is that of Chromium.
 
 ### A language more
 
@@ -92,8 +177,8 @@ share of frames over 50 ms while WebKit scrolls 2,000 pages, 10.0% and 46.6%. Th
 Branch protection takes only a branch that is up to date with `main`, so the merge has exactly the files of the tested
 commit. The deployment does not trust that: it compares both by Git's name for their files (`HEAD^{tree}`), and asks
 GitHub for the run of that pull request. It refuses a commit that was not merged from a pull request, one with other files,
-and one whose run is missing, unfinished or failed (`scripts/deploy/ci-state.ts`). A pull request that changes only text
-passes without browser tests, and may be published (D-144).
+and one whose run is missing, unfinished or failed (`scripts/deploy/ci-state.ts`). A pull request of the kind "none" or "unit"
+passes without browser tests, and may be published (D-144). A run may lean on passes of earlier runs of the same pull request, with the same files.
 
 ## Fixtures
 
@@ -137,23 +222,6 @@ What differs, and is therefore not covered by a corpus run:
 With 24 processors and 17 GB free that is 6, and on GitHub 2. Six browsers together were measured at up to 6.2 GB; tests
 with large files take more. `E2E_WORKERS=3` sets the number by hand. On GitHub, Chromium runs in three parts and the phone
 profile in two, side by side, and the required check `e2e` passes only when all parts passed.
-
-## Pull requests that change only text
-
-The first job of CI, `changes`, looks at the files of a pull request (`scripts/ci/text-only.ts`). If no build and no test
-reads any of them, `unit`, `build`, `production-dry-run`, `licences` and the browser tests are skipped. `lint` and
-`typecheck` always run.
-
-- **Skipped for:** `docs/sessions/`, the markdown in `docs/spikes/` and `docs/tools/`, the markdown at the top of the repo,
-  and the documents that `text-only.ts` names. Checked on 2026-12-25: with all of them deleted, the build gives
-  the same files, and the unit tests, the licence check and the production dry run pass.
-- **Read, so always a full run:** `docs/THIRD_PARTY.md` (the notices of both sites, the licence check and
-  `e2e/notices.spec.ts`) and `docs/notices/` (licence texts that become part of the notices).
-- **Anything else is a full run**, a new document too, until someone adds it to `text-only.ts`. A test fails when code
-  reads a file that is on that list.
-- The required check `e2e` passes when the browser tests passed, or were skipped because `changes` said so. If
-  `changes` fails, everything runs. Do not use `paths-ignore`: the check would never report, and the pull
-  request could not be merged.
 
 ## Ads
 
