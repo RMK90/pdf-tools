@@ -127,6 +127,19 @@ test('refuses the sentences of a tool that is not published yet, on its page and
   expect(found(production, opened)).toEqual([]);
 });
 
+test('a sentence of a public tool may hold the words of one that waits, which alone are refused', () => {
+  const production = loadSiteConfig(exampleProduction);
+  const own = toolContent['edit-pdf']?.labels.it.says?.['permanent'];
+  const files = new Map([
+    // In Italian its label begins like one of the public "fill-form".
+    ['assets/it.js', JSON.stringify(toolContent['fill-form']?.labels.it)],
+    ['assets/both.js', JSON.stringify([toolContent['fill-form']?.labels.it, own])],
+  ]);
+  expect(files.get('assets/it.js')).toContain(own);
+  const found = checkBuild('tool', files, production).filter((one) => one.includes('the texts of'));
+  expect(found).toEqual(['assets/both.js has the texts of "edit-pdf", which is not published yet']);
+});
+
 test('refuses a page of a tool on the public site that only staging may have', () => {
   const production = loadSiteConfig(exampleProduction);
   const held = tools.map(({ variants, ...tool }) => ({

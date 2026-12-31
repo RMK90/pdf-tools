@@ -68,7 +68,7 @@ export function checkBuild(
       problems.push(`${name} belongs to a tool that is not published yet`);
 
   const held = all.filter(({ id }) => !published.has(id));
-  problems.push(...iconProblems(files, held, config), ...textProblems(files, held));
+  problems.push(...iconProblems(files, held, config), ...textProblems(files, held, published));
   problems.push(
     ...scanProblems(files, publishedTools(all, config.siteEnv)),
     ...waitingProblems(files, publishedTools(all, config.siteEnv)),
@@ -130,8 +130,20 @@ function iconProblems(
 /** Shorter texts, such as "Pages", are said by other tools too. */
 const OWN_LENGTH = 25;
 
+/** Every text in a part of the content. */
+const textsIn = (part: unknown): string[] =>
+  typeof part === 'string'
+    ? [part]
+    : typeof part === 'object' && part !== null
+      ? Object.values(part).flatMap(textsIn)
+      : [];
+
 /** What a tool says that is not published yet: on its card, on its page and in the tool itself. */
-function textProblems(files: BuiltFiles, held: readonly ToolDefinition[]): string[] {
+function textProblems(
+  files: BuiltFiles,
+  held: readonly ToolDefinition[],
+  published: ReadonlySet<string>,
+): string[] {
   const texts = held.map(({ id }) => {
     const content = toolContent[id];
     if (content === undefined) return { id, own: [] };
@@ -143,11 +155,18 @@ function textProblems(files: BuiltFiles, held: readonly ToolDefinition[]): strin
     const own = all.filter((text): text is string => typeof text === 'string');
     return { id, own: own.filter(({ length }) => length >= OWN_LENGTH) };
   });
-  return [...files].flatMap(([name, content]) =>
-    texts
-      .filter(({ own }) => own.some((text) => content.includes(text)))
-      .map(({ id }) => `${name} has the texts of "${id}", which is not published yet`),
-  );
+  // A sentence of a public tool can hold such a text. Only outside of that sentence it is a sign.
+  const waiting = texts.flatMap(({ own }) => own);
+  const around = Object.entries(toolContent)
+    .filter(([id]) => published.has(id))
+    .flatMap(([, content]) => textsIn(content))
+    .filter((sentence) => waiting.some((text) => sentence.includes(text)));
+  return [...files].flatMap(([name, content]) => {
+    const rest = around.reduce((left, sentence) => left.replaceAll(sentence, ''), content);
+    return texts
+      .filter(({ own }) => own.some((text) => rest.includes(text)))
+      .map(({ id }) => `${name} has the texts of "${id}", which is not published yet`);
+  });
 }
 
 /** Without a tool that reads scans, a build has neither the reader nor a word about it. */
