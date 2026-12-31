@@ -133,6 +133,14 @@ describe('a paragraph', () => {
     expect(below?.before).toBeCloseTo((below?.box[1] ?? 0) - (above?.box[3] ?? 0), 1);
   });
 
+  // In a scan of tables one such text made every row higher, and the pages came out longer.
+  test('one text set wide does not say how high the single lines of its size are', () => {
+    const wideSet = [...wide(200), ...wide(215), ...line('iiii.', 230)];
+    const own = only(blocksOf(read(page([...wideSet, ...line('kkkk llll', 300)]))), 'paragraph');
+    expect(own[0]?.layout?.lineHeight).toBeCloseTo(15);
+    expect(own.at(-1)?.layout?.lineHeight).toBeCloseTo(11.5);
+  });
+
   test('says after how many letters each of its lines ended', () => {
     const letters = [...wide(200), ...line('iiii jjjj kkkk llll mmmm nnnn oooo pp-', 214)];
     const [own] = only(blocksOf(read(page([...letters, ...line('qqqq rrrr.', 228)]))), 'paragraph');

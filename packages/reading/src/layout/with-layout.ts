@@ -92,6 +92,9 @@ function isFirst(named: readonly Named[], at: number): boolean {
   return at === 0 || isSame(at + 1, at + 2) || isSame(at + 1, at + 3);
 }
 
+/** So many texts of one size say little, and only what is usual is taken from them. Shares of the size. */
+const [FEW, USUAL, MOST_ROOM] = [3, 1.3, 1.6];
+
 /** How far apart lines of each size stand in most paragraphs. */
 function leadingIn(pages: readonly PageBlocks[]): (size: number) => number | undefined {
   const steps = new Map<number, number[]>();
@@ -108,13 +111,14 @@ function leadingIn(pages: readonly PageBlocks[]): (size: number) => number | und
   const usual = new Map(
     [...steps].map(([size, all]) => {
       const sorted = all.toSorted((a, b) => a - b);
-      return [size, sorted[Math.floor(sorted.length / 2)] ?? 0] as const;
+      const most = all.length < FEW ? USUAL : MOST_ROOM;
+      return [size, { own: sorted[Math.floor(sorted.length / 2)] ?? 0, most }] as const;
     }),
   );
   return (size) => {
-    const own = usual.get(sizeKey(size));
-    // Lines with much room between them say nothing about a line alone.
-    return own === undefined || own > size * 1.6 ? undefined : own;
+    const found = usual.get(sizeKey(size));
+    // Lines with much room between them say nothing about a line alone, and a few texts less than many.
+    return found === undefined || found.own > size * found.most ? undefined : found.own;
   };
 }
 
