@@ -750,7 +750,7 @@ describe('the pages of a file', () => {
   test('pages of another file are drawn from it, and work gets both files', async () => {
     const more = { key: 'added 1', file: file('more.pdf'), first: 3, count: 3, hasFields: true };
     let host: AddingHost | undefined;
-    let isGone = false;
+    const end = vi.fn();
     workspace = new Workspace(
       setup({
         showsPages: 'grid',
@@ -768,9 +768,7 @@ describe('the pages of a file', () => {
             answer: () => undefined,
             sourceOf: (page) => (page >= 3 ? more : undefined),
             follow: () => undefined,
-            end: () => {
-              isGone = true;
-            },
+            end,
           };
         },
       }),
@@ -797,9 +795,9 @@ describe('the pages of a file', () => {
 
     host?.close('added 1');
     expect(fake.log.at(-1)).toBe('close more.pdf');
-    isGone = false;
+    end.mockClear();
     workspace.restart();
-    expect(isGone).toBe(true);
+    expect(end).toHaveBeenCalled();
   });
 
   test('a page is drawn larger on request, to the size asked for', async () => {
