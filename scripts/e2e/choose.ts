@@ -1,82 +1,70 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { unread } from '../ci/text-only.ts';
+import { needsOf, type Place } from '../ci/needs.ts';
 
-/** Tests of the site around the tools, and of how a tool sits in its page. */
-export const siteSpecs: readonly string[] = [
-  'accessibility',
-  'ads',
-  'ads-on',
-  'crawl',
-  'diagnostics',
-  'files',
-  'first-window',
-  'install',
-  'isolation',
-  'legal',
-  'merge',
-  'new-language',
-  'next-tool',
-  'notices',
-  'one-scrollbar',
-  'pages',
-  'recovery',
-  'shell',
-  'shell-policy',
-  'tool-origin',
-  'verification',
-  'workspace',
-  'your-tools',
-].map((name) => `${name}.spec.ts`);
+/** The build of these pages holds documents of fixtures/ (playwright.config.ts, "golden"). */
+const onGoldenPages: readonly string[] = ['golden.spec.ts', 'recognise.spec.ts'];
 
 type Specs = 'all' | readonly string[];
 
-/**
- * What a change to a place needs, by the first pattern that fits. "importers" are the tests that import
- * the file, also through others. A place that is not listed needs everything, as does every package.
- */
-const rules: readonly (readonly [RegExp, Specs | 'importers'])[] = [
-  ...unread.map((pattern) => [pattern, []] as const),
-  [/^(docs\/THIRD_PARTY\.md|docs\/notices\/|scripts\/notices\/)/, ['notices.spec.ts']],
-  [/^(e2e|fixtures)\//, 'importers'],
-  [/^apps\/web\//, siteSpecs],
-  // These have unit tests, or run by themselves. scripts/static-server serves all tests, so not here.
-  [/^(live|\.github|scripts\/(bench|budget|ci|competitor|corpus|deploy))\//, 'importers'],
-  [/^scripts\/(design|e2e|git|i18n|licences|lint|sizes)\//, 'importers'],
-];
-
-const importsOf = (file: string) =>
-  [...readFileSync(file, 'utf8').matchAll(/(?:from|import) '(\.[^']+)'/g)].map(([, name = '']) =>
-    path.posix.join(path.posix.dirname(file), name),
-  );
-
-/** Each test with every file it imports, also through others. */
-function reach(): ReadonlyMap<string, ReadonlySet<string>> {
-  const specs = readdirSync('e2e').filter((name) => name.endsWith('.spec.ts'));
-  return new Map(
-    specs.map((spec) => {
-      const found = new Set([`e2e/${spec}`]);
-      // A set also goes through what is added meanwhile.
-      for (const file of found) {
-        if (file.endsWith('.ts')) for (const other of importsOf(file)) found.add(other);
-      }
-      return [spec, found];
-    }),
-  );
+/** The file behind "@pdf-tools/golden/cases". */
+function inPackage(name: string): string {
+  const [, folder = '', inside = ''] = /^@pdf-tools\/([^/]+)(?:\/(.+))?$/.exec(name) ?? [];
+  const { exports } = JSON.parse(readFileSync(`packages/${folder}/package.json`, 'utf8')) as {
+    exports: string | Readonly<Record<string, string>>;
+  };
+  const file = typeof exports === 'string' ? exports : exports[inside ? `./${inside}` : '.'];
+  if (file === undefined) throw new Error(`${name} is not in packages/${folder}/package.json`);
+  return path.posix.join('packages', folder, file);
 }
 
+const imported = new Map<string, readonly string[]>();
+/** The files of this repository that a file imports. What is no script imports nothing. */
+export function importsOf(file: string): readonly string[] {
+  const known = imported.get(file);
+  if (known !== undefined) return known;
+  const names = /\.tsx?$/.test(file)
+    ? [
+        ...readFileSync(file, 'utf8').matchAll(
+          /(?:from|import)\s*\(?\s*['"`]((?:\.|@pdf-tools\/)[^'"`]+)['"`]/g,
+        ),
+      ].map(([, name = '']) =>
+        name.startsWith('.')
+          ? path.posix.join(path.posix.dirname(file), name.replace(/\?.*$/, ''))
+          : inPackage(name),
+      )
+    : [];
+  const files = names.filter((name) => existsSync(name));
+  imported.set(file, files);
+  return files;
+}
+
+/** A file and every file it imports, also through others. */
+export function reachOf(start: string): ReadonlySet<string> {
+  const found = new Set([start]);
+  // A set also goes through what is added meanwhile.
+  for (const file of found) for (const other of importsOf(file)) found.add(other);
+  return found;
+}
+
+export const specFiles = (): string[] =>
+  readdirSync('e2e').filter((name) => name.endsWith('.spec.ts'));
+
 /** The browser tests that changed files call for, by the names of their files, or all of them. */
-export function chooseSpecs(files: readonly string[]): Specs {
-  const reached = reach();
+export function chooseSpecs(files: readonly string[], place: Place): Specs {
   const chosen = new Set<string>();
+  const reached = specFiles().map((spec) => [spec, reachOf(`e2e/${spec}`)] as const);
   for (const file of files) {
-    const [, needs] = rules.find(([pattern]) => pattern.test(file)) ?? [undefined, 'all' as const];
+    const needs = needsOf(file, place);
     if (needs === 'all') return 'all';
+    if (needs === 'nothing' || needs === 'unit') continue;
     const names =
       needs === 'importers'
-        ? [...reached].filter(([, all]) => all.has(file)).map(([spec]) => spec)
+        ? reached.filter(([, all]) => all.has(file)).map(([spec]) => spec)
         : needs;
     for (const name of names) chosen.add(name);
+    if (file.startsWith('fixtures/') && onGoldenPages.some((name) => names.includes(name)))
+      for (const name of onGoldenPages) chosen.add(name);
   }
   return [...chosen].sort();
 }

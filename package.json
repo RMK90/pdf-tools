@@ -26,6 +26,7 @@
     "sizes:measure": "node scripts/sizes/measure.ts",
     "test:e2e": "playwright test",
     "test:changed": "node scripts/e2e/changed.ts",
+    "test:unsteady": "node scripts/e2e/unsteady.ts",
     "push:checked": "node scripts/git/push.ts",
     "pictures:build": "node scripts/design/pictures.ts",
     "jpeg:build": "node scripts/jpeg/build.ts",

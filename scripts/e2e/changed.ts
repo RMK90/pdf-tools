@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { fail, run } from '../deploy/steps.ts';
 import { cleanTree, forgetResult, keepResult, reports } from '../git/push-state.ts';
 import { chooseSpecs } from './choose.ts';
+import { chosenAs } from './chosen.ts';
 
 /**
  * The checks before a push, see docs/TESTING.md: the unit tests, and in Chromium the browser tests that
@@ -17,7 +18,7 @@ const files = [
   ...git('diff', '--name-only', '--no-renames', '-z', base.trim()),
   ...git('ls-files', '--others', '--exclude-standard', '-z'),
 ];
-const specs = chooseSpecs(files);
+const specs = chooseSpecs(files, 'here');
 console.log(`${String(files.length)} changed files`);
 console.log(
   specs === 'all'
@@ -40,23 +41,18 @@ if (!process.argv.includes('--list')) {
     console.log(`ok  ${commands[at] ?? ''}`);
   }
   if (needsBrowser) {
-    await run(
-      `pnpm exec playwright test --reporter=list,json ${
-        specs === 'all' ? '--project=chromium' : '--config playwright.changed.config.ts'
-      }`,
-      {
-        ...process.env,
-        E2E_SPECS: specs === 'all' ? '' : specs.join(','),
-        PLAYWRIGHT_JSON_OUTPUT_FILE: browser,
-      },
-    );
+    await run('pnpm exec playwright test --project=chromium --add-reporter=json', {
+      ...process.env,
+      E2E_SPECS: chosenAs(specs),
+      PLAYWRIGHT_JSON_OUTPUT_FILE: browser,
+    });
   }
   // The counts that the test runners wrote decide, and no exit code.
   const counts = keepResult(tree, needsBrowser);
   for (const [name, one] of Object.entries({ Unit: counts.unit, Browser: counts.browser }))
     if (one !== undefined)
       console.log(
-        `${name} tests: ${String(one.passed)} passed, ${String(one.failed)} failed, ${String(one.skipped ?? 0)} skipped`,
+        `${name} tests: ${String(one.passed)} passed, ${String(one.failed)} failed, ${String(one.skipped ?? 0)} skipped, ${String(one.unsteady ?? 0)} unsteady`,
       );
   if (counts.unit.failed + (counts.browser?.failed ?? 0) > 0) fail('The check found failures.');
 }

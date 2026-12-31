@@ -19,10 +19,20 @@ test('a test file that cannot start counts, although none of its tests failed', 
 });
 
 test('counts the browser tests, and errors outside of a test', () => {
-  expect(browserCounts(JSON.stringify(browser))).toEqual({ passed: 7, failed: 0, skipped: 2 });
+  const counts = { passed: 7, failed: 0, skipped: 2, unsteady: 0 };
+  expect(browserCounts(JSON.stringify(browser))).toEqual(counts);
   const red = { ...browser, stats: { ...browser.stats, unexpected: 21 } };
   expect(browserCounts(JSON.stringify(red)).failed).toBe(21);
   expect(browserCounts(JSON.stringify({ ...browser, errors: [{}] })).failed).toBe(1);
+});
+
+test('a test that failed and then passed alone is no failure, and is named', () => {
+  const report = { ...browser, stats: { ...browser.stats, flaky: 1 } };
+  expect(browserCounts(JSON.stringify(report))).toMatchObject({
+    passed: 8,
+    failed: 0,
+    unsteady: 1,
+  });
 });
 
 test.each(['', '{', '{}', '{"stats":{}}', 'null'])(
@@ -67,4 +77,11 @@ test('documents alone need no check, and neither does a push without changes', (
   expect(
     pushProblem({ files: ['docs/KEYWORDS.md'], tree: 'abc', result: undefined }),
   ).toBeDefined();
+  expect(
+    pushProblem({
+      files: ['docs/KEYWORDS.md'],
+      tree: 'abc',
+      result: { ...good, browser: undefined },
+    }),
+  ).toBeUndefined();
 });

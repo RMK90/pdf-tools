@@ -15,7 +15,7 @@ export default defineConfig({
     testTimeout: HANGS,
     hookTimeout: HANGS,
     expect: { poll: { timeout: NEVER_COMES } },
-    setupFiles: [path.join(import.meta.dirname, 'scripts/unit/patience.ts')],
+    setupFiles: [path.join(import.meta.dirname, 'scripts/unit/setup.ts')],
     projects: [
       ...readdirSync('packages')
         .filter((name) => name !== 'ui')

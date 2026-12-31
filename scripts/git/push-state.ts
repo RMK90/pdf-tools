@@ -1,12 +1,11 @@
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { git } from './git.ts';
 import { browserCounts, unitCounts, type CheckResult } from './push-check.ts';
 
 /** Where the last check keeps its result: inside ".git", so that no commit can hold it. */
 
-export const git = (...args: string[]): string =>
-  execFileSync('git', args, { encoding: 'utf8' }).trim();
+export { git };
 
 const folder = () => path.resolve(git('rev-parse', '--git-path', 'push-check'));
 /** The reports, which the test runners write. */
