@@ -53,6 +53,21 @@ function behindMask(): Uint8Array {
   return document.saveToBuffer('').asUint8Array().slice();
 }
 
+/** As Word writes a formula: each letter is named four times, by the lower half of its number (U+1D436). */
+function formula(name: string): Uint8Array {
+  const document = new mupdf.PDFDocument();
+  const table = [
+    '/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapType 2 def',
+    '1 begincodespacerange <00> <FF> endcodespacerange',
+    '1 beginbfchar <41> <D436D436D436D436> endbfchar endcmap end end',
+  ].join('\n');
+  const font = document.addObject({ Type: 'Font', Subtype: 'Type1', BaseFont: name });
+  font.put('ToUnicode', document.addStream(table, {}));
+  const text = 'BT /F 12 Tf 72 700 Td (xAyAz) Tj ET';
+  document.insertPage(-1, document.addPage([0, 0, 612, 792], 0, { Font: { F: font } }, text));
+  return document.saveToBuffer('').asUint8Array().slice();
+}
+
 /** A large white mark with holes, on a dark area or on the paper alone. */
 function whiteMark(ground: string): Uint8Array {
   const document = new mupdf.PDFDocument();
@@ -142,6 +157,17 @@ describe('the layout of a file', () => {
     for (const letter of letters)
       store.add(font, { isBold: false, isItalic: false }, letter, 10, [0, 0, wide(letter) * 10, 0]);
     expect([...store.fonts.values()].map((facts) => facts.isMono)).toEqual([isMono]);
+  });
+
+  test('a letter of a formula is itself, and once', () => {
+    const textOf = (document: DocumentBlocks) => blocksOf(document).map(textOfBlock).join();
+    const letter = String.fromCodePoint(0x1d436);
+    expect(textOf(read(formula('CambriaMath')))).toBe(`x${letter}y${letter}z`);
+    // In any other font it is a letter of Korean, and the text alone is as it always was.
+    const korean = String.fromCodePoint(0xd436);
+    expect(textOf(read(formula('Helvetica')))).toContain(korean);
+    const plain = documentBlocks(mupdf, () => opened(formula('CambriaMath')));
+    expect(textOf(plain)).toContain(korean);
   });
 
   test('its fonts have their names, and the widths of the letters as they are typed', () => {
