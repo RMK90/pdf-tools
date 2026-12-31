@@ -2,7 +2,7 @@
 
 S45, 31 December 2026. A study. There is no page and no tool. People make the same few documents over and over: a letter, an invoice, a receipt, a CV. The question: what would a builder for them need, how could such a document be opened again without an account, and where should we begin?
 
-**Answer:** TODO
+**Answer:** it can be built, in the browser and without a new library. We have the parts that set text, write fonts and make Word files. What is missing is one part that puts blocks on pages, and a trial of it in about 110 lines set letters and invoices of up to four pages in English and Arabic. To open a document again, the person keeps **a file beside the PDF**, not data inside it. The same kind of file, without the content, is the kit with logo and address. **Begin with the letter on one's own letterhead:** it has no table, no sums and no tax law, and needs the kit. Quotation, delivery note and receipt come next. The invoice comes after them, with a plain limit in its first answer: in several countries a PDF is no longer enough between businesses. Never "compliant", never "legally valid".
 
 ## The kinds, and how they are usually laid out
 
@@ -80,7 +80,26 @@ Read on 31 December 2026, public pages only. **Nothing was tried:** no account w
 
 ### Where the data can be
 
-TODO measured table
+Measured with `carry.ts`: a made PDF of two pages, 82 bytes of data at four places, our own `inspect`, and the engine call behind each tool. "Kept" means that the builder would find the data again.
+
+| | Attachment | Private entry of a program (`PieceInfo`) | Properties (XMP) | An entry of our own in the catalogue |
+| --- | --- | --- | --- | --- |
+| `inspect` names it | Yes, as `invoice.json` | Yes, as a private note of "Builder" | Yes, with its text | **No** |
+| The copy that `inspect` makes with its own choices | Gone | Gone | Gone | **Still there** |
+| `compress` | Kept | Kept | Kept | Kept |
+| `compress`, properties removed | Kept | Gone | Gone | Kept |
+| `metadata`, another title | Kept | Kept | Gone | Kept |
+| `metadata`, everything removed | Kept | Gone | Gone | Kept |
+| `protect`, `unlock`, `crop`, `flatten` | Kept | Kept | Kept | Kept |
+| `sign`, `add-text`, `watermark`, `page-numbers`, `edit-pdf` with no page moved | **Kept, but the page has changed** | the same | the same | the same |
+| `merge`, `split`, `reorder`, `rotate`, `delete-pages`, `extract-pages`, `edit-pdf` with a page moved | Gone | Gone | Gone | Gone |
+| `redact` | Gone | Gone | Gone | Gone |
+
+A file **beside** the PDF is not in this table, because nothing that happens to the PDF touches it. It can only be lost.
+
+- The fourth place is the one that nobody finds. `docs/tools/inspect.md` says that such entries are not named. It must not be ours.
+- After `merge` or a moved page the way back is lost without a word.
+- After `crop` the drawing of the page is the same, and the page is not. A fingerprint has to take in the size and turn of each page, and its notes and fields.
 
 ### What data inside the PDF means for the person
 
@@ -89,12 +108,12 @@ A builder's PDF is made to be sent. Whoever gets it gets everything in it.
 - **It can hold what the page does not show:** the price of an earlier draft, a line that was taken out, a note, the saved list of customers. So such data may hold only what the finished pages show. Never a history, never fields that are filled in and not printed.
 - **It makes the parts easy to take out.** A signature on a page is a picture that can be taken out too, but data for editing hand it over whole, with a transparent ground and beside the text it stood under. A signature never goes into them.
 - **It makes the document easy to change.** Any PDF can be changed, but not by opening it, typing another amount and saving.
-- **It grows old.** Another tool of ours can write on the pages and leave the data as they were (the table above). Opened again, the builder would show the document without the signature or the added line. So the data need a fingerprint of the drawing of the pages, and a sentence when it no longer fits: "This PDF was changed after it was made here. What was added is not in the version you can edit."
+- **It grows old.** Another tool of ours can write on the pages and leave the data as they were (the table above). Opened again, the builder would show the document without the signature or the added line. So the data need a fingerprint of the pages, and a sentence when it no longer fits: "This PDF was changed after it was made here. What was added is not in the version you can edit."
 - **Others do it.** LibreOffice can put the ODF file into the PDF [35], draw.io a copy of the diagram [36], Europass reads its own PDFs again [20]. In the first two it is a switch that the person sees.
 
-**The advice:** a file beside the PDF, as the usual way. Two buttons at the end: "Download PDF", to send, and "Save to edit later", to keep. The second file is plain, says in its name what it is, and never leaves the device unless the person sends it. The data inside the PDF come later, if people ask for them, as a switch that is off, with the words "Whoever gets this PDF can open and change it". Then as an ordinary attachment, which every viewer shows and our own `inspect` names and removes. **Never in a place that `inspect` does not see.** We would be hiding data in files, with a tool on the same site that promises to find such things.
+**The advice:** a file beside the PDF, as the usual way. Two buttons at the end: "Download PDF", to send, and "Save to edit later", to keep. The second file is plain, says in its name what it is, and never leaves the device unless the person sends it. The data inside the PDF come later, if people ask for them, as a switch that is off, with the words "Whoever gets this PDF can open and change it". Then as an ordinary attachment, which many viewers list and our own `inspect` names and removes. **Never in a place that `inspect` does not see.** We would be hiding data in files, with a tool on the same site that promises to find such things.
 
-A third way needs no new file at all: **a Word file beside the PDF.** The writer exists. It can be edited anywhere, for years, without us, and it is what many of the searches above ask for. It does not come back into the builder, though: we have no reader of Word files that gives blocks.
+A third way needs no new file at all: **a Word file beside the PDF.** The writer exists: the eight trial documents went through it by the contract `DocumentBlocks`, and every word was in the file (`to-word.ts`; Word itself did not open them). It can be edited anywhere, for years, without us, and it is what many of the searches above ask for. It does not come back into the builder, though: we have no reader of Word files that gives blocks.
 
 ### The kit
 
@@ -130,12 +149,47 @@ What stays the same from one document to the next, in one file that the person k
 
 ### Four ways
 
-TODO measured ways
+| Way | Tried | What came out |
+| --- | --- | --- |
+| **A. The whole document as HTML**, set by MuPDF, its letters taken from there and written by us | Yes, `as-html.ts` | **Letters are good**, with an even right edge, in Arabic too. **Tables are not:** widths in percent do nothing (in points they do), the columns are not mirrored in Arabic, the head does not come again on the next page, and a row at the end of a page loses its lines |
+| **B. Our own blocks**, each text set by `shapeText` | Yes, `by-blocks.ts`, 110 lines | Tables with widths, mirrored in Arabic, the head on every page, whole rows, "Page 2 of 4". Paragraphs go on to the next page with two lines at least. Not there: bold words in a line, an even edge, lists, columns |
+| **C. The browser** lays out, we read the places | No | Each browser breaks lines in its own way, so the same document would differ, and our golden files with it |
+| **D. A library** | No | Typst: made for this, says that it sets right to left [39]. Its package for browsers has 28.4 MB unpacked. pdfmake, MIT: right to left has been asked for since 2015 and is open [40]. Each would bring a second engine that writes PDFs |
+
+Eight documents were set in both ways: letters of 3 and 12 paragraphs and invoices of 6 and 60 lines, in both languages. Our own reader got every word back, but for one number, see below. A file has 8 to 58 KB. The engine held 207 MB after all of them.
+
+**The advice is B, with a paragraph as in A.** `shapeText` already asks the engine for each line. Asked for a whole paragraph with runs, it can give bold words and an even edge, which the trial A shows. Tables, pages, heads and footers stay ours. It needs, in this order: runs, line height and an even edge; blocks on pages; tables; lists; two columns.
+
+### A fault that an invoice would meet at once
+
+"2026-17" after Arabic words stands as **17-2026** on the page. That is no error of ours: the rules of Unicode for mixed text ask for it, since the digits follow Arabic letters. Nobody wants it in the number of an invoice. When the same number begins a new line that we broke, it stands as 2026-17, because each of our lines is ordered by itself. In the long Arabic letter both stand on the same page. Our reader then reads it as 17-2026.
+
+So a builder has to wrap numbers, dates, telephone numbers and bank accounts in the signs that hold them together (U+2066 and U+2069). Tried: with them it stands as 2026-17. A field "Number" can do that by itself. In free text it needs a rule. **`add-text` breaks lines with the same code**, so there too the order of such a number depends on where the line breaks. That is worth a look of its own, outside of this study.
 
 ## Fonts
 
-TODO
+We have Vazirmatn and Noto Sans, regular and bold. For letters and CVs people expect a serif as well, and italics. Sizes in KB, in brackets with Brotli, measured with `fonts.ts`. All are under the OFL 1.1, read in each font's `OFL.txt` [38].
 
+| Font | One weight | Scripts | Every Arabic word read back | Remarks |
+| --- | --- | --- | --- | --- |
+| Noto Sans (have it) | 629 (228) | Latin, Greek, Cyrillic | | Italic 642 (234) |
+| **Noto Serif** | 505 (187) | The same | | Bold 507 (197), italic 534 (210) |
+| Source Serif 4 | 330 (83) | Latin, Greek, Cyrillic | | |
+| Caladea | 77 (35) | Latin | | As wide as Cambria. Digits of different widths, bad in a table |
+| Vazirmatn (have it) | 127 (59) | Arabic, Latin | Yes, but for the number above | |
+| **Amiri** | 421 (160) | Arabic, Latin | Letter yes. In the invoice «ريال» came back as «ر يال», 6 of 6 times | Bold 404 (151). A book face, drawn smaller: it needs a larger size beside Noto Serif |
+| Noto Naskh Arabic | 200 (79) | Arabic, Latin | **No: 25 of 150** | Dots are signs of their own, as S10 found |
+| Scheherazade New | 327 (134) | Arabic, Latin | 140 of 150: «إ» and «أ» are lost | Reserved font name |
+| IBM Plex Sans Arabic | 227 (81) | Arabic, Latin | Yes | Reserved font name |
+| Cairo | 94 (40) | Arabic, Latin | Yes | A face for headings |
+
+Greek and Cyrillic are from general knowledge of these fonts. The script looked only for the letters of our languages, Persian and signs of money.
+
+- **The advice: Amiri with Noto Serif**, five files, 2.4 MB, 0.9 MB packed, loaded only when somebody chooses the serif. Noto Sans Italic comes with the first tool that has italics. Before that the gap in «ريال» has to be understood: it is our reader's judgement, and other programs may see it alike.
+- Only the letters used go into the PDF. The OFL allows that, as a part of a font too (questions 1.11 and 1.12 of its FAQ [37]).
+- A font with a **reserved name** may not be served changed under that name (question 2.6). A smaller file for the web is a change. So fonts without one are better: all in the table but two.
+- **The new sign of the Saudi riyal (U+20C1)** is in Noto Naskh Arabic and Scheherazade New alone, and not in the fonts we have. A builder writes «ريال» or SAR.
+- Arabic has no italics. The button has to be off there, not to do something else.
 ## Invoices: what we could never say
 
 An invoice is a document of tax law, and each country has its own. Read on 31 December 2026:
@@ -161,8 +215,38 @@ This is not a full list, and no lawyer has read it. The German ministry's own pa
 
 ## The steps
 
-TODO
+Each can be public by itself. All run in the browser, and none needs a new library. Step 3 needs two packages with fonts, whose licence is checked above.
 
+| Step | What a visitor gets | What it takes | What it risks |
+| --- | --- | --- | --- |
+| **1. Letter** | One's own letterhead, address, text, closing. PDF and Word. "Save to edit later" and "Save my details" | Runs, even edge and page breaks in the engine. The file format with its checks. A first form with a preview. No new font: the two we have | People look for a "template" of a letter more than for a maker. But "letterhead maker online free" and «تصميم ورق رسمي» are searched, and that is this tool |
+| **2. Quotation, delivery note, receipt** | Three tools on one form with lines. Sums, discount, tax as a rate that the person types | Tables over pages. Sums in whole cents, never in fractions of the computer. The amount in words, in each language | Wrong sums are the worst fault such a tool can have. Receipts can be made up: no layouts of known shops, no sample stamps |
+| **3. Serif and more looks** | A second font and two or three layouts for all of step 1 and 2 | Amiri, Noto Serif, Noto Sans Italic | Weight of the pages. Every layout is tested in seven languages |
+| **4. Invoice** | The form of step 2 with number, dates, tax numbers, how to pay | Little code. The texts, and somebody who knows the rules of the main countries | People expect a tax or an electronic invoice, above all in Arabic. The first answer has to say that it is neither |
+| **5. CV and cover letter** | Two or three plain layouts, a photo, sections to move | Two columns, entries that stay whole, a longer form | The most crowded field. What we have to offer is no account and no price at the download. No promise about programs that read CVs |
+| **6. Forms** | Fields that others fill in | Real fields: `form-builder`, a tool of Phase 4 | A study of its own |
+
+Notices, memos and sign-up sheets need no step: they are layouts of step 1 and an empty table of step 2.
+
+**Why the letter first.** It is the smallest part of the engine that is worth something, and all later steps stand on it. It proves the file beside the PDF and the kit, on which the owner's idea rests, before a table and sums are built. No law asks anything of it. And nobody loses money if a line stands wrong.
+
+**What speaks against it:** the searches are stronger for step 2, in English for "maker" and in Arabic for «سند قبض» and «عرض سعر». If the owner wants visitors first, begin with the quotation. It then takes the table along, so the first step is larger.
+
+### What we advise against
+
+- **An editor where everything can be moved**, as at Canva. Fields and a few layouts give a right document, and work on a phone.
+- **Data hidden in the PDF**, and any storage in the browser.
+- **An invoice as the first tool**, and electronic invoices at all without somebody who knows the rules.
+- **Hundreds of templates.** Two or three that hold with long names, with Arabic and over several pages.
+- **Texts of contracts and terms.** The kit holds the person's own. We write none.
+- **A list of customers, numbers in a row, reminders.** That is an accounting program, and it needs a memory that we do not have.
+
+### Never promise
+
+- that a document is compliant, legally valid, official, or accepted by an authority, a bank or an employer
+- that a file is a tax invoice or an electronic invoice
+- that numbers follow each other without a gap
+- that we can bring a lost file back: nothing is stored here
 ## What was not done
 
 - No tool of another maker was used. How good their documents look, and whether they keep Arabic whole, we do not know.
@@ -170,13 +254,21 @@ TODO
 - No lawyer, and no accountant, has read the part on invoices.
 - No interface was drawn. How the fields of an invoice fit a phone is the hardest open question of the first tool with a table.
 - Nobody was asked. Whether people keep a kit file and find it again is a guess, and the only honest test is to publish a first step.
-- No Word file was opened in Word for this study.
-TODO rest
+- Bold words in a line, lists, two columns and pictures were not tried, so no CV was set.
+- Nothing was timed. Whether a page can follow while somebody types is open: `time.ts` is written for a quiet computer. `SPECS.md` has no budget for it. We propose 100 ms for a letter of one page.
 
 ## The scripts
 
-TODO
+In `scripts/spikes/builder/`. The fonts are only for `fonts.ts` and `pair.ts`: first `npm ci --ignore-scripts` in that folder.
 
+| Command | Shows |
+| --- | --- |
+| `node scripts/spikes/builder/carry.ts` | Places for data, `inspect`, and what our tools keep |
+| `node scripts/spikes/builder/set.ts <folder>` | The eight documents in two ways, with pictures, and the order of "2026-17" |
+| `node scripts/spikes/builder/to-word.ts <folder>` | The same as Word files |
+| `node scripts/spikes/builder/fonts.ts <picture.png>` | Sizes and letters of the fonts |
+| `node scripts/spikes/builder/pair.ts amiri noto-serif <picture.png>` | Arabic documents in another pair of fonts |
+| `node scripts/spikes/builder/time.ts` | **Not run yet.** Time of one setting, on a computer that does nothing else |
 ## Sources
 
 All read on 31 December 2026.
