@@ -387,6 +387,12 @@ describe('sections', () => {
     expect(xml).toContain('w:top="1800" w:right="1440"');
   });
 
+  test('a page without a footer has room for a line too many down to its edge', () => {
+    const xml = bodyOf(documentOf([page(0, [at(en.says('Last'), 765)])]));
+    const bottom = Math.abs(Number(/w:bottom="(-?\d+)"/.exec(xml)?.[1]));
+    expect(bottom).toBeLessThanOrEqual(40);
+  });
+
   test('a page whose text begins a little further down or up needs none of its own', () => {
     const own = (number: number, top: number) =>
       page(number, [at(en.says(`Text ${String(number)}`), top)], {

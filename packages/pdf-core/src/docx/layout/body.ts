@@ -40,8 +40,8 @@ export interface Body {
   readonly hasEven: boolean;
 }
 
-/** Of a page whose end nothing marks: so much is left free below the text. */
-const EDGE = 8;
+/** Of a page whose end nothing marks: so much is left free at its edge. Every line of Word is a little off. */
+const EDGE = 2;
 /** Closer to the text than this, a header that comes out a little higher would move it. */
 const LINE = 14;
 /**
