@@ -169,7 +169,7 @@ describe('places', () => {
   // The strokes at the points of a chart made rows of four points, which grew with the figures in them.
   test('a table whose rows are lower than its letters keeps its shade, and its words their places', () => {
     const look = {
-      borders: {},
+      borders: { top: undefined, bottom: undefined, start: undefined, end: undefined },
       padding: { top: 0, bottom: 0, start: 0, end: 0 },
       ...{ vertical: 'top' as const, fill: 'ebebec' },
     };
@@ -209,7 +209,7 @@ describe('places', () => {
       items: Array.from({ length: 100 }, (_, nth): ListItem => {
         const { layout, runs } = at(en.says('Item'), 100 + nth * 7, { lineHeight: 10 });
         return {
-          ...{ level: 0, ordered: false, label: '-', direction: 'ltr', align: 'start', runs },
+          ...{ depth: 0, label: '-', direction: 'ltr', align: 'start', runs },
           ...(layout === undefined ? {} : { layout }),
         };
       }),

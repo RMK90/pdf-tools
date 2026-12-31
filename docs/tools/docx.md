@@ -74,7 +74,7 @@ Since S44:
 - **A text has at least the room of its longest word**, and 2 per cent more. Word parts a word that is a hair too long, such as the numbers at the side of a chart.
 - **Lines that all end at one place are flush with it.** Drawn from the other side, each ends a little elsewhere.
 - **Letters are counted as wide as Word is told.** It takes whole hundredths, so 99 of a font drawn at 76 are 75, and not 75.24.
-- **Arabic words are up to 1.2 hundredths wider in Word than the figures of its own fonts say.** Of two widths that end the lines alike, the one that still does so with this room is taken. Not for a font that is known from the file alone, such as Simplified Arabic: those came out narrower.
+- **Arabic words are up to 1.2 hundredths wider in Word than the figures of its own fonts say.** Of two widths that end the lines alike, the one that still does so with this room is taken. Not for a font that is known from the file alone, such as Simplified Arabic: those came out narrower. Measured again on lines by themselves (S45), Arial and Times New Roman are within half a hundredth of the figures, in Arabic too, so the rest comes from elsewhere. The rule stays, since it does no harm.
 - A tab that leads to the side of its column stands a tenth of a point inside. A twentieth of a point past it, the dots before a number took a line of their own.
 - An item whose sign is no text of the page keeps the room for the sign.
 
