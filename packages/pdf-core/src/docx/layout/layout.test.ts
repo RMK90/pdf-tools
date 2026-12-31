@@ -904,6 +904,14 @@ describe('pictures and lines', () => {
     }
   });
 
+  // Below it is no room in Word, which would set it on the next page: the photo of a cover.
+  test('one that reaches down to the edge of its page hangs there', () => {
+    const photo = { ...picture('line'), box: [0, 435, 595, 842] as Box };
+    const xml = bodyOf(documentOf([page(0, [at(en.says('Title'), 90), photo])], { pictures }));
+    expect(xml).toContain('behindDoc="1"');
+    expect(xml).not.toContain('<wp:inline');
+  });
+
   test('a small one with no text at its side has no text flow around it', () => {
     const xml = bodyOf(
       documentOf([page(0, [picture('beside'), at(en.says('Below'), 251)])], { pictures }),
@@ -1196,6 +1204,21 @@ describe('lines', () => {
     const xml = bodyOf(documentOf([page(0, [own])], { fonts: new Map([[0, facts('ArialMT')]]) }));
     const end = Number(/w:right="(-?\d+)"/.exec(xml)?.[1]) / 20;
     expect(COLUMN[2] - COLUMN[0] - end).toBeGreaterThanOrEqual((word * scale) / 100);
+  });
+
+  // A twentieth of a point too far, and the dots before a number took a line of their own.
+  test('a tab that leads to the side of its column does not lie past it', () => {
+    const side = COLUMN[2] - COLUMN[0];
+    const stopOf = (at0: number) => {
+      const own = at(en.says('Several words\t'), 90, {
+        ...{ lines: 2, lineEnds: [8], tabs: [{ at: at0, align: 'start', leader: '.' }] },
+      });
+      return Number(/w:pos="(\d+)"/.exec(bodyOf(documentOf([page(0, [own])])))?.[1]) / 20;
+    };
+    expect(stopOf(side + 0.04)).toBeLessThan(side);
+    expect(stopOf(side + 0.04)).toBeGreaterThan(side - 1);
+    expect(stopOf(side)).toBeLessThan(side);
+    expect(stopOf(200)).toBe(200);
   });
 
   test('a tab that the text has passed already is a space', () => {

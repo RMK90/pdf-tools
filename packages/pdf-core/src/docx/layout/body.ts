@@ -117,7 +117,7 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
       if (word === undefined || seen === undefined) continue;
       const frame: Frame = { left: word[0], right: word[2], from: seen[0], to: seen[2] };
       const { inFlow, apart } = arrange(
-        alone(own, [seen[0], seen[2]]),
+        alone(own, [seen[0], seen[2]], page.height),
         page.height,
         inPage.filter((box) => !isPaper(box, page)),
       );

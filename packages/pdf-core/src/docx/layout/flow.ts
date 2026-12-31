@@ -215,7 +215,8 @@ export class Flow {
       this.#spacer(room);
     const before = this.#before(layout.box[1] - (layout.borders?.top?.width ?? 0));
     const height = twips(layout.lineHeight);
-    const tabs = tabsXml(block, layout, place.offset);
+    const side = twips(frame.right - frame.left - Math.max(0, place.end));
+    const tabs = tabsXml(block, layout, place.offset, side);
     const { xml, less } = this.#runs(block, layout, frame, ground, { ...kind, style });
     this.#less = Math.max(0, less);
     this.#sides = { ...place, align, lines: layout.lines, lineHeight: layout.lineHeight };
@@ -621,13 +622,23 @@ function itemIndentXml({ start, end, first }: Place): string {
 const LEADERS = { '.': 'dot', _: 'underscore', '-': 'hyphen' } as const;
 const SIDES = { start: 'left', center: 'center', end: 'right' } as const;
 
+/** In twips: a stop that lies so little past the side is meant to be there, and stands so far inside. */
+const [AT_SIDE, INSIDE] = [20, 2];
+
 /** Word counts them from the side of its column. The text of an item begins at one, after its label. */
 function tabsXml(
   block: Heading | Paragraph | ListItem,
   { tabs, indentStart }: TextLayout,
   offset: number,
+  /** Where the lines end, in twips. */
+  side: number,
 ): string {
-  const stops = tabs.map(({ at, align, leader }) => ({ at: twips(at + offset), align, leader }));
+  const stops = tabs.map(({ at, align, leader }) => {
+    const own = twips(at + offset);
+    // Word rounds a column in its own way, and goes to the next line for a tab that lies past it.
+    const least = align === 'start' ? side - INSIDE : side;
+    return { at: own > least && own <= side + AT_SIDE ? side - INSIDE : own, align, leader };
+  });
   if ('label' in block && block.textAt !== undefined && Math.abs(block.textAt - indentStart) > 0.5)
     stops.push({ at: twips(block.textAt + offset), align: 'start', leader: undefined });
   if (stops.length === 0) return '';

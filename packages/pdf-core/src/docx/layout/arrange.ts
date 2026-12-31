@@ -103,6 +103,8 @@ function labelsOn(drawings: readonly Box[], blocks: readonly Block[]): Block[] {
   });
 }
 
+/** A picture that ends so close to the edge of its page has no room in the text: Word wants some below it. */
+const AT_EDGE = 12;
 /** Of its column. Beside such a picture there is no room for a text. */
 const WHOLE = 0.8;
 
@@ -112,9 +114,15 @@ const WHOLE = 0.8;
  * No text flows around a smaller one either: Word would break the line below that touches it. Only a text of
  * several lines does that reaches over it: any other has its place, and Word would break it for want of room.
  */
-export function alone(blocks: readonly Block[], [left, right]: readonly [number, number]): Block[] {
+export function alone(
+  blocks: readonly Block[],
+  [left, right]: readonly [number, number],
+  height = Infinity,
+): Block[] {
   return blocks.map((block) => {
-    if (block.kind !== 'picture' || block.stands !== 'beside') return block;
+    if (block.kind !== 'picture') return block;
+    if (block.stands === 'line') return block.box[3] > height - AT_EDGE ? behind(block) : block;
+    if (block.stands !== 'beside') return block;
     const { box } = block;
     const isFree = blocks.every((other) => {
       const own = other === block ? undefined : boxOf(other);
@@ -130,7 +138,9 @@ export function alone(blocks: readonly Block[], [left, right]: readonly [number,
     });
     const isWhole = Math.min(right, box[2]) - Math.max(left, box[0]) > (right - left) * WHOLE;
     if (!isFree) return hasTextAround ? block : behind(block);
-    return isWhole ? { ...block, stands: 'line' as const } : behind(block);
+    return isWhole && box[3] <= height - AT_EDGE
+      ? { ...block, stands: 'line' as const }
+      : behind(block);
   });
 }
 
