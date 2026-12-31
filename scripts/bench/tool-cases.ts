@@ -480,8 +480,8 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       const line = frame.locator('[data-line]').first();
       const words = await line.getAttribute('aria-label');
       await line.click();
-      await frame.locator('.line-field').fill(withoutLastWord(words ?? ''));
-      await frame.locator('.line-field').press('Enter');
+      await frame.locator('.line-field input').fill(withoutLastWord(words ?? ''));
+      await frame.locator('.line-field input').press('Enter');
       await frame.locator('[data-line-picture]').waitFor();
       await frame.locator('[data-tab=pages]').click();
       await frame.getByRole('button', { name: 'Move forward', exact: true }).click();
