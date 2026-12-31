@@ -63,6 +63,61 @@ const body = (top: number, from = 0) => [
   ...line('iiii.', top + 42, from),
 ];
 
+test('what a drawing lies on is behind the text as the drawing is, and before it', () => {
+  const drawing = (picturesBefore: number) => ({
+    ...{ picture: 0, box: [20, 300, 200, 400] as Box },
+    ...{ stands: 'behind' as const, picturesBefore },
+  });
+  const shadow = { picture: 0, box: [22, 310, 60, 330] as Box };
+  const stands = (before: number) =>
+    only(
+      blocksOf(read(page(body(200), [], { pictures: [shadow], drawings: [drawing(before)] }))),
+      'picture',
+    ).map((own) => [own.box[0], own.stands]);
+  expect(stands(1)).toEqual([
+    [22, 'behind'],
+    [20, 'behind'],
+  ]);
+  // Drawn later, it stands on the drawing.
+  expect(stands(0)).toEqual([
+    [20, 'behind'],
+    [22, 'line'],
+  ]);
+});
+
+test('pictures say in which order the page draws them, wherever they stand in the text', () => {
+  const panel = {
+    ...{ picture: 0, box: [0, 280, 300, 420] as Box },
+    ...{ stands: 'behind' as const, picturesBefore: 0 },
+  };
+  // The lower one is drawn first.
+  const photos = [340, 290].map((top) => ({
+    picture: 0,
+    box: [20, top, 80, top + 40] as Box,
+  }));
+  const blocks = blocksOf(read(page(body(200), [], { pictures: photos, drawings: [panel] })));
+  const layers = only(blocks, 'picture').map(({ box, layer }) => [box[1], layer] as const);
+  expect(layers.toSorted(([one], [other]) => one - other)).toEqual([
+    [280, 0],
+    [290, 2],
+    [340, 1],
+  ]);
+});
+
+test('a line stands before the text below it, whatever is drawn along the side of the page', () => {
+  const side: Shape = { ...stroke(0, 0, 0), box: [-1, 190, 1, 760] };
+  const letters = [...body(200), ...body(300), ...body(500)];
+  const blocks = blocksOf(read(page(letters, [side, stroke(0, 380, 450)])));
+  const across = blocks.findIndex((one) => one.kind === 'rule' && one.box[2] > 300);
+  expect(blocks.slice(across + 1).filter(({ kind }) => kind === 'paragraph')).toHaveLength(1);
+});
+
+test('a line of dots stays one', () => {
+  const dots: Shape = { ...stroke(0, 200, 260), style: 'dotted' };
+  const blocks = blocksOf(read(page([...body(200), ...body(270)], [dots])));
+  expect(only(blocks, 'rule')).toEqual([expect.objectContaining({ style: 'dotted' })]);
+});
+
 describe('a paragraph', () => {
   test('says where it stands, how high its lines are and how far it is from the one before', () => {
     const [first, second] = only(
@@ -311,6 +366,20 @@ describe('headers and footers', () => {
     expect(first?.layout?.isFirstOfItsKind).toBe(true);
   });
 
+  test('the scan that a page was read from is nowhere, or every word would show twice', () => {
+    const scan = { picture: 0, box: [0, 0, 500, 800] as Box };
+    const pictures = (hasUnseenText: boolean) => {
+      const document = read(
+        ...[0, 1, 2].map((at) => ({ ...sheet(at), pictures: [scan], hasUnseenText })),
+      );
+      const edges = [...(document.furniture?.values() ?? [])].flatMap(({ blocks }) => blocks);
+      return only([...blocksOf(document), ...edges], 'picture').length;
+    };
+    expect(pictures(true)).toBe(0);
+    // Any other picture under a page stays, in its header, since Word sets the text over that.
+    expect(pictures(false)).toBeGreaterThan(0);
+  });
+
   test('a title that two pages share is none, and is not lost', () => {
     const own = () => page([...line('Same title', 60), ...body(84)]);
     const document = read(own(), own());
@@ -392,6 +461,95 @@ describe('tags', () => {
     Math.max(...letters.map(({ bottom }) => bottom)),
   ];
   const tag = (name: string, ...children: Tag['children']): Tag => ({ name, children });
+
+  test('several raised numbers after a word all stand on its line', () => {
+    // As in "142,143,144,145": only the first is right beside the word. Raised by more than a third of the size.
+    const raised = line('142,143,144,145', 212, 40, false, { size: 6, baseline: 218 });
+    const own = [...line('aaaa', 214), ...raised, ...line('bbbb cccc dddd eeee', 214, 130)];
+    const tags = tag('Document', tag('P', place(own)));
+    const [first, ...others] = only(blocksOf(read(page(own, [], { tags }))), 'paragraph');
+    expect(others).toEqual([]);
+    expect(first?.layout?.lines).toBe(1);
+    expect(first?.runs.filter(({ rise }) => rise === 4).map(({ text }) => text.trim())).toEqual([
+      '142,143,144,145',
+    ]);
+  });
+
+  describe('a text that stands upright in a cell', () => {
+    const upright = (text: string, x: number, bottom: number) =>
+      // Turned back by 270 degrees, what is at (x, y) on the page is at (-y, x).
+      line(text, x, -bottom, false, { turn: 270 });
+    const rows = [185, 205].map((top) => [
+      line('2025', top, 5),
+      line('12', top, 180),
+      line('14', top, 320),
+    ]);
+    const heads = [upright('North', 185, 170), upright('South', 325, 170)];
+    const boxes: Box[] = [
+      [185, 120, 195, 170],
+      [325, 120, 335, 170],
+    ];
+
+    test('has its place on the page, and says how it is turned', () => {
+      const tags = tag(
+        'Document',
+        tag(
+          'Table',
+          tag('TR', tag('TD', place(line('Year', 145, 5))), ...boxes.map((box) => tag('TD', box))),
+          ...rows.map((cells) => tag('TR', ...cells.map((one) => tag('TD', place(one))))),
+        ),
+      );
+      const letters = [...line('Year', 145, 5), ...heads.flat(), ...rows.flat(2)];
+      const [table] = only(blocksOf(read(page(letters, [], { tags }))), 'table');
+      const [left, top, right, bottom] = table?.layout?.box ?? [];
+      expect([left, top].every((side) => (side ?? -1) >= 0)).toBe(true);
+      expect([right, bottom].every((side) => (side ?? 999) <= 400)).toBe(true);
+      const [year, north] = table?.rows[0] ?? [];
+      expect(year?.look?.turn).toBeUndefined();
+      expect(north?.look?.turn).toBe(270);
+      const [block] = north?.blocks ?? [];
+      const box = block?.kind === 'paragraph' ? block.layout?.box : undefined;
+      expect(box?.[1]).toBeCloseTo(120, 0);
+      expect(box?.[3]).toBeCloseTo(170, 0);
+    });
+  });
+
+  test.each([14, 9.5])('lines whose boxes reach %s points into each other stay lines', (by) => {
+    const lines = ['aaaa', 'bbbb cccc', 'dddd'].map((text, at) => line(text, 200 + at * 14));
+    // Each box is so high that it takes in the next line, as far as it is not wider.
+    const high = lines.map((letters): Box => {
+      const [left, top, right, bottom] = place(letters);
+      return [left, top - by, right, bottom + by];
+    });
+    const [own] = only(
+      blocksOf(read(page(lines.flat(), [], { tags: tag('Document', tag('H1', ...high)) }))),
+      'heading',
+    );
+    expect(textOfBlock(own as Block)).toBe('aaaa bbbb cccc dddd');
+    expect(own?.layout).toMatchObject({ lines: 3, lineEnds: [5, 15] });
+    expect(own?.layout?.lineHeight).toBeCloseTo(14);
+  });
+
+  test('a raised number that the tags give before its line is on that line', () => {
+    const [above, own] = [line('aaaa bbbb', 200), line('cccc', 214)];
+    const number = line('97', 211.5, 40, false, { size: 6, baseline: 217 });
+    // The boxes of the tags are higher than the letters, and that of the number is lower than its line.
+    const high = (letters: readonly StyledLetter[], by: number): Box => {
+      const [left, top, right, bottom] = place(letters);
+      return [left, top - by, right, bottom + by];
+    };
+    const tags = tag(
+      'Document',
+      tag('P', high(above, 2.5), tag('Span', high(number, 1)), high(own, 2.5)),
+    );
+    const [first, ...others] = only(
+      blocksOf(read(page([...above, ...number, ...own], [], { tags }))),
+      'paragraph',
+    );
+    expect(others).toEqual([]);
+    expect(first?.layout?.lines).toBe(2);
+    expect(textOfBlock(first as Block)).toBe('aaaa bbbb cccc97');
+  });
 
   test('a table of one column without lines and shade is only the texts in it', () => {
     const [above, own, more] = [line('kkkk llll', 300), line('mmmm nnnn', 320), line('oooo', 340)];

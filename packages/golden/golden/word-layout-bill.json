@@ -1,0 +1,89 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Quay Street Bakery\n\nQuay Street 8, Northport\n\noffice@example.org\n\nQuay Street Bakery, registered in Northport under 51 204\nBank: 0077 3140 2256\nPage 1\n\nBill 2026-0417\n\nThank you for your order. We delivered it in the morning on the days that are named below, and the\ndriver left the empty boxes for the next week at the back door.\n\nPlease pay within 20 days and name the number of the bill. The price of bread stays the same until the\nend of the year.\n\nBread, sliced\n48\n3.10\n148.80\n\nRolls with seeds\n320\n0.45\n144.00\n\nCakes for the opening\n6\n21.50\n129.00\n\nPaid in cash\n\nPaid with a card\n\nNot paid yet",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Quay Street Bakery\n\nQuay Street 8, Northport\n\noffice@example.org\n\nQuay Street Bakery, registered in Northport under 51 204\nBank: 0077 3140 2256\nPage 2\n\nWhat you ordered since July, in boxes\n\n38\n\nJuly\n\n64\n\nAugust\n\n52\n\nSeptember\n\n81\n\nOctober\n\nThank you for your order. We delivered it in the morning on the days that are named below, and the\ndriver left the empty boxes for the next week at the back door.\n\nPlease pay within 20 days and name the number of the bill. The price of bread stays the same until the\nend of the year.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "word": [
+    "scans | ",
+    "forms | ",
+    "unreadable | ",
+    "tables | ",
+    "page 1",
+    "Bill 2026-0417",
+    "Thank you for your order. We delivered it in the morning on the days that are named below, and the driver left the empty boxes for the next week at the back door.",
+    "Please pay within 20 days and name the number of the bill. The price of bread stays the same until the end of the year.",
+    "Bread, sliced",
+    "48",
+    "3.10",
+    "148.80",
+    "Rolls with seeds",
+    "320",
+    "0.45",
+    "144.00",
+    "Cakes for the opening",
+    "6",
+    "21.50",
+    "129.00",
+    "Paid in cash",
+    "Paid with a card",
+    "Not paid yet",
+    "page 2",
+    "What you ordered since July, in boxes",
+    "81",
+    "64",
+    "52",
+    "38",
+    "July\tAugust\tSeptember\tOctober",
+    "Thank you for your order. We delivered it in the morning on the days that are named below, and the driver left the empty boxes for the next week at the back door.",
+    "Please pay within 20 days and name the number of the bill. The price of bread stays the same until the end of the year."
+  ]
+}

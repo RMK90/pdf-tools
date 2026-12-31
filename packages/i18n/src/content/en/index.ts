@@ -9,6 +9,7 @@ import { convertImage } from './convert-image.ts';
 import { crop } from './crop.ts';
 import { cropImage } from './crop-image.ts';
 import { deletePages } from './delete-pages.ts';
+import { editPdf } from './edit-pdf.ts';
 import { extractPages } from './extract-pages.ts';
 import { fillForm } from './fill-form.ts';
 import { flatten } from './flatten.ts';
@@ -54,6 +55,7 @@ export const en: Readonly<Record<string, LocalContent>> = {
   unlock,
   sign,
   'add-text': addText,
+  'edit-pdf': editPdf,
   'fill-form': fillForm,
   flatten,
   watermark,

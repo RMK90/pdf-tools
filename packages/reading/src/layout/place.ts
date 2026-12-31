@@ -49,6 +49,20 @@ export function placedIn<B extends Block | Cell['blocks'][number]>(
   const text = <T extends AnyText>(own: T): T => {
     const loose = looseOf(own);
     if (loose === undefined) return own;
+    if (loose.turn !== undefined) {
+      const { box, lineHeight, lines, lineEnds } = loose;
+      const plain = { indentStart: 0, indentEnd: 0, firstLine: 0, before: 0, after: 0, tabs: [] };
+      const layout: TextLayout = {
+        ...{
+          box: box.map(round) as unknown as Box,
+          ...plain,
+          lineHeight: round(lineHeight),
+          lines,
+        },
+        ...(lineEnds === undefined ? {} : { lineEnds }),
+      };
+      return { ...own, align: 'center', layout };
+    }
     const at = columnAt(loose.box);
     const column = columns[at] as Column;
     const { box, lineHeight } = fitted(loose, bottoms[at] ?? column.top, column);

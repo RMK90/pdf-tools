@@ -8,6 +8,8 @@ const QUALITY = 92;
 /** A picture with few colours is a drawing: as PNG it is smaller, and has no spots. */
 const FEW_COLOURS = 256;
 const LOOKED_AT = 20_000;
+/** In dots: a photo of this size is small enough in any format. */
+const SMALL = 250_000;
 /** The cover of a dot that is drawn whole. Through a stencil the engine gives 254 of 255. */
 const FULL = 250;
 
@@ -27,7 +29,39 @@ export class PictureStore {
   /** The part of a picture that is in the box, turned as it is on the page. Undefined if it cannot be drawn. */
   add(image: mupdf.Image, transform: mupdf.Matrix, box: Box): number | undefined {
     const picture = this.#draw(image, transform, box);
-    if (picture === undefined) return undefined;
+    return picture === undefined ? undefined : this.#numberOf(picture);
+  }
+
+  /** What was drawn by somebody else, unless nothing is on it. */
+  keep(pixmap: mupdf.Pixmap): number | undefined {
+    if (isEmpty(pixmap)) return undefined;
+    const [width, height] = [pixmap.getWidth(), pixmap.getHeight()];
+    return this.#numberOf({ type: 'image/png', bytes: pixmap.asPNG().slice(), width, height });
+  }
+
+  /**
+   * A picture with holes. A photo is many times as large as one, so a large one gets the white of the page
+   * instead of them, unless there is another picture under it.
+   */
+  keepPhoto(draw: (hasHoles: boolean) => mupdf.Pixmap, isOver: boolean): number | undefined {
+    const pixmap = draw(true);
+    const [width, height] = [pixmap.getWidth(), pixmap.getHeight()];
+    try {
+      if (isEmpty(pixmap)) return undefined;
+      if (isOver || width * height <= SMALL || hasFewColours(pixmap)) return this.keep(pixmap);
+    } finally {
+      pixmap.destroy();
+    }
+    const whole = draw(false);
+    try {
+      const bytes = whole.asJPEG(QUALITY).slice();
+      return this.#numberOf({ type: 'image/jpeg', bytes, width, height });
+    } finally {
+      whole.destroy();
+    }
+  }
+
+  #numberOf(picture: Picture): number {
     const key = `${String(picture.width)} ${String(picture.height)} ${String(picture.bytes.length)} ${sumOf(picture.bytes)}`;
     const known = this.#known.get(key);
     if (known !== undefined) return known;
@@ -78,7 +112,7 @@ export class PictureStore {
       } finally {
         device.destroy();
       }
-      if (hasHoles && isEach(pixmap, (cover) => cover === 0)) return undefined;
+      if (hasHoles && isEmpty(pixmap)) return undefined;
       // A stencil without a hole is an area of one colour, which the engine does not name here.
       if (isMask && isEach(pixmap, (cover) => cover >= FULL)) return undefined;
       const isPng = hasHoles || hasFewColours(pixmap);
@@ -111,6 +145,8 @@ function dotsPerPoint(image: mupdf.Image, [a, b, c, d]: mupdf.Matrix): [number, 
   const both = Math.max(width / Math.hypot(a, b), height / Math.hypot(c, d));
   return [both, both];
 }
+
+const isEmpty = (pixmap: mupdf.Pixmap) => isEach(pixmap, (cover) => cover === 0);
 
 /** Whether the cover of every dot is so. The components have the cover among them. */
 function isEach(pixmap: mupdf.Pixmap, isSo: (cover: number) => boolean): boolean {

@@ -2,7 +2,7 @@
 
 ## English and Arabic
 
-Changed lines: 452.
+Changed lines: 518.
 
 ### merge
 
@@ -274,6 +274,43 @@ Changed lines: 452.
 | page faq 3 question | How do I fill in a form that has no fields? | How do I fill in a PDF without form fields? | كيف أعبّئ نموذجًا ليست فيه حقول؟ | (unchanged) |
 | page goodToKnow 3 | Up to 500 items per file and 1,000 characters per text box. | (unchanged) | الحد 500 عنصر في الملف، و1000 حرف في مربع النص الواحد. | يمكنك الكتابة على ملف PDF بالجوال أيضًا. والحد 500 عنصر في الملف، و1000 حرف في مربع النص الواحد. |
 
+### edit-pdf
+
+| Text | English before | English after | Arabic before | Arabic after |
+| --- | --- | --- | --- | --- |
+| name | (none) | Edit PDF | (none) | تعديل PDF |
+| summary | (none) | Add text to a PDF and change the order of its pages. | (none) | اكتب على ملف PDF وغيّر ترتيب صفحاته. |
+| page title | (none) | Edit PDF online free - add text and move pages | (none) | تعديل ملف PDF مجانًا - إضافة نص وترتيب الصفحات |
+| page description | (none) | Edit a PDF online: type on its pages, add ticks and dates, and drag the pages into order. Free, no sign-up, and your file isn't uploaded. | (none) | عدّل ملف PDF أونلاين: اكتب على صفحاته، وأضف علامة صح أو تاريخًا، واسحب الصفحات لترتيبها. مجانًا وبدون تسجيل، ولا يُرفع ملفك إلى الإنترنت. |
+| page h1 | (none) | Edit a PDF | (none) | تعديل ملف PDF |
+| page intro | (none) | Write on the pages of a PDF and change their order, then save it all as one file. Text stays on its page when you move the page. | (none) | اكتب على صفحات ملف PDF وغيّر ترتيبها، ثم احفظ الكل في ملف واحد. وإذا نقلت صفحة، انتقل معها ما كتبته عليها. |
+| page howTo 1 | (none) | Click the page and type, or choose a tick, cross or date. | (none) | انقر على الصفحة واكتب، أو اختر علامة أو تاريخًا. |
+| page howTo 2 | (none) | Drag the small pages to change their order. | (none) | اسحب الصفحات الصغيرة لتغيير ترتيبها. |
+| page howTo 3 | (none) | Click Save changes and download. | (none) | اضغط «احفظ التغييرات» ثم نزّل الملف. |
+| page faq 1 question | (none) | What can't I change here? | (none) | ما الذي لا يمكن تغييره هنا؟ |
+| page faq 1 answer | (none) | Words and images that are already in the file. You can add text and move pages. To change a word, edit the original document and save it as a PDF again. | (none) | الكلمات والصور الموجودة في الملف. تضيف هنا نصًا وتنقل الصفحات فقط. لتغيير كلمة، عدّل المستند الأصلي ثم احفظه بصيغة PDF من جديد. |
+| page faq 2 question | (none) | What happens to my text when I move its page? | (none) | ماذا يحدث للنص عندما أنقل صفحته؟ |
+| page faq 2 answer | (none) | It moves with the page and stays in the same spot. You can type first or move pages first. The result is the same. | (none) | ينتقل مع الصفحة ويبقى في مكانه عليها. ابدأ بالكتابة أو بنقل الصفحات كما تريد، فالنتيجة واحدة. |
+| page faq 3 question | (none) | Can I take back a step? | (none) | هل يمكن الرجوع خطوة إلى الوراء؟ |
+| page faq 3 answer | (none) | Yes. “Undo” takes back the last thing you did, text or page, and “Redo” brings it back. You can go back up to 100 steps. | (none) | نعم. يلغي «تراجع» آخر ما فعلته، نصًا كان أو نقل صفحة، ويعيده زر «إعادة». ويمكنك الرجوع حتى 100 خطوة. |
+| page faq 4 question | (none) | Can I rotate or delete pages too? | (none) | هل يمكن تدوير الصفحات أو حذفها أيضًا؟ |
+| page faq 4 answer | (none) | Not here, but another tool does both. | (none) | ليس هنا، لكن أداة أخرى تفعل الأمرين. |
+| page faq 4 next text | (none) | To rotate or delete pages: {page} | (none) | لتدوير الصفحات أو حذفها: {page} |
+| page faq 5 question | (none) | Is my file uploaded? | (none) | هل يُرفع ملفي؟ |
+| page faq 5 answer | (none) | No. All the work happens on your device. What you added is gone when you close the page, so save first. | (none) | لا. يجري العمل كله على جهازك، ويختفي ما أضفته عندما تغلق الصفحة، فاحفظ الملف أولًا. |
+| page goodToKnow 1 | (none) | Moving a page drops attachments, the title and author, and the tags for screen readers. If you only add text, they stay. | (none) | إذا أضفت نصًا فقط، بقي باقي الملف كما كان. أما إذا نقلت صفحة، فلا تنتقل المرفقات ولا العنوان واسم المؤلف ولا وسوم قارئات الشاشة. |
+| page goodToKnow 2 | (none) | Links and bookmarks still lead to the right page after a move. | (none) | تبقى الروابط والإشارات المرجعية تؤدي إلى صفحاتها الصحيحة بعد النقل. |
+| page goodToKnow 3 | (none) | If the PDF needs a password, the new file opens with the same one. | (none) | إذا كان الملف محميًا بكلمة مرور، يُفتح الملف الجديد بالكلمة نفسها. |
+| page goodToKnow 4 | (none) | A digital signature in the file is no longer valid after a change. | (none) | التوقيع الرقمي الموجود في الملف لا يعود صالحًا بعد أي تغيير. |
+| page goodToKnow 5 | (none) | Up to 500 items per file and 1,000 characters per text box. | (none) | الحد 500 عنصر في الملف، و1000 حرف في مربع النص الواحد. |
+| labels start | (none) | Save changes | (none) | احفظ التغييرات |
+| labels working | (none) | Saving… | (none) | جارٍ الحفظ… |
+| labels done | (none) | Your PDF is ready | (none) | ملفك جاهز |
+| labels says pages | (none) | Pages | (none) | الصفحات |
+| labels says keys | (none) | Arrow keys go from page to page, and Enter opens one. Alt with an arrow key moves the page. | (none) | تنقلك الأسهم من صفحة إلى صفحة، ويفتح Enter الصفحة. وينقلها Alt مع سهم. |
+| labels says needsOne | (none) | Add some text or move a page first. | (none) | أضف نصًا أو انقل صفحة أولًا. |
+| keywords | (none) | pdf editor, edit, change pdf, modify, write on pdf, type, move pages, edit pdf online | (none) | تعديل, محرر pdf, تعديل ملف pdf, تغيير, الكتابة على pdf, نقل الصفحات, بي دي اف |
+
 ### fill-form
 
 | Text | English before | English after | Arabic before | Arabic after |
@@ -465,29 +502,63 @@ Changed lines: 452.
 | Text | English before | English after | Arabic before | Arabic after |
 | --- | --- | --- | --- | --- |
 | summary | Turn a PDF into a Word file with text you can edit. | Turn a PDF into a Word file. | حوّل ملف PDF إلى ملف Word تستطيع تعديل نصه. | حوّل ملف PDF إلى ملف Word. |
-| page intro | Turn a PDF into a Word file (.docx) whose text you can edit. Headings, lists, tables and images come along. Before you start, you see which pages hold something Word can't take over. | Get a .docx file with the text, headings, lists, tables and images of your PDF. Before you start, you see what can't be converted. | احصل من تحويل PDF إلى Word على ملف docx قابل للتعديل، ومعه العناوين والقوائم والجداول والصور. وقبل أن تبدأ، ترى الصفحات التي فيها ما لا ينتقل إلى Word. | احصل على ملف docx فيه نص ملفك وعناوينه وقوائمه وجداوله وصوره. وقبل أن تبدأ، ترى ما لا يمكن تحويله. |
-| page faq 2 answer | Not on its own. A scan is a photo of a page, so it has no text to edit. You see which pages are scans before you start. | Yes. Tick “My PDF is a scan” before you choose the file. Its words are then read from the images, so check names and numbers. | ليس وحده. الصفحة الممسوحة صورة، وليس فيها نص للتعديل. ترى قبل أن تبدأ أي الصفحات كذلك. | نعم. حدّد «ملفي ممسوح ضوئيًا» قبل اختيار الملف، فتُقرأ كلماته من الصور. راجع بعد ذلك الأسماء والأرقام. |
-| page faq 2 next text | If your PDF is a scan, use {page}. | There is also a page for scans only: {page} | إذا كان ملفك ممسوحًا ضوئيًا، فاستخدم {page}. | وللملفات الممسوحة وحدها صفحة خاصة: {page} |
-| page faq 3 question | What happens to tables? | (unchanged) | هل ينتقل النص العربي والجداول بترتيب صحيح؟ | هل يبقى النص العربي مرتبًا عند تحويل PDF إلى Word قابل للتعديل؟ |
-| page faq 3 answer | A table with lines around its cells becomes a Word table. Others often become lines of text with tabs between the cells, and you see on which pages. | (unchanged) | في العادة نعم. الفقرات والقوائم والجداول من اليمين إلى اليسار. والحروف التي تُنسخ خطأً تُصلَح أولًا إذا ذكر خطها ما هي. | في العادة نعم. الفقرات والقوائم والجداول من اليمين إلى اليسار. والحروف التي تُنسخ خطأً تُصلَح أولًا إذا كان خطها يحدد ما هي. |
-| page faq 4 answer | Yes. Arabic paragraphs, lists and tables run from right to left. Letters that copy wrong from the PDF are repaired first, where its fonts say what they are. | Yes. Arabic paragraphs, lists and tables run from right to left. Letters that copy wrong from the PDF are repaired first, if its fonts identify them. | كثير منها يصبح أسطرًا تفصل بين خلاياها علامات جدولة، وترى في أي الصفحات. والجدول الذي حول خلاياه خطوط يبقى جدولًا. | (unchanged) |
+| page description | Convert a PDF to a Word file you can edit, with its headings, lists, tables and images. Works with Arabic. Free, no sign-up, and nothing is uploaded. | Convert a PDF to a Word file you can edit and keep its layout: fonts, tables, headers and footers. Works with Arabic. Free, and nothing is uploaded. | حوّل ملف PDF إلى ملف Word تستطيع تعديله، بعناوينه وقوائمه وجداوله وصوره، ويبقى النص العربي من اليمين إلى اليسار. مجانًا وبدون رفع ملفك. | حوّل ملف PDF إلى ملف Word تستطيع تعديله، مع الإبقاء على التنسيق: الخطوط والجداول ورأس الصفحة وتذييلها. يدعم العربية. مجانًا وبدون رفع ملفك. |
+| page intro | Turn a PDF into a Word file (.docx) whose text you can edit. Headings, lists, tables and images come along. Before you start, you see which pages hold something Word can't take over. | Get a .docx file with the tables, images, headers and footers of your PDF in place, or take the text only. Before you start, you see what can't be converted. | احصل من تحويل PDF إلى Word على ملف docx قابل للتعديل، ومعه العناوين والقوائم والجداول والصور. وقبل أن تبدأ، ترى الصفحات التي فيها ما لا ينتقل إلى Word. | احصل على ملف docx تبقى فيه الجداول والصور ورأس الصفحة وتذييلها في مواضعها، أو خذ النص فقط. وقبل أن تبدأ، ترى ما لا يمكن تحويله. |
+| page howTo 2 | Click Convert to Word. | Keep the layout or take the text only, then click Convert to Word. | اضغط «حوّل إلى Word». | أبقِ التنسيق أو خذ النص فقط، ثم اضغط «حوّل إلى Word». |
+| page faq 1 answer | Not quite. You get text to edit, so fonts change, and lines and pages break in other places. Keep the PDF if the layout matters. | Much like it for letters and reports. Forms, magazines and crowded pages differ more, and can need work by hand. Fonts your computer doesn't have are replaced, so some lines end elsewhere. | ليس تمامًا. تحصل على نص للتعديل، فتتغير الخطوط وتنتهي الأسطر والصفحات في مواضع أخرى. احتفظ بملف PDF إذا كان الشكل مهمًا. | يبقى قريبًا منه في الرسائل والتقارير. أما النماذج والمجلات والصفحات المزدحمة فتختلف أكثر، وقد تحتاج إلى تعديل يدوي. والخطوط التي ليست على جهازك تحل محلها خطوط أخرى، فتنتهي بعض الأسطر في مواضع أخرى. |
+| page faq 2 question | Can I convert a scanned PDF? | When is “Text only” the better choice? | هل يمكن تحويل ملف ممسوح ضوئيًا؟ | متى أختار «النص فقط»؟ |
+| page faq 2 answer | Not on its own. A scan is a photo of a page, so it has no text to edit. You see which pages are scans before you start. | When you want to rewrite the text or paste it elsewhere. You get headings, lists, tables and images, but lines and pages break in other places. | ليس وحده. الصفحة الممسوحة صورة، وليس فيها نص للتعديل. ترى قبل أن تبدأ أي الصفحات كذلك. | عندما تريد إعادة كتابة النص أو نقله إلى مكان آخر. تحصل على العناوين والقوائم والجداول والصور، لكن الأسطر والصفحات تنتهي في مواضع أخرى. |
+| page faq 3 question | What happens to tables? | Can I convert a scanned PDF? | هل ينتقل النص العربي والجداول بترتيب صحيح؟ | هل يمكن تحويل ملف ممسوح ضوئيًا؟ |
+| page faq 3 answer | A table with lines around its cells becomes a Word table. Others often become lines of text with tabs between the cells, and you see on which pages. | Yes. Tick “My PDF is a scan” before you choose the file. Its words are then read from the images, so check names and numbers. | في العادة نعم. الفقرات والقوائم والجداول من اليمين إلى اليسار. والحروف التي تُنسخ خطأً تُصلَح أولًا إذا ذكر خطها ما هي. | نعم. حدّد «ملفي ممسوح ضوئيًا» قبل اختيار الملف، فتُقرأ كلماته من الصور. راجع بعد ذلك الأسماء والأرقام. |
+| page faq 3 next text | (none) | There is also a page for scans only: {page} | (none) | وللملفات الممسوحة وحدها صفحة خاصة: {page} |
+| page faq 4 question | Does it convert an Arabic PDF to Word? | (unchanged) | ماذا يحدث للجداول التي بلا خطوط؟ | هل يبقى النص العربي مرتبًا عند تحويل PDF إلى Word قابل للتعديل؟ |
+| page faq 4 answer | Yes. Arabic paragraphs, lists and tables run from right to left. Letters that copy wrong from the PDF are repaired first, where its fonts say what they are. | Yes. Arabic paragraphs, lists and tables run from right to left. Letters that copy wrong from the PDF are repaired first, if its fonts identify them. | كثير منها يصبح أسطرًا تفصل بين خلاياها علامات جدولة، وترى في أي الصفحات. والجدول الذي حول خلاياه خطوط يبقى جدولًا. | في العادة نعم. الفقرات والقوائم والجداول من اليمين إلى اليسار. والحروف التي تُنسخ خطأً تُصلَح أولًا إذا كان خطها يحدد ما هي. |
+| page goodToKnow 1 | Headers, footers and page numbers are left out. You can add them again in Word. | “Text only” leaves out headers, footers and page numbers, and says on which pages. | لا ينتقل رأس الصفحة ولا تذييلها ولا رقمها. يمكنك إضافتها من جديد في Word. | مع «النص فقط» لا ينتقل رأس الصفحة ولا تذييلها ولا رقمها، وتذكر الأداة في أي الصفحات. |
 | page goodToKnow 2 | Links and comments are left out. The words of a link stay. | Links and comments are left out, but the text of a link is kept. | لا تنتقل الروابط والتعليقات، لكن كلمات الرابط تبقى. | لا تنتقل الروابط والتعليقات، لكن نص الرابط يبقى. |
-| page goodToKnow 3 | Charts drawn with lines are left out. Only their words come along. | Charts drawn with lines are left out. Only their text is kept. | لا تنتقل الرسوم البيانية المرسومة بخطوط، بل كلماتها فقط. | لا تنتقل الرسوم البيانية المرسومة بخطوط، بل نصها فقط. |
+| page goodToKnow 3 | Charts drawn with lines are left out. Only their words come along. | Charts drawn with lines become images. “Text only” keeps just their text. | لا تنتقل الرسوم البيانية المرسومة بخطوط، بل كلماتها فقط. | تصبح الرسوم البيانية المرسومة بخطوط صورًا. ومع «النص فقط» يبقى نصها وحده. |
+| labels options result label | (none) | In the Word file | (none) | في ملف Word |
+| labels options result choices layout | (none) | Keep the layout | (none) | أبقِ التنسيق |
+| labels options result choices text | (none) | Text only | (none) | النص فقط |
+| labels options result hints layout | (none) | Fonts, tables, images, headers and footers stay where they are. You can edit all of it. | (none) | تبقى الخطوط والجداول والصور ورأس الصفحة وتذييلها في مواضعها، ويمكنك تعديلها كلها. |
+| labels options result hints text | (none) | Running text with headings, lists and tables. Easier to rewrite. Lines and pages break in other places. | (none) | نص متصل بعناوينه وقوائمه وجداوله، وإعادة كتابته أسهل. تنتهي الأسطر والصفحات في مواضع أخرى. |
+| labels says layout | (none) | Fonts your computer doesn't have are replaced, and long edits push what follows further down. | (none) | الخطوط التي ليست على جهازك تحل محلها خطوط أخرى، والتعديل الطويل يدفع ما بعده إلى أسفل. |
 | labels says looking | Looking for what Word cannot take over | Looking for what can't be converted | نبحث عما لا ينتقل إلى Word | نبحث عما لا يمكن تحويله |
 | labels says nothing | No scans, form fields or unreadable letters were found. | No scans, form fields or unreadable characters were found. | لم نجد صفحات ممسوحة ضوئيًا ولا حقول نماذج ولا حروفًا لا تُقرأ. | (unchanged) |
 | labels says unreadable | Letters the PDF does not name. You get other signs instead. | Characters the PDF doesn't identify. They come out as other symbols. | حروف لا يذكر الملف ما هي. تظهر مكانها رموز أخرى. | حروف لا يحدد ملف PDF ما هي. تظهر مكانها رموز أخرى. |
 | labels says empty | There is no text on these pages. | There's no text on these pages. | لا يوجد نص على هذه الصفحات. | (unchanged) |
 | labels says sameBut | Apart from what is named below, no page differs. | No page differs, apart from what is listed below. | لا تختلف أي صفحة، باستثناء ما نذكره أدناه. | (unchanged) |
-| labels more page faq 3 answer | Not on its own. A scan is a photo of a page, so it has no text to edit. You see which pages are scans before you start. | Yes. Tick “My PDF is a scan” before you choose the file. Its words are then read from the images, so check names and numbers. | ليس وحده. الصفحة الممسوحة صورة، وليس فيها نص للتعديل. ترى قبل أن تبدأ أي الصفحات كذلك. | نعم. حدّد «ملفي ممسوح ضوئيًا» قبل اختيار الملف، فتُقرأ كلماته من الصور. راجع بعد ذلك الأسماء والأرقام. |
-| labels more page faq 3 next text | If your PDF is a scan, use {page}. | There is also a page for scans only: {page} | إذا كان ملفك ممسوحًا ضوئيًا، فاستخدم {page}. | وللملفات الممسوحة وحدها صفحة خاصة: {page} |
-| labels more page faq 4 question | Does it convert an Arabic PDF to Word? | (unchanged) | هل ينتقل النص العربي والجداول بترتيب صحيح؟ | هل يبقى النص العربي مرتبًا عند تحويل PDF إلى Word قابل للتعديل؟ |
-| labels more page faq 4 answer | Yes. Arabic paragraphs, lists and tables run from right to left. Letters that copy wrong from the PDF are repaired first, where its fonts say what they are. | Yes. Arabic paragraphs, lists and tables run from right to left. Letters that copy wrong from the PDF are repaired first, if its fonts identify them. | في العادة نعم. الفقرات والقوائم والجداول من اليمين إلى اليسار. والحروف التي تُنسخ خطأً تُصلَح أولًا إذا ذكر خطها ما هي. | في العادة نعم. الفقرات والقوائم والجداول من اليمين إلى اليسار. والحروف التي تُنسخ خطأً تُصلَح أولًا إذا كان خطها يحدد ما هي. |
-| labels more page goodToKnow 2 | Links and comments are left out. The words of a link stay. | Links and comments are left out, but the text of a link is kept. | لا تنتقل الروابط والتعليقات، لكن كلمات الرابط تبقى. | لا تنتقل الروابط والتعليقات، لكن نص الرابط يبقى. |
-| labels more page goodToKnow 3 | Charts drawn with lines are left out. Only their words come along. | Charts drawn with lines are left out. Only their text is kept. | لا تنتقل الرسوم البيانية المرسومة بخطوط، بل كلماتها فقط. | لا تنتقل الرسوم البيانية المرسومة بخطوط، بل نصها فقط. |
 | labels scans ifStopped | If you stop, the pages that were not read stay images. | If you stop, the pages that weren't read stay images. | إذا توقفت، تبقى الصفحات التي لم تُقرأ صورًا. | (unchanged) |
 | labels scans notReached | Not read, because you stopped. They stay images. | Not read because you stopped. They stay images. | لم تُقرأ لأنك توقفت. تبقى صورًا. | (unchanged) |
 | labels scans withoutWords | No words were found here. An image stays an image. | No words were found here. The images stay as they are. | لم نجد كلمات هنا. تبقى الصورة صورة. | لم نجد كلمات هنا. تبقى الصور كما هي. |
 | labels scans noWords | No words were found in the images, so there is nothing to edit. | No words were found in the images, so there's nothing to edit. | لم نجد كلمات في الصور، فلا يوجد ما تعدّله. | (unchanged) |
+| page faq 2 next text | If your PDF is a scan, use {page}. | (removed) | إذا كان ملفك ممسوحًا ضوئيًا، فاستخدم {page}. | (removed) |
+| labels more options result label | In the Word file | (removed) | في ملف Word | (removed) |
+| labels more options result choices layout | Keep the layout | (removed) | أبقِ التنسيق | (removed) |
+| labels more options result choices text | Text only | (removed) | النص فقط | (removed) |
+| labels more options result hints layout | Fonts, tables, images, headers and footers stay where they are. You can edit all of it. | (removed) | تبقى الخطوط والجداول والصور ورأس الصفحة وتذييلها في مواضعها، ويمكنك تعديلها كلها. | (removed) |
+| labels more options result hints text | Running text with headings, lists and tables. Easier to rewrite. Lines and pages break in other places. | (removed) | نص متصل بعناوينه وقوائمه وجداوله، وإعادة كتابته أسهل. تنتهي الأسطر والصفحات في مواضع أخرى. | (removed) |
+| labels more says layout | Fonts that your computer does not have are replaced, and long edits push what follows further down. | (removed) | الخطوط التي ليست على جهازك تحل محلها خطوط أخرى، والتعديل الطويل يدفع ما بعده إلى أسفل. | (removed) |
+| labels more page description | Convert a PDF to a Word file you can edit and keep its layout: fonts, tables, headers and footers. Works with Arabic. Free, and nothing is uploaded. | (removed) | حوّل ملف PDF إلى ملف Word تستطيع تعديله، مع الإبقاء على التنسيق: الخطوط والجداول ورأس الصفحة وتذييلها. يدعم العربية. مجانًا وبدون رفع ملفك. | (removed) |
+| labels more page intro | Turn a PDF into a Word file (.docx) you can edit. Keep the layout, with tables, images, headers and footers, or take the text only. Before you start, you see what Word can't take over. | (removed) | احصل من تحويل PDF إلى Word على ملف docx قابل للتعديل. أبقِ التنسيق بجداوله وصوره ورأس الصفحة وتذييلها، أو خذ النص فقط. وقبل أن تبدأ، ترى ما لا ينتقل إلى Word. | (removed) |
+| labels more page howTo 1 | Choose a PDF and see what the Word file will leave out. | (removed) | اختر ملف PDF وانظر ما الذي لن ينتقل. | (removed) |
+| labels more page howTo 2 | Keep the layout or take the text only, then click Convert to Word. | (removed) | أبقِ التنسيق أو خذ النص فقط، ثم اضغط «حوّل إلى Word». | (removed) |
+| labels more page howTo 3 | Compare the pages that the tool names, then download. | (removed) | قارن الصفحات التي تذكرها الأداة، ثم نزّل الملف. | (removed) |
+| labels more page faq 1 question | Will the Word file look like my PDF? | (removed) | هل يبقى شكل الملف كما هو؟ | (removed) |
+| labels more page faq 1 answer | Much like it for letters and reports. Forms, magazines and crowded pages differ more, and can need work by hand. Fonts that your computer does not have are replaced, so some lines end elsewhere. | (removed) | يبقى قريبًا منه في الرسائل والتقارير. أما النماذج والمجلات والصفحات المزدحمة فتختلف أكثر، وقد تحتاج إلى تعديل يدوي. والخطوط التي ليست على جهازك تحل محلها خطوط أخرى، فتنتهي بعض الأسطر في مواضع أخرى. | (removed) |
+| labels more page faq 2 question | When is “Text only” the better choice? | (removed) | متى أختار «النص فقط»؟ | (removed) |
+| labels more page faq 2 answer | When you want to rewrite the text or paste it elsewhere. You get headings, lists, tables and images, but lines and pages break in other places. | (removed) | عندما تريد إعادة كتابة النص أو نقله إلى مكان آخر. تحصل على العناوين والقوائم والجداول والصور، لكن الأسطر والصفحات تنتهي في مواضع أخرى. | (removed) |
+| labels more page faq 3 question | Can I convert a scanned PDF? | (removed) | هل يمكن تحويل ملف ممسوح ضوئيًا؟ | (removed) |
+| labels more page faq 3 answer | Not on its own. A scan is a photo of a page, so it has no text to edit. You see which pages are scans before you start. | (removed) | ليس وحده. الصفحة الممسوحة صورة، وليس فيها نص للتعديل. ترى قبل أن تبدأ أي الصفحات كذلك. | (removed) |
+| labels more page faq 3 next text | If your PDF is a scan, use {page}. | (removed) | إذا كان ملفك ممسوحًا ضوئيًا، فاستخدم {page}. | (removed) |
+| labels more page faq 4 question | Does it convert an Arabic PDF to Word? | (removed) | هل ينتقل النص العربي والجداول بترتيب صحيح؟ | (removed) |
+| labels more page faq 4 answer | Yes. Arabic paragraphs, lists and tables run from right to left. Letters that copy wrong from the PDF are repaired first, where its fonts say what they are. | (removed) | في العادة نعم. الفقرات والقوائم والجداول من اليمين إلى اليسار. والحروف التي تُنسخ خطأً تُصلَح أولًا إذا ذكر خطها ما هي. | (removed) |
+| labels more page faq 5 question | Can I turn a PDF into Word for free and offline? | (removed) | هل يُرفع ملفي؟ | (removed) |
+| labels more page faq 5 answer | Yes. Nothing is uploaded: the PDF is converted to Word on your device, free, and that works offline once the file is open. | (removed) | لا. تحويل PDF إلى Word متاح هنا أونلاين مجانًا، لكنه يجري على جهازك. ويعمل بدون إنترنت بعد فتح الملف. | (removed) |
+| labels more page goodToKnow 1 | “Text only” leaves out headers, footers and page numbers, and says on which pages. | (removed) | مع «النص فقط» لا ينتقل رأس الصفحة ولا تذييلها ولا رقمها، وتذكر الأداة في أي الصفحات. | (removed) |
+| labels more page goodToKnow 2 | Links and comments are left out. The words of a link stay. | (removed) | لا تنتقل الروابط والتعليقات، لكن كلمات الرابط تبقى. | (removed) |
+| labels more page goodToKnow 3 | Charts drawn with lines are left out. Only their words come along. | (removed) | لا تنتقل الرسوم البيانية المرسومة بخطوط، بل كلماتها فقط. | (removed) |
+| labels more page goodToKnow 4 | If your PDF opens with a password, the Word file opens without one. | (removed) | إذا كان ملف PDF يُفتح بكلمة مرور، فإن ملف Word يُفتح بدونها. | (removed) |
+| labels more page goodToKnow 5 | The text is compared with the PDF, but not its order. Check names, numbers and tables yourself. | (removed) | يُقارَن النص بملف PDF، لكن لا يُقارَن ترتيبه. راجع الأسماء والأرقام والجداول بنفسك. | (removed) |
 
 ### pdf-to-word/scan
 
@@ -808,7 +879,7 @@ Changed lines: 452.
 
 ## Español
 
-Changed lines: 342.
+Changed lines: 377.
 
 ### merge
 
@@ -1100,6 +1171,12 @@ Changed lines: 342.
 | page intro | Haz clic en la página para añadir texto a un PDF, marcar casillas o poner la fecha. Sirve también para formularios sin campos. El texto que ya está en el archivo no se puede editar. | Haz clic donde quieras escribir, y añade marcas, cruces o la fecha. El texto que ya está en el archivo no se puede editar. |
 | page faq 3 question | ¿Cómo relleno un formulario que no tiene campos? | ¿Cómo relleno un PDF sin campos de formulario? |
 
+### edit-pdf
+
+| Text | Español before | Español after |
+| --- | --- | --- |
+| keywords | (none) |  |
+
 ### fill-form
 
 | Text | Español before | Español after |
@@ -1284,15 +1361,25 @@ Changed lines: 342.
 | Text | Español before | Español after |
 | --- | --- | --- |
 | summary | Convierte un PDF en un archivo de Word con texto editable. | Convierte un PDF en un archivo de Word. |
-| page intro | Pasa un PDF a Word (.docx) y edita su texto. Los títulos, las listas, las tablas y las imágenes también pasan. Antes de empezar ves qué páginas tienen algo que Word no puede recibir. | Obtén un archivo .docx con el texto, los títulos, las listas, las tablas y las imágenes de tu PDF. Antes de empezar ves lo que no se puede convertir. |
-| page faq 1 answer | No del todo. Recibes texto para editar: cambian los tipos de letra, y las líneas y páginas se cortan en otros sitios. Guarda el PDF si te importa el diseño. | No del todo. Obtienes texto para editar: cambian los tipos de letra, y las líneas y páginas se cortan en otros sitios. Conserva el PDF si te importa el diseño. |
-| page faq 2 answer | No directamente. Un escaneo es una foto de la página y no tiene texto para editar. Antes de empezar ves qué páginas son así. | Sí. Marca “Mi PDF es un escaneo” antes de elegir el archivo. Las palabras se leen de las imágenes, así que revisa nombres y números. |
-| page faq 2 next text | Si tu PDF es un escaneo, usa {page}. | También hay una página solo para escaneos: {page} |
-| page faq 3 answer | Una tabla con líneas alrededor de sus celdas pasa a ser una tabla de Word. Otras quedan muchas veces como líneas con tabuladores, y ves en qué páginas. | Una tabla con líneas alrededor de sus celdas se convierte en una tabla de Word. Otras quedan muchas veces como líneas con tabuladores, y ves en qué páginas. |
-| page goodToKnow 1 | Los encabezados, los pies y los números de página quedan fuera. Puedes ponerlos de nuevo en Word. | Los encabezados, los pies y los números de página no se incluyen. Puedes ponerlos de nuevo en Word. |
+| page description | Pasa un PDF a un archivo de Word que puedes editar, con títulos, listas, tablas e imágenes. Gratis, sin registro y sin subir tu archivo. | Pasa un PDF a un archivo de Word que puedes editar y conserva su diseño: tablas, imágenes, encabezados y pies. Gratis y sin subir tu archivo. |
+| page intro | Pasa un PDF a Word (.docx) y edita su texto. Los títulos, las listas, las tablas y las imágenes también pasan. Antes de empezar ves qué páginas tienen algo que Word no puede recibir. | Obtén un archivo .docx con las tablas, las imágenes, los encabezados y los pies de tu PDF en su sitio, o quédate solo con el texto. Antes de empezar ves lo que no se puede convertir. |
+| page howTo 2 | Haz clic en Convertir a Word. | Conserva el diseño o solo el texto, y haz clic en Convertir a Word. |
+| page faq 1 answer | No del todo. Recibes texto para editar: cambian los tipos de letra, y las líneas y páginas se cortan en otros sitios. Guarda el PDF si te importa el diseño. | En cartas e informes, mucho. Los formularios, las revistas y las páginas muy llenas cambian más y pueden necesitar retoques. Los tipos de letra que tu equipo no tiene se sustituyen. |
+| page faq 2 question | ¿Puedo convertir un PDF escaneado? | ¿Cuándo conviene “Solo el texto”? |
+| page faq 2 answer | No directamente. Un escaneo es una foto de la página y no tiene texto para editar. Antes de empezar ves qué páginas son así. | Cuando quieres reescribir el texto o llevarlo a otro sitio. Recibes títulos, listas, tablas e imágenes, pero las líneas y páginas se cortan en otros sitios. |
+| page faq 3 question | ¿Qué pasa con las tablas? | ¿Puedo convertir un PDF escaneado? |
+| page faq 3 answer | Una tabla con líneas alrededor de sus celdas pasa a ser una tabla de Word. Otras quedan muchas veces como líneas con tabuladores, y ves en qué páginas. | Sí. Marca “Mi PDF es un escaneo” antes de elegir el archivo. Las palabras se leen de las imágenes, así que revisa nombres y números. |
+| page faq 3 next text | (none) | También hay una página solo para escaneos: {page} |
+| page goodToKnow 1 | Los encabezados, los pies y los números de página quedan fuera. Puedes ponerlos de nuevo en Word. | “Solo el texto” deja fuera encabezados, pies y números de página, y dice en qué páginas. |
 | page goodToKnow 2 | Los enlaces y los comentarios quedan fuera. Las palabras del enlace se quedan. | Los enlaces y los comentarios no se incluyen, pero el texto de los enlaces se conserva. |
-| page goodToKnow 3 | Los gráficos dibujados con líneas quedan fuera. Solo pasan sus palabras. | Los gráficos dibujados con líneas no se incluyen. Solo se conserva su texto. |
+| page goodToKnow 3 | Los gráficos dibujados con líneas quedan fuera. Solo pasan sus palabras. | Los gráficos dibujados con líneas pasan a ser imágenes. Con “Solo el texto” queda nada más su texto. |
+| labels options result label | (none) | En el archivo de Word |
+| labels options result choices layout | (none) | Conservar el diseño |
+| labels options result choices text | (none) | Solo el texto |
+| labels options result hints layout | (none) | Los tipos de letra, las tablas, las imágenes, los encabezados y los pies quedan en su sitio, y puedes editarlo todo. |
+| labels options result hints text | (none) | Texto seguido con títulos, listas y tablas, para reescribirlo. Las líneas y páginas se cortan en otros sitios. |
 | labels says text | Recibes texto para editar. Cambian los tipos de letra, y las líneas y páginas se cortan en otros sitios. | Obtienes texto para editar. Cambian los tipos de letra, y las líneas y páginas se cortan en otros sitios. |
+| labels says layout | (none) | Los tipos de letra que tu equipo no tiene se sustituyen, y los cambios largos empujan hacia abajo lo que sigue. |
 | labels says looking | Buscando lo que Word no puede recibir | Buscando lo que no se puede convertir |
 | labels says found | Fuera del archivo de Word | No está en el archivo de Word |
 | labels says nothing | No se encontraron escaneos, campos de formulario ni letras ilegibles. | No se encontraron escaneos, campos de formulario ni caracteres ilegibles. |
@@ -1300,12 +1387,36 @@ Changed lines: 342.
 | labels says flattenFirst | Para conservar las respuestas, hazlas antes parte de la página: | Para conservar las respuestas, fíjalas antes en la página: |
 | labels says same | Ninguna página es distinta. | Ninguna página tiene diferencias. |
 | labels says sameBut | Aparte de lo que se nombra abajo, ninguna página es distinta. | Ninguna página tiene diferencias, aparte de lo que se indica abajo. |
-| labels more page faq 3 answer | No directamente. Un escaneo es una foto de la página y no tiene texto para editar. Antes de empezar ves qué páginas son así. | Sí. Marca “Mi PDF es un escaneo” antes de elegir el archivo. Las palabras se leen de las imágenes, así que revisa nombres y números. |
-| labels more page faq 3 next text | Si tu PDF es un escaneo, usa {page}. | También hay una página solo para escaneos: {page} |
-| labels more page goodToKnow 2 | Los enlaces y los comentarios quedan fuera. Las palabras del enlace se quedan. | Los enlaces y los comentarios no se incluyen, pero el texto de los enlaces se conserva. |
-| labels more page goodToKnow 3 | Los gráficos dibujados con líneas quedan fuera. Solo pasan sus palabras. | Los gráficos dibujados con líneas no se incluyen. Solo se conserva su texto. |
 | labels scans text | Las palabras se leen de las imágenes, y las propias imágenes quedan fuera. | Las palabras se leen de las imágenes, y las imágenes no pasan a Word. |
 | labels scans withoutWords | Aquí no se encontraron palabras. Una imagen sigue siendo imagen. | Aquí no se encontraron palabras. Las imágenes quedan como están. |
+| page faq 2 next text | Si tu PDF es un escaneo, usa {page}. | (removed) |
+| labels more options result label | En el archivo de Word | (removed) |
+| labels more options result choices layout | Conservar el diseño | (removed) |
+| labels more options result choices text | Solo el texto | (removed) |
+| labels more options result hints layout | Los tipos de letra, las tablas, las imágenes, los encabezados y los pies quedan en su sitio, y puedes editarlo todo. | (removed) |
+| labels more options result hints text | Texto seguido con títulos, listas y tablas, para reescribirlo. Las líneas y páginas se cortan en otros sitios. | (removed) |
+| labels more says layout | Los tipos de letra que tu equipo no tiene se sustituyen, y los cambios largos empujan hacia abajo lo que sigue. | (removed) |
+| labels more page description | Pasa un PDF a un archivo de Word que puedes editar y conserva su diseño: tablas, imágenes, encabezados y pies. Gratis y sin subir tu archivo. | (removed) |
+| labels more page intro | Pasa un PDF a Word (.docx) y edítalo. Conserva el diseño, con tablas, imágenes, encabezados y pies, o llévate solo el texto. Antes de empezar ves lo que Word no puede recibir. | (removed) |
+| labels more page howTo 1 | Elige un PDF y mira qué quedará fuera. | (removed) |
+| labels more page howTo 2 | Conserva el diseño o solo el texto, y haz clic en Convertir a Word. | (removed) |
+| labels more page howTo 3 | Compara las páginas que se indican y descarga el archivo. | (removed) |
+| labels more page faq 1 question | ¿Se verá como mi PDF? | (removed) |
+| labels more page faq 1 answer | En cartas e informes, mucho. Los formularios, las revistas y las páginas muy llenas cambian más y pueden necesitar retoques. Los tipos de letra que tu equipo no tiene se sustituyen. | (removed) |
+| labels more page faq 2 question | ¿Cuándo conviene “Solo el texto”? | (removed) |
+| labels more page faq 2 answer | Cuando quieres reescribir el texto o llevarlo a otro sitio. Recibes títulos, listas, tablas e imágenes, pero las líneas y páginas se cortan en otros sitios. | (removed) |
+| labels more page faq 3 question | ¿Puedo convertir un PDF escaneado? | (removed) |
+| labels more page faq 3 answer | No directamente. Un escaneo es una foto de la página y no tiene texto para editar. Antes de empezar ves qué páginas son así. | (removed) |
+| labels more page faq 3 next text | Si tu PDF es un escaneo, usa {page}. | (removed) |
+| labels more page faq 4 question | ¿Puedo pasar un PDF a Word gratis y sin programas? | (removed) |
+| labels more page faq 4 answer | Sí. Funciona en el navegador, sin instalar nada y sin cuenta. Para abrir el resultado necesitas un programa que lea archivos .docx. | (removed) |
+| labels more page faq 5 question | ¿Se sube mi archivo? | (removed) |
+| labels more page faq 5 answer | No. Se convierte en tu dispositivo, y funciona sin conexión una vez abierto el archivo. | (removed) |
+| labels more page goodToKnow 1 | “Solo el texto” deja fuera encabezados, pies y números de página, y dice en qué páginas. | (removed) |
+| labels more page goodToKnow 2 | Los enlaces y los comentarios quedan fuera. Las palabras del enlace se quedan. | (removed) |
+| labels more page goodToKnow 3 | Los gráficos dibujados con líneas quedan fuera. Solo pasan sus palabras. | (removed) |
+| labels more page goodToKnow 4 | Si tu PDF se abre con contraseña, el archivo de Word se abre sin ella. | (removed) |
+| labels more page goodToKnow 5 | El texto se compara con el PDF, pero no su orden. Revisa tú los nombres, los números y las tablas. | (removed) |
 
 ### pdf-to-word/scan
 
@@ -1489,7 +1600,7 @@ Changed lines: 342.
 
 ## Deutsch
 
-Changed lines: 528.
+Changed lines: 562.
 
 ### merge
 
@@ -1887,6 +1998,12 @@ Changed lines: 528.
 | page faq 2 answer | Nein, er verdeckt es nur. Der Text darunter lässt sich weiter kopieren, für private Angaben ist das also nichts. „PDF schwärzen“ entfernt sie. | Nein, er verdeckt es nur. Der Text darunter lässt sich weiterhin kopieren. Private Angaben entfernen Sie deshalb mit „PDF schwärzen“. |
 | page faq 4 answer | Nein. Ihr Text wird auf Ihrem Gerät eingefügt. Schließen Sie die Seite, ist er weg, speichern Sie also vorher. | Nein. Ihr Text wird auf Ihrem Gerät eingefügt. Er ist weg, sobald Sie die Seite schließen. Speichern Sie also vorher. |
 
+### edit-pdf
+
+| Text | Deutsch before | Deutsch after |
+| --- | --- | --- |
+| keywords | (none) |  |
+
 ### fill-form
 
 | Text | Deutsch before | Deutsch after |
@@ -2130,29 +2247,62 @@ Changed lines: 528.
 | Text | Deutsch before | Deutsch after |
 | --- | --- | --- |
 | summary | Macht aus einer PDF eine Word-Datei mit Text zum Bearbeiten. | Eine PDF in eine Word-Datei umwandeln. |
-| page intro | Wandeln Sie eine PDF in eine Word-Datei (.docx) um, deren Text Sie bearbeiten können. Überschriften, Listen, Tabellen und Bilder kommen mit. Vorher sehen Sie, auf welchen Seiten etwas steht, das Word nicht übernimmt. | Sie bekommen eine Word-Datei (.docx) mit Text, Überschriften, Listen, Tabellen und Bildern Ihrer PDF. Schon vorher sehen Sie, was sich nicht umwandeln lässt. |
-| page faq 2 answer | Nicht direkt. Ein Scan ist ein Foto der Seite und enthält keinen Text zum Bearbeiten. Welche Seiten das sind, sehen Sie vorher. | Ja. Kreuzen Sie „Meine PDF ist ein Scan“ an, bevor Sie die Datei wählen. Die Wörter werden aus den Bildern gelesen. Prüfen Sie danach Namen und Zahlen. |
-| page faq 2 next text | Ist Ihre PDF ein Scan, nehmen Sie {page}. | Eine eigene Seite nur für Scans: {page} |
-| page faq 3 answer | Eine Tabelle mit Linien um ihre Zellen wird eine Word-Tabelle. Andere werden oft zu Zeilen mit Tabulatoren, und Sie sehen, auf welchen Seiten. | Eine Tabelle mit Linien um ihre Zellen wird zu einer Word-Tabelle. Andere werden oft zu Zeilen mit Tabulatoren, und Sie sehen, auf welchen Seiten. |
+| page description | Aus Ihrer PDF wird eine Word-Datei zum Bearbeiten, mit Überschriften, Listen, Tabellen und Bildern. Kostenlos, und nichts wird hochgeladen. | Aus Ihrer PDF wird eine Word-Datei zum Bearbeiten, und das Layout bleibt: Tabellen, Bilder, Kopf- und Fußzeilen. Kostenlos, ohne Hochladen. |
+| page intro | Wandeln Sie eine PDF in eine Word-Datei (.docx) um, deren Text Sie bearbeiten können. Überschriften, Listen, Tabellen und Bilder kommen mit. Vorher sehen Sie, auf welchen Seiten etwas steht, das Word nicht übernimmt. | Sie bekommen eine Word-Datei (.docx), in der Tabellen, Bilder, Kopf- und Fußzeilen Ihrer PDF an ihrem Platz bleiben, oder nur den Text. Schon vorher sehen Sie, was sich nicht umwandeln lässt. |
+| page howTo 2 | Klicken Sie auf „In Word umwandeln“. | Behalten Sie das Layout oder nur den Text. Klicken Sie auf „In Word umwandeln“. |
+| page faq 1 answer | Nicht ganz. Sie bekommen Text zum Bearbeiten: Die Schriften ändern sich, und Zeilen und Seiten brechen an anderen Stellen um. Behalten Sie die PDF, wenn das Layout zählt. | Bei Briefen und Berichten sehr ähnlich. Formulare, Zeitschriften und volle Seiten weichen stärker ab und brauchen manchmal Nacharbeit. Schriften, die Ihr Computer nicht hat, werden ersetzt. |
+| page faq 2 question | Kann ich einen Scan umwandeln? | Wann ist „Nur Text“ besser? |
+| page faq 2 answer | Nicht direkt. Ein Scan ist ein Foto der Seite und enthält keinen Text zum Bearbeiten. Welche Seiten das sind, sehen Sie vorher. | Wenn Sie den Text umschreiben oder woanders einfügen möchten. Überschriften, Listen, Tabellen und Bilder bleiben erhalten, aber Zeilen und Seiten brechen an anderen Stellen um. |
+| page faq 3 question | Was wird aus Tabellen? | Kann ich einen Scan umwandeln? |
+| page faq 3 answer | Eine Tabelle mit Linien um ihre Zellen wird eine Word-Tabelle. Andere werden oft zu Zeilen mit Tabulatoren, und Sie sehen, auf welchen Seiten. | Ja. Kreuzen Sie „Meine PDF ist ein Scan“ an, bevor Sie die Datei wählen. Die Wörter werden aus den Bildern gelesen. Prüfen Sie danach Namen und Zahlen. |
+| page faq 3 next text | (none) | Eine eigene Seite nur für Scans: {page} |
 | page faq 4 question | Kann ich PDF in Word umwandeln, kostenlos und ohne Anmeldung? | Kann ich eine PDF kostenlos und ohne Anmeldung in Word umwandeln? |
 | page faq 5 answer | Nein. Sie wird auf Ihrem Gerät umgewandelt. Ist die Datei geöffnet, geht das auch offline. | Nein. Sie wird auf Ihrem Gerät umgewandelt. Sobald die Datei geöffnet ist, klappt das auch ohne Internet. |
+| page goodToKnow 1 | Kopfzeilen, Fußzeilen und Seitenzahlen fallen weg. Sie können sie in Word neu einfügen. | Bei „Nur Text“ fallen Kopfzeilen, Fußzeilen und Seitenzahlen weg, und Sie sehen, auf welchen Seiten. |
 | page goodToKnow 2 | Links und Kommentare fallen weg. Die Wörter eines Links bleiben. | Links und Kommentare fallen weg. Der Text eines Links bleibt. |
-| page goodToKnow 3 | Diagramme aus Linien fallen weg. Nur ihre Wörter kommen mit. | Aus Linien gezeichnete Diagramme fallen weg. Nur ihr Text bleibt. |
+| page goodToKnow 3 | Diagramme aus Linien fallen weg. Nur ihre Wörter kommen mit. | Aus Linien gezeichnete Diagramme werden zu Bildern. Bei „Nur Text“ bleibt nur ihr Text. |
 | page goodToKnow 4 | Öffnet sich Ihre PDF mit einem Passwort, öffnet sich die Word-Datei ohne. | Verlangt Ihre PDF beim Öffnen ein Passwort, öffnet sich die Word-Datei trotzdem ohne. |
+| labels options result label | (none) | In der Word-Datei |
+| labels options result choices layout | (none) | Layout behalten |
+| labels options result choices text | (none) | Nur Text |
+| labels options result hints layout | (none) | Schriften, Tabellen, Bilder, Kopf- und Fußzeilen bleiben an ihrem Platz. Alles lässt sich bearbeiten. |
+| labels options result hints text | (none) | Fließtext mit Überschriften, Listen und Tabellen, leichter umzuschreiben. Zeilen und Seiten brechen an anderen Stellen um. |
+| labels says layout | (none) | Schriften, die Ihr Computer nicht hat, werden ersetzt, und lange Änderungen schieben alles Folgende nach unten. |
 | labels says looking | Suche nach dem, was Word nicht übernimmt | Suche nach dem, was sich nicht umwandeln lässt |
 | labels says nothing | Keine Scans, Formularfelder oder unlesbaren Buchstaben gefunden. | Keine Scans, Formularfelder oder unlesbaren Zeichen gefunden. |
 | labels says unreadable | Buchstaben, die die PDF nicht benennt. An ihrer Stelle stehen andere Zeichen. | Zeichen, die die PDF nicht eindeutig zuordnet. An ihrer Stelle stehen andere Symbole. |
 | labels says flattenFirst | So bleiben die Antworten erhalten. Machen Sie sie zuerst zum Teil der Seite: | Damit die Antworten erhalten bleiben, fügen Sie sie zuerst fest in die Seite ein: |
 | labels says sameBut | Abgesehen von dem, was unten steht, weicht keine Seite ab. | Außer den unten genannten Punkten weicht keine Seite ab. |
-| labels more page faq 3 answer | Nicht direkt. Ein Scan ist ein Foto der Seite und enthält keinen Text zum Bearbeiten. Welche Seiten das sind, sehen Sie vorher. | Ja. Kreuzen Sie „Meine PDF ist ein Scan“ an, bevor Sie die Datei wählen. Die Wörter werden aus den Bildern gelesen. Prüfen Sie danach Namen und Zahlen. |
-| labels more page faq 3 next text | Ist Ihre PDF ein Scan, nehmen Sie {page}. | Eine eigene Seite nur für Scans: {page} |
-| labels more page faq 4 question | Kann ich PDF in Word umwandeln, kostenlos und ohne Anmeldung? | Kann ich eine PDF kostenlos und ohne Anmeldung in Word umwandeln? |
-| labels more page faq 5 answer | Nein. Sie wird auf Ihrem Gerät umgewandelt. Ist die Datei geöffnet, geht das auch offline. | Nein. Sie wird auf Ihrem Gerät umgewandelt. Sobald die Datei geöffnet ist, klappt das auch ohne Internet. |
-| labels more page goodToKnow 2 | Links und Kommentare fallen weg. Die Wörter eines Links bleiben. | Links und Kommentare fallen weg. Der Text eines Links bleibt. |
-| labels more page goodToKnow 3 | Diagramme aus Linien fallen weg. Nur ihre Wörter kommen mit. | Aus Linien gezeichnete Diagramme fallen weg. Nur ihr Text bleibt. |
-| labels more page goodToKnow 4 | Öffnet sich Ihre PDF mit einem Passwort, öffnet sich die Word-Datei ohne. | Verlangt Ihre PDF beim Öffnen ein Passwort, öffnet sich die Word-Datei trotzdem ohne. |
 | labels scans text | Die Wörter werden aus den Bildern gelesen. Die Bilder selbst fallen weg. | Die Wörter werden aus den Bildern gelesen. Die Bilder selbst werden nicht übernommen. |
 | labels scans withoutWords | Hier wurden keine Wörter gefunden. Ein Bild bleibt ein Bild. | Hier wurden keine Wörter gefunden. Die Bilder bleiben, wie sie sind. |
+| page faq 2 next text | Ist Ihre PDF ein Scan, nehmen Sie {page}. | (removed) |
+| labels more options result label | In der Word-Datei | (removed) |
+| labels more options result choices layout | Layout behalten | (removed) |
+| labels more options result choices text | Nur Text | (removed) |
+| labels more options result hints layout | Schriften, Tabellen, Bilder, Kopf- und Fußzeilen bleiben an ihrem Platz. Alles lässt sich bearbeiten. | (removed) |
+| labels more options result hints text | Fließtext mit Überschriften, Listen und Tabellen, leichter umzuschreiben. Zeilen und Seiten brechen an anderen Stellen um. | (removed) |
+| labels more says layout | Schriften, die Ihr Computer nicht hat, werden ersetzt, und lange Änderungen schieben alles Folgende nach unten. | (removed) |
+| labels more page description | Aus Ihrer PDF wird eine Word-Datei zum Bearbeiten, und das Layout bleibt: Tabellen, Bilder, Kopf- und Fußzeilen. Kostenlos, ohne Hochladen. | (removed) |
+| labels more page intro | Wandeln Sie eine PDF in eine Word-Datei (.docx) um. Behalten Sie das Layout mit Tabellen, Bildern, Kopf- und Fußzeilen, oder nehmen Sie nur den Text. Vorher sehen Sie, was Word nicht übernimmt. | (removed) |
+| labels more page howTo 1 | Wählen Sie eine PDF und sehen Sie, was wegfällt. | (removed) |
+| labels more page howTo 2 | Behalten Sie das Layout oder nur den Text. Klicken Sie auf „In Word umwandeln“. | (removed) |
+| labels more page howTo 3 | Vergleichen Sie die genannten Seiten und laden Sie die Datei herunter. | (removed) |
+| labels more page faq 1 question | Sieht die Word-Datei aus wie meine PDF? | (removed) |
+| labels more page faq 1 answer | Bei Briefen und Berichten sehr ähnlich. Formulare, Zeitschriften und volle Seiten weichen stärker ab und brauchen manchmal Nacharbeit. Schriften, die Ihr Computer nicht hat, werden ersetzt. | (removed) |
+| labels more page faq 2 question | Wann ist „Nur Text“ besser? | (removed) |
+| labels more page faq 2 answer | Wenn Sie den Text umschreiben oder woanders einfügen möchten. Überschriften, Listen, Tabellen und Bilder kommen mit, aber Zeilen und Seiten brechen an anderen Stellen um. | (removed) |
+| labels more page faq 3 question | Kann ich einen Scan umwandeln? | (removed) |
+| labels more page faq 3 answer | Nicht direkt. Ein Scan ist ein Foto der Seite und enthält keinen Text zum Bearbeiten. Welche Seiten das sind, sehen Sie vorher. | (removed) |
+| labels more page faq 3 next text | Ist Ihre PDF ein Scan, nehmen Sie {page}. | (removed) |
+| labels more page faq 4 question | Kann ich PDF in Word umwandeln, kostenlos und ohne Anmeldung? | (removed) |
+| labels more page faq 4 answer | Ja, im Browser und ohne Installation. Zum Öffnen brauchen Sie ein Programm, das DOCX-Dateien liest. | (removed) |
+| labels more page faq 5 question | Wird meine Datei hochgeladen? | (removed) |
+| labels more page faq 5 answer | Nein. Sie wird auf Ihrem Gerät umgewandelt. Ist die Datei geöffnet, geht das auch offline. | (removed) |
+| labels more page goodToKnow 1 | Bei „Nur Text“ fallen Kopfzeilen, Fußzeilen und Seitenzahlen weg, und Sie sehen, auf welchen Seiten. | (removed) |
+| labels more page goodToKnow 2 | Links und Kommentare fallen weg. Die Wörter eines Links bleiben. | (removed) |
+| labels more page goodToKnow 3 | Diagramme aus Linien fallen weg. Nur ihre Wörter kommen mit. | (removed) |
+| labels more page goodToKnow 4 | Öffnet sich Ihre PDF mit einem Passwort, öffnet sich die Word-Datei ohne. | (removed) |
+| labels more page goodToKnow 5 | Der Text wird mit der PDF verglichen, seine Reihenfolge nicht. Prüfen Sie Namen, Zahlen und Tabellen selbst. | (removed) |
 
 ### pdf-to-word/scan
 
@@ -2356,7 +2506,7 @@ Changed lines: 528.
 
 ## Italiano
 
-Changed lines: 330.
+Changed lines: 366.
 
 ### merge
 
@@ -2643,6 +2793,12 @@ Changed lines: 330.
 | page intro | Fai clic dove vuoi scrivere. Puoi compilare un PDF senza campi, spuntare caselle e aggiungere la data. Il testo già presente nel file non si può modificare. | Fai clic dove vuoi scrivere, e aggiungi anche spunte o la data. Il testo già presente nel file non si può modificare. |
 | page faq 3 question | Come compilo un modulo che non ha campi? | Come compilo un PDF senza campi modulo? |
 
+### edit-pdf
+
+| Text | Italiano before | Italiano after |
+| --- | --- | --- |
+| keywords | (none) |  |
+
 ### fill-form
 
 | Text | Italiano before | Italiano after |
@@ -2814,14 +2970,25 @@ Changed lines: 330.
 | Text | Italiano before | Italiano after |
 | --- | --- | --- |
 | summary | Trasforma un PDF in un documento Word con testo da modificare. | Converti un PDF in un documento Word. |
-| page intro | Passa da PDF a Word (.docx) e modifica il testo. Titoli, elenchi, tabelle e immagini vengono con te. Prima di iniziare vedi quali pagine hanno qualcosa che Word non può ricevere. | Ottieni un file .docx con il testo, i titoli, gli elenchi, le tabelle e le immagini del tuo PDF. Prima di iniziare vedi che cosa non si può convertire. |
-| page faq 1 answer | Non del tutto. Ricevi testo da modificare: cambiano i caratteri, e righe e pagine vanno a capo in altri punti. Conserva il PDF se l'impaginazione conta. | Non del tutto. Ottieni testo da modificare: cambiano i caratteri, e righe e pagine vanno a capo in altri punti. Conserva il PDF se l'impaginazione conta. |
-| page faq 2 answer | Non direttamente. Una scansione è la foto di una pagina e non ha testo da modificare. Vedi quali pagine sono così prima di iniziare. | Sì. Spunta “Il mio PDF è una scansione” prima di scegliere il file. Le parole vengono lette dalle immagini, quindi controlla nomi e numeri. |
-| page faq 2 next text | Se il tuo PDF è una scansione, usa {page}. | C'è anche una pagina solo per le scansioni: {page} |
-| page goodToKnow 1 | Intestazioni, piè di pagina e numeri di pagina restano fuori. Puoi rimetterli in Word. | Intestazioni, piè di pagina e numeri di pagina non sono inclusi. Puoi rimetterli in Word. |
+| page description | Ricava da un PDF un documento Word da modificare, con titoli, elenchi, tabelle e immagini. Gratis, senza registrazione e senza caricare nulla. | Ricava da un PDF un documento Word da modificare e mantieni l'impaginazione: tabelle, immagini, intestazioni. Gratis e senza caricare nulla. |
+| page intro | Passa da PDF a Word (.docx) e modifica il testo. Titoli, elenchi, tabelle e immagini vengono con te. Prima di iniziare vedi quali pagine hanno qualcosa che Word non può ricevere. | Ottieni un file .docx con tabelle, immagini, intestazioni e piè di pagina del tuo PDF al loro posto, oppure solo il testo. Prima di iniziare vedi che cosa non si può convertire. |
+| page howTo 2 | Fai clic su Converti in Word. | Mantieni l'impaginazione o solo il testo, poi fai clic su Converti in Word. |
+| page faq 1 answer | Non del tutto. Ricevi testo da modificare: cambiano i caratteri, e righe e pagine vanno a capo in altri punti. Conserva il PDF se l'impaginazione conta. | Per lettere e relazioni, molto simile. Moduli, riviste e pagine fitte cambiano di più e a volte vanno ritoccati. I caratteri che il tuo computer non ha vengono sostituiti. |
+| page faq 2 question | Posso convertire un PDF scansionato? | Quando conviene “Solo testo”? |
+| page faq 2 answer | Non direttamente. Una scansione è la foto di una pagina e non ha testo da modificare. Vedi quali pagine sono così prima di iniziare. | Quando vuoi riscrivere il testo o portarlo altrove. Ricevi titoli, elenchi, tabelle e immagini, ma righe e pagine vanno a capo in altri punti. |
+| page faq 3 question | Che cosa succede alle tabelle? | Posso convertire un PDF scansionato? |
+| page faq 3 answer | Una tabella con linee attorno alle celle diventa una tabella di Word. Le altre diventano spesso righe con tabulazioni, e vedi su quali pagine. | Sì. Spunta “Il mio PDF è una scansione” prima di scegliere il file. Le parole vengono lette dalle immagini, quindi controlla nomi e numeri. |
+| page faq 3 next text | (none) | C'è anche una pagina solo per le scansioni: {page} |
+| page goodToKnow 1 | Intestazioni, piè di pagina e numeri di pagina restano fuori. Puoi rimetterli in Word. | “Solo testo” lascia fuori intestazioni, piè di pagina e numeri di pagina, e dice su quali pagine. |
 | page goodToKnow 2 | Link e commenti restano fuori. Le parole del link rimangono. | Link e commenti non sono inclusi, ma il testo dei link resta. |
-| page goodToKnow 3 | I grafici disegnati con linee restano fuori. Passano solo le loro parole. | I grafici disegnati con linee non sono inclusi. Resta solo il loro testo. |
+| page goodToKnow 3 | I grafici disegnati con linee restano fuori. Passano solo le loro parole. | I grafici disegnati con linee diventano immagini. Con “Solo testo” resta soltanto il loro testo. |
+| labels options result label | (none) | Nel documento Word |
+| labels options result choices layout | (none) | Mantieni l'impaginazione |
+| labels options result choices text | (none) | Solo testo |
+| labels options result hints layout | (none) | Caratteri, tabelle, immagini, intestazioni e piè di pagina restano al loro posto, e puoi modificare tutto. |
+| labels options result hints text | (none) | Testo continuo con titoli, elenchi e tabelle, da riscrivere. Righe e pagine vanno a capo in altri punti. |
 | labels says text | Ricevi testo da modificare. Cambiano i caratteri, e righe e pagine vanno a capo in altri punti. | Ottieni testo da modificare. Cambiano i caratteri, e righe e pagine vanno a capo in altri punti. |
+| labels says layout | (none) | I caratteri che il tuo computer non ha vengono sostituiti, e le modifiche lunghe spingono in basso ciò che segue. |
 | labels says looking | Ricerca di ciò che Word non può ricevere | Ricerca di ciò che non si può convertire |
 | labels says found | Fuori dal documento Word | Non incluso nel documento Word |
 | labels says nothing | Non sono stati trovati scansioni, campi di moduli o lettere illeggibili. | Non sono stati trovati scansioni, campi di moduli o caratteri illeggibili. |
@@ -2829,12 +2996,36 @@ Changed lines: 330.
 | labels says flattenFirst | Per tenere le risposte, rendile prima parte della pagina: | Per tenere le risposte, prima rendile definitive: |
 | labels says same | Nessuna pagina è diversa. | Nessuna pagina ha differenze. |
 | labels says sameBut | A parte ciò che è indicato sotto, nessuna pagina è diversa. | Nessuna pagina ha differenze, a parte ciò che è indicato sotto. |
-| labels more page faq 3 answer | Non direttamente. Una scansione è la foto di una pagina e non ha testo da modificare. Vedi quali pagine sono così prima di iniziare. | Sì. Spunta “Il mio PDF è una scansione” prima di scegliere il file. Le parole vengono lette dalle immagini, quindi controlla nomi e numeri. |
-| labels more page faq 3 next text | Se il tuo PDF è una scansione, usa {page}. | C'è anche una pagina solo per le scansioni: {page} |
-| labels more page goodToKnow 2 | Link e commenti restano fuori. Le parole del link rimangono. | Link e commenti non sono inclusi, ma il testo dei link resta. |
-| labels more page goodToKnow 3 | I grafici disegnati con linee restano fuori. Passano solo le loro parole. | I grafici disegnati con linee non sono inclusi. Resta solo il loro testo. |
 | labels scans text | Le parole vengono lette dalle immagini, e le immagini stesse restano fuori. | Le parole vengono lette dalle immagini, e le immagini non passano in Word. |
 | labels scans withoutWords | Qui non sono state trovate parole. Un'immagine resta un'immagine. | Qui non sono state trovate parole. Le immagini restano come sono. |
+| page faq 2 next text | Se il tuo PDF è una scansione, usa {page}. | (removed) |
+| labels more options result label | Nel documento Word | (removed) |
+| labels more options result choices layout | Mantieni l'impaginazione | (removed) |
+| labels more options result choices text | Solo testo | (removed) |
+| labels more options result hints layout | Caratteri, tabelle, immagini, intestazioni e piè di pagina restano al loro posto, e puoi modificare tutto. | (removed) |
+| labels more options result hints text | Testo continuo con titoli, elenchi e tabelle, da riscrivere. Righe e pagine vanno a capo in altri punti. | (removed) |
+| labels more says layout | I caratteri che il tuo computer non ha vengono sostituiti, e le modifiche lunghe spingono in basso ciò che segue. | (removed) |
+| labels more page description | Ricava da un PDF un documento Word da modificare e mantieni l'impaginazione: tabelle, immagini, intestazioni. Gratis e senza caricare nulla. | (removed) |
+| labels more page intro | Passa da PDF a Word (.docx) e modifica tutto. Mantieni l'impaginazione, con tabelle, immagini, intestazioni e piè di pagina, o prendi solo il testo. Prima di iniziare vedi che cosa Word non può ricevere. | (removed) |
+| labels more page howTo 1 | Scegli un PDF e guarda che cosa resterà fuori. | (removed) |
+| labels more page howTo 2 | Mantieni l'impaginazione o solo il testo, poi fai clic su Converti in Word. | (removed) |
+| labels more page howTo 3 | Confronta le pagine indicate e scarica il documento. | (removed) |
+| labels more page faq 1 question | Il documento Word sarà come il mio PDF? | (removed) |
+| labels more page faq 1 answer | Per lettere e relazioni, molto simile. Moduli, riviste e pagine fitte cambiano di più e a volte vanno ritoccati. I caratteri che il tuo computer non ha vengono sostituiti. | (removed) |
+| labels more page faq 2 question | Quando conviene “Solo testo”? | (removed) |
+| labels more page faq 2 answer | Quando vuoi riscrivere il testo o portarlo altrove. Ricevi titoli, elenchi, tabelle e immagini, ma righe e pagine vanno a capo in altri punti. | (removed) |
+| labels more page faq 3 question | Posso convertire un PDF scansionato? | (removed) |
+| labels more page faq 3 answer | Non direttamente. Una scansione è la foto di una pagina e non ha testo da modificare. Vedi quali pagine sono così prima di iniziare. | (removed) |
+| labels more page faq 3 next text | Se il tuo PDF è una scansione, usa {page}. | (removed) |
+| labels more page faq 4 question | Si può passare da PDF a Word gratis e senza registrazione? | (removed) |
+| labels more page faq 4 answer | Sì, nel browser e senza installare nulla. Per aprire il risultato serve un programma che legga i documenti .docx. | (removed) |
+| labels more page faq 5 question | Il mio PDF viene caricato su un server? | (removed) |
+| labels more page faq 5 answer | No. Viene convertito sul tuo dispositivo, e funziona anche senza connessione dopo che lo hai aperto. | (removed) |
+| labels more page goodToKnow 1 | “Solo testo” lascia fuori intestazioni, piè di pagina e numeri di pagina, e dice su quali pagine. | (removed) |
+| labels more page goodToKnow 2 | Link e commenti restano fuori. Le parole del link rimangono. | (removed) |
+| labels more page goodToKnow 3 | I grafici disegnati con linee restano fuori. Passano solo le loro parole. | (removed) |
+| labels more page goodToKnow 4 | Se il tuo PDF si apre con una password, il documento Word si apre senza. | (removed) |
+| labels more page goodToKnow 5 | Il testo viene confrontato con il PDF, ma non il suo ordine. Controlla tu nomi, numeri e tabelle. | (removed) |
 
 ### pdf-to-word/scan
 
@@ -3020,7 +3211,7 @@ Changed lines: 330.
 
 ## Français
 
-Changed lines: 447.
+Changed lines: 482.
 
 ### merge
 
@@ -3359,6 +3550,12 @@ Changed lines: 447.
 | page faq 3 answer | Cliquez sur une ligne et tapez votre réponse, et utilisez la coche ou la croix pour les cases. S'il a de vrais champs, « Remplir un formulaire PDF » est plus rapide. | Cliquez sur une ligne et tapez votre réponse, et utilisez la coche ou la croix pour les cases. Si le PDF a de vrais champs, « Remplir un formulaire PDF » est plus rapide. |
 | page goodToKnow 1 | Il y a du gras, mais pas d'italique. Les accents, le ç, le œ et les guillemets français fonctionnent. | Le gras est disponible, mais pas l'italique. Les accents, le ç, le œ et les guillemets français fonctionnent. |
 
+### edit-pdf
+
+| Text | Français before | Français after |
+| --- | --- | --- |
+| keywords | (none) |  |
+
 ### fill-form
 
 | Text | Français before | Français after |
@@ -3582,28 +3779,62 @@ Changed lines: 447.
 | Text | Français before | Français after |
 | --- | --- | --- |
 | summary | Convertit un PDF en fichier Word dont le texte se modifie. | Convertissez un PDF en fichier Word. |
-| page intro | Passez un PDF en Word (.docx) pour en modifier le texte. Les titres, les listes, les tableaux et les images suivent. Avant de commencer, vous voyez quelles pages contiennent ce que Word ne peut pas reprendre. | Obtenez un fichier Word (.docx) avec le texte, les titres, les listes, les tableaux et les images de votre PDF. Avant de commencer, vous voyez ce qui ne peut pas être converti. |
-| page faq 1 answer | Pas tout à fait. Vous recevez du texte à modifier : les polices changent, et les lignes et les pages se coupent ailleurs. Gardez le PDF si la mise en page compte. | Pas tout à fait. Vous obtenez du texte à modifier : les polices changent, et les lignes et les pages se coupent ailleurs. Gardez le PDF si la mise en page compte. |
-| page faq 2 answer | Pas directement. Un scan est une photo de la page, sans texte à modifier. Vous voyez avant de commencer quelles pages sont dans ce cas. | Oui. Cochez « Mon PDF est un scan » avant de choisir le fichier. Les mots sont lus dans les images : vérifiez les noms et les nombres. |
-| page faq 2 next text | Si votre PDF est un scan, utilisez {page}. | Une page est aussi réservée aux scans : {page} |
+| page description | Obtenez un fichier Word modifiable à partir d'un PDF, avec titres, listes, tableaux et images. Gratuit, sans inscription, et rien n'est envoyé. | Obtenez un fichier Word modifiable à partir d'un PDF en gardant la mise en page : tableaux, images, en-têtes. Gratuit, et rien n'est envoyé. |
+| page intro | Passez un PDF en Word (.docx) pour en modifier le texte. Les titres, les listes, les tableaux et les images suivent. Avant de commencer, vous voyez quelles pages contiennent ce que Word ne peut pas reprendre. | Obtenez un fichier Word (.docx) où les tableaux, les images, les en-têtes et les pieds de page de votre PDF restent en place, ou seulement le texte. Avant de commencer, vous voyez ce qui ne peut pas être converti. |
+| page howTo 2 | Cliquez sur Convertir en Word. | Gardez la mise en page ou non, puis cliquez sur Convertir en Word. |
+| page faq 1 answer | Pas tout à fait. Vous recevez du texte à modifier : les polices changent, et les lignes et les pages se coupent ailleurs. Gardez le PDF si la mise en page compte. | Beaucoup, pour une lettre ou un rapport. Les formulaires, magazines et pages chargées changent davantage et demandent parfois des retouches. Les polices que votre ordinateur n'a pas sont remplacées. |
+| page faq 2 question | Puis-je convertir un PDF scanné ? | Quand choisir « Texte seul » ? |
+| page faq 2 answer | Pas directement. Un scan est une photo de la page, sans texte à modifier. Vous voyez avant de commencer quelles pages sont dans ce cas. | Quand vous voulez réécrire le texte ou le reprendre ailleurs. Titres, listes, tableaux et images suivent, mais les lignes et les pages se coupent ailleurs. |
+| page faq 3 question | Que deviennent les tableaux ? | Puis-je convertir un PDF scanné ? |
+| page faq 3 answer | Un tableau dont les cellules sont entourées de lignes devient un tableau Word. D'autres deviennent souvent des lignes avec des tabulations, et vous voyez sur quelles pages. | Oui. Cochez « Mon PDF est un scan » avant de choisir le fichier. Les mots sont lus dans les images : vérifiez les noms et les nombres. |
+| page faq 3 next text | (none) | Une page est aussi réservée aux scans : {page} |
 | page faq 4 question | Passer un PDF en Word en ligne, est-ce gratuit ? | Convertir un PDF en Word en ligne, est-ce gratuit ? |
+| page goodToKnow 1 | Les en-têtes, les pieds de page et les numéros de page sont laissés de côté. Vous pouvez les remettre dans Word. | « Texte seul » laisse de côté les en-têtes, les pieds de page et les numéros, et dit sur quelles pages. |
 | page goodToKnow 2 | Les liens et les commentaires sont laissés de côté. Les mots d'un lien restent. | Les liens et les commentaires sont laissés de côté. Le texte d'un lien reste. |
-| page goodToKnow 3 | Les graphiques dessinés avec des lignes sont laissés de côté. Seuls leurs mots suivent. | Les graphiques dessinés avec des lignes sont laissés de côté. Seul leur texte est conservé. |
+| page goodToKnow 3 | Les graphiques dessinés avec des lignes sont laissés de côté. Seuls leurs mots suivent. | Les graphiques dessinés avec des lignes deviennent des images. Avec « Texte seul », il ne reste que leur texte. |
 | page goodToKnow 4 | Si votre PDF s'ouvre avec un mot de passe, le fichier Word s'ouvre sans. | Si votre PDF demande un mot de passe à l'ouverture, le fichier Word n'en demande pas. |
+| labels options result label | (none) | Dans le fichier Word |
+| labels options result choices layout | (none) | Garder la mise en page |
+| labels options result choices text | (none) | Texte seul |
+| labels options result hints layout | (none) | Les polices, les tableaux, les images, les en-têtes et les pieds de page restent en place, et tout se modifie. |
+| labels options result hints text | (none) | Du texte suivi avec titres, listes et tableaux, à réécrire. Les lignes et les pages se coupent ailleurs. |
 | labels says text | Vous recevez du texte à modifier. Les polices changent, et les lignes et les pages se coupent ailleurs. | Vous obtenez du texte à modifier. Les polices changent, et les lignes et les pages se coupent ailleurs. |
+| labels says layout | (none) | Les polices que votre ordinateur n'a pas sont remplacées, et de longues modifications poussent la suite vers le bas. |
 | labels says looking | Recherche de ce que Word ne peut pas reprendre | Recherche de ce qui ne peut pas être converti |
 | labels says nothing | Aucun scan, aucun champ de formulaire et aucune lettre illisible n'a été trouvé. | Aucun scan, aucun champ de formulaire et aucun caractère illisible n'a été trouvé. |
 | labels says unreadable | Des lettres que le PDF ne nomme pas. D'autres signes les remplacent. | Des caractères que le PDF n'identifie pas. D'autres symboles les remplacent. |
 | labels says flattenFirst | Pour garder les réponses, intégrez-les d'abord à la page : | Pour garder les réponses, figez-les d'abord dans la page : |
 | labels says sameBut | À part ce qui est nommé ci-dessous, aucune page ne diffère. | À part ce qui est indiqué ci-dessous, aucune page ne diffère. |
-| labels more page faq 3 answer | Pas directement. Un scan est une photo de la page, sans texte à modifier. Vous voyez avant de commencer quelles pages sont dans ce cas. | Oui. Cochez « Mon PDF est un scan » avant de choisir le fichier. Les mots sont lus dans les images : vérifiez les noms et les nombres. |
-| labels more page faq 3 next text | Si votre PDF est un scan, utilisez {page}. | Une page est aussi réservée aux scans : {page} |
-| labels more page faq 4 question | Passer un PDF en Word en ligne, est-ce gratuit ? | Convertir un PDF en Word en ligne, est-ce gratuit ? |
-| labels more page goodToKnow 2 | Les liens et les commentaires sont laissés de côté. Les mots d'un lien restent. | Les liens et les commentaires sont laissés de côté. Le texte d'un lien reste. |
-| labels more page goodToKnow 3 | Les graphiques dessinés avec des lignes sont laissés de côté. Seuls leurs mots suivent. | Les graphiques dessinés avec des lignes sont laissés de côté. Seul leur texte est conservé. |
-| labels more page goodToKnow 4 | Si votre PDF s'ouvre avec un mot de passe, le fichier Word s'ouvre sans. | Si votre PDF demande un mot de passe à l'ouverture, le fichier Word n'en demande pas. |
 | labels scans text | Les mots sont lus dans les images, et les images elles-mêmes sont laissées de côté. | Les mots sont lus dans les images, et les images ne passent pas dans Word. |
 | labels scans withoutWords | Aucun mot n'a été trouvé ici. Une image reste une image. | Aucun mot n'a été trouvé ici. Les images restent telles quelles. |
+| page faq 2 next text | Si votre PDF est un scan, utilisez {page}. | (removed) |
+| labels more options result label | Dans le fichier Word | (removed) |
+| labels more options result choices layout | Garder la mise en page | (removed) |
+| labels more options result choices text | Texte seul | (removed) |
+| labels more options result hints layout | Les polices, les tableaux, les images, les en-têtes et les pieds de page restent en place, et tout se modifie. | (removed) |
+| labels more options result hints text | Du texte suivi avec titres, listes et tableaux, à réécrire. Les lignes et les pages se coupent ailleurs. | (removed) |
+| labels more says layout | Les polices que votre ordinateur n'a pas sont remplacées, et de longues modifications poussent la suite vers le bas. | (removed) |
+| labels more page description | Obtenez un fichier Word modifiable à partir d'un PDF en gardant la mise en page : tableaux, images, en-têtes. Gratuit, et rien n'est envoyé. | (removed) |
+| labels more page intro | Passez un PDF en Word (.docx) pour le modifier. Gardez la mise en page, avec tableaux, images, en-têtes et pieds de page, ou prenez le texte seul. Avant de commencer, vous voyez ce que Word ne peut pas reprendre. | (removed) |
+| labels more page howTo 1 | Choisissez un PDF et regardez ce qui sera laissé de côté. | (removed) |
+| labels more page howTo 2 | Gardez la mise en page ou non, puis cliquez sur Convertir en Word. | (removed) |
+| labels more page howTo 3 | Comparez les pages indiquées, puis téléchargez le fichier. | (removed) |
+| labels more page faq 1 question | Le fichier Word ressemblera-t-il à mon PDF ? | (removed) |
+| labels more page faq 1 answer | Beaucoup, pour une lettre ou un rapport. Les formulaires, magazines et pages chargées changent davantage et demandent parfois des retouches. Les polices que votre ordinateur n'a pas sont remplacées. | (removed) |
+| labels more page faq 2 question | Quand choisir « Texte seul » ? | (removed) |
+| labels more page faq 2 answer | Quand vous voulez réécrire le texte ou le reprendre ailleurs. Titres, listes, tableaux et images suivent, mais les lignes et les pages se coupent ailleurs. | (removed) |
+| labels more page faq 3 question | Puis-je convertir un PDF scanné ? | (removed) |
+| labels more page faq 3 answer | Pas directement. Un scan est une photo de la page, sans texte à modifier. Vous voyez avant de commencer quelles pages sont dans ce cas. | (removed) |
+| labels more page faq 3 next text | Si votre PDF est un scan, utilisez {page}. | (removed) |
+| labels more page faq 4 question | Passer un PDF en Word en ligne, est-ce gratuit ? | (removed) |
+| labels more page faq 4 answer | Oui, sans compte et sans rien installer. Pour ouvrir le résultat, il vous faut un programme qui lit les fichiers .docx. | (removed) |
+| labels more page faq 5 question | Mon fichier est-il envoyé sur un serveur ? | (removed) |
+| labels more page faq 5 answer | Non. Il est converti sur votre appareil, et tout fonctionne hors ligne une fois le fichier ouvert. | (removed) |
+| labels more page goodToKnow 1 | « Texte seul » laisse de côté les en-têtes, les pieds de page et les numéros, et dit sur quelles pages. | (removed) |
+| labels more page goodToKnow 2 | Les liens et les commentaires sont laissés de côté. Les mots d'un lien restent. | (removed) |
+| labels more page goodToKnow 3 | Les graphiques dessinés avec des lignes sont laissés de côté. Seuls leurs mots suivent. | (removed) |
+| labels more page goodToKnow 4 | Si votre PDF s'ouvre avec un mot de passe, le fichier Word s'ouvre sans. | (removed) |
+| labels more page goodToKnow 5 | Le texte est comparé au PDF, mais pas son ordre. Vérifiez vous-même les noms, les nombres et les tableaux. | (removed) |
 
 ### pdf-to-word/scan
 
@@ -3806,7 +4037,7 @@ Changed lines: 447.
 
 ## Português (Brasil)
 
-Changed lines: 327.
+Changed lines: 364.
 
 ### merge
 
@@ -4096,6 +4327,12 @@ Changed lines: 327.
 | page intro | Clique na página para adicionar texto, marcar quadradinhos ou colocar a data. Serve também para formulários sem campos. O texto que já está no arquivo não pode ser editado. | Clique onde quer escrever, e adicione também marcas ou a data. O texto que já está no arquivo não pode ser editado. |
 | page faq 3 question | Como preencho um formulário que não tem campos? | Como preencho um PDF sem campos de formulário? |
 
+### edit-pdf
+
+| Text | Português (Brasil) before | Português (Brasil) after |
+| --- | --- | --- |
+| keywords | (none) |  |
+
 ### fill-form
 
 | Text | Português (Brasil) before | Português (Brasil) after |
@@ -4279,12 +4516,24 @@ Changed lines: 327.
 | Text | Português (Brasil) before | Português (Brasil) after |
 | --- | --- | --- |
 | summary | Converte um PDF em um arquivo do Word com texto editável. | Converta um PDF em um arquivo do Word. |
-| page intro | Passe um PDF para Word (.docx) e edite o texto. Títulos, listas, tabelas e imagens vão junto. Antes de começar, você vê quais páginas têm algo que o Word não recebe. | Receba um arquivo .docx com o texto, os títulos, as listas, as tabelas e as imagens do seu PDF. Antes de começar, você vê o que não pode ser convertido. |
-| page faq 2 answer | Não diretamente. Uma página escaneada é uma foto e não tem texto para editar. Você vê quais são assim antes de começar. | Sim. Marque “Meu PDF é digitalizado” antes de escolher o arquivo. As palavras são lidas das imagens, então confira nomes e números. |
-| page faq 2 next text | Se o seu PDF é digitalizado, use {page}. | Há também uma página só para PDFs digitalizados: {page} |
-| page goodToKnow 1 | Cabeçalhos, rodapés e números de página ficam de fora. Você pode colocá-los de novo no Word. | Cabeçalhos, rodapés e números de página não são incluídos. Você pode colocá-los de novo no Word. |
+| page description | Converta um PDF em um arquivo do Word que você pode editar, com títulos, listas, tabelas e imagens. Grátis, sem cadastro e sem enviar seu arquivo. | Converta um PDF em um arquivo do Word que você pode editar e mantenha o layout: tabelas, imagens, cabeçalhos e rodapés. Grátis e sem enviar nada. |
+| page intro | Passe um PDF para Word (.docx) e edite o texto. Títulos, listas, tabelas e imagens vão junto. Antes de começar, você vê quais páginas têm algo que o Word não recebe. | Receba um arquivo .docx com as tabelas, as imagens, os cabeçalhos e os rodapés do seu PDF no lugar, ou só o texto. Antes de começar, você vê o que não pode ser convertido. |
+| page howTo 2 | Clique em Converter para Word. | Mantenha o layout ou só o texto e clique em Converter para Word. |
+| page faq 1 answer | Não totalmente. Você recebe texto para editar: as fontes mudam, e as linhas e páginas quebram em outros lugares. Guarde o PDF se o visual importa. | Em cartas e relatórios, fica bem parecido. Formulários, revistas e páginas cheias mudam mais e podem precisar de ajustes. As fontes que seu computador não tem são substituídas. |
+| page faq 2 question | Posso converter um PDF escaneado? | Quando escolher “Só o texto”? |
+| page faq 2 answer | Não diretamente. Uma página escaneada é uma foto e não tem texto para editar. Você vê quais são assim antes de começar. | Quando você quer reescrever o texto ou levá-lo para outro lugar. Vêm títulos, listas, tabelas e imagens, mas as linhas e páginas quebram em outros lugares. |
+| page faq 3 question | O que acontece com as tabelas? | Posso converter um PDF escaneado? |
+| page faq 3 answer | Uma tabela com linhas em volta das células vira uma tabela do Word. Outras muitas vezes viram linhas com tabulações, e você vê em quais páginas. | Sim. Marque “Meu PDF é digitalizado” antes de escolher o arquivo. As palavras são lidas das imagens, então confira nomes e números. |
+| page faq 3 next text | (none) | Há também uma página só para PDFs digitalizados: {page} |
+| page goodToKnow 1 | Cabeçalhos, rodapés e números de página ficam de fora. Você pode colocá-los de novo no Word. | “Só o texto” deixa de fora cabeçalhos, rodapés e números de página, e diz em quais páginas. |
 | page goodToKnow 2 | Links e comentários ficam de fora. As palavras do link continuam. | Links e comentários não são incluídos, mas o texto dos links é mantido. |
-| page goodToKnow 3 | Gráficos desenhados com linhas ficam de fora. Só as palavras deles vão junto. | Gráficos desenhados com linhas não são incluídos. Só o texto deles é mantido. |
+| page goodToKnow 3 | Gráficos desenhados com linhas ficam de fora. Só as palavras deles vão junto. | Gráficos desenhados com linhas viram imagens. Com “Só o texto” fica apenas o texto deles. |
+| labels options result label | (none) | No arquivo do Word |
+| labels options result choices layout | (none) | Manter o layout |
+| labels options result choices text | (none) | Só o texto |
+| labels options result hints layout | (none) | Fontes, tabelas, imagens, cabeçalhos e rodapés ficam no lugar, e você pode editar tudo. |
+| labels options result hints text | (none) | Texto corrido com títulos, listas e tabelas, para reescrever. As linhas e páginas quebram em outros lugares. |
+| labels says layout | (none) | As fontes que seu computador não tem são substituídas, e edições longas empurram para baixo o que vem depois. |
 | labels says looking | Procurando o que o Word não recebe | Procurando o que não pode ser convertido |
 | labels says found | Fora do arquivo do Word | Não está no arquivo do Word |
 | labels says nothing | Não foram encontradas páginas escaneadas, campos de formulário nem letras ilegíveis. | Não foram encontradas páginas escaneadas, campos de formulário nem caracteres ilegíveis. |
@@ -4292,12 +4541,36 @@ Changed lines: 327.
 | labels says flattenFirst | Para manter as respostas, torne-as antes parte da página: | Para manter as respostas, fixe-as antes na página: |
 | labels says same | Nenhuma página está diferente. | Nenhuma página tem diferenças. |
 | labels says sameBut | Fora o que aparece abaixo, nenhuma página está diferente. | Nenhuma página tem diferenças, fora o que aparece abaixo. |
-| labels more page faq 3 answer | Não diretamente. Uma página escaneada é uma foto e não tem texto para editar. Você vê quais são assim antes de começar. | Sim. Marque “Meu PDF é digitalizado” antes de escolher o arquivo. As palavras são lidas das imagens, então confira nomes e números. |
-| labels more page faq 3 next text | Se o seu PDF é digitalizado, use {page}. | Há também uma página só para PDFs digitalizados: {page} |
-| labels more page goodToKnow 2 | Links e comentários ficam de fora. As palavras do link continuam. | Links e comentários não são incluídos, mas o texto dos links é mantido. |
-| labels more page goodToKnow 3 | Gráficos desenhados com linhas ficam de fora. Só as palavras deles vão junto. | Gráficos desenhados com linhas não são incluídos. Só o texto deles é mantido. |
 | labels scans text | As palavras são lidas das imagens, e as próprias imagens ficam de fora. | As palavras são lidas das imagens, e as imagens não vão para o Word. |
 | labels scans withoutWords | Nenhuma palavra foi encontrada aqui. Uma imagem continua sendo imagem. | Nenhuma palavra foi encontrada aqui. As imagens ficam como estão. |
+| page faq 2 next text | Se o seu PDF é digitalizado, use {page}. | (removed) |
+| labels more options result label | No arquivo do Word | (removed) |
+| labels more options result choices layout | Manter o layout | (removed) |
+| labels more options result choices text | Só o texto | (removed) |
+| labels more options result hints layout | Fontes, tabelas, imagens, cabeçalhos e rodapés ficam no lugar, e você pode editar tudo. | (removed) |
+| labels more options result hints text | Texto corrido com títulos, listas e tabelas, para reescrever. As linhas e páginas quebram em outros lugares. | (removed) |
+| labels more says layout | As fontes que seu computador não tem são substituídas, e edições longas empurram para baixo o que vem depois. | (removed) |
+| labels more page description | Converta um PDF em um arquivo do Word que você pode editar e mantenha o layout: tabelas, imagens, cabeçalhos e rodapés. Grátis e sem enviar nada. | (removed) |
+| labels more page intro | Passe um PDF para Word (.docx) e edite. Mantenha o layout, com tabelas, imagens, cabeçalhos e rodapés, ou leve só o texto. Antes de começar, você vê o que o Word não recebe. | (removed) |
+| labels more page howTo 1 | Escolha um PDF e veja o que vai ficar de fora. | (removed) |
+| labels more page howTo 2 | Mantenha o layout ou só o texto e clique em Converter para Word. | (removed) |
+| labels more page howTo 3 | Compare as páginas indicadas e baixe o arquivo. | (removed) |
+| labels more page faq 1 question | O arquivo fica com a cara do meu PDF? | (removed) |
+| labels more page faq 1 answer | Em cartas e relatórios, fica bem parecido. Formulários, revistas e páginas cheias mudam mais e podem precisar de ajustes. As fontes que seu computador não tem são substituídas. | (removed) |
+| labels more page faq 2 question | Quando escolher “Só o texto”? | (removed) |
+| labels more page faq 2 answer | Quando você quer reescrever o texto ou levá-lo para outro lugar. Vêm títulos, listas, tabelas e imagens, mas as linhas e páginas quebram em outros lugares. | (removed) |
+| labels more page faq 3 question | Posso converter um PDF escaneado? | (removed) |
+| labels more page faq 3 answer | Não diretamente. Uma página escaneada é uma foto e não tem texto para editar. Você vê quais são assim antes de começar. | (removed) |
+| labels more page faq 3 next text | Se o seu PDF é digitalizado, use {page}. | (removed) |
+| labels more page faq 4 question | Preciso instalar algo para passar PDF para Word online? | (removed) |
+| labels more page faq 4 answer | Não. Funciona no navegador, sem conta. Para abrir o resultado, você precisa de um programa que leia arquivos .docx. | (removed) |
+| labels more page faq 5 question | Meu arquivo é enviado para algum servidor? | (removed) |
+| labels more page faq 5 answer | Não. Ele é convertido no seu dispositivo, e funciona sem internet depois que o arquivo está aberto. | (removed) |
+| labels more page goodToKnow 1 | “Só o texto” deixa de fora cabeçalhos, rodapés e números de página, e diz em quais páginas. | (removed) |
+| labels more page goodToKnow 2 | Links e comentários ficam de fora. As palavras do link continuam. | (removed) |
+| labels more page goodToKnow 3 | Gráficos desenhados com linhas ficam de fora. Só as palavras deles vão junto. | (removed) |
+| labels more page goodToKnow 4 | Se o seu PDF abre com senha, o arquivo do Word abre sem ela. | (removed) |
+| labels more page goodToKnow 5 | O texto é comparado com o PDF, mas não a ordem dele. Confira você mesmo nomes, números e tabelas. | (removed) |
 
 ### pdf-to-word/scan
 

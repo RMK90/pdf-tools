@@ -39,9 +39,11 @@ import {
   mostCommon,
   sizeKey,
   type PageParts,
+  type PlacedDrawing,
   type PlacedPicture,
   type Tag,
   type TagChild,
+  turned,
 } from './parts.ts';
 import { typed } from './runs.ts';
 import { pictureBlock, ruledTable } from './tables.ts';
@@ -75,6 +77,8 @@ export interface UprightPage {
 export interface TurnedPicture {
   readonly own: PlacedPicture;
   readonly box: Box;
+  /** Of a drawing, which takes no room among the text. */
+  readonly stands?: PlacedDrawing['stands'];
 }
 
 /** What a page says before the whole file has been read. */
@@ -132,7 +136,16 @@ export function uprightPage(own: PageParts, reader?: LayoutReader): UprightPage 
     ),
     rules: parts.rules.map((rule) => turned(rule, -turn)),
     dots: parts.dots.map((dot) => turned(dot, -turn)),
-    pictures: parts.pictures.map((own) => ({ own, box: turned(own.box, -turn) })),
+    pictures: [
+      ...parts.pictures.map((own, at) => ({ own, box: turned(own.box, -turn), at: at + 0.5 })),
+      ...(parts.drawings ?? []).map((own) => ({
+        ...{ own, box: turned(own.box, -turn), stands: own.stands, at: own.picturesBefore },
+      })),
+    ]
+      .sort((one, other) => one.at - other.at)
+      .map((one, at, all) =>
+        isUnderDrawing(one, all.slice(at + 1)) ? { ...one, stands: 'behind' } : one,
+      ),
     tags: parts.tags === undefined ? undefined : turnedTag(parts.tags, -turn),
     box,
     isRtl: isRtlPage(clusters),
@@ -148,20 +161,6 @@ export function uprightPage(own: PageParts, reader?: LayoutReader): UprightPage 
   };
 }
 
-function turned(box: Box, degrees: number): Box {
-  if (degrees === 0) return box;
-  const angle = (degrees * Math.PI) / 180;
-  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
-  const [left, top, right, bottom] = box;
-  return around(
-    [left, right].flatMap((x) =>
-      [top, bottom].map((y): Box => {
-        const [a, b] = [x * cos - y * sin, x * sin + y * cos];
-        return [a, b, a, b];
-      }),
-    ),
-  );
-}
 function turnedTag(tag: Tag, degrees: number): Tag {
   if (degrees === 0) return tag;
   const children = tag.children.map((child): TagChild =>
@@ -206,7 +205,7 @@ function withInitials(clusters: readonly Cluster[]): Cluster[] {
 /** A small number above or below a line is put on it, or it would be read as a line of its own. */
 function onTheirLine(clusters: readonly Cluster[]): Cluster[] {
   const NEXT = 6;
-  return clusters.map((one, at) => {
+  const lines = clusters.map((one, at) => {
     if (!isInk(one)) return one;
     for (let by = 1; by <= NEXT; by++)
       for (const other of [clusters[at - by], clusters[at + by]]) {
@@ -220,7 +219,36 @@ function onTheirLine(clusters: readonly Cluster[]): Cluster[] {
       }
     return one;
   });
+  return withWholeNumbers(clusters, lines);
 }
+
+/** The numbers of several notes, "14,15,16", reach further from their word than that. They stay together. */
+function withWholeNumbers(clusters: readonly Cluster[], lines: readonly Cluster[]): Cluster[] {
+  const out = [...lines];
+  for (let from = 0; from < clusters.length;) {
+    const first = clusters[from];
+    let to = from + 1;
+    if (first !== undefined && IN_NUMBERS.test(first.text)) {
+      const isNext = (one: Cluster | undefined, last: Cluster | undefined) =>
+        one !== undefined &&
+        last !== undefined &&
+        IN_NUMBERS.test(one.text) &&
+        one.size === first.size &&
+        one.baseline === first.baseline &&
+        Math.max(one.left - last.right, last.left - one.right) < one.size * 0.5;
+      while (isNext(clusters[to], clusters[to - 1])) to++;
+      const moved = lines.slice(from, to).find((one, at) => one !== clusters[from + at]);
+      if (moved !== undefined)
+        for (let at = from; at < to; at++) {
+          const own = lines[at];
+          if (own !== undefined) out[at] = { ...own, baseline: moved.baseline };
+        }
+    }
+    from = to;
+  }
+  return out;
+}
+const IN_NUMBERS = /^[\p{Nd}\s,،;؛\-–]$/u;
 
 const topOf = (row: Row) => Math.min(...row.flat().map(({ top }) => top));
 export function edgeAt(top: number, [, from, , to]: Box): 'header' | 'footer' | undefined {
@@ -380,8 +408,7 @@ export function loosePage(
           ...look.reader.edgesAndBody(page, edge, tagged?.artifacts ?? []),
         );
   const pictures = page.pictures.filter(
-    (own) =>
-      !isBehind(own.box, page) && atEdge?.pictures.some((one) => one.own === own.own) !== true,
+    (own) => !isBehind(own, page) && atEdge?.pictures.some((one) => one.own === own.own) !== true,
   );
   const waiting = tagged?.read ?? readPlaces(page, tables, clusters, pictures, later);
   later.read();
@@ -453,12 +480,22 @@ export function loosePage(
         : look.reader.withLooks(looseSections, look.ground, {
             page: box,
             direction: directionOf(isRtl),
+            layerOf: ({ picture, box: place }) => {
+              const layer = page.pictures.findIndex(
+                ({ own }) =>
+                  own.picture === picture && own.box.every((side, at) => side === place[at]),
+              );
+              return layer < 0 ? {} : { layer };
+            },
             // The scan that a text was read from says the same again.
             behind:
               parts.hasUnseenText === true
                 ? []
-                : page.pictures.flatMap((own) =>
-                    isBehind(own.box, page) ? [pictureBlock(own.own)] : [],
+                : page.pictures.flatMap((own, layer) =>
+                    isBehind(own, page) &&
+                    atEdge?.pictures.some((one) => one.own === own.own) !== true
+                      ? [{ ...pictureBlock(own.own), layer, stands: own.stands ?? 'behind' }]
+                      : [],
                   ),
           }),
     leftOut,
@@ -524,8 +561,19 @@ function slim(draft: Draft | undefined, at: 0 | -1): TextDraft | undefined {
 /** Letters over a picture of a page: fewer are a stamp or a title, and the page is in the picture. */
 const BEHIND = 100;
 
+/** A shadow or a photo that a drawing was made on: behind the text as well, or it would cover the drawing. */
+function isUnderDrawing({ box, stands }: TurnedPicture, later: readonly TurnedPicture[]): boolean {
+  if (stands !== undefined) return false;
+  const [x, y] = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
+  return later.some(
+    ({ box: [left, top, right, bottom], stands: own }) =>
+      own === 'behind' && x > left && x < right && y > top && y < bottom,
+  );
+}
+
 /** A picture behind the text of a page: its paper, or the scan that the text was read from. */
-function isBehind(box: Box, { clusters, box: page }: UprightPage): boolean {
+function isBehind({ box, stands }: TurnedPicture, { clusters, box: page }: UprightPage): boolean {
+  if (stands !== undefined) return true;
   const area = ([left, top, right, bottom]: Box) => (right - left) * (bottom - top);
   if (area(box) < area(page) * 0.5) return false;
   let count = 0;

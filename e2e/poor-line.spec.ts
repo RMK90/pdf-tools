@@ -187,7 +187,8 @@ async function slowly(page: Page) {
 }
 
 // Only Chromium lets a test answer from another address, which the policy of the page forbids.
-test('a slow line that still brings bytes is not a failed one', async ({ page }) => {
+test('a slow line that still brings bytes is not a failed one', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'the policy of the page forbids the other address there');
   await page.clock.install();
   const line = await slowly(page);
   try {

@@ -13,8 +13,8 @@ import { isOpen, writingRules } from './writing-rules.ts';
 
 /** How a text sounds: the rules of docs/LANGUAGES.md, as far as a pattern can hold them. */
 
-/** Tools whose texts another part of S43 writes. Empty it when all parts are together. */
-const waitsFor: readonly string[] = ['pdf-to-word/more'];
+/** Tools whose texts are still being written, by their name, or a part of one, as in "pdf-to-word/more". */
+const waitsFor: readonly string[] = [];
 
 /** Languages whose texts nobody has read against these rules yet. */
 const notYet: readonly Locale[] = [];
@@ -59,6 +59,8 @@ const summaries: Readonly<Record<string, string>> = {
   metadata: "Edit or remove a PDF's metadata.",
   sign: 'Draw or type your signature on a PDF.',
   'fill-form': 'Fill in PDF form fields.',
+  // On staging: the owner has not read this one yet.
+  'edit-pdf': 'Add text to a PDF and change the order of its pages.',
   flatten: 'Make form fields and comments permanent.',
 };
 
@@ -77,7 +79,7 @@ function textsIn(value: unknown, path = ''): (readonly [path: string, text: stri
   );
 }
 
-/** The text of a page. The layout of Word files has another text for its page, still being written. */
+/** The text of a page. An option that waits on staging can have a text of its own for it. */
 const textOf = (page: Page): PageContent =>
   page.id === 'pdf-to-word' && !isWritten('pdf-to-word/more')
     ? (toolContent[page.id]?.page[page.locale] ?? contentOf(page))

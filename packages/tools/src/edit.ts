@@ -14,6 +14,27 @@ const onePdf = {
 /** In millimetres. The longest side of a PDF page is 5,080. */
 const side = z.number().min(0).max(5000).default(0);
 
+/** Several kinds of work on one file, with one undo and one save. See docs/tools/edit-pdf.md. */
+export const editPdf: ToolDefinition = {
+  ...onePdf,
+  id: 'edit-pdf',
+  slugs: slugsOf('edit-pdf'),
+  group: 'edit',
+  related: ['add-text', 'reorder', 'sign', 'fill-form', 'redact'],
+  next: ['sign', 'compress', 'protect'],
+  options: z.strictObject({}),
+  stagingOnly: true,
+  run: {
+    kind: 'browser',
+    operation: 'edit-pdf',
+    minFiles: 1,
+    pages: { choice: 'act', canRotate: false, canMove: true },
+    stage: 'editor',
+    writesText: true,
+    offersBold: true,
+  },
+};
+
 export const crop: ToolDefinition = {
   ...onePdf,
   id: 'crop',

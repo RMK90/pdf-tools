@@ -28,7 +28,7 @@ export const addText: ToolDefinition = {
   id: 'add-text',
   slugs: slugsOf('add-text'),
   group: 'sign',
-  related: ['fill-form', 'sign', 'flatten', 'page-numbers'],
+  related: ['fill-form', 'sign', 'flatten', 'page-numbers', 'edit-pdf'],
   next: ['sign', 'flatten', 'protect'],
   options: z.strictObject({}),
   run: {

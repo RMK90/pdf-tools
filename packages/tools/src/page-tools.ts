@@ -66,7 +66,7 @@ export const reorder: ToolDefinition = {
   id: 'reorder',
   slugs: slugsOf('reorder'),
   group: 'organise',
-  related: ['delete-pages', 'rotate', 'merge', 'page-numbers'],
+  related: ['delete-pages', 'rotate', 'merge', 'page-numbers', 'edit-pdf'],
   next: ['page-numbers', 'compress', 'protect'],
   options: none,
   run: {

@@ -38,6 +38,7 @@ export const ar: Addresses = {
   unlock: 'إزالة-كلمة-السر-من-ملف-pdf',
   sign: 'توقيع-pdf',
   'add-text': 'الكتابة-على-ملف-pdf',
+  'edit-pdf': 'تعديل-ملف-pdf',
   'fill-form': 'تعبئة-نموذج-pdf',
   flatten: 'تسطيح-pdf',
   watermark: 'إضافة-علامة-مائية-على-pdf',

@@ -7,6 +7,8 @@ declare const __ID_PHOTO__: boolean;
 declare const __SCANS__: boolean;
 /** False in builds without the tool that makes Excel files. */
 declare const __EXCEL__: boolean;
+/** False in builds without the tool for several kinds of work on one file. */
+declare const __EDITOR__: boolean;
 /** False in builds without the tools for ZIP files. */
 declare const __ARCHIVES__: boolean;
 declare const __SHELL_ORIGIN__: string;

@@ -27,7 +27,7 @@ They are made to have the statistics of real files, but they are not real files.
 
 `pnpm test:sizes` measures the documents again, and `e2e/sizes.spec.ts` the pictures, in Chromium,
 Firefox and WebKit. Both compare with the data and fail outside the tolerance: 5% of the size and 3
-dots per inch for documents, 20% and 12 steps of quality for pictures, because each browser has an
+dots per inch for documents, 20% and 15 steps of quality for pictures, because each browser has an
 encoder of its own.
 
 If a change is wanted:

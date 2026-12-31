@@ -3,7 +3,7 @@
 For criterion 11 of `SPECS.md` 11.2. Keep this table current in the same change as the tool. Proof:
 `e2e/first-visit.spec.ts`, `e2e/first-window.spec.ts`, `e2e/phone-pages.spec.ts`, `e2e/id-photo.spec.ts`,
 `e2e/inspect.spec.ts`, `e2e/pdf-to-word.spec.ts`, `e2e/pdf-to-excel.spec.ts`, `e2e/ocr.spec.ts`,
-`e2e/scan-to-word.spec.ts`, `e2e/zip.spec.ts`, `e2e/unzip.spec.ts`.
+`e2e/scan-to-word.spec.ts`, `e2e/zip.spec.ts`, `e2e/unzip.spec.ts`, `e2e/edit-pdf.spec.ts`.
 
 Actions are counted after the file is chosen, down to and with the main button. Typing in one field is one action.
 Downloading is one more, in every tool.
@@ -29,6 +29,7 @@ Downloading is one more, in every tool.
 | `unlock` | The field for the password, and nothing else | | 2: the password, Unlock PDF or Enter. 1 for a file that opens without one |
 | `sign` | The page, and the pad beside it | The pad, then the page | 3: draw, add the signature, Sign PDF |
 | `add-text` | "Click where you want to type." on the page | | 3: a place, the text, Save changes |
+| `edit-pdf` | "Click where you want to type." on the page, and the pages before it with "Drag a page to move it." | The page. The pages are folded | 2: a move, Save changes. 3 for a text |
 | `fill-form` | "Click a field and type." on the page | | 2: a field, Save changes |
 | `flatten` | The first page | | 1: Flatten PDF |
 | `watermark` | The page, and "Draft", "Confidential", "Copy" | | 2: one of the words, Add watermark |
@@ -46,7 +47,7 @@ Downloading is one more, in every tool.
 | `repair-arabic` | The report, by itself: how many letters can be repaired, and a few words before and after, beside the page | The report. The page opens below the words that are tapped | 1: Repair text |
 | `pdf-to-excel` | What to convert, with "Tables" chosen, on which pages tables were found, and what will not be in the file, beside the page | The same. The page opens below the words that are tapped | 1: Convert to Excel |
 | `pdf-to-word`, page for scans | The language of the scan with its size, a second language, and the file field. Then which pages will be read | | 1: Convert to Word |
-| `pdf-to-word` | What the Word file is to keep, with "Keep the layout" chosen, and what this file has that Word cannot take, with its pages, beside the page. The public site has no choice yet, and says that it gives text to edit | The same. The page opens below the words that are tapped | 1: Convert to Word |
+| `pdf-to-word` | What the Word file is to keep, with "Keep the layout" chosen, and what this file has that Word cannot take, with its pages, beside the page. | The same. The page opens below the words that are tapped | 1: Convert to Word |
 | `zip` | The files, and one choice: a password or none, with what opens it. With one, a tick that hides the names | The choice, then the files | 1: Create ZIP |
 | `unzip` | The names and sizes of what is in it, all ticked, and which of them can start a program | | 1: Extract files. 2 with a password |
 
@@ -58,5 +59,5 @@ Downloading is one more, in every tool.
   is missing (`unchanged.ts`).
 - On a phone, what has to be decided comes before lists and second looks.
 - What acts on a chosen thing appears once something is chosen. Its room is kept, so nothing moves.
-- With its defaults, no panel scrolls at 1280x900 in `pdf-to-images`, `add-text`, `page-numbers`, `watermark` and `bates`.
+- With its defaults, no panel scrolls at 1280x900 in `pdf-to-images`, `add-text`, `page-numbers`, `watermark`, `bates` and `edit-pdf`.
 - "Continue with" names the tool (`name` in its content), never its main button.

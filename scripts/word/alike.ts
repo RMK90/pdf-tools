@@ -146,7 +146,51 @@ const parts = (colour: string) =>
 const isSameColour = (one: string, other: string) =>
   parts(one).every((part, at) => Math.abs(part - (parts(other)[at] ?? 0)) < 40);
 
-export function alike(pdf: Seen, word: Seen): Alike {
+const sharedArea = (one: Box, other: Box) =>
+  Math.max(0, Math.min(one[2], other[2]) - Math.max(one[0], other[0])) *
+  Math.max(0, Math.min(one[3], other[3]) - Math.max(one[1], other[1]));
+const areaOf = ([left, top, right, bottom]: Box) => (right - left) * (bottom - top);
+
+/**
+ * Marks, charts and boxes to tick are lines and shades in the PDF and pictures in Word. Neither counts as missing
+ * or as too much then: how alike they are is said by the ink. Such a picture lies where the PDF draws something
+ * and has no picture, and is none of its pictures at another place.
+ */
+function withoutDrawings(pdf: Seen, word: Seen): readonly [Seen, Seen] {
+  const sizeOf = ([left, top, right, bottom]: Box) => [right - left, bottom - top] as const;
+  const isAsLarge = (one: Box, other: Box) => {
+    const [[wide, high], [w, h]] = [sizeOf(one), sizeOf(other)];
+    return Math.abs(wide - w) < 3 && Math.abs(high - h) < 3;
+  };
+  const isIn = (inner: Box, outer: Box) =>
+    inner[0] > outer[0] - 3 &&
+    inner[1] > outer[1] - 3 &&
+    inner[2] < outer[2] + 3 &&
+    inner[3] < outer[3] + 3;
+  const drawings = word.pictures.filter(
+    (own) =>
+      [...pdf.shades, ...pdf.rules].some((drawn) => isIn(drawn, own)) &&
+      !pdf.pictures.some(
+        (other) =>
+          isAsLarge(own, other) ||
+          sharedArea(own, other) > 0.2 * Math.min(areaOf(own), areaOf(other)),
+      ),
+  );
+  if (drawings.length === 0) return [pdf, word];
+  const outside = (boxes: readonly Box[]) =>
+    boxes.filter((box) => !drawings.some((own) => isIn(box, own)));
+  return [
+    { ...pdf, shades: outside(pdf.shades), rules: outside(pdf.rules) },
+    {
+      ...word,
+      ...{ shades: outside(word.shades), rules: outside(word.rules) },
+      pictures: word.pictures.filter((own) => !drawings.includes(own)),
+    },
+  ];
+}
+
+export function alike(before: Seen, after: Seen): Alike {
+  const [pdf, word] = withoutDrawings(before, after);
   const both = pairs(pdf.words, word.words);
   const share = (isRight: (one: SeenWord, other: SeenWord) => boolean, among = both) =>
     among.length === 0 ? undefined : among.filter((pair) => isRight(...pair)).length / among.length;

@@ -1,6 +1,5 @@
 import type { LocalContent, Question } from '../types.ts';
 
-/** Answers that are true with the layout and without it. */
 const scanned: Question = {
   question: 'Can I convert a scanned PDF?',
   answer:
@@ -19,7 +18,7 @@ const last: Question = {
 };
 const limits = [
   'Links and comments are left out, but the text of a link is kept.',
-  'Charts drawn with lines are left out. Only their text is kept.',
+  'Charts drawn with lines become images. “Text only” keeps just their text.',
   'If your PDF opens with a password, the Word file opens without one.',
   'The text is compared with the PDF, but not its order. Check names, numbers and tables yourself.',
 ];
@@ -28,32 +27,32 @@ export const pdfToWord: LocalContent = {
   page: {
     title: 'PDF to Word converter free - no sign up, no upload',
     description:
-      'Convert a PDF to a Word file you can edit, with its headings, lists, tables and images. Works with Arabic. Free, no sign-up, and nothing is uploaded.',
+      'Convert a PDF to a Word file you can edit and keep its layout: fonts, tables, headers and footers. Works with Arabic. Free, and nothing is uploaded.',
     h1: 'Convert a PDF to an editable Word file',
     intro:
-      "Get a .docx file with the text, headings, lists, tables and images of your PDF. Before you start, you see what can't be converted.",
+      "Get a .docx file with the tables, images, headers and footers of your PDF in place, or take the text only. Before you start, you see what can't be converted.",
     howTo: [
       'Choose a PDF and see what the Word file will leave out.',
-      'Click Convert to Word.',
+      'Keep the layout or take the text only, then click Convert to Word.',
       'Compare the pages that the tool names, then download.',
     ],
     faq: [
       {
         question: 'Will the Word file look like my PDF?',
         answer:
-          'Not quite. You get text to edit, so fonts change, and lines and pages break in other places. Keep the PDF if the layout matters.',
+          "Much like it for letters and reports. Forms, magazines and crowded pages differ more, and can need work by hand. Fonts your computer doesn't have are replaced, so some lines end elsewhere.",
+      },
+      {
+        question: 'When is “Text only” the better choice?',
+        answer:
+          'When you want to rewrite the text or paste it elsewhere. You get headings, lists, tables and images, but lines and pages break in other places.',
       },
       scanned,
-      {
-        question: 'What happens to tables?',
-        answer:
-          'A table with lines around its cells becomes a Word table. Others often become lines of text with tabs between the cells, and you see on which pages.',
-      },
       further,
       last,
     ],
     goodToKnow: [
-      'Headers, footers and page numbers are left out. You can add them again in Word.',
+      '“Text only” leaves out headers, footers and page numbers, and says on which pages.',
       ...limits,
     ],
   },
@@ -72,9 +71,21 @@ export const pdfToWord: LocalContent = {
     start: 'Convert to Word',
     working: 'Converting page by page…',
     done: 'Your Word file is ready',
-    options: {},
+    options: {
+      result: {
+        label: 'In the Word file',
+        choices: { layout: 'Keep the layout', text: 'Text only' },
+        hints: {
+          layout:
+            'Fonts, tables, images, headers and footers stay where they are. You can edit all of it.',
+          text: 'Running text with headings, lists and tables. Easier to rewrite. Lines and pages break in other places.',
+        },
+      },
+    },
     says: {
       text: 'You get text to edit. Fonts change, and lines and pages break in other places.',
+      layout:
+        "Fonts your computer doesn't have are replaced, and long edits push what follows further down.",
       looking: "Looking for what can't be converted",
       found: 'Not in the Word file',
       nothing: 'No scans, form fields or unreadable characters were found.',
@@ -93,54 +104,6 @@ export const pdfToWord: LocalContent = {
       differs: 'The text differs from the PDF. Compare these pages.',
       tables: 'Tables that became lines of text with tabs.',
       shown: 'The page you see here is from your PDF.',
-    },
-    more: {
-      option: 'result',
-      options: {
-        result: {
-          label: 'In the Word file',
-          choices: { layout: 'Keep the layout', text: 'Text only' },
-          hints: {
-            layout:
-              'Fonts, tables, images, headers and footers stay where they are. You can edit all of it.',
-            text: 'Running text with headings, lists and tables. Easier to rewrite. Lines and pages break in other places.',
-          },
-        },
-      },
-      says: {
-        layout:
-          'Fonts that your computer does not have are replaced, and long edits push what follows further down.',
-      },
-      page: {
-        description:
-          'Convert a PDF to a Word file you can edit and keep its layout: fonts, tables, headers and footers. Works with Arabic. Free, and nothing is uploaded.',
-        intro:
-          "Turn a PDF into a Word file (.docx) you can edit. Keep the layout, with tables, images, headers and footers, or take the text only. Before you start, you see what Word can't take over.",
-        howTo: [
-          'Choose a PDF and see what the Word file will leave out.',
-          'Keep the layout or take the text only, then click Convert to Word.',
-          'Compare the pages that the tool names, then download.',
-        ],
-        faq: [
-          {
-            question: 'Will the Word file look like my PDF?',
-            answer:
-              'Much like it for letters and reports. Forms, magazines and crowded pages differ more, and can need work by hand. Fonts that your computer does not have are replaced, so some lines end elsewhere.',
-          },
-          {
-            question: 'When is “Text only” the better choice?',
-            answer:
-              'When you want to rewrite the text or paste it elsewhere. You get headings, lists, tables and images, but lines and pages break in other places.',
-          },
-          scanned,
-          further,
-          last,
-        ],
-        goodToKnow: [
-          '“Text only” leaves out headers, footers and page numbers, and says on which pages.',
-          ...limits,
-        ],
-      },
     },
     scans: {
       pages: 'For scans',

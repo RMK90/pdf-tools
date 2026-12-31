@@ -1,6 +1,5 @@
 import type { LocalContent, Question } from '../types.ts';
 
-/** Answers that are true with the layout and without it. */
 const scanned: Question = {
   question: '¿Puedo convertir un PDF escaneado?',
   answer:
@@ -18,7 +17,7 @@ const last: Question = {
 };
 const limits = [
   'Los enlaces y los comentarios no se incluyen, pero el texto de los enlaces se conserva.',
-  'Los gráficos dibujados con líneas no se incluyen. Solo se conserva su texto.',
+  'Los gráficos dibujados con líneas pasan a ser imágenes. Con “Solo el texto” queda nada más su texto.',
   'Si tu PDF se abre con contraseña, el archivo de Word se abre sin ella.',
   'El texto se compara con el PDF, pero no su orden. Revisa tú los nombres, los números y las tablas.',
 ];
@@ -27,32 +26,32 @@ export const pdfToWord: LocalContent = {
   page: {
     title: 'PDF a Word gratis - editable, sin registro ni subir archivos',
     description:
-      'Pasa un PDF a un archivo de Word que puedes editar, con títulos, listas, tablas e imágenes. Gratis, sin registro y sin subir tu archivo.',
+      'Pasa un PDF a un archivo de Word que puedes editar y conserva su diseño: tablas, imágenes, encabezados y pies. Gratis y sin subir tu archivo.',
     h1: 'Convertir un PDF a Word editable',
     intro:
-      'Obtén un archivo .docx con el texto, los títulos, las listas, las tablas y las imágenes de tu PDF. Antes de empezar ves lo que no se puede convertir.',
+      'Obtén un archivo .docx con las tablas, las imágenes, los encabezados y los pies de tu PDF en su sitio, o quédate solo con el texto. Antes de empezar ves lo que no se puede convertir.',
     howTo: [
       'Elige un PDF y mira qué quedará fuera.',
-      'Haz clic en Convertir a Word.',
+      'Conserva el diseño o solo el texto, y haz clic en Convertir a Word.',
       'Compara las páginas que se indican y descarga el archivo.',
     ],
     faq: [
       {
         question: '¿Se verá como mi PDF?',
         answer:
-          'No del todo. Obtienes texto para editar: cambian los tipos de letra, y las líneas y páginas se cortan en otros sitios. Conserva el PDF si te importa el diseño.',
+          'En cartas e informes, mucho. Los formularios, las revistas y las páginas muy llenas cambian más y pueden necesitar retoques. Los tipos de letra que tu equipo no tiene se sustituyen.',
+      },
+      {
+        question: '¿Cuándo conviene “Solo el texto”?',
+        answer:
+          'Cuando quieres reescribir el texto o llevarlo a otro sitio. Recibes títulos, listas, tablas e imágenes, pero las líneas y páginas se cortan en otros sitios.',
       },
       scanned,
-      {
-        question: '¿Qué pasa con las tablas?',
-        answer:
-          'Una tabla con líneas alrededor de sus celdas se convierte en una tabla de Word. Otras quedan muchas veces como líneas con tabuladores, y ves en qué páginas.',
-      },
       further,
       last,
     ],
     goodToKnow: [
-      'Los encabezados, los pies y los números de página no se incluyen. Puedes ponerlos de nuevo en Word.',
+      '“Solo el texto” deja fuera encabezados, pies y números de página, y dice en qué páginas.',
       ...limits,
     ],
   },
@@ -70,9 +69,21 @@ export const pdfToWord: LocalContent = {
     start: 'Convertir a Word',
     working: 'Convirtiendo página por página…',
     done: 'Tu archivo de Word está listo',
-    options: {},
+    options: {
+      result: {
+        label: 'En el archivo de Word',
+        choices: { layout: 'Conservar el diseño', text: 'Solo el texto' },
+        hints: {
+          layout:
+            'Los tipos de letra, las tablas, las imágenes, los encabezados y los pies quedan en su sitio, y puedes editarlo todo.',
+          text: 'Texto seguido con títulos, listas y tablas, para reescribirlo. Las líneas y páginas se cortan en otros sitios.',
+        },
+      },
+    },
     says: {
       text: 'Obtienes texto para editar. Cambian los tipos de letra, y las líneas y páginas se cortan en otros sitios.',
+      layout:
+        'Los tipos de letra que tu equipo no tiene se sustituyen, y los cambios largos empujan hacia abajo lo que sigue.',
       looking: 'Buscando lo que no se puede convertir',
       found: 'No está en el archivo de Word',
       nothing: 'No se encontraron escaneos, campos de formulario ni caracteres ilegibles.',
@@ -92,54 +103,6 @@ export const pdfToWord: LocalContent = {
       differs: 'El texto es distinto al del PDF. Compara estas páginas.',
       tables: 'Tablas que quedaron como líneas con tabuladores.',
       shown: 'La página que ves aquí es de tu PDF.',
-    },
-    more: {
-      option: 'result',
-      options: {
-        result: {
-          label: 'En el archivo de Word',
-          choices: { layout: 'Conservar el diseño', text: 'Solo el texto' },
-          hints: {
-            layout:
-              'Los tipos de letra, las tablas, las imágenes, los encabezados y los pies quedan en su sitio, y puedes editarlo todo.',
-            text: 'Texto seguido con títulos, listas y tablas, para reescribirlo. Las líneas y páginas se cortan en otros sitios.',
-          },
-        },
-      },
-      says: {
-        layout:
-          'Los tipos de letra que tu equipo no tiene se sustituyen, y los cambios largos empujan hacia abajo lo que sigue.',
-      },
-      page: {
-        description:
-          'Pasa un PDF a un archivo de Word que puedes editar y conserva su diseño: tablas, imágenes, encabezados y pies. Gratis y sin subir tu archivo.',
-        intro:
-          'Pasa un PDF a Word (.docx) y edítalo. Conserva el diseño, con tablas, imágenes, encabezados y pies, o llévate solo el texto. Antes de empezar ves lo que Word no puede recibir.',
-        howTo: [
-          'Elige un PDF y mira qué quedará fuera.',
-          'Conserva el diseño o solo el texto, y haz clic en Convertir a Word.',
-          'Compara las páginas que se indican y descarga el archivo.',
-        ],
-        faq: [
-          {
-            question: '¿Se verá como mi PDF?',
-            answer:
-              'En cartas e informes, mucho. Los formularios, las revistas y las páginas muy llenas cambian más y pueden necesitar retoques. Los tipos de letra que tu equipo no tiene se sustituyen.',
-          },
-          {
-            question: '¿Cuándo conviene “Solo el texto”?',
-            answer:
-              'Cuando quieres reescribir el texto o llevarlo a otro sitio. Recibes títulos, listas, tablas e imágenes, pero las líneas y páginas se cortan en otros sitios.',
-          },
-          scanned,
-          further,
-          last,
-        ],
-        goodToKnow: [
-          '“Solo el texto” deja fuera encabezados, pies y números de página, y dice en qué páginas.',
-          ...limits,
-        ],
-      },
     },
     scans: {
       pages: 'Para escaneos',

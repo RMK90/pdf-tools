@@ -80,6 +80,7 @@ export const toolIcons: Readonly<Record<ToolId, ToolIcon>> = {
   'add-text': {
     path: 'M2 6V3.5h12V6 M8 3.5V20.5 M16.5 4c2 0 3 1 3 2.5C19.5 5 20.5 4 22.5 4 M19.5 6.5v11 M16.5 20c2 0 3-1 3-2.5 0 1.5 1 2.5 3 2.5',
   },
+  'edit-pdf': { path: `${openPage} M12.5 22.5l1-4 6-6 3 3-6 6z` },
   'header-footer': { path: `${plainPage} M5 7h14 M5 17h14` },
   'page-numbers': { path: `${plainPage} M9 7h6 M10.5 13l2-1.3v6.8 M10.3 18.5h4.4` },
   watermark: { path: `${plainPage} M8.5 12.5 15 6 M9 18l6.5-6.5` },

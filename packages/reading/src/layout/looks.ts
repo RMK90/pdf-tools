@@ -26,17 +26,20 @@ export function withLooks(
     page,
     direction,
     behind,
+    layerOf,
   }: {
     readonly page: Box;
     readonly direction: Direction;
     readonly behind: readonly PictureBlock[];
+    readonly layerOf: (block: PictureBlock) => Pick<PictureBlock, 'layer'>;
   },
 ): LooseSection[] {
   const texts = sections.flatMap(({ blocks }) => blocks.flatMap(linesIn));
   const looked = sections.map((section) => ({
     ...section,
     blocks: section.blocks.flatMap((block): LooseBlock[] => {
-      if (block.kind === 'picture') return [{ ...block, stands: standsIn(block.box, texts) }];
+      if (block.kind === 'picture')
+        return [{ ...block, ...layerOf(block), stands: standsIn(block.box, texts) }];
       if (block.kind !== 'table') return [withFill(block, ground, page)];
       const table = withTableLook(block, ground);
       if (!isFrameless(table)) return [table];
@@ -55,10 +58,9 @@ export function withLooks(
       const [, top, , bottom] = rule.box;
       if (bottom > page[1] && top < page[3]) insertRule(all, rule);
     }
-  const back = behind.map((block): PictureBlock => ({ ...block, stands: 'behind' }));
   return all
     .map((section, at) =>
-      at === 0 ? { ...section, blocks: [...back, ...section.blocks] } : section,
+      at === 0 ? { ...section, blocks: [...behind, ...section.blocks] } : section,
     )
     .filter(({ blocks }) => blocks.length > 0);
 }
@@ -245,7 +247,16 @@ function insertRule(sections: LooseSection[], rule: Rule): void {
   for (const [nth, section] of sections.entries()) {
     const at = section.blocks.findIndex((block) => {
       const box = placeOf(block);
-      return box !== undefined && (box[1] + box[3]) / 2 > y && box[0] <= right && box[2] >= left;
+      // The side of a frame reaches past many texts, and says nothing about where one of them stands.
+      const isSide =
+        block.kind === 'rule' && box !== undefined && box[3] - box[1] > box[2] - box[0];
+      return (
+        !isSide &&
+        box !== undefined &&
+        (box[1] + box[3]) / 2 > y &&
+        box[0] <= right &&
+        box[2] >= left
+      );
     });
     const inside = section.blocks.some((block) => {
       const box = placeOf(block);

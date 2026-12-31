@@ -6,6 +6,7 @@ import {
   mostCommon,
   type LetterLook,
   type PageParts,
+  type PlacedDrawing,
   type PlacedPicture,
   type Shape,
   type StyledLetter,
@@ -87,6 +88,11 @@ function levelled(parts: PageParts): PageParts {
     rules: parts.rules.map(turned),
     dots: parts.dots.map(turned),
     pictures: parts.pictures.map(picture),
+    ...(parts.drawings === undefined
+      ? {}
+      : {
+          drawings: parts.drawings.map((own): PlacedDrawing => ({ ...own, ...picture(own) })),
+        }),
     ...(parts.tags === undefined ? {} : { tags: tag(parts.tags) }),
     ...(parts.shapes === undefined
       ? {}

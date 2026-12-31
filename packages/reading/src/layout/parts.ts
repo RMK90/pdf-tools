@@ -16,6 +16,8 @@ export interface PageParts {
   readonly hasFields: boolean;
   /** Only for the layout: everything that is drawn and is no letter, in the order in which it is drawn. */
   readonly shapes?: readonly Shape[];
+  /** Only for the layout: pictures of what is drawn and is no line and no shade, as "drawingsOn" finds it. */
+  readonly drawings?: readonly PlacedDrawing[];
   /** Only for the layout: some of its letters are not drawn, as in the text layer over a scan. */
   readonly hasUnseenText?: boolean;
 }
@@ -29,6 +31,8 @@ export interface Shape {
   readonly isRectangle: boolean;
   /** How many of the pictures were drawn before it, and so lie under it. */
   readonly picturesBefore: number;
+  /** Of a line that is not whole. */
+  readonly style?: 'dashed' | 'dotted';
 }
 
 /** One for all letters that look so. That a letter has it says that the layout is wanted. */
@@ -57,6 +61,12 @@ export interface PlacedPicture {
   readonly description?: string;
   /** Only for the layout, on a page that was turned to be read. */
   readonly turn?: 90 | 180 | 270;
+}
+
+export interface PlacedDrawing extends PlacedPicture {
+  readonly stands: 'behind' | 'over';
+  /** How many of the pictures lie under it. */
+  readonly picturesBefore: number;
 }
 
 /** A tag of the file with what it holds, in the order of the file. A line of text is only a place. */
@@ -104,3 +114,18 @@ export function mostCommon<T>(all: Iterable<T>): T | undefined {
 }
 /** Sizes that differ by less are one, since programs round them in their own ways. */
 export const sizeKey = (size: number): number => Math.max(0.5, Math.round(size * 2) / 2);
+
+export function turned(box: Box, degrees: number): Box {
+  if (degrees === 0) return box;
+  const angle = (degrees * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  const [left, top, right, bottom] = box;
+  return around(
+    [left, right].flatMap((x) =>
+      [top, bottom].map((y): Box => {
+        const [a, b] = [x * cos - y * sin, x * sin + y * cos];
+        return [a, b, a, b];
+      }),
+    ),
+  );
+}

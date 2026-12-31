@@ -8,9 +8,8 @@ import {
 import type { OnProgress } from '../engine.ts';
 import { planRepair, writeTables } from '../repair-arabic/plan.ts';
 import { writeTable } from '../repair-arabic/table.ts';
-import type { FontStore } from './fonts.ts';
 import type { KeepsLayout } from './layout.ts';
-import { hasFields, pagePartsOf } from './page-parts.ts';
+import { hasFields, pagePartsOf, type LayoutParts } from './page-parts.ts';
 import { PictureStore } from './pictures.ts';
 import { tagSource, type TagSource } from './tags.ts';
 
@@ -71,7 +70,7 @@ export class BlocksReading {
   readonly #mu: typeof mupdf;
   readonly #options: BlocksOptions;
   readonly #reader: BlocksReader;
-  readonly #fonts: FontStore | undefined;
+  readonly #layout: LayoutParts | undefined;
   readonly #pictures: PictureStore;
   #tags: TagSource | undefined;
 
@@ -82,7 +81,14 @@ export class BlocksReading {
     this.#reader = new BlocksReader(
       options.layout === undefined ? {} : { layout: options.layout.reader },
     );
-    this.#fonts = options.layout?.fontStore();
+    if (options.layout !== undefined) {
+      const { reader, fontStore, drawingStore, asDrawn } = options.layout;
+      this.#layout = {
+        ...{ fonts: fontStore(), drawingsOn: reader.drawingsOn },
+        asDrawn: (page) => asDrawn(mu, page),
+        store: options.withoutPictures === true ? undefined : drawingStore(mu, this.#pictures),
+      };
+    }
     this.document = open();
     this.count = this.document.countPages();
   }
@@ -104,7 +110,7 @@ export class BlocksReading {
       // Its fields are those of the page itself.
       const found =
         read === undefined
-          ? pagePartsOf(page, pictures, this.#tags, this.#fonts)
+          ? pagePartsOf(page, pictures, this.#tags, this.#layout)
           : { ...read, hasFields: hasFields(page) };
       this.#options.onPage?.(this.next, found);
       this.#reader.add(found);
@@ -120,7 +126,7 @@ export class BlocksReading {
   }
 
   end(): DocumentBlocks {
-    return this.#reader.end(this.#pictures.pictures, this.#fonts?.fonts);
+    return this.#reader.end(this.#pictures.pictures, this.#layout?.fonts.fonts);
   }
 
   close(): void {

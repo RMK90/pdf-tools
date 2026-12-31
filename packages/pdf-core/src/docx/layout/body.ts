@@ -1,9 +1,9 @@
 import type { Block, Box, DocumentBlocks, Paragraph } from '@pdf-tools/reading';
-import { arrange } from './arrange.ts';
+import { alone, arrange } from './arrange.ts';
 import { pageMark } from '../write/flow.ts';
 import { mark, twips } from '../write/xml.ts';
 import type { UsedPicture } from './drawings.ts';
-import { Flow, NO_GROUND, type Frame, type Ground, type Shared } from './flow.ts';
+import { Flow, type Frame, type Ground, type Shared } from './flow.ts';
 import {
   boxOf,
   planOf,
@@ -44,7 +44,10 @@ export interface Body {
 const EDGE = 8;
 /** Closer to the text than this, a header that comes out a little higher would move it. */
 const LINE = 14;
-/** Below the last line of a page, for a line that Word breaks where the page did not: also into the footer. */
+/**
+ * Below the last line of a page, for a line that Word breaks where the page did not: also into the footer. Not
+ * more, since LibreOffice gives a footer only the room below the text, and cuts off the rest of it.
+ */
 const SPARE = 26;
 
 /**
@@ -88,8 +91,15 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
       flow.y = section.top;
     }
     if (isNewSection) sectPr = sectionXml(section, around, hasEven);
-    const ground: Ground = { boxes: groundOf(page.sections.flatMap((one) => one.blocks)) };
+    const inPage = groundOf(page.sections.flatMap((one) => one.blocks));
+    const { header, footer } = page.layout ?? {};
+    const atEdges = [header, footer].flatMap((number) =>
+      number === undefined ? [] : groundOf(document.furniture?.get(number)?.blocks ?? []),
+    );
+    const ground: Ground = { boxes: [...inPage, ...atEdges] };
     const next = all[at + 1];
+    // What stands lower than the next part of the page begins would push that down.
+    const below = next?.stretch.page.page === page.page ? next.stretch.top : undefined;
     const goesOnNext =
       next !== undefined && next.stretch.page.page !== page.page ? next.stretch : undefined;
 
@@ -105,7 +115,11 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
       const seen = places[column] ?? word;
       if (word === undefined || seen === undefined) continue;
       const frame: Frame = { left: word[0], right: word[2], from: seen[0], to: seen[2] };
-      const { inFlow, apart } = arrange(own, page.height);
+      const { inFlow, apart } = arrange(
+        alone(own, [seen[0], seen[2]]),
+        page.height,
+        inPage.filter((box) => !isPaper(box, page)),
+      );
       hanging += apartFrom(apart, frame, ground, shared, section.direction);
       const waiting = [...inFlow];
       const [first] = waiting;
@@ -149,7 +163,7 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
           ground,
           shared,
           section.direction,
-          topAfter(waiting),
+          topAfter(waiting) ?? below,
         );
       }
     }
@@ -161,6 +175,13 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
   if (flow.last?.kind !== 'paragraph') flow.tiny();
   return { xml: flow.xml() + sectPr, parts: around.parts, hasEven };
 }
+
+/** With more of the page it is no chart, and the text on it is a text as any other. */
+const PAPER = 0.75;
+const isPaper = (
+  [left, top, right, bottom]: Box,
+  { width, height }: { readonly width: number; readonly height: number },
+) => (right - left) * (bottom - top) > width * height * PAPER;
 
 const COLUMN = '<w:r><w:br w:type="column"/></w:r>';
 
@@ -214,8 +235,23 @@ class Surroundings {
     );
   }
 
-  /** With where it begins and ends on the page. Without a number an empty one, since Word would repeat the last. */
-  of(kind: 'header' | 'footer', number: number | undefined, { columns, width }: WordSection) {
+  topOf(number: number | undefined): number | undefined {
+    const own = number === undefined ? undefined : this.#document.furniture?.get(number);
+    return (own?.blocks ?? []).flatMap((block) =>
+      block.kind === 'rule' ? [Math.min(block.box[1], block.box[3])] : (boxOf(block)?.[1] ?? []),
+    )[0];
+  }
+
+  /**
+   * With where it begins and ends on the page. All headers of a section begin at one height in Word, "from".
+   * Without a number an empty one, since Word would repeat the last.
+   */
+  of(
+    kind: 'header' | 'footer',
+    number: number | undefined,
+    { columns, width }: WordSection,
+    from?: number,
+  ) {
     const [first] = columns;
     const [left, right] = [
       Math.min(...columns.map((box) => box[0])),
@@ -225,13 +261,11 @@ class Surroundings {
     const key =
       own === undefined || first === undefined
         ? `${kind} none`
-        : [kind, number, ...[left, right, width].map(Math.round)].join(' ');
+        : [kind, number, ...[left, right, width, from ?? 0].map(Math.round)].join(' ');
     const known = this.#known.get(key);
     if (known !== undefined) return known;
-    const [top = 0] = (own?.blocks ?? []).flatMap((block) =>
-      block.kind === 'rule' ? [Math.min(block.box[1], block.box[3])] : (boxOf(block)?.[1] ?? []),
-    );
-    const flow = new Flow(this.#shared, own === undefined ? 0 : top);
+    const top = this.topOf(number) ?? 0;
+    const flow = new Flow(this.#shared, own === undefined ? 0 : (from ?? top));
     const { drawings } = this.#shared;
     const { links } = drawings.during(() => {
       if (own === undefined) return;
@@ -240,7 +274,14 @@ class Surroundings {
         'direction' in block ? [block.direction] : [],
       )[0];
       flow.hang(
-        blocksInto(flow, own.blocks, frame, NO_GROUND, this.#shared, direction ?? 'ltr'),
+        blocksInto(
+          flow,
+          own.blocks,
+          frame,
+          { boxes: groundOf(own.blocks) },
+          this.#shared,
+          direction ?? 'ltr',
+        ),
         0,
       );
     });
@@ -273,19 +314,25 @@ function sectionXml(section: WordSection, surroundings: Surroundings, hasEven: b
     ...(hasEven ? [['even', around.even ?? usual] as const] : []),
     ...(first === undefined ? [] : [['first', first] as const]),
   ];
+  const tops = slots.flatMap(([, pair]) => surroundings.topOf(pair?.header) ?? []);
+  const headerTop = Math.min(...tops);
   const own = slots.flatMap(([type, pair]) =>
     pair === undefined || !surroundings.isNeeded
       ? []
       : (['header', 'footer'] as const).map((kind) => ({
           kind,
           type,
-          part: surroundings.of(kind, pair[kind], section),
+          part: surroundings.of(
+            kind,
+            pair[kind],
+            section,
+            kind === 'header' && tops.length > 0 ? headerTop : undefined,
+          ),
           isEmpty: pair[kind] === undefined,
         })),
   );
   const seen = (which: 'header' | 'footer') =>
     own.filter(({ kind, isEmpty }) => kind === which && !isEmpty).map(({ part }) => part);
-  const headerTop = Math.min(...seen('header').map((part) => part.top));
   const headerBottom = Math.max(0, ...seen('header').map((part) => part.bottom));
   const footerTop = Math.min(height, ...seen('footer').map((part) => part.top));
   const footerBottom = Math.max(...seen('footer').map((part) => part.bottom));

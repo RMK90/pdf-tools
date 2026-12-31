@@ -38,6 +38,7 @@ export const en: Addresses = {
   unlock: 'unlock-pdf',
   sign: 'sign-pdf',
   'add-text': 'add-text-to-pdf',
+  'edit-pdf': 'edit-pdf',
   'fill-form': 'fill-pdf-form',
   flatten: 'flatten-pdf',
   watermark: 'add-watermark-to-pdf',

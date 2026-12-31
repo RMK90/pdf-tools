@@ -73,6 +73,8 @@ export interface Lines {
 
 /** Letters this much closer or wider nobody sees. */
 const UNSEEN = 3;
+/** And by so much the widths of Word can differ from ours. */
+const UNSURE = 0.75;
 /** Widths are nearly right: a word had room where it needs clearly less than the longest line. */
 const CLEARLY = 0.97;
 
@@ -94,7 +96,8 @@ export function linesOf(runs: readonly Run[], room: Room, fonts: Fonts): Lines {
       own.length === ends.length && own.every((end, at) => Math.abs(end - (ends[at] ?? 0)) <= 1)
     );
   };
-  if (Math.abs(scale - 100) <= UNSEEN && isRight(scale)) return plain;
+  const isSure = [scale - UNSURE, scale, scale + UNSURE].every(isRight);
+  if (Math.abs(scale - 100) <= UNSEEN && isSure) return plain;
 
   const byLine: Word[][] = [[]];
   for (const word of words) {
