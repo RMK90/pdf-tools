@@ -19,7 +19,9 @@ export function productionPlan(args: readonly string[], file: Settings): Product
   if (unknown.length > 0) throw new Error(`Unknown option ${unknown.join(' ')}`);
   if (example && !dryRun) throw new Error('--example works with --dry-run only');
 
-  const settings: Settings = example ? exampleSettings : file;
+  // The languages are those of the public site, since a fault can be in one language alone (S45).
+  const { SITE_LOCALES = exampleSettings.SITE_LOCALES } = file;
+  const settings: Settings = example ? { ...exampleSettings, SITE_LOCALES } : file;
   const missing = ['SHELL_ORIGIN', 'TOOL_ORIGIN'].filter((name) => settings[name] === undefined);
   if (missing.length > 0) {
     throw new Error(
