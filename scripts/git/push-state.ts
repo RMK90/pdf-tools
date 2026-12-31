@@ -13,6 +13,8 @@ export const reports = () => ({
   unit: path.join(folder(), 'unit.json'),
   browser: path.join(folder(), 'browser.json'),
 });
+/** Which browser tests have passed with which files (scripts/e2e/passes.ts). It outlives a check. */
+export const passesHere = () => path.resolve(git('rev-parse', '--git-path', 'browser-passes.json'));
 const resultFile = () => path.join(folder(), 'result.json');
 
 export const treeOf = (commit: string): string => git('rev-parse', `${commit}^{tree}`);

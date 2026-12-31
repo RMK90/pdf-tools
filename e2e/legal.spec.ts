@@ -101,7 +101,7 @@ const missing: readonly (readonly [string, Locale])[] = [
   ['/no-such-page', 'en'],
 ];
 for (const [address, locale] of missing) {
-  test(`${address} answers 404 with a page in its language`, async ({ page }) => {
+  test(`${address} answers 404 with a page in its language @policy @cross`, async ({ page }) => {
     const t = createTranslator(locale);
     const response = await page.goto(encodeURI(address));
     expect(response?.status()).toBe(404);

@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { fail, run } from '../deploy/steps.ts';
-import { cleanTree, forgetResult, keepResult, reports } from '../git/push-state.ts';
+import { cleanTree, forgetResult, keepResult, passesHere, reports } from '../git/push-state.ts';
 import { chooseSpecs } from './choose.ts';
 import { chosenAs } from './chosen.ts';
 
@@ -41,9 +41,12 @@ if (!process.argv.includes('--list')) {
     console.log(`ok  ${commands[at] ?? ''}`);
   }
   if (needsBrowser) {
+    // A pass counts for the files that were built, and only for these.
+    const isSame = tree !== undefined && cleanTree() === tree;
     await run('pnpm exec playwright test --project=chromium --add-reporter=json', {
       ...process.env,
       E2E_SPECS: chosenAs(specs),
+      E2E_PASSES: isSame ? passesHere() : '',
       PLAYWRIGHT_JSON_OUTPUT_FILE: browser,
     });
   }

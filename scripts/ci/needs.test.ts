@@ -58,7 +58,7 @@ const codeOf = (file: string) =>
 test('no code names a document of the kind that nothing reads', () => {
   // They only name documents, as examples and in what a command says.
   const examples =
-    /^scripts\/(ci\/(needs|speed)|corpus\/corpus|e2e\/choose|git\/push-check)\.test\.ts$/;
+    /^scripts\/(ci\/(needs|speed)|corpus\/corpus|e2e\/(choose|passes|reporter)|git\/push-check)\.test\.ts$/;
   const code = tracked.filter(
     (file) =>
       /^(?!docs\/).*\.(ts|tsx|astro|js|mjs|cjs|css|sh|yml|json)$/.test(file) &&

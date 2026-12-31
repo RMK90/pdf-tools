@@ -124,6 +124,10 @@ jobs:
   # those marked @once, which only read what a page holds. Firefox and WebKit run those marked @cross: a
   # flow of each tool, dragging, the keyboard, right to left, policies, golden files. Where the change is
   # known to call for less, every job leaves out the other test files, except for what is marked @cross.
+  #
+  # Each job remembers which tests passed, and with which files, for the later runs of the same pull request
+  # (scripts/e2e/passes.ts, docs/TESTING.md). GitHub gives a cache of a pull request to no other one. A pull
+  # request from a fork has no memory at all, since its author could write into it.
   e2e-browser:
     name: e2e (${{ matrix.project }}${{ matrix.part && format(' {0} of {1}', matrix.part, matrix.parts) }})
     needs: changes
@@ -152,10 +156,26 @@ jobs:
         with:
           packages: ${{ matrix.packages || matrix.project }}
       - run: pnpm build
+      # Nothing there, or no answer: every test runs.
+      - if: github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .e2e-passes
+          key: passes-${{ matrix.project }}-${{ matrix.part || 1 }}of${{ matrix.parts || 1 }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: passes-${{ matrix.project }}-${{ matrix.part || 1 }}of${{ matrix.parts || 1 }}-
       - run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.part || 1 }}/${{ matrix.parts || 1 }} ${{ matrix.only }}
         env:
           # Nothing said means everything.
           E2E_SPECS: ${{ needs.changes.outputs.specs || 'all' }}
+          E2E_PASSES: ${{ github.event.pull_request.head.repo.full_name == github.repository && '.e2e-passes/passes.json' || '' }}
+      # Also after a failure: the others need not run again when it is mended.
+      - if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .e2e-passes
+          key: passes-${{ matrix.project }}-${{ matrix.part || 1 }}of${{ matrix.parts || 1 }}-${{ github.run_id }}-${{ github.run_attempt }}
       # The server and the browser are slowed down here, far below the speed of any runner. For every
       # change, as SPECS 5.3 says: a text or a style can slow the first picture of a page down too.
       - if: matrix.project == 'chromium' && matrix.part == 1

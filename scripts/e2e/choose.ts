@@ -28,11 +28,12 @@ export function importsOf(file: string): readonly string[] {
         ...readFileSync(file, 'utf8').matchAll(
           /(?:from|import)\s*\(?\s*['"`]((?:\.|@pdf-tools\/)[^'"`]+)['"`]/g,
         ),
-      ].map(([, name = '']) =>
-        name.startsWith('.')
-          ? path.posix.join(path.posix.dirname(file), name.replace(/\?.*$/, ''))
-          : inPackage(name),
-      )
+      ]
+        // "tokens.css?raw" is that file, taken as text.
+        .map(([, name = '']) => name.replace(/\?.*$/, ''))
+        .map((name) =>
+          name.startsWith('.') ? path.posix.join(path.posix.dirname(file), name) : inPackage(name),
+        )
     : [];
   const files = names.filter((name) => existsSync(name));
   imported.set(file, files);

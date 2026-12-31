@@ -1,5 +1,6 @@
 import { expect, test, type Frame, type Page, type Request } from '@playwright/test';
 import { config } from './site.ts';
+import { SENDS_NOTHING } from '../scripts/e2e/never-left-out.ts';
 import { manifest, toolOrigin } from './frame.ts';
 
 interface Steps {
@@ -35,6 +36,8 @@ export async function expectNoNetwork(
   page: Page,
   { load, operate, withoutEngine = false, site = ownSite, isAroundTool = isOfAds }: Steps,
 ): Promise<void> {
+  // No run leaves this test out, also when it has passed with the same files.
+  test.info().annotations.push({ type: SENDS_NOTHING });
   /** Reading a chosen file or saving a result. It never leaves the browser. */
   const isOwnMemory = (url: string) => url.startsWith(`blob:${site.tool}/`);
   const requests: Request[] = [];

@@ -26,7 +26,7 @@ test('the root redirects to the default locale', async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`/${config.defaultLocale}/$`));
 });
 
-test('the root is a redirect of the server, not a page', async ({ request }) => {
+test('the root is a redirect of the server, not a page @policy @cross', async ({ request }) => {
   const response = await request.get('/', { maxRedirects: 0 });
   expect(response.status()).toBe(302);
   expect(response.headers().location).toBe(`/${config.defaultLocale}/`);

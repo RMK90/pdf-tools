@@ -1,8 +1,16 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterAll, beforeAll, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { FAILED_TESTS } from './failed-tests.ts';
 import { UNSTEADY_TITLE } from './unsteady-list.ts';
 
@@ -76,6 +84,12 @@ test('a file that is asked for runs whole, and of the others what is marked @cro
 
 /** A folder of git of its own, so that nothing is written into the real one. */
 const git = (...args: string[]) => spawnSync('git', args, { cwd: folder });
+const commit = () => {
+  git('add', '--all');
+  const name = ['-c', 'user.name=Test', '-c', 'user.email=test@users.noreply.github.com'];
+  const { status, stderr } = git(...name, 'commit', '--quiet', '--allow-empty', '-m', 'test');
+  if (status !== 0) throw new Error(String(stderr));
+};
 
 test('a failed test runs again once, alone, and passes as unsteady, which is written down', () => {
   git('init', '--quiet');
@@ -117,4 +131,102 @@ test('a test that fails twice is a fault, and many faults do not run again one b
   expect({ status, ...stats }).toMatchObject({ status: 1, flaky: 0, unexpected: 25 });
   const tries = readFileSync(path.join(folder, 'tries.txt'), 'utf8');
   expect(tries).toBe('0'.repeat(25) + '1'.repeat(10));
+});
+
+describe('the memory of passes', () => {
+  let count = 0;
+  const memory = () => ({ E2E_PASSES: path.join(folder, `.git/passes-${String(++count)}.json`) });
+  beforeAll(() => {
+    git('init', '--quiet');
+    write('.gitignore', 'node_modules\n*.txt\nresult.json\ntest-results\n');
+    write('e2e/merge.spec.ts', quiet('merge one', 'merge two'));
+    write('e2e/split.spec.ts', quiet('split one'));
+    write('e2e/golden.spec.ts', quiet('golden'));
+    write(
+      'e2e/quiet.spec.ts',
+      `import { test } from '@playwright/test';
+      test('a proof', () => { test.info().annotations.push({ type: 'sends nothing' }); });`,
+    );
+    commit();
+  });
+  const always = ['a proof', 'golden'];
+  const all = [...always, 'merge one', 'merge two', 'split one'];
+
+  test('what has passed is left out until a file changes that it depends on', () => {
+    const env = memory();
+    expect(run(env).titles).toEqual(all);
+    expect(run(env)).toMatchObject({ status: 0, titles: always });
+    // Without the memory, as in the weekly run.
+    expect(run().titles).toEqual(all);
+
+    mkdirSync(path.join(folder, 'docs'), { recursive: true });
+    write('docs/TESTING.md', 'A document');
+    commit();
+    expect(run(env).titles).toEqual(always);
+
+    write('e2e/split.spec.ts', quiet('split one', 'split two'));
+    commit();
+    expect(run(env).titles).toEqual([...always, 'split one', 'split two']);
+
+    write('package.json', '{ "type": "module", "private": true }');
+    commit();
+    expect(run(env).titles).toEqual([...all, 'split two']);
+
+    write('e2e/split.spec.ts', quiet('split one'));
+    commit();
+  });
+
+  test('changes that are in no commit are tested whole, and nothing is kept', () => {
+    const env = memory();
+    write('e2e/new.spec.ts', quiet('new'));
+    expect(run(env).titles).toEqual([...always, 'merge one', 'merge two', 'new', 'split one']);
+    expect(existsSync(env.E2E_PASSES)).toBe(false);
+    rmSync(path.join(folder, 'e2e/new.spec.ts'));
+  });
+
+  test('a file with settings that git does not know ends the memory', () => {
+    const env = memory();
+    run(env);
+    write('.git/info/exclude', '.env\n');
+    write('.env', 'FEATURE_ADS=true');
+    expect(run(env).titles).toEqual(all);
+    rmSync(path.join(folder, '.env'));
+    expect(run(env).titles).toEqual(always);
+  });
+
+  test('a memory that cannot be read is empty', () => {
+    const env = memory();
+    writeFileSync(env.E2E_PASSES, '{"version":1,"passes":');
+    expect(run(env).titles).toEqual(all);
+  });
+
+  test('only a pass at the first try is kept: no failure, no skipped test, no unsteady one', () => {
+    write(
+      'e2e/merge.spec.ts',
+      `import { test } from '@playwright/test';
+      test('fails', () => { throw new Error('no'); });
+      test('fails as it should', () => { test.fail(); throw new Error('no'); });
+      test('is skipped', () => { test.skip(); });
+      test('is unsteady', () => { if (test.info().retry === 0) throw new Error('no'); });
+      test('passes', () => {});`,
+    );
+    commit();
+    const env = memory();
+    run(env);
+    expect(run(env).titles).toEqual(
+      [...always, 'fails', 'fails as it should', 'is skipped', 'is unsteady'].sort(),
+    );
+    write('e2e/merge.spec.ts', quiet('merge one', 'merge two'));
+    commit();
+  });
+
+  test('every test is in one part, also when the parts remember different things', () => {
+    const [first, second] = [memory(), memory()];
+    const one = run(first, '--shard=1/2').titles;
+    const two = run(second, '--shard=2/2').titles;
+    expect([...one, ...two].sort()).toEqual(all);
+    // The first remembers, the second has lost its memory.
+    run(first, '--shard=1/2');
+    expect(run(memory(), '--shard=2/2').titles).toEqual(two);
+  });
 });
