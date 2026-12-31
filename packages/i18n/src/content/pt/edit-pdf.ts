@@ -84,6 +84,7 @@ export const editPdf: LocalContent = {
       lines: 'Linhas desta página',
       lineKeys:
         'As setas vão de linha em linha, e Enter abre uma. Depois, Enter mantém as palavras novas, e Escape, as antigas.',
+      lineOther: 'Linha que não pode ser alterada',
       lineField: 'Texto novo para esta linha',
       lineDone: 'Pronto',
       lineKeep: 'Manter a linha antiga',

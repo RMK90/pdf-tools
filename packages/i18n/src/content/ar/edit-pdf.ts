@@ -81,6 +81,7 @@ export const editPdf: LocalContent = {
       lines: 'أسطر هذه الصفحة',
       lineKeys:
         'تنقلك الأسهم من سطر إلى سطر، ويفتح Enter السطر. بعدها يحفظ Enter الكلمات الجديدة، ويُبقي Escape القديمة.',
+      lineOther: 'سطر لا يمكن تغييره',
       lineField: 'النص الجديد لهذا السطر',
       lineDone: 'تم',
       lineKeep: 'إبقاء السطر القديم',

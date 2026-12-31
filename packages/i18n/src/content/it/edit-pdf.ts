@@ -83,6 +83,7 @@ export const editPdf: LocalContent = {
       lines: 'Righe di questa pagina',
       lineKeys:
         "Le frecce passano da una riga all'altra e Invio ne apre una. Poi Invio tiene le parole nuove ed Esc quelle vecchie.",
+      lineOther: 'Riga che non si può cambiare',
       lineField: 'Nuovo testo per questa riga',
       lineDone: 'Fatto',
       lineKeep: 'Tieni la riga vecchia',

@@ -317,7 +317,8 @@ function Lines({ lines, boxOf, textOf, focused, onChoose, says }: LinesProps) {
           class="line"
           data-line={line.line}
           tabIndex={at === tab ? 0 : -1}
-          aria-label={textOf(line)}
+          // Where the file does not say its letters, or in another order, there is nothing to read out.
+          aria-label={line.why === undefined ? textOf(line) : says('lineOther')}
           aria-disabled={line.why !== undefined}
           style={placeStyle(boxOf(line), WHOLE)}
           onFocus={() => {

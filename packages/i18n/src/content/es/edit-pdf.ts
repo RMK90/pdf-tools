@@ -84,6 +84,7 @@ export const editPdf: LocalContent = {
       lines: 'Líneas de esta página',
       lineKeys:
         'Las flechas van de línea en línea y Entrar abre una. Después, Entrar guarda las palabras nuevas y Escape conserva las antiguas.',
+      lineOther: 'Línea que no se puede cambiar',
       lineField: 'Texto nuevo para esta línea',
       lineDone: 'Listo',
       lineKeep: 'Conservar la línea antigua',

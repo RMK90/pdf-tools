@@ -78,7 +78,7 @@ interface Trial {
 }
 
 /** The same numbers in every run. */
-function numbers(seed: string): () => number {
+export function numbers(seed: string): () => number {
   let state = Array.from(seed).reduce((sum, sign) => (sum * 31 + sign.charCodeAt(0)) >>> 0, 7);
   return () => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
@@ -155,7 +155,11 @@ function tryFile(one: Listed): Trial[] {
 }
 
 /** The next word is changed in the file as it came. Objects that nothing leads to are not saved. */
-function asItWas(page: mupdf.PDFObject, document: mupdf.PDFDocument, word: PageWord): () => void {
+export function asItWas(
+  page: mupdf.PDFObject,
+  document: mupdf.PDFDocument,
+  word: PageWord,
+): () => void {
   const old = ['Contents', 'Resources'].map((key) => [key, page.get(key)] as const);
   const forms = new Map(
     word.letters.map(({ glyph }) => {

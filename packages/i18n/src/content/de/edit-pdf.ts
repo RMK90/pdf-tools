@@ -85,6 +85,7 @@ export const editPdf: LocalContent = {
       lines: 'Zeilen dieser Seite',
       lineKeys:
         'Die Pfeiltasten führen von Zeile zu Zeile, die Eingabetaste öffnet eine. Danach übernimmt die Eingabetaste den neuen Text, und Esc behält den alten.',
+      lineOther: 'Zeile, die sich nicht ändern lässt',
       lineField: 'Neuer Text für diese Zeile',
       lineDone: 'Fertig',
       lineKeep: 'Alte Zeile behalten',

@@ -84,6 +84,7 @@ export const editPdf: LocalContent = {
       lines: 'Lines on this page',
       lineKeys:
         'Arrow keys go from line to line, and Enter opens one. Enter then keeps the new words, and Escape the old ones.',
+      lineOther: "A line that can't be changed",
       lineField: 'New text for this line',
       lineDone: 'Done',
       lineKeep: 'Keep the old line',

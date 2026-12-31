@@ -1,0 +1,327 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Frame, type Page } from '@playwright/test';
+import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
+import type * as mupdf from 'mupdf';
+import { linePages, linesPdf } from '../fixtures/letters-invoices.ts';
+import {
+  chooseFiles,
+  fixtureFile,
+  openPages,
+  openTab,
+  openTool,
+  resultLink,
+  toolPages,
+} from './frame.ts';
+import { expectNoNetwork } from './no-network.ts';
+import { controls, download, dragPage, openPdf, press, tool } from './pages-ui.ts';
+import { toolLocales } from './site.ts';
+
+/** Lines that are in the file already, see docs/tools/edit-pdf-line.md. */
+const ID = 'edit-pdf';
+const own = toolLocales.filter((locale) =>
+  toolPages.some((one) => one.id === ID && one.locale === locale),
+);
+const WORK = { timeout: 30_000 };
+const WIDE = { width: 1280, height: 900 };
+const PHONE = { width: 390, height: 844 };
+
+function editor(frame: Frame, locale: Locale) {
+  const ui = controls(frame, locale, ID);
+  const t = createTranslator(locale);
+  const says = createSays(locale, ui.labels.says);
+  return {
+    ...ui,
+    says,
+    /** A line by what it says now. */
+    line: (text: string) =>
+      frame.getByRole('group', { name: says('lines') }).getByRole('button', {
+        name: text,
+        exact: true,
+      }),
+    field: frame.getByRole('textbox', { name: says('lineField') }),
+    marked: frame.locator('.line-marks > mark'),
+    pictures: frame.locator('[data-line-picture]'),
+    problem: frame.locator('.stage-box [role=alert]'),
+    note: frame.locator('.editor-note'),
+    done: frame.locator('[data-line-action=done]'),
+    keep: frame.locator('[data-line-action=keep]'),
+    typing: frame.getByRole('textbox', { name: t('text.typing') }),
+    placed: frame.locator('[data-placed]'),
+    layer: frame.locator('.placed-layer'),
+    stage: frame.locator('.stage-scroller'),
+    strip: frame.locator('.editor-strip'),
+    later: frame.locator('[data-page=later]'),
+    undo: frame.getByRole('button', { name: t('pages.undo'), exact: true }),
+    redo: frame.getByRole('button', { name: t('pages.redo'), exact: true }),
+  };
+}
+type Editor = ReturnType<typeof editor>;
+
+const letter = () => ({
+  name: 'letter.pdf',
+  mimeType: 'application/pdf',
+  buffer: Buffer.from(linesPdf()),
+});
+
+async function open(page: Page, locale: Locale = 'en', file = letter()) {
+  const frame = await openTool(page, tool(ID, locale));
+  const ui = editor(frame, locale);
+  await chooseFiles(frame, [file]);
+  await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
+  return { frame, ui };
+}
+
+/** Opens a line and types something else in its place. */
+async function type(ui: Editor, from: string, to: string) {
+  await ui.line(from).click();
+  await expect(ui.field).toBeFocused();
+  await expect(ui.field).toHaveValue(from);
+  await ui.field.fill(to);
+}
+/** The same, until the page shows it. */
+async function change(ui: Editor, from: string, to: string) {
+  await type(ui, from, to);
+  await ui.field.press('Enter');
+  await expect(ui.field).toHaveCount(0);
+  await expect(ui.line(to)).toBeVisible();
+}
+
+async function goTo(frame: Frame, ui: Editor, page: number) {
+  for (let at = 0; at < page; at++) await press(ui.later);
+  await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible();
+}
+
+async function saved(page: Page, frame: Frame, ui: Editor) {
+  await press(ui.start);
+  await expect(resultLink(frame)).toBeVisible(WORK);
+  return openPdf((await download(page, resultLink(frame))).bytes);
+}
+const textOf = (pdf: mupdf.PDFDocument, page: number) =>
+  pdf.loadPage(page).toStructuredText('').asText();
+
+for (const locale of own) {
+  test(`${locale}: lines of two pages are changed and saved, without any network activity @cross`, async ({
+    page,
+  }) => {
+    let frame = page.mainFrame();
+    let ui = editor(frame, locale);
+    await expectNoNetwork(page, {
+      async load() {
+        ({ frame, ui } = await open(page, locale));
+      },
+      async operate() {
+        await expect(ui.note).toHaveText(ui.says('only'));
+        await change(ui, '27 Mill Road', '84 Mill Road');
+        await expect(ui.pictures).toHaveCount(1);
+        await goTo(frame, ui, linePages.invoice);
+        await change(ui, '192.00', '1192.00');
+        await press(ui.start);
+        await expect(resultLink(frame)).toBeVisible(WORK);
+      },
+    });
+    const { name, bytes } = await download(page, resultLink(frame));
+    expect(name).toBe('letter-edited.pdf');
+    const pdf = openPdf(bytes);
+    expect(textOf(pdf, linePages.letter)).toContain('84 Mill Road');
+    expect(textOf(pdf, linePages.letter)).not.toContain('27 Mill Road');
+    expect(textOf(pdf, linePages.invoice)).toContain('1192.00');
+  });
+
+  for (const size of [WIDE, PHONE]) {
+    const width = String(size.width);
+    test(`${locale}, ${width}: a first visit takes a line and one button`, async ({ page }) => {
+      await page.setViewportSize(size);
+      const { frame, ui } = await open(page, locale);
+      await expect(ui.start).toBeDisabled();
+      await expect(ui.start).toBeInViewport({ ratio: 1 });
+      const before = await ui.stage.boundingBox();
+      await type(ui, '12 March 2026', '16 March 2026');
+      // The page stays under the pointer, and nothing lies over the line.
+      expect((await ui.stage.boundingBox())?.y).toBe(before?.y);
+      await expect(ui.field).toBeInViewport({ ratio: 1 });
+      await expect(ui.start).toBeEnabled();
+      // Straight from the field to the button.
+      const pdf = await saved(page, frame, ui);
+      expect(textOf(pdf, 0)).toContain('16 March 2026');
+      expect(textOf(pdf, 0)).not.toContain('12 March 2026');
+    });
+
+    test(`${locale}, ${width}: a letter that the font lacks is named, and nothing is saved`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      const { frame, ui } = await open(page, locale);
+      await type(ui, '27 Mill Road', '27 Mżll Road');
+      await expect(ui.problem).toContainText('ż');
+      await expect(ui.marked).toHaveText(['ż']);
+      await expect(ui.start).toBeDisabled();
+      await expect(frame.locator('.start-says')).toHaveText(ui.says('lineUnfinished'));
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
+      const sideways = await frame.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(sideways).toBe(0);
+      await press(ui.keep);
+      await expect(ui.field).toHaveCount(0);
+      await expect(ui.problem).toHaveText('');
+      await expect(ui.line('27 Mill Road')).toBeVisible();
+      await expect(ui.start).toBeDisabled();
+    });
+  }
+}
+
+test('the page looks as it did but for the line, and the line as it is saved @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  const picture = ui.pictures.first();
+  await change(ui, 'Dear Mr and Mrs Harper,', 'Dear Mrs Harper,');
+  await expect(picture).toBeVisible();
+  // It has been drawn: as wide as the old line at least, and it hides that.
+  const [shown, line] = [
+    await picture.boundingBox(),
+    await ui.line('Dear Mrs Harper,').boundingBox(),
+  ];
+  expect(shown?.width).toBeCloseTo(line?.width ?? 0, 0);
+  const pdf = await saved(page, frame, ui);
+  expect(textOf(pdf, 0)).toContain('Dear Mrs Harper,');
+  await press(ui.change);
+  await expect(ui.line('Dear Mrs Harper,')).toBeVisible();
+  await expect(ui.pictures).toHaveCount(1);
+});
+
+test('a text without room is underlined, and stays open until it fits', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  await goTo(frame, ui, linePages.fields);
+  await type(ui, 'Name of the child', 'Name of the child of the');
+  await expect(ui.problem).toHaveText(ui.says('lineLong'));
+  await expect(ui.marked).toHaveCount(2);
+  // Somebody goes on to an empty place: the click begins nothing, and the line is not lost.
+  await ui.layer.click({ position: { x: 300, y: 500 } });
+  await expect(ui.typing).toHaveCount(0);
+  await expect(ui.field).toHaveValue('Name of the child of the');
+  await expect(ui.start).toBeDisabled();
+  await ui.field.fill('Name of child');
+  await expect(ui.problem).toHaveText('');
+  await press(ui.done);
+  await expect(ui.line('Name of child')).toBeVisible();
+  await expect(ui.start).toBeEnabled();
+});
+
+test('one line is one step, and undo goes through lines, texts and pages in turn @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const { ui } = await open(page);
+  await change(ui, '27 Mill Road', '84 Mill Road');
+  await ui.layer.click({ position: { x: 300, y: 20 } });
+  await expect(ui.typing).toBeFocused();
+  await page.keyboard.insertText('Hello');
+  await page.keyboard.press('Escape');
+  await expect(ui.placed).toHaveCount(1);
+  await change(ui, '84 Mill Road', '48 Mill Road');
+  await press(ui.undo);
+  await expect(ui.line('84 Mill Road')).toBeVisible();
+  await expect(ui.placed).toHaveCount(1);
+  await press(ui.undo);
+  await expect(ui.placed).toHaveCount(0);
+  await press(ui.undo);
+  await expect(ui.line('27 Mill Road')).toBeVisible();
+  await expect(ui.pictures).toHaveCount(0);
+  await expect(ui.start).toBeDisabled();
+  await press(ui.redo);
+  await expect(ui.line('84 Mill Road')).toBeVisible();
+});
+
+test('a line is changed with the keyboard alone @cross', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const { ui } = await open(page);
+  await ui.line('14 Green Lane').focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(ui.line('Bristol BS3 4QT')).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(ui.line('Green Lane Primary School')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(ui.field).toBeFocused();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Escape');
+  await expect(ui.line('Green Lane Primary School')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText('Green Lane School');
+  await page.keyboard.press('Enter');
+  await expect(ui.line('Green Lane School')).toBeFocused();
+});
+
+test('lines go with their page when it is turned, moved or deleted', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  await change(ui, '27 Mill Road', '84 Mill Road');
+  await openPages(frame);
+  await ui.cell(1).focus();
+  await page.keyboard.press('r');
+  await openTab(frame, 'text');
+  // On its side now, and it opens where it stands.
+  const box = await ui.line('84 Mill Road').boundingBox();
+  expect(box?.height).toBeGreaterThan((box?.width ?? 0) * 2);
+  await change(ui, '84 Mill Road', '48 Mill Road');
+  await openPages(frame);
+  await dragPage(page, ui, 1, 2);
+  const pdf = await saved(page, frame, ui);
+  expect(textOf(pdf, 1)).toContain('48 Mill Road');
+  expect(pdf.loadPage(1).getBounds().slice(2)).toEqual([842, 595]);
+});
+
+test('says which lines cannot be changed, and why', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const { ui } = await open(page, 'en', fixtureFile('text-arabic'));
+  await ui.line(ui.says('lineOther')).first().click();
+  await expect(ui.problem).toHaveText(ui.says('lineScript'));
+  await expect(ui.field).toHaveCount(0);
+  await expect(ui.typing).toHaveCount(0);
+  // Beside it, a new text begins as ever.
+  await ui.layer.click({ position: { x: 300, y: 500 } });
+  await expect(ui.typing).toBeFocused();
+  await expect(ui.problem).toHaveText('');
+});
+
+test('says before the change that a scan stays as it is, and what becomes of a signature', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const scan = await open(page, 'en', fixtureFile('scanned'));
+  await expect(scan.ui.note).toHaveText(scan.ui.says('lineScan'));
+  await scan.ui.layer.click({ position: { x: 300, y: 300 } });
+  await expect(scan.ui.typing).toBeFocused();
+  const signed = await open(page, 'en', fixtureFile('collision-first'));
+  await expect(signed.ui.note).toContainText(signed.ui.says('lineSigned'));
+});
+
+test('begins a new text beside the lines, and puts a tick anywhere', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  await ui.layer.click({ position: { x: 300, y: 20 } });
+  await expect(ui.typing).toBeFocused();
+  await page.keyboard.press('Escape');
+  await press(frame.locator('.editor-strip label', { hasText: 'Tick' }));
+  await expect(ui.line('27 Mill Road')).toHaveCount(0);
+  const box = await ui.layer.boundingBox();
+  await ui.layer.click({ position: { x: 150, y: (box?.height ?? 0) * 0.18 } });
+  await expect(ui.placed).toHaveCount(1);
+});
+
+test('names where the old words still are, and which tool removes them', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  await change(ui, 'Dear Mr and Mrs Harper,', 'Dear Mr and Mrs Miller,');
+  await press(ui.start);
+  await expect(resultLink(frame)).toBeVisible(WORK);
+  const report = frame.locator('[data-lines-left]');
+  await expect(report).toContainText('Harper');
+  await expect(report).toContainText('page 1');
+  await expect(report).toContainText('“Redact PDF”');
+});
