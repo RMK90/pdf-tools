@@ -582,6 +582,40 @@ describe('tags', () => {
     expect(textOfBlock(first as Block)).toBe('aaaa bbbb cccc97');
   });
 
+  describe('what one tag has at one height is one line', () => {
+    const read1 = (
+      first: readonly StyledLetter[],
+      second: readonly StyledLetter[],
+      box: Box = place(second),
+    ) => {
+      const after = wide(400);
+      const text = tag('P', tag('Span', place(first)), tag('Span', box));
+      const tags = tag('Document', text, tag('P', place(after)));
+      const letters = [...first, ...second, ...after];
+      return only(blocksOf(read(page(letters, [], { tags }))), 'paragraph')[0];
+    };
+
+    // The box of a tag can be much higher than the letters in it.
+    test('with room between its parts, whose tags are not equally high', () => {
+      const step = line('10:', 302, 20, false, { size: 8, baseline: 308 });
+      const own = line('kkkk llll', 300, 60, false, { baseline: 308 });
+      const [left, top, right, bottom] = place(own);
+      const text = read1(step, own, [left, top - 5, right, bottom + 5]);
+      expect(text?.layout).toMatchObject({ lines: 1, firstLine: 0, indentStart: 20 });
+      expect(text?.layout?.tabs).toEqual([{ at: 60, align: 'start' }]);
+      expect(textOfBlock(text as Block)).toBe('10:\tkkkk llll');
+    });
+
+    test('with a small number above another one', () => {
+      const small = { size: 5, baseline: 304 };
+      const [above, own] = [line('(0)', 299, 24, false, small), line('H 3   = aaaa', 300)];
+      const text = read1(above, own);
+      expect(text?.layout?.lines).toBe(1);
+      expect(text?.layout?.lineEnds ?? []).toEqual([]);
+      expect(textOfBlock(text as Block)).toMatch(/^H 3\(0\)\s= aaaa$/);
+    });
+  });
+
   test('a table of one column without lines and shade is only the texts in it', () => {
     const [above, own, more] = [line('kkkk llll', 300), line('mmmm nnnn', 320), line('oooo', 340)];
     const row = (...texts: (readonly StyledLetter[])[]) =>
