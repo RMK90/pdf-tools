@@ -14,6 +14,8 @@ import { makeZip } from '../../fixtures/zips.ts';
 
 /** What "pnpm bench:tools" measures, by the id of the tool. */
 export interface ToolCase {
+  /** The id of its page, when a tool is measured in more than one way. Otherwise the name of the case. */
+  readonly page?: string;
   /** What it is measured with in browsers, when not with the PDF files of "sizes". */
   readonly inputs?: readonly string[];
   /**
@@ -251,6 +253,31 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
         page,
       }));
       engine.save(engine.assemble([...pages.slice(1), ...pages.slice(0, 1)]), { protectLike: id });
+    },
+  },
+  // Turned and not moved, so that the page is turned in the copy that holds the signature.
+  'edit-pdf-signed': {
+    page: 'edit-pdf',
+    files: whole,
+    prepare: async (frame) => {
+      await frame.locator('.stage[data-drawn=true]').waitFor();
+      await frame.locator('[data-tab=sign]').click();
+      await frame.locator('input[value=type]').press('Space');
+      await frame.getByLabel('Your name', { exact: true }).fill('Ann Example');
+      await frame.locator('[data-action=add-name]').click();
+      await frame.locator('[data-placed]').waitFor();
+      await frame.locator('[data-tab=pages]').click();
+      await frame.getByRole('button', { name: 'Rotate right', exact: true }).click();
+    },
+    engine: (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      const id = engine.open(file);
+      const curves = [[5, 5, 15, 15, 20, 20]] as const;
+      const line = { type: 'strokes', size: [20, 20], color: [0, 0, 0] } as const;
+      const strokes = [{ width: 2, start: [0, 0], curves }] as const;
+      const place = { content: 0, page: 0, at: [100, 100] } as const;
+      const copy = engine.stamp(id, [{ ...line, strokes }], [place]);
+      engine.save(engine.turn(copy, [{ page: 0, by: 90 }]), { protectLike: id });
     },
   },
   'header-footer': {

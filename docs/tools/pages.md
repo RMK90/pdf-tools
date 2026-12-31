@@ -9,6 +9,9 @@ Code: `assemblePdf` in `packages/pdf-core/src/merge/index.ts`, called through `e
 Proof: `packages/pdf-core/src/assemble.test.ts` and the `pages-` cases of the golden suite, which
 also run in every browser.
 
+Pages that are only turned, in the editor, stay in their file: `engine.turn` (`packages/pdf-core/src/turn.ts`) changes their
+`Rotate` entry in a copy, so nothing below is left out. The tool `rotate` still makes new pages.
+
 ## The rules
 
 A page that is not in the list is "left out". Anything that only belongs to pages left out is left

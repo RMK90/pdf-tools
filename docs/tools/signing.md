@@ -21,6 +21,7 @@ Code: `packages/pdf-core/src/stamp/`, `packages/pdf-core/src/forms/`, `packages/
   The paper of a picture can be taken out: what counts as paper is measured, since photographed paper is
   rarely white. Then the picture is cut to the ink.
 - The date is ordinary text that people can change. It starts with today, in the language of the page.
+- `useSigning` in `sign-tool.tsx` is all of it but the layout, and the tab "Sign" of `edit-pdf` runs the same (`edit-pdf.md`).
 - Signatures live in the memory of the frame. "Start again" keeps them, closing the page does not.
 - It is a visual signature. The page says so in its first paragraph and in the first question.
 
