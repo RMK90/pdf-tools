@@ -1,6 +1,6 @@
 import type { OutlineEntry, PageGoal } from '@pdf-tools/pdf-core';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { copyText } from '../copy-text.ts';
 import { Icon, type IconName } from '../icon.tsx';
 import { useLanguage } from '../text.tsx';
@@ -60,7 +60,8 @@ interface SearchProps {
 export function SearchPanel({ says, query, hits, number, onQuery, onStep, onClose }: SearchProps) {
   const { count } = number;
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => {
+  // At once, for people who type as soon as they pressed the keys.
+  useLayoutEffect(() => {
     input.current?.focus({ preventScroll: true });
     input.current?.select();
   }, []);

@@ -87,8 +87,8 @@ export function useSelecting({ root, pages, reads }: Setup): Selecting {
     stop.current?.();
     if (event.button !== 0 || !(event.target as Element).matches(PLAIN)) return;
     const hadOne = hasSelection();
-    // The click that takes a selection back does nothing else.
-    isTaken.current = hadOne;
+    // The click that takes a selection back does nothing else, unless it is on a link.
+    isTaken.current = hadOne && !(event.target as Element).matches('.page-link');
     if (event.pointerType === 'touch') return;
     const from = { x: event.clientX, y: event.clientY };
     if (event.shiftKey && hadOne) selectTo(from);

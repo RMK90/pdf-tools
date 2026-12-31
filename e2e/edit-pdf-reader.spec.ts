@@ -813,6 +813,7 @@ test.describe('390, with two fingers', () => {
     await expect(wordsOn(ui, 1)).toHaveCount(13);
     await putAway(ui);
     const { x, y } = await spotIn(wordsOn(ui, 1).nth(2));
+    await ui.view.focus();
     // As the device does it. No browser on a computer selects with a finger that is held.
     await wordsOn(ui, 1)
       .nth(2)
