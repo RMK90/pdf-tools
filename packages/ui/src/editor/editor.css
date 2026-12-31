@@ -106,6 +106,9 @@
   white-space: pre;
   forced-color-adjust: none;
 }
+.page-words {
+  transform-origin: 0 0;
+}
 .page-words > [data-word] {
   -webkit-user-select: text;
   user-select: text;

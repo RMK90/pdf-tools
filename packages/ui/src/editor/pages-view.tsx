@@ -61,8 +61,16 @@ interface Props {
   readonly menu?: ComponentChildren;
   /** Lies over the pages, and stays there when they move. */
   readonly panel?: ComponentChildren;
-  /** The layer with the things on a page. Every page has one, so that nothing below it is made anew. */
-  readonly layer: (page: number, shape: TurnedPage, isOpen: boolean) => ComponentChildren;
+  /**
+   * The layer with the things on a page. Every page has one, so that nothing below it is made anew. The scale is
+   * that of the page on the screen, in pixels for each point.
+   */
+  readonly layer: (
+    page: number,
+    shape: TurnedPage,
+    isOpen: boolean,
+    scale: number,
+  ) => ComponentChildren;
   /** Above it, on the open page alone. */
   readonly over: ComponentChildren;
   /** The same for each of the others. */
@@ -464,7 +472,7 @@ export function PagesView({
                   blockSize: `${String(place.height)}px`,
                 }}
               >
-                {layer(place.page, shape, isOpen)}
+                {layer(place.page, shape, isOpen, place.width / shape.width)}
                 {isOpen ? (
                   over
                 ) : (

@@ -32,7 +32,8 @@ before, and no side is longer than 2,400.
 
 - `pageToRead` gives the words of a page in the order of `packages/reading`, each with its box. `PageText` lays them over the picture, unseen,
   one element a word, stretched to the next word so that a selection has no gaps. How far is measured on the elements themselves: a canvas
-  picks another font for Arabic than the page does. The layer lies below all things and turns with the page.
+  picks another font for Arabic than the page does. The words are laid out once, with a point as a pixel, and their layer is scaled to the page. Safari
+  makes letters below 9 pixels larger again when their size depends on something else. The layer lies below all things and turns with the page.
 - **A click works as before, and pulling selects.** With "Text" open, a click begins a text, also on a word. Pressing and moving over 4 pixels
   selects. A finger selects as everywhere on its device, by being held on a word. There is no mode and no button for it.
 - A click that takes a selection back does nothing else. Only a link works with it.
