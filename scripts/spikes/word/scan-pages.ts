@@ -106,8 +106,8 @@ const realSet = (): FileToRead[] => [
 export const filesOf = (set: ScanSet): FileToRead[] =>
   (set === 'public' ? publicSet() : realSet()).filter(({ file }) => existsSync(file));
 
-const keptAs = (folder: string, name: string, state: ScanState) =>
-  path.join(folder, `${name}.${state}.json`);
+export const keptAs = (folder: string, set: ScanSet, name: string, what: string) =>
+  path.join(folder, set, `${name}.${what}.json`);
 
 /** Reads what the folder does not have, four files at a time, and gives all of it. */
 export async function keptScans(
@@ -115,9 +115,9 @@ export async function keptScans(
   set: ScanSet,
   state: ScanState,
 ): Promise<{ readonly name: string; readonly kept: KeptScan }[]> {
-  mkdirSync(folder, { recursive: true });
+  mkdirSync(path.join(folder, set), { recursive: true });
   const files = filesOf(set);
-  if (files.some(({ name }) => !existsSync(keptAs(folder, name, state))))
+  if (files.some(({ name }) => !existsSync(keptAs(folder, set, name, state))))
     await Promise.all(
       Array.from(
         { length: PROCESSES },
@@ -133,7 +133,7 @@ export async function keptScans(
     );
   return files.map(({ name }) => ({
     name,
-    kept: JSON.parse(readFileSync(keptAs(folder, name, state), 'utf8')) as KeptScan,
+    kept: JSON.parse(readFileSync(keptAs(folder, set, name, state), 'utf8')) as KeptScan,
   }));
 }
 
@@ -180,7 +180,7 @@ async function read(folder: string, set: ScanSet, state: ScanState, part: number
   const engines = new Map<string, Awaited<ReturnType<typeof nodeTesseract>>>();
   for (const [at, own] of filesOf(set).entries()) {
     const { name, file } = own;
-    if (at % PROCESSES !== part || existsSync(keptAs(folder, name, state))) continue;
+    if (at % PROCESSES !== part || existsSync(keptAs(folder, set, name, state))) continue;
     const document = openPdf(file);
     const pages = own.pages(document.countPages());
     const truth = own.language === undefined ? truthOf(document, pages) : undefined;
@@ -203,7 +203,7 @@ async function read(folder: string, set: ScanSet, state: ScanState, part: number
       }),
       hasFields: truth?.hasFields ?? false,
     };
-    writeFileSync(keptAs(folder, name, state), JSON.stringify(kept));
+    writeFileSync(keptAs(folder, set, name, state), JSON.stringify(kept));
     document.destroy();
   }
 }
