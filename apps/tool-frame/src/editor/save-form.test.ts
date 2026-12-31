@@ -120,6 +120,19 @@ test('answers go with their page, and can still be changed there', async () => {
   expect([most, isOpen]).toEqual([3, 1]);
 });
 
+test('answers, text and a turn are all written into one copy, which stays the same file', async () => {
+  const { fields, isOpen, most, pdf, text } = await saved('form-pages', {
+    ...{ answers, stamps: typed(1, 'Beside it') },
+    moves: [{ type: 'rotate', pages: [1], turn: 90 }],
+  });
+  expect(fields).toContainEqual(['name', 1, 'منى أحمد']);
+  expect(text[1]).toContain('Beside it');
+  expect(pdf.findPage(1).get('Rotate').asNumber()).toBe(90);
+  // Bookmarks belong to the whole file, and are still there.
+  expect(pdf.loadOutline()).not.toBeNull();
+  expect([most, isOpen]).toEqual([2, 1]);
+});
+
 test('answers on a page that was deleted go with it, and the others stay', async () => {
   const { fields, pdf } = await saved('form-pages', { answers, moves: [without(1)] });
   expect(pdf.countPages()).toBe(2);
