@@ -992,6 +992,27 @@ describe('tables', () => {
     expect(paragraphs(xml).at(-1)).toContain('w:before="400"');
   });
 
+  // The tags of a table can name columns that no page shows. Word gave each its own width, and took it from the others.
+  it('has no column without a width, as far as nothing stands in one', () => {
+    const table = tableAt(90, 2);
+    const [first = [], second = []] = table.rows;
+    const [none] = second;
+    if (none === undefined) throw new Error('No cells');
+    const empty = { ...none, blocks: [] };
+    const thin = (extra: typeof first): Table => ({
+      ...table,
+      columns: [...table.columns, 0, 0],
+      rows: [
+        first.map((own, at) => (at === first.length - 1 ? { ...own, columnSpan: 3 } : own)),
+        [...second, ...extra],
+      ],
+    });
+    const written = (own: Table) => bodyOf(documentOf([page(0, [own])]));
+    expect(written(thin([empty, empty]))).toBe(written(table));
+    const kept = written(thin([empty, { ...empty, blocks: none.blocks }]));
+    expect(kept.match(/<w:gridCol /g)).toHaveLength(table.columns.length + 1);
+  });
+
   it('is one where it goes on over the end of a page', () => {
     const xml = bodyOf(
       documentOf([page(0, [tableAt(90, 2)]), page(1, [tableAt(90, 1, { continues: 'table' })])]),
