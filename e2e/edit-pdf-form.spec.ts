@@ -211,6 +211,12 @@ for (const id of [ID, 'fill-form']) {
     expect(await place('الاسم')).toBe(before);
     await frame.locator('[data-field="name"]').fill('منى أحمد');
     expect(await place('name')).toBe(before);
+    // Its letters are as large as the page makes them: 12 points of a page of 595, or what fits the field.
+    const [letters, width] = await frame.locator('.stage').evaluate((stage) => {
+      const field = stage.querySelector('[data-field="name"]');
+      return [field === null ? 0 : parseFloat(getComputedStyle(field).fontSize), stage.clientWidth];
+    });
+    expect(letters / width).toBeCloseTo(12 / 595, 3);
   });
 }
 
