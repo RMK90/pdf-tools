@@ -864,7 +864,7 @@ describe('pictures and lines', () => {
               picture(stands),
               ...(stands === 'line'
                 ? []
-                : [at(en.says('At its side'), 210, { box: [220, 210, 400, 224] })]),
+                : [at(en.says('At its side'), 210, { box: [180, 210, 400, 238], lines: 2 })]),
             ]),
           ],
           { pictures },
@@ -883,7 +883,19 @@ describe('pictures and lines', () => {
       bodyOf(documentOf([page(0, [...blocks, wide])], { pictures }));
     // The tags name it last, and it stands above the text.
     expect(written(text)).toMatch(/<wp:inline.*Below/);
-    expect(written(at(en.says('On it'), 300), text)).toContain('<wp:wrapSquare');
+    const around = at(en.says('Around it'), 300, { lines: 3 });
+    expect(written(around, text)).toContain('<wp:wrapSquare');
+  });
+
+  // Word gives them less room than they have on the page, and breaks them. A page of charts became two.
+  test('the lines at the side of one have their places, and do not flow around it', () => {
+    const line = at(en.says('One line'), 210, { box: [180, 210, 400, 224] });
+    const aside = at(en.says('At its side'), 210, { box: [220, 210, 400, 238], lines: 2 });
+    for (const own of [line, aside]) {
+      const xml = bodyOf(documentOf([page(0, [picture('beside'), own])], { pictures }));
+      expect(xml).toContain('behindDoc="1"');
+      expect(xml).not.toContain('<wp:wrapSquare');
+    }
   });
 
   test('a small one with no text at its side has no text flow around it', () => {

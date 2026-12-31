@@ -109,7 +109,8 @@ const WHOLE = 0.8;
 /**
  * A picture that fills its column and has no text of it at its side stands between the texts. The reader sees
  * the text of the next column beside it. Word would push what is below such a picture down a second time.
- * No text flows around a smaller one either: Word would break the line below that touches it.
+ * No text flows around a smaller one either: Word would break the line below that touches it. Only a text of
+ * several lines does that reaches over it: any other has its place, and Word would break it for want of room.
  */
 export function alone(blocks: readonly Block[], [left, right]: readonly [number, number]): Block[] {
   return blocks.map((block) => {
@@ -119,8 +120,16 @@ export function alone(blocks: readonly Block[], [left, right]: readonly [number,
       const own = other === block ? undefined : boxOf(other);
       return own === undefined || !lap(box, own);
     });
+    const hasTextAround = blocks.some((other) => {
+      const texts = other.kind === 'list' ? other.items : [other];
+      return texts.some((text) => {
+        const layout = 'runs' in text ? text.layout : undefined;
+        if (layout === undefined || layout.lines < 2 || !lap(box, layout.box)) return false;
+        return Math.min(box[2], layout.box[2]) - Math.max(box[0], layout.box[0]) > 1;
+      });
+    });
     const isWhole = Math.min(right, box[2]) - Math.max(left, box[0]) > (right - left) * WHOLE;
-    if (!isFree) return block;
+    if (!isFree) return hasTextAround ? block : behind(block);
     return isWhole ? { ...block, stands: 'line' as const } : behind(block);
   });
 }
