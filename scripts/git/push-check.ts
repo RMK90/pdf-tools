@@ -61,6 +61,7 @@ export function browserCounts(text: string): Counts {
 }
 
 interface Push {
+  readonly branch: string;
   /** What the branch changes. */
   readonly files: readonly string[];
   readonly tree: string;
@@ -68,7 +69,12 @@ interface Push {
 }
 
 /** Why these files may not be pushed. Undefined if they may. */
-export function pushProblem({ files, tree, result }: Push): string | undefined {
+export function pushProblem({ branch, files, tree, result }: Push): string | undefined {
+  const tested = files.filter((file) => kindOf([file]) !== 'none');
+  // The report is written when all else is merged. A tested document in it would start every check once more, so it
+  // travels with the code that changes it (owner, S45).
+  if (/-report\d*$/.test(branch) && tested.length > 0)
+    return `Tests read ${tested.join(', ')}, so it does not belong to a report. Put it into the pull request with the code.`;
   // Documents that no build and no test reads.
   if (files.length === 0 || kindOf(files) === 'none') return undefined;
   if (result?.tree !== tree) return 'These files were not checked.';

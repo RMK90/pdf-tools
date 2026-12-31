@@ -49,6 +49,7 @@ test('a run without a single test is no success', () => {
   expect(() => browserCounts(JSON.stringify(none))).toThrow();
 });
 
+const branch = 's45-merge';
 const good: CheckResult = {
   tree: 'abc',
   unit: { passed: 5, failed: 0 },
@@ -57,31 +58,48 @@ const good: CheckResult = {
 
 test('code goes out only with a result for exactly these files, and no failure in it', () => {
   const files = ['CLAUDE.md', 'apps/web/src/lib/site.ts'];
-  expect(pushProblem({ files, tree: 'abc', result: good })).toBeUndefined();
-  expect(pushProblem({ files, tree: 'abc', result: undefined })).toMatch(/not checked/);
-  expect(pushProblem({ files, tree: 'other', result: good })).toMatch(/not checked/);
+  expect(pushProblem({ branch, files, tree: 'abc', result: good })).toBeUndefined();
+  expect(pushProblem({ branch, files, tree: 'abc', result: undefined })).toMatch(/not checked/);
+  expect(pushProblem({ branch, files, tree: 'other', result: good })).toMatch(/not checked/);
   const red = { ...good, browser: { passed: 7, failed: 21, skipped: 2 } };
-  expect(pushProblem({ files, tree: 'abc', result: red })).toMatch(/21 failed/);
+  expect(pushProblem({ branch, files, tree: 'abc', result: red })).toMatch(/21 failed/);
   const redUnit = { ...good, unit: { passed: 5, failed: 1 } };
-  expect(pushProblem({ files, tree: 'abc', result: redUnit })).toMatch(/1 failed/);
+  expect(pushProblem({ branch, files, tree: 'abc', result: redUnit })).toMatch(/1 failed/);
   expect(
-    pushProblem({ files, tree: 'abc', result: { ...good, browser: undefined } }),
+    pushProblem({ branch, files, tree: 'abc', result: { ...good, browser: undefined } }),
   ).toBeUndefined();
 });
 
 test('documents alone need no check, and neither does a push without changes', () => {
   const files = ['CLAUDE.md', 'docs/sessions/S34-report.md', 'docs/studies/hidden-data.md'];
-  expect(pushProblem({ files, tree: 'abc', result: undefined })).toBeUndefined();
-  expect(pushProblem({ files: [], tree: 'abc', result: undefined })).toBeUndefined();
+  expect(pushProblem({ branch, files, tree: 'abc', result: undefined })).toBeUndefined();
+  expect(pushProblem({ branch, files: [], tree: 'abc', result: undefined })).toBeUndefined();
   // Tests read this one.
   expect(
-    pushProblem({ files: ['docs/KEYWORDS.md'], tree: 'abc', result: undefined }),
+    pushProblem({ branch, files: ['docs/KEYWORDS.md'], tree: 'abc', result: undefined }),
   ).toBeDefined();
   expect(
     pushProblem({
+      branch,
       files: ['docs/KEYWORDS.md'],
       tree: 'abc',
       result: { ...good, browser: undefined },
     }),
   ).toBeUndefined();
+});
+
+test('the branch of a report takes only files that no test reads, however well they were checked', () => {
+  const report = ['docs/sessions/S45-report.md', 'PROJECT_STATE.md', 'DECISIONS.md', 'CLAUDE.md'];
+  for (const name of ['s45-report', 's45-report2']) {
+    const push = { branch: name, tree: 'abc', result: good };
+    expect(pushProblem({ ...push, files: report, result: undefined })).toBeUndefined();
+    // As in the pull request of the report of S44.
+    expect(pushProblem({ ...push, files: [...report, 'docs/KEYWORDS.md'] })).toBe(
+      'Tests read docs/KEYWORDS.md, so it does not belong to a report. Put it into the pull request with the code.',
+    );
+    expect(pushProblem({ ...push, files: ['package.json'] })).toMatch(/package\.json/);
+  }
+  // The name of a branch that is about reports.
+  const other = { branch: 's45-report-page', tree: 'abc', result: good };
+  expect(pushProblem({ ...other, files: ['docs/KEYWORDS.md'] })).toBeUndefined();
 });
