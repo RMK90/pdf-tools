@@ -39,6 +39,7 @@ export interface Made {
   readonly content: RemoteContent;
   readonly picture: Thumbnail;
   readonly size: readonly [width: number, height: number];
+  /** For people who cannot see it on the screen. */
   readonly says?: string;
 }
 
@@ -354,12 +355,11 @@ function annotationOf(item: Drawing, used: readonly Made[]): PageAnnotation[] {
       const content = used.findIndex(({ id }) => id === item.made);
       const own = used[content];
       if (own === undefined) return [];
-      const { name, says } = own;
+      const { name } = own;
       return [
         {
           ...{ page, kind, content, at: corner, size: [box.width, box.height], name },
           ...(rotation === 0 ? {} : { rotation }),
-          ...(says === undefined ? {} : { says }),
         },
       ];
     }

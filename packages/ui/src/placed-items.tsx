@@ -232,6 +232,10 @@ export function PlacedItems({
           {item.key === selected && (
             <span
               class="placed-corner"
+              onMouseDown={(event) => {
+                // Or Safari drags what is chosen like a picture, and the corner stays where it is.
+                event.preventDefault();
+              }}
               onPointerDown={(event) => {
                 begin(event, item, true);
               }}

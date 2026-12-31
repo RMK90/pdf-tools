@@ -595,11 +595,11 @@ function annotate(name: string): GoldenCase {
         },
         { page, kind: 'note', color: red, at: [170, 20], text: 'ملاحظة - a note' },
         {
-          ...{ page, kind: 'stamp', content: 0, name: 'Approved', says: 'معتمد' },
+          ...{ page, kind: 'stamp', content: 0, name: 'Approved' },
           ...{ at: [20, 170], size: [70, 30] },
         },
         {
-          ...{ page, kind: 'stamp', content: 1, name: 'Code', says: 'https://example.com/' },
+          ...{ page, kind: 'stamp', content: 1, name: 'Code' },
           ...{ at: [190, 200], size: [80, 90], rotation: 90 },
         },
       ]),

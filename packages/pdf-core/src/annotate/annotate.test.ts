@@ -389,11 +389,12 @@ test('a word can have a line around it', async () => {
   const at = [20, 20] as const;
   const pdf = await annotate(
     pageWith(''),
-    [{ page: 0, kind: 'stamp', content: 0, at, size, name: 'Approved', says: 'Approved' }],
+    [{ page: 0, kind: 'stamp', content: 0, at, size, name: 'Approved' }],
     [word],
   );
   expect(inkBox(pdf)).toEqual([20, 20, Math.ceil(20 + size[0]), Math.ceil(20 + size[1])]);
-  expect(only(pdf).get('Contents').asString()).toBe('Approved');
+  // Edge puts a sign of its own on everything that has a text, also on a code that is to be scanned.
+  expect(only(pdf).get('Contents').isNull()).toBe(true);
 });
 
 test('"inspect" finds comments and nothing else, and takes all of them out again', async () => {

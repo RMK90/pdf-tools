@@ -325,6 +325,8 @@ test('the tabs work with the arrow keys, and what is chosen on the page opens it
   await page.keyboard.press('ArrowRight');
   await expect(ui.tab('sign')).toBeFocused();
   await page.keyboard.press('ArrowRight');
+  await expect(ui.tab('draw')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
   await expect(ui.tab('pages')).toBeFocused();
   await expect(ui.tab('pages')).toHaveAttribute('aria-selected', 'true');
   await expect(frame.locator('[data-item]')).toHaveCount(0);

@@ -182,7 +182,7 @@ describe('what is saved', () => {
     expect(annotations).toEqual(
       [0, 2].map((at) => ({
         ...{ page: at, kind: 'stamp', content: 0, at: [100, 100], size: [60, 67] },
-        ...{ name: 'Code', says: 'https://example.com/' },
+        name: 'Code',
       })),
     );
   });

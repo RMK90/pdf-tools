@@ -32,13 +32,15 @@ Each is an annotation of the PDF standard, over the page and not part of it: `In
 - **Images and QR codes are stamps too.** Then there is one way for all of them, they can be moved in other programs like the rest, and the same picture on
   many pages is stored once. As a part of the page they could not be taken off again.
 - **Nothing is saved that the visitor does not see:** no name, no date of the clock, no number that tells one file from another (`T`, `M`, `CreationDate`, `NM`). The words of a
-  stamp and the address of a code are in `Contents`, for screen readers. `inspect` counts all of them as comments, and "Remove" there takes them out.
+  note are in `Contents`. A stamp or a code has none: Edge puts a yellow sign of its own on everything that has a text, also on a code. `inspect` counts all of them as comments, and "Remove" there takes them out.
 - An image comes into the file as its colours alone, as in `sign`. The place where a photo was taken does not.
 - The engine has functions of its own for annotations. They write the date, and work only while their page is open (D-249). `annotatePages` writes the entries itself,
   on the page that it has open, and closes that in `finally`.
 
 `annotate` of the engine runs after `stamp` and before `turn` and `assemble` (`save.ts`), in the same copy. What lies on a deleted page is not written. The places
 follow the page as those of texts do (`edit-pdf.md`, "Turned pages").
+
+The saved page was looked at in the viewers of Chrome and Edge (S45). Both show everything as the tool does.
 
 ## Strokes
 

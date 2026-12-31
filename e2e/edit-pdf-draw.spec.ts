@@ -104,6 +104,15 @@ function annotations(pdf: mupdf.PDFDocument, page = 0) {
 const typesOf = (pdf: mupdf.PDFDocument, page = 0) =>
   annotations(pdf, page).map(({ type }) => type);
 
+/** The letters in the pictures of what was drawn. */
+function lettersOf(pdf: mupdf.PDFDocument) {
+  const page = pdf.loadPage(0);
+  return page
+    .getAnnotations()
+    .map((one) => one.toDisplayList().toStructuredText('').asText())
+    .join(' ');
+}
+
 /** What a phone reads that is held over the saved page. */
 function scan(pdf: mupdf.PDFDocument, page = 0) {
   const picture = pdf
@@ -161,7 +170,7 @@ for (const locale of own) {
     ]);
     expect(saved.map(({ says }) => says)).toEqual([
       ...[undefined, undefined, undefined, undefined, undefined],
-      ...['Please check · يرجى التحقق', ui.says('drawPaid'), 'https://example.com/a'],
+      ...['Please check · يرجى التحقق', undefined, undefined],
     ]);
     // Nobody's name, no date and no number that tells one file from another.
     const hidden = ['T', 'M', 'NM', 'CreationDate', 'RC', 'Popup'];
@@ -404,7 +413,7 @@ test('a code is read again from the saved page, also from one that was turned @c
   const pdf = openPdf(bytes);
   expect(scan(pdf)).toBe('mailto:ann@example.com');
   // The same in letters, for people who would rather read than scan.
-  expect(annotations(pdf)[0]?.says).toBe('mailto:ann@example.com');
+  expect(lettersOf(pdf)).toContain('mailto:ann@example.com');
 });
 
 test('an image keeps nothing of where it was taken @cross', async ({ page }) => {

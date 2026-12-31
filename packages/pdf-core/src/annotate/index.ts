@@ -63,8 +63,6 @@ export type PageAnnotation = { readonly page: number } & (
       readonly size: readonly [width: number, height: number];
       readonly rotation?: number;
       readonly name: StampName;
-      /** What it says, for people who cannot see it. */
-      readonly says?: string;
     }
 );
 
@@ -235,7 +233,7 @@ class Artist {
   }
 
   #stamp(
-    { content, at, size, rotation = 0, name, says }: Extract<PageAnnotation, { kind: 'stamp' }>,
+    { content, at, size, rotation = 0, name }: Extract<PageAnnotation, { kind: 'stamp' }>,
     toPage: mupdf.Matrix,
   ): Look {
     const own = this.#drawn[content];
@@ -245,8 +243,8 @@ class Artist {
       type: 'Stamp',
       ...this.#placed({ at, size, rotation }, own.size, '/Stamp Do', resources, toPage),
       entries: {
+        // No "Contents": Edge puts a sign of its own on everything that has a text.
         Name: name,
-        ...(says === undefined ? {} : { Contents: this.#document.newString(says) }),
       },
     };
   }

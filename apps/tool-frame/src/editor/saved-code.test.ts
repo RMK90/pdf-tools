@@ -49,7 +49,7 @@ test.each(links.flatMap((link) => turns.map((by) => [link.length, by, link] as c
     const [[across, height] = [0, 0]] = engine.pageSizes(id);
     const { annotations } = drawnInput(
       addDrawing(
-        { ...emptyDrawn, made: [{ id: 1, name: 'Code', content, picture, size, says: link }] },
+        { ...emptyDrawn, made: [{ id: 1, name: 'Code', content, picture, size }] },
         0,
         { by: 0, width: across, height },
         { kind: 'stamp', made: 1, box },
