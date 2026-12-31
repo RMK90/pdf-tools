@@ -10,7 +10,7 @@ import {
 import { blocksPdf } from '../../../../fixtures/blocks.ts';
 import { opened } from '../../../../fixtures/broken-arabic.ts';
 import { layouts } from '../../../../fixtures/layouts.ts';
-import { isBoldName, isItalicName, isSerifName } from './fonts.ts';
+import { FontStore, isBoldName, isItalicName, isSerifName } from './fonts.ts';
 import { documentBlocks } from './index.ts';
 import { keepsLayout } from './layout.ts';
 
@@ -126,6 +126,22 @@ describe('the layout of a file', () => {
     expect(table?.direction).toBe('rtl');
     const [left, , right] = table?.layout?.box ?? [0, 0, 0, 0];
     expect(right - left).toBeGreaterThan(200);
+  });
+
+  // Without this, columns of code were written in a font that is wider than its cells.
+  test.each([
+    ['a narrow letter as wide as the others', 'fabcde', () => 0.6, true],
+    ['a narrow letter is narrower', 'fabcde', (at: string) => (at === 'f' ? 0.3 : 0.6), false],
+    ['no narrow letter was seen', 'abdegh', () => 0.6, false],
+    ['digits, which are alike in most fonts', '0123456789', () => 0.5, false],
+  ])('whether every letter of a font is as wide as the next: %s', (_, letters, wide, isMono) => {
+    const store = new FontStore();
+    const font = {
+      ...{ pointer: 1, getName: () => 'Plain-Regu', isSerif: () => false, isMono: () => false },
+    } as unknown as mupdf.Font;
+    for (const letter of letters)
+      store.add(font, { isBold: false, isItalic: false }, letter, 10, [0, 0, wide(letter) * 10, 0]);
+    expect([...store.fonts.values()].map((facts) => facts.isMono)).toEqual([isMono]);
   });
 
   test('its fonts have their names, and the widths of the letters as they are typed', () => {

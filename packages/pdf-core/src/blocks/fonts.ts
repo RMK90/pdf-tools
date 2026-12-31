@@ -73,6 +73,7 @@ export class FontStore {
                 look.font,
                 {
                   ...facts,
+                  isMono: facts.isMono || isEven(widths),
                   isSerif: facts.isSerif && (SERIF.test(facts.name) || !isArabicFont(widths)),
                   widths: typedWidths(widths),
                 },
@@ -81,6 +82,14 @@ export class FontStore {
       }),
     );
   }
+}
+
+/** Whether every letter is as wide as the next, also the narrow ones: many files do not say it of their font. */
+function isEven(widths: Known['widths']): boolean {
+  const latin = [...widths].filter(([sign]) => /^[a-z]$/i.test(sign));
+  if (latin.length < 5 || !latin.some(([sign]) => /[fijlrtI]/.test(sign))) return false;
+  const wide = latin.map(([, { sum, count }]) => sum / count);
+  return Math.min(...wide) > Math.max(...wide) * 0.98;
 }
 
 /** The engine says of every font whose file is silent that it has serifs. In Arabic that says nothing. */

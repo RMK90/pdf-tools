@@ -105,6 +105,7 @@ const KNOWN: Readonly<Record<string, string>> = {
   ...{ liberationserif: 'Times New Roman', timesten: 'Times New Roman' },
   ...{ couriernew: 'Courier New', courier: 'Courier New', cousine: 'Courier New' },
   ...{ liberationmono: 'Courier New', nimbusmonol: 'Courier New', nimbusmono: 'Courier New' },
+  ...{ nimbusmonl: 'Courier New' },
   ...{ calibri: 'Calibri', carlito: 'Calibri', cambria: 'Cambria', caladea: 'Cambria' },
   ...{ calibrilight: 'Calibri Light', candara: 'Candara', constantia: 'Constantia' },
   ...{ corbel: 'Corbel', consolas: 'Consolas', georgia: 'Georgia', verdana: 'Verdana' },

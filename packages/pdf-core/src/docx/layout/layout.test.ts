@@ -975,6 +975,7 @@ describe('fonts', () => {
     ['TimesNewRoman,Bold', 'Times New Roman'],
     ['Times-Roman', 'Times New Roman'],
     ['CourierNewPSMT', 'Courier New'],
+    ['NimbusMonL-Regu', 'Courier New'],
     ['Calibri-Light', undefined],
     ['OpenSans', undefined],
   ])('%s is %s in Word', (name, wanted) => {
