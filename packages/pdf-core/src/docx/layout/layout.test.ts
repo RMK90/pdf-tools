@@ -1289,6 +1289,30 @@ describe('lines', () => {
     expect(Number(/w:right="(-?\d+)"/.exec(other)?.[1] ?? 0)).toBeLessThanOrEqual(0);
   });
 
+  // Word takes whole hundredths. 95 of a font drawn at 82 are 78, and the longest line was a hair too long.
+  test('letters set closer are as wide as Word draws them, not as wide as they should be', () => {
+    const own = run('aaaa aaaa aaaa aaaa aaaa aaaa aaaa');
+    const longestWith = (wide: number) => {
+      const narrow = new Fonts(
+        documentOf([page(0, [{ ...en.says(), runs: [own] }])], {
+          fonts: new Map([[0, facts('OpenSans', wide)]]),
+        }),
+      );
+      const longest = (scale: number) => narrow.widthOf(own, 'aaaa aaaa aaaa aaaa', scale);
+      const width = longest(100) * 0.9206;
+      // The second line was ended by hand.
+      const { scale, breaks } = linesOf(
+        [own],
+        { ...room, width, lines: 3, ends: [20, 25] },
+        narrow,
+      );
+      expect(breaks).toEqual([25]);
+      return longest(scale) / width;
+    };
+    for (const wide of [0.4, 0.42, 0.44, 0.46, 0.48, 0.52, 0.54])
+      expect(longestWith(wide)).toBeLessThanOrEqual(1);
+  });
+
   test('the first line of an item begins after its number', () => {
     // Five words fit into a line, and four after a number that takes the room of one.
     const runs = [text];

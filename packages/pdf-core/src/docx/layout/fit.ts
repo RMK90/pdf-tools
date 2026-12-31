@@ -152,7 +152,13 @@ function sidesOf(runs: readonly Run[], room: Room, fonts: Fonts): Lines {
   const isEnded = withNext.map(
     (all, at) => all < longest * CLEARLY && /\s/.test(text.charAt((ends[at] ?? 0) - 1)),
   );
-  const own = Math.min(100, Math.floor((room.width / (longest * SPARE)) * 100));
+  let own = Math.min(100, Math.floor((room.width / (longest * SPARE)) * 100));
+  // Word takes whole hundredths of a font that is drawn closer already, and rounds up as often as down.
+  const drawn = (fit: number) =>
+    Math.max(
+      ...[...new Set(runs.map((run) => fonts.of(run).scale))].map((one) => scaleOf(one, fit) / one),
+    );
+  while (own >= CLOSEST && longest * SPARE * drawn(own) > room.width) own--;
   if (own < CLOSEST) return plain;
   const least = (longest * own) / 100;
   const most =
