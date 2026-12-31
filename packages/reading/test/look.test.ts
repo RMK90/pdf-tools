@@ -582,6 +582,17 @@ describe('tags', () => {
     expect(textOfBlock(first as Block)).toBe('aaaa bbbb cccc97');
   });
 
+  // The names at the left of a chart: read as a justified text they got the room of the shortest one.
+  test('lines that begin apart and all end at one place stand at that place', () => {
+    const names = [line('kkkk', 300, 60), line('llllll', 314, 40), line('mm', 328, 80)];
+    const tags = tag('Document', tag('P', place(body(200))), tag('P', ...names.map(place)));
+    const letters = [...body(200), ...names.flat()];
+    const own = only(blocksOf(read(page(letters, [], { tags }))), 'paragraph')[1];
+    expect(own).toMatchObject({ align: 'end', layout: { lines: 3, firstLine: 0, indentStart: 0 } });
+    const column = place(body(200));
+    expect(own?.layout?.indentEnd).toBeCloseTo(column[2] - place(names.flat())[2], 0);
+  });
+
   describe('what one tag has at one height is one line', () => {
     const read1 = (
       first: readonly StyledLetter[],
