@@ -105,6 +105,12 @@
   background: var(--color-accent);
 }
 
+/* Can be taken hold of, also where it reaches over a field. Its corner reaches further, and stays below. */
+[data-editor] .placed-item {
+  position: relative;
+  z-index: 1;
+}
+
 /* The page and the bar fill the window, and the options open from below. */
 @media (width < 48rem) {
   .tool[data-fills]:has(> [data-editor]) {
@@ -170,7 +176,7 @@
     align-content: start;
     max-block-size: 62vh;
     padding: var(--space-3);
-    /* What the main button and its line take. */
+    /* What the main button and its line take, and above it the choice for the save. */
     padding-block-end: 7rem;
     padding-inline-end: calc(var(--space-3) + var(--size-control));
     overflow-y: auto;
@@ -184,6 +190,9 @@
   .editor-strip > .sign-pad-box {
     flex: 1 0 100%;
     margin-inline-end: calc(-1 * var(--size-control));
+  }
+  .tool:has(.at-save) .editor-strip {
+    padding-block-end: 10rem;
   }
   .editor-close {
     position: absolute;
@@ -236,6 +245,8 @@
   }
   .editor-strip {
     --size-control: 2.5rem;
+
+    align-content: start;
   }
   .editor-strip .choice-row span,
   .editor-strip .button {
@@ -314,6 +325,13 @@
     align-items: center;
     justify-content: end;
     max-inline-size: 32rem;
+  }
+  [data-fills]:has(> [data-editor]) > .start:has(> .at-save):not(:has(> .warning)) {
+    flex-wrap: nowrap;
+    max-inline-size: 40rem;
+  }
+  [data-fills]:has(> [data-editor]) > .start > :is(.at-save, .button) {
+    flex: none;
   }
   [data-fills]:has(> [data-editor]) > .start > .start-says {
     order: -1;

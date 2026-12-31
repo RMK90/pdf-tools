@@ -44,6 +44,9 @@ Code: `packages/pdf-core/src/stamp/`, `packages/pdf-core/src/forms/`, `packages/
 - Letters of the form's own font are used where it has them. Otherwise the text is drawn with our fonts.
 - Forms of the XFA kind only are refused with an explanation. Forms of both kinds lose their XFA part,
   since other programs would show the old values from it.
+- Each field keeps the place it has on the page, also when its answer is Arabic: the place is a box of its own, and only the field
+  in it takes the direction of the text.
+- `useFormFields` gives the fields to `fill-form` and to the tab "Form" of `edit-pdf`, see `edit-pdf.md`.
 - The tool takes the same height with fields, without them and on every page (`workspace.md`).
 - Scripts never run: MuJS is not in the engine. Calculated fields keep their value, which the page says.
 

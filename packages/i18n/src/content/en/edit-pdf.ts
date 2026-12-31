@@ -9,25 +9,25 @@ export const editPdf: LocalContent = {
     intro:
       'Write on a PDF, sign it and sort its pages, then save it all as one file. What you add stays on its page when you move or rotate the page.',
     howTo: [
-      'Click the page and type, or choose a tick, cross or date.',
+      'Click the page or a field and type.',
       'Sign under “Sign”, and move, rotate or delete pages under “Pages”.',
       'Click Save changes and download.',
     ],
     faq: [
       {
-        question: "What can't I change here?",
+        question: 'Can I change text that is already in the PDF?',
         answer:
-          'Words and images that are already in the file. To change a word, edit the original document and save it as a PDF again.',
+          'No. You can add text, but the words and images that are already in the file stay as they are. To change a word, edit the original document and save it as a PDF again.',
       },
       {
-        question: 'What happens to my text when I move its page?',
+        question: 'What happens to what I added when I move its page?',
         answer:
           'It moves with the page and stays in the same spot. If you rotate the page, the text rotates with it. Text you add afterwards is upright.',
       },
       {
         question: 'Can I take back a step?',
         answer:
-          'Yes. “Undo” takes back the last thing you did, whatever it was, and “Redo” brings it back. You can go back up to 100 steps.',
+          'Yes. “Undo” takes back the last thing you did, and “Redo” brings it back. You can go back up to 100 steps.',
       },
       {
         question: 'Is this a digital signature?',
@@ -41,10 +41,10 @@ export const editPdf: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Moving or deleting a page drops attachments, the title and author, and the tags for screen readers. Adding text or a signature and rotating pages keep them.',
-      'Links and bookmarks still lead to the right page. Those to a deleted page go with it.',
-      'If the PDF needs a password, the new file opens with the same one.',
-      'A digital signature that is already in the file is no longer valid after a change.',
+      'Moving or deleting a page drops attachments, the title and author, and the tags for screen readers. Text, signatures, answers and rotated pages keep them.',
+      'Links, bookmarks and form fields still work after a move. Those of a deleted page go with it.',
+      'If the PDF needs a password, the new file opens with the same one. A digital signature in the file is no longer valid after a change.',
+      "Signature fields stay empty, and totals in a form aren't calculated. Enter those yourself.",
       'Up to 500 texts and marks per file, and 1,000 characters per text box.',
     ],
   },
@@ -74,7 +74,12 @@ export const editPdf: LocalContent = {
       pages: 'Pages',
       only: "Words that are already in the file can't be changed.",
       keys: 'Arrow keys go from page to page, and Enter opens one. Alt with an arrow key moves the page, R rotates it right, Shift+R left, and Delete deletes it.',
-      needsOne: 'Add something or change a page first.',
+      needsOne: 'Change something first.',
+      tabForm: 'Form',
+      formHow: 'You can also type anywhere beside the fields.',
+      formNone: 'This PDF has no fields to fill in. With “Text” you can type anywhere on the page.',
+      formKeys: 'In a form, Tab goes to the next field and Space ticks a box.',
+      permanent: 'Make answers permanent',
     },
   },
   variants: {},

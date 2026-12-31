@@ -793,6 +793,18 @@ function ToolView({
               isCompare ? (isOnlyNewer ? 'compare.needsOlder' : 'compare.needsNewer') : undefined
             }
             canUnlock={onlyUnlocks && lockedState?.isChecking === false}
+            choice={
+              editor !== undefined &&
+              edited !== undefined && (
+                <editor.AtSave
+                  form={state.form}
+                  state={edited}
+                  onState={(by) => {
+                    setEdited((now) => now && by(now));
+                  }}
+                />
+              )
+            }
             onStart={
               locked === undefined
                 ? start
@@ -895,6 +907,8 @@ interface StartProps {
   readonly missing: 'compare.needsOlder' | 'compare.needsNewer' | undefined;
   /** It takes the password that is asked for, and goes on with it. */
   readonly canUnlock: boolean;
+  /** Something to choose directly before it starts. */
+  readonly choice: ComponentChildren;
   readonly onStart: () => void;
   /** On a phone: what will be made, in one line above the button. */
   readonly files: ComponentChildren;
@@ -911,6 +925,7 @@ function Start({
   will,
   missing: missingSays,
   canUnlock,
+  choice,
   onStart,
   files: filesLine,
 }: StartProps) {
@@ -945,6 +960,7 @@ function Start({
     <div class="start" data-lists-files={filesLine !== undefined}>
       {isHeavy && <p class="warning">{t('files.heavy')}</p>}
       {filesLine}
+      {choice}
       <button
         type="button"
         class="button"

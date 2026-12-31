@@ -47,6 +47,8 @@ export interface WorkInput {
   readonly newPassword?: string;
   readonly stamps?: StampInput;
   readonly formValues?: FormValues;
+  /** Of the editor: the answers in fields become part of the page. */
+  readonly flattens?: boolean;
   readonly properties?: DocumentProperties;
   /** The part of a picture that stays, in its pixels. */
   readonly crop?: Box;

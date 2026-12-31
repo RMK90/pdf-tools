@@ -175,8 +175,8 @@ test('fields come first, then what lies on the pages, then their order, in one f
   expect(order).not.toContain(0);
   expect(answersOf(pdf).flat()).toContain('Mona');
   expect(linesOf(pdf).flat()).toContain('Typed on 2');
-  // Every copy on the way is closed: with the answers, with the text, and the new document.
-  expect(used.close).toHaveBeenCalledTimes(3);
+  // The copy with the answers and the text, and the new document.
+  expect(used.close).toHaveBeenCalledTimes(2);
 });
 
 test('no copy is made for a part that has nothing to save', async () => {

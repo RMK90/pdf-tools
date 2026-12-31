@@ -21,9 +21,10 @@ interface Step {
 const steps: readonly Step[] = [
   // The answers in fields.
   {
-    isNeeded: ({ input }) => Object.keys(input.formValues ?? {}).length > 0,
-    run: (engine, source, { input, options }) =>
-      engine.fillForm(source, input.formValues ?? {}, { flatten: options['flatten'] === true }),
+    isNeeded: ({ input }) =>
+      Object.keys(input.formValues ?? {}).length > 0 || input.flattens === true,
+    run: (engine, source, { input }) =>
+      engine.fillForm(source, input.formValues ?? {}, { flatten: input.flattens === true }),
   },
   // What lies on the pages.
   {
@@ -53,8 +54,8 @@ function placesOn({ input, pages }: Task) {
 /**
  * Each part of the work in turn, and the pages at the end. So a text stays with its page. New pages are
  * only made when one was moved or deleted: that leaves out what belongs to the whole file, such as attachments
- * (docs/tools/pages.md), and writing on a page or turning it does not. A copy is closed as soon as the next
- * one is made, so that no more than three documents are open at once.
+ * (docs/tools/pages.md), and writing on a page or turning it does not. All that is written goes into one copy,
+ * so that no more than three documents are open at once.
  */
 export async function saveEdited(
   engine: RemoteEngine,
@@ -75,7 +76,7 @@ export async function saveEdited(
     for (const [index, { run }] of needed.entries()) {
       const before = source;
       source = await run(engine, before, task, partOf(index));
-      // A turn is made in the copy that is there already.
+      // The engine goes on in a copy that it made for the step before.
       if (before !== id && before !== source) await engine.close(before);
     }
     const blob = makesPages

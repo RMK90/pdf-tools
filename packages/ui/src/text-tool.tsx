@@ -84,7 +84,10 @@ export function useTexts({
   say: setSaid,
   state,
   onChange,
-}: TextsSetup): StageView {
+}: TextsSetup): StageView & {
+  /** Begins a text there, whatever is chosen to be added. */
+  readonly typeAt: (at: Spot) => void;
+} {
   const { locale, t } = useLanguage();
   const id = useId();
   const [kind, setKind] = useState<Kind>('text');
@@ -114,7 +117,7 @@ export function useTexts({
   const current = items.find(({ key }) => key === selected);
   const shownStyle: ItemStyle = { ...style, ...current, ...draft };
 
-  const add = (at: Spot) => {
+  const add = (at: Spot, what = kind) => {
     if (shape === undefined) return;
     if (items.length >= MAX_ITEMS) {
       setIsFull(true);
@@ -122,10 +125,10 @@ export function useTexts({
     }
     const key = newKey();
     const item = {
-      ...newItem(kind === 'date' ? 'text' : kind, key, page, at, style, shape),
+      ...newItem(what === 'date' ? 'text' : what, key, page, at, style, shape),
       ...placedOn(shape),
     };
-    if (item.kind === 'text' && kind === 'text') {
+    if (item.kind === 'text' && what === 'text') {
       setSelected(undefined);
       setDraft(item);
       return;
@@ -446,6 +449,10 @@ export function useTexts({
     problem,
     first: { step: 'first.add-text', isNeeded: items.length === 0 && draft === undefined },
     help: t('text.keys'),
+    typeAt: (at) => {
+      setKind('text');
+      add(at, 'text');
+    },
   };
 }
 
