@@ -246,6 +246,17 @@ test('chosen pages can be all pages, also when nothing was changed', async () =>
   expect(lines).toEqual([['Form page 1'], ['Form page 2'], ['Form page 3']]);
 });
 
+test('chosen pages that were only turned are turned once', async () => {
+  const rotations = ({ pdf }: { pdf: mupdf.PDFDocument }) =>
+    Array.from({ length: pdf.countPages() }, (_, page) =>
+      pdf.findPage(page).getInheritable('Rotate').asNumber(),
+    );
+  const moves: readonly PageEdit[] = [{ type: 'rotate', pages: [1], turn: 90 }];
+  expect(rotations(await saved({ added: [], moves, only: [0, 1] }))).toEqual([0, 90]);
+  // As all pages are, when none is chosen.
+  expect(rotations(await saved({ added: [], moves }))).toEqual([0, 90, 0]);
+});
+
 test('what was put on added pages that are gone is written nowhere, and the file is given as it is', async () => {
   const { lines, fields } = await saved({
     added: [[blobOf('collision-first'), 0]],

@@ -16,6 +16,10 @@ import { changeLines, linesOf, lookAtLines } from './lines.ts';
 
 const SUFFIX = '-edited.pdf';
 
+/** Whether the pages of the result are made anew: some alone are saved, or they are others than in the file. */
+const makesPages = ({ pages, input }: Task): boolean =>
+  input.only !== undefined || (pages !== undefined && isRearranged(pages));
+
 /** One kind of work, in a copy of what the one before has made. */
 interface Step {
   readonly isNeeded: (task: Task) => boolean;
@@ -60,7 +64,7 @@ const steps: readonly Step[] = [
   },
   // Turns alone, in the file itself, so that it keeps the rest. Pages that are made anew are turned as they are made.
   {
-    isNeeded: ({ pages }) => pages !== undefined && isTurned(pages) && !isRearranged(pages),
+    isNeeded: (task) => task.pages !== undefined && isTurned(task.pages) && !makesPages(task),
     run: (engine, source, { pages }) =>
       engine.turn(
         source,
@@ -102,6 +106,7 @@ function sourcesOf(task: Task, kept: readonly PageItem[]): readonly Source[] {
           drawn: drawnIn(task.input.drawn, source, numbers),
           formValues: answersOf(task.input.formValues, key),
           flattens: task.input.flattens === true && hasFields,
+          ...(task.input.only && { only: task.input.only }),
         },
       },
     }));
@@ -166,12 +171,12 @@ export async function saveEdited(
   const { only } = task.input;
   const all = keptPages(pages, 'act');
   const kept = only === undefined ? all : all.filter(({ page }) => only.includes(page));
-  const makesPages = only !== undefined || isRearranged(pages);
+  const isNew = makesPages(task);
   const sources = sourcesOf(task, kept).map((source) => ({
     ...source,
     needed: steps.filter(({ isNeeded }) => isNeeded(source.task)),
   }));
-  const works = sources.reduce((sum, { needed }) => sum + needed.length, makesPages ? 1 : 0);
+  const works = sources.reduce((sum, { needed }) => sum + needed.length, isNew ? 1 : 0);
   // The button waits until there is something to save. All of that may have been on added pages that are gone.
   if (works === 0 && pages.shapes.length === pages.own) throw new Error('Nothing was changed');
   if (kept.length === 0) throw new Error('No page was chosen');
@@ -205,16 +210,12 @@ export async function saveEdited(
         ),
       }));
       const from = count - looks.length;
-      const report = await lookAtLines(
-        engine,
-        { blob, isMoved: makesPages, looks },
-        (nth, share) => {
-          partOf(from + nth)(share);
-        },
-      );
+      const report = await lookAtLines(engine, { blob, isMoved: isNew, looks }, (nth, share) => {
+        partOf(from + nth)(share);
+      });
       return { ...file, report };
     };
-    if (!makesPages) {
+    if (!isNew) {
       return await finished(SUFFIX, await engine.save(written.get(0) ?? id, { protectLike: id }));
     }
     const picks = kept.flatMap(({ page, rotation }) => {
