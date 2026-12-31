@@ -338,11 +338,12 @@ test('what lies inside of a box can still be reached, and its line opens the tab
 }) => {
   const ui = await open(page);
   await choose(ui, 'box');
-  await drag(page, ui, [80, 80], [300, 260]);
+  await drag(page, ui, [80, 80], [450, 260]);
   await expect(ui.placed).toHaveCount(1);
   await openTab(ui.frame, 'text');
   const { x, y } = await boxOf(ui.paper);
-  await page.mouse.click(x + 150, y + 170);
+  // Beside the lines of the page: a click on one of them opens it.
+  await page.mouse.click(x + 390, y + 170);
   await expect(ui.typing).toBeFocused();
   await page.keyboard.type('Inside');
   await page.keyboard.press('Escape');
@@ -352,7 +353,7 @@ test('what lies inside of a box can still be reached, and its line opens the tab
   await expect(ui.item('larger')).toBeVisible();
   // The next click beside it draws nothing.
   await expect(ui.strip.locator('input[value=select]')).toBeChecked();
-  await page.mouse.click(x + 340, y + 200);
+  await page.mouse.click(x + 520, y + 200);
   await expect(ui.placed).toHaveCount(2);
   await expect(ui.item('larger')).toHaveCount(0);
 });

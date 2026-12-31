@@ -46,6 +46,7 @@ pages of the new file.
 ## With drawing
 
 - A changed line can be drawn over. The drawing lies above it, on the screen and in the file, and hides nothing: the words below can be copied.
+  With "Text" open, a press on a drawing takes hold of the drawing, and one inside of a box without a fill opens the line.
 - While something draws, a press on a line opens no line. With "Select" in "Draw", its new words can be selected as in the other tabs.
 - A note that has the old word is a comment, so the result says that the word is still there.
 

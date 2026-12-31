@@ -553,3 +553,31 @@ test('a line is changed and drawn over in one save, and the pen opens no line @c
   expect(drawn.length).toBe(1);
   expect(drawn.get(0).get('Subtype').asName()).toBe('Ink');
 });
+
+test('a drawing over a line is taken hold of first, and its line opens beside it', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  const line = await ui.line('27 Mill Road').boundingBox();
+  /** The page stands lower while the choices of a tab need more room. */
+  const top = async () => (await frame.locator('.stage').boundingBox())?.y ?? 0;
+  if (line === null) throw new Error('Not visible');
+  const down = line.y - (await top());
+  const middle = line.x + line.width / 2;
+  await openTab(frame, 'draw');
+  await ui.strip.locator('label:has(input[value=box])').click();
+  await ui.strip.locator('label:has(input[value=yellow])').click();
+  const y = down + (await top());
+  await pull(page, { x: middle, y: y - 10 }, { x: middle + 200, y: y + line.height + 10 });
+  await expect(ui.placed).toHaveCount(1);
+  const pressAt = async (x: number) => {
+    await openTab(frame, 'text');
+    await page.mouse.click(x, down + (await top()) + line.height / 2);
+  };
+  await pressAt(middle + 10);
+  await expect(frame.locator('[data-tab=draw]')).toHaveAttribute('aria-selected', 'true');
+  await expect(ui.field).toHaveCount(0);
+  await pressAt(line.x + 8);
+  await expect(ui.field).toHaveValue('27 Mill Road');
+});

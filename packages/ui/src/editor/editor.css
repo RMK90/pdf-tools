@@ -344,6 +344,10 @@
   position: relative;
   z-index: 1;
 }
+/* A drawing too, above the lines of the file. One with a fill is a layer of its own, for its colour. */
+[data-editor] :is(.placed-drawing, .placed:has(.lines[data-kind='filled'])) {
+  z-index: 1;
+}
 
 /* Lines that are in the file already (docs/tools/edit-pdf-line.md). Clicks beside them go to what lies below. */
 .line-page {
@@ -510,8 +514,8 @@
   }
 }
 
-/* All tabs in one line on the narrowest phones, in German too. */
-@media (width < 20rem) {
+/* All tabs in one line on a phone, in German and Portuguese too. */
+@media (width < 28rem) {
   .editor-tabs {
     /* Where the letters of the device are wide, the last tab goes on a line of its own. */
     flex-wrap: wrap;
