@@ -257,6 +257,7 @@ See `docs/TESTING.md`. In short:
 - Need a new kind of PDF? Add a generator to `fixtures/index.ts`. Never commit a PDF.
 - Known gaps are `test.fails` in `packages/golden/test/known-gaps.test.ts`. When you close one, turn it into a normal test.
 - Change the trailer of a file only through `trailerToChange` (`properties.ts`). In a file with a compressed table the engine loses the first change without a word (D-180).
+- Fields, notes and links of the engine work only while their page is open, and do not keep it open. Use them inside of `try`, and `page.destroy()` in `finally`. WebKit clears its memory during the work: a list of the fields of all pages failed in Safari.
 - After a MuPDF update, repeat the audit of its binary in `docs/THIRD_PARTY.md`.
 
 ## Tool frame rules
