@@ -13,7 +13,7 @@ import {
   toolPages,
 } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { controls, download, dragPage, openPdf, press, tool } from './pages-ui.ts';
+import { controls, download, dragPage, openPdf, press, pull, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
 /** Lines that are in the file already, see docs/tools/edit-pdf-line.md. */
@@ -356,4 +356,166 @@ test('names where the old words still are, and which tool removes them', async (
   const [words, pages] = [isolate('Harper'), isolate('1')];
   await expect(report).toContainText(ui.says('lineLeft', { words, pages, count: 1 }));
   await expect(report).toContainText('“Redact PDF”');
+});
+
+/** What a person gets who copies now. */
+async function copied(frame: Frame): Promise<string> {
+  const text = frame.evaluate(
+    () =>
+      new Promise<string>((resolve) => {
+        addEventListener(
+          'copy',
+          (event) => {
+            resolve(event.clipboardData?.getData('text/plain') ?? '');
+          },
+          { once: true },
+        );
+      }),
+  );
+  await frame.page().keyboard.press('ControlOrMeta+c');
+  return text;
+}
+/** From the beginning of a line to its end. */
+async function pullOver(page: Page, ui: Editor, text: string) {
+  const box = await ui.line(text).boundingBox();
+  if (box === null) throw new Error('Not visible');
+  const y = box.y + box.height / 2;
+  await pull(page, { x: box.x + 1, y }, { x: box.x + box.width - 1, y });
+}
+
+test('a press on a line opens it, and pulling over it selects its words @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  await expect(frame.locator('.stage [data-word]').first()).toBeAttached();
+  await expect(ui.line('27 Mill Road')).toBeVisible();
+  await pullOver(page, ui, '27 Mill Road');
+  expect(await copied(frame)).toBe('27 Mill Road');
+  await expect(ui.field).toHaveCount(0);
+  // The next click takes the selection back, and the one after it opens the line.
+  await ui.line('27 Mill Road').click();
+  await expect(ui.field).toHaveCount(0);
+  await ui.line('27 Mill Road').click();
+  await expect(ui.field).toBeFocused();
+});
+
+test('what is found and copied are the new words of a line, and no longer the old ones @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  await press(frame.locator('[data-reader=search]'));
+  const search = frame.getByRole('searchbox');
+  const found = frame.locator('.reader-said');
+  await search.fill('27 Mill');
+  await expect(found).toHaveText(ui.says('readerFound', { at: 1, count: 1 }));
+
+  await change(ui, '27 Mill Road', '84 Mill Road');
+  await expect(found).toHaveText(ui.says('readerNone'));
+  await search.fill('84 mill');
+  await expect(found).toHaveText(ui.says('readerFound', { at: 1, count: 1 }));
+  // It is marked where the line stands, over its picture.
+  const [mark, line] = [
+    await frame.locator('.page-found[data-now=true]').boundingBox(),
+    await ui.line('84 Mill Road').boundingBox(),
+  ];
+  if (mark === null || line === null) throw new Error('Not visible');
+  expect(mark.x).toBeGreaterThan(line.x - 1);
+  expect(mark.y).toBeGreaterThan(line.y - 1);
+  expect(mark.x + mark.width).toBeLessThan(line.x + line.width + 1);
+  expect(mark.y + mark.height).toBeLessThan(line.y + line.height + 1);
+  await press(frame.locator('[data-reader=close]'));
+
+  await pullOver(page, ui, '84 Mill Road');
+  expect(await copied(frame)).toBe('84 Mill Road');
+  await press(ui.undo);
+  await expect(ui.line('27 Mill Road')).toBeVisible();
+  await expect(async () => {
+    await pullOver(page, ui, '27 Mill Road');
+    expect(await copied(frame)).toBe('27 Mill Road');
+  }).toPass();
+});
+
+test('a line on the next page opens with the first press, and stays to be seen on every page', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  await change(ui, '27 Mill Road', '84 Mill Road');
+  await goTo(frame, ui, linePages.invoice);
+  await change(ui, '192.00', '1192.00');
+  await press(frame.locator('[data-page=earlier]'));
+  // Both pages lie in the view.
+  await press(frame.locator('[data-reader=view]'));
+  await press(frame.locator('[data-reader=fit-page]'));
+  for (let at = 0; at < 3; at++) await press(frame.locator('[data-zoom=minus]'));
+  await expect(ui.pictures).toHaveCount(2);
+
+  // Also after the file was made, and somebody goes on.
+  await press(ui.start);
+  await expect(resultLink(frame)).toBeVisible(WORK);
+  await press(ui.button(ui.t('result.change')));
+  for (let at = 0; at < 3; at++) await press(frame.locator('[data-zoom=minus]'));
+  await expect(ui.pictures).toHaveCount(2);
+
+  const words = frame.locator(
+    `.stage-page[data-number="${String(linePages.invoice)}"] [data-word]`,
+  );
+  const box = await words.filter({ hasText: '1192.00' }).boundingBox();
+  if (box === null) throw new Error('Not visible');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(ui.field).toBeFocused();
+  await expect(ui.field).toHaveValue('1192.00');
+});
+
+test('a line of an added page is changed with one of the file, and in a file of some pages @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  await change(ui, '27 Mill Road', '84 Mill Road');
+  await openPages(frame);
+  await press(ui.button(ui.says('addPages')));
+  await frame
+    .locator('.page-panel input[type=file]')
+    .setInputFiles([{ ...letter(), name: 'other.pdf' }]);
+  await expect(frame.locator('.stage-pages [aria-live]')).toHaveText('Page 2 of 14', WORK);
+  await openTab(frame, 'text');
+  await change(ui, '27 Mill Road', '95 Mill Road');
+
+  const pdf = await saved(page, frame, ui);
+  expect(pdf.countPages()).toBe(14);
+  expect(textOf(pdf, 0)).toContain('84 Mill Road');
+  expect(textOf(pdf, 1)).toContain('95 Mill Road');
+  expect(textOf(pdf, 0) + textOf(pdf, 1)).not.toContain('27 Mill Road');
+
+  await press(ui.button(ui.t('result.change')));
+  await openPages(frame);
+  await press(ui.button(ui.says('addSave')));
+  await ui.ranges.fill('2-3');
+  await press(ui.button(ui.says('addSaveNow')));
+  await expect(resultLink(frame)).toBeVisible(WORK);
+  const some = openPdf((await download(page, resultLink(frame))).bytes);
+  expect(some.countPages()).toBe(2);
+  expect(textOf(some, 0)).toContain('95 Mill Road');
+});
+
+test('some pages are saved only when the line that is open on them is finished', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  await type(ui, '27 Mill Road', '27 Žilina Road');
+  await expect(ui.problem).toBeVisible();
+  await openPages(frame);
+  await press(ui.button(ui.says('addSave')));
+  await ui.ranges.fill('1-2');
+  await press(ui.button(ui.says('addSaveNow')));
+  await expect(ui.field).toBeVisible();
+  await expect(resultLink(frame)).toHaveCount(0);
+  // Its page is not among these.
+  await ui.ranges.fill('2-3');
+  await press(ui.button(ui.says('addSaveNow')));
+  await expect(resultLink(frame)).toBeVisible(WORK);
 });

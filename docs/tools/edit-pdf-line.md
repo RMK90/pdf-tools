@@ -10,6 +10,9 @@ the golden cases `change-lines-*`, `e2e/edit-pdf-line.spec.ts`, `scripts/public-
 
 - With "Text" open, a click on a line opens it with its words chosen. A click beside all lines begins a new text (D-241). While a tick, a cross, a dot or
   a date is to be placed, lines do not open, since such a mark often belongs onto a line.
+- Pulling over a line selects its words, as beside it (`edit-pdf-reader.md`, "Text"). In the other tabs lines are not there to be opened, and everything
+  on the page works as in a reader. **With "Text" open, a line lies over a link in it,** so a click there opens the line and not the link. A finger that is held on a
+  line selects nothing in this tab either.
 - The mouse shows which lines can be changed. A click on another one says why not.
 - While somebody types, the engine tries each text. Letters that the font lacks are marked and named, and so is the part that has no
   room. Such a line stays open and nothing can be saved, until its text fits or "Keep the old line" is pressed.
@@ -21,6 +24,24 @@ the golden cases `change-lines-*`, `e2e/edit-pdf-line.spec.ts`, `scripts/public-
 - A signed file says from the start that its signature is no longer valid after a change. A page that is a scan says so, and names "OCR PDF".
 
 The small pages beside the open one still show the old line.
+
+## With the reader
+
+- **What is selected, copied and searched are the new words** as soon as a line is closed, and the old ones are not given to anybody any more. The engine reads such a
+  page with its changed lines in it, and puts it back (`whileChanged`), so the words are those that the new file will have, at their places. `follow` in
+  `reads.ts` and `forget` in `find-all.ts` let go of what was read before.
+- A search that is open looks again, and people stay where they are.
+- The picture of a changed line lies below the words and below everything that was put on the page, on every page in view. So a mark of the search and a
+  text over the line are seen.
+- A link that moves along with its words does so in the new file. Until then it can be pressed at its old place.
+- Not read again: what a line says while somebody still types in it.
+
+## On added pages
+
+A page of another file (`edit-pdf-add-pages.md`) has its lines too. A question of the interface names the page by its number among all, and `ask` in
+`workspace.ts` gives it the document and the number there. The save cuts the lines by file, as it does with things on pages, and looks at the finished file
+once for each file that has changed lines. That also holds when only some pages are saved. The words that are left are told together, by the
+pages of the new file.
 
 ## How a line changes
 
@@ -66,7 +87,7 @@ PDF". It looks for words of at least four letters or digits, and never says that
 ## In the save
 
 First of all steps, since a line is found by its place in the file as it was opened: `edit-pdf.md`, "Saving". Lines of a deleted page are not
-written. A page that only has a changed line keeps everything else in the file, such as attachments and tags.
+written, and with "Save some pages" neither are those of the others. A page that only has a changed line keeps everything else in the file, such as attachments and tags.
 
 ## How often it works
 
@@ -100,4 +121,4 @@ has few letters to write with. What would help is a font of ours for the letters
 drawing a line makes no copy. Time: `pnpm bench:tools edit-pdf-line` for the save, and `node scripts/bench/type-lines.ts` for the answers
 while somebody types. The page never waits for them, since they come from the worker.
 
-The code is in a worker file of its own (`worker-lines.ts`), which only this tool loads.
+The code is in a worker file of its own (`worker-lines.ts`), which only this tool loads. The reader is in it too.

@@ -87,6 +87,7 @@ export function editorMode(
     };
     const reader = useReader({
       ...{ model, pages, page, view, root, size, isBeside, says },
+      lines: state.parts.line.changes,
       onGo: open,
     });
     const selecting = useSelecting({ root, pages, reads: reader.reads });
@@ -129,6 +130,9 @@ export function editorMode(
       onOpen: () => {
         setSelected(undefined);
       },
+      onBeside: (at) => {
+        text.onBlank?.(at);
+      },
     });
     const { open: openedLine } = state.parts.line;
     const textView: StageView = {
@@ -140,10 +144,7 @@ export function editorMode(
           {text.over}
         </>
       ),
-      still: lines.still,
-      onBlank: (at) => {
-        if (!lines.takesClick()) text.onBlank?.(at);
-      },
+      onBlank: lines.onBlank,
       tools: openedLine === undefined ? text.tools : lines.tools,
       problem: text.problem ?? lines.problem,
       ...(text.first && {
@@ -156,7 +157,17 @@ export function editorMode(
     };
     const sign = useSigning({ ...common, ...part('sign') });
     const { column, ...pagesView } = usePagesTab({
-      ...{ model, pages, setup, page, says, onSave },
+      ...{ model, pages, setup, page, says },
+      onSave: (only) => {
+        // As with the main button. The words above the page say what is wrong with the line.
+        if (
+          openedLine !== undefined &&
+          only.includes(openedLine.page) &&
+          isUnfinished(state.parts.line)
+        )
+          open(openedLine.page);
+        else onSave(only);
+      },
       onOpen: open,
       onEdit: editPages,
       onAdded: (added) => {
@@ -275,13 +286,16 @@ export function editorMode(
               <PlacedItems
                 page={shape}
                 under={
-                  <PageText
-                    {...{ page: at, shape, isOpen }}
-                    reads={reader.reads}
-                    found={reader.foundOn(at)}
-                    linkName={reader.linkName}
-                    onLink={reader.onLink}
-                  />
+                  <>
+                    {lines.under(at)}
+                    <PageText
+                      {...{ page: at, shape, isOpen }}
+                      reads={reader.reads}
+                      found={reader.foundOn(at)}
+                      linkName={reader.linkName}
+                      onLink={reader.onLink}
+                    />
+                  </>
                 }
                 isStill={!isOpen}
                 selected={selected}

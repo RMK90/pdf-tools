@@ -7,7 +7,7 @@ import { placeStyle } from '../page-stage.tsx';
 import type { PageShape, PagesState, Rotation } from '../pages.ts';
 import { turnedStyle } from '../picture.tsx';
 import { useLanguage } from '../text.tsx';
-import { seenPage, turnBox, turnShape } from '../turned.ts';
+import { seenPage, turnBox, turnShape, type TurnedPage } from '../turned.ts';
 import { markedParts } from './line-marks.ts';
 import {
   answerLine,
@@ -31,19 +31,27 @@ interface Setup {
   readonly isOpen: boolean;
   /** Nothing else on the page is chosen any more. */
   readonly onOpen: () => void;
+  /** A press on the page beside all lines, in points of the page as it is seen. */
+  readonly onBeside: (at: Spot) => void;
   readonly says: (name: string, values?: Readonly<Record<string, string | number>>) => string;
 }
 
 interface LinesView {
   readonly over: ComponentChildren;
-  readonly still: (page: number) => ComponentChildren;
+  /** Lies below the words and all things: the changed lines of a page, whether it is the open one or not. */
+  readonly under: (page: number) => ComponentChildren;
   /** What can be done with the words of this page. */
   readonly note: string;
   readonly problem: string | undefined;
   /** For the line that is typed in. */
   readonly tools: ComponentChildren;
-  /** Whether the click that comes now only ended the typing. Asked once for each. */
-  readonly takesClick: () => boolean;
+  /** A click on the page beside everything that can be pressed there now. */
+  readonly onBlank: (at: Spot) => void;
+}
+
+interface Spot {
+  readonly x: number;
+  readonly y: number;
 }
 
 /** A changed line as the file will show it. */
@@ -70,10 +78,10 @@ const nameOf = (page: number, line: number, text: string) =>
 
 /** The lines that are in the file already, as a part of the tab "Text" (docs/tools/edit-pdf-line.md). */
 export function useLines(setup: Setup): LinesView {
-  const { model, pages, state, onChange, isOpen, onOpen, says } = setup;
+  const { model, pages, state, onChange, isOpen, onOpen, onBeside, says } = setup;
   const { locale } = useLanguage();
   const { page, open } = state;
-  const reading = useReading(model, page, isOpen || open !== undefined);
+  const { reading, isComing } = useReading(model, pages, page, isOpen || open !== undefined);
   const drawn = useDrawn(model, state);
   useAnswers(model, state, onChange);
   /** A line that cannot be changed was chosen, and this says why. */
@@ -138,6 +146,18 @@ export function useLines(setup: Setup): LinesView {
         return undefined;
     }
   };
+  /** A press on a page whose lines were not read yet, as on one that opens with this press. */
+  const [pressed, setPressed] = useState<Spot & { readonly page: number }>();
+  useEffect(() => {
+    if (pressed === undefined || (pressed.page === page && isOpen && isComing())) return;
+    setPressed(undefined);
+    if (pressed.page !== page || shape === undefined || own === undefined) return;
+    const line = isOpen
+      ? lines.find((one) => isIn(boxOnPage(one, own, shape), pressed))
+      : undefined;
+    if (line === undefined) onBeside(pressed);
+    else choose(line);
+  });
   const isElsewhere = open !== undefined && open.page !== page;
   const problem =
     isElsewhere && isUnfinished(state)
@@ -188,7 +208,6 @@ export function useLines(setup: Setup): LinesView {
         {turnedPage(
           page,
           <>
-            {picturesOf(page)}
             {isOpen && (
               <Lines
                 key={page}
@@ -205,11 +224,6 @@ export function useLines(setup: Setup): LinesView {
             )}
           </>,
         )}
-        {waiting.map(({ line, text }) => (
-          <LineBox key={line.line} {...{ line, own }} page={shape} turn={turnOf(line)}>
-            <span>{text}</span>
-          </LineBox>
-        ))}
         {open !== undefined && opened !== undefined && (
           <LineField
             key={nameOf(page, opened.line, '')}
@@ -238,7 +252,19 @@ export function useLines(setup: Setup): LinesView {
         )}
       </>
     ),
-    still: (of) => turnedPage(of, picturesOf(of)),
+    under: (of) => (
+      <>
+        {turnedPage(of, picturesOf(of))}
+        {of === page &&
+          shape !== undefined &&
+          own !== undefined &&
+          waiting.map(({ line, text }) => (
+            <LineBox key={line.line} {...{ line, own }} page={shape} turn={turnOf(line)}>
+              <span>{text}</span>
+            </LineBox>
+          ))}
+      </>
+    ),
     note: [
       says(reading?.isScan === true ? 'lineScan' : 'only'),
       ...(reading?.isSigned === true ? [says('lineSigned')] : []),
@@ -271,14 +297,26 @@ export function useLines(setup: Setup): LinesView {
         ))}
       </>
     ),
-    takesClick: () => {
+    onBlank: (at) => {
       const takes = endsTyping.current;
       endsTyping.current = false;
       setRefused(undefined);
-      return takes;
+      if (takes) return;
+      if (isOpen && reading === undefined) setPressed({ ...at, page });
+      else onBeside(at);
     },
   };
 }
+
+/** Of a line, in points of the page as it is seen. */
+const boxOnPage = ({ box }: TextLine, own: PageShape, { by }: TurnedPage) =>
+  turnBox(inPoints(box, own), by, own);
+const inPoints = ({ x, y, ...size }: TextLine['box'], { width, height }: PageShape) => ({
+  ...{ x: x * width, y: y * height },
+  ...{ width: size.width * width, height: size.height * height },
+});
+const isIn = (box: PageShape & Spot, { x, y }: Spot) =>
+  x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height;
 
 interface LinesProps {
   readonly lines: readonly TextLine[];
@@ -416,11 +454,7 @@ interface BoxProps extends Pick<FieldProps, 'line' | 'own' | 'page' | 'turn'> {
 function LineBox({ line, own, page, turn, isBad, children }: BoxProps) {
   // As if the page was turned so that the line can be read.
   const upright = turnShape(own, line.turn);
-  const inPoints = {
-    ...{ x: line.box.x * own.width, y: line.box.y * own.height },
-    ...{ width: line.box.width * own.width, height: line.box.height * own.height },
-  };
-  const box = turnBox(inPoints, ((360 - line.turn) % 360) as Rotation, own);
+  const box = turnBox(inPoints(line.box, own), ((360 - line.turn) % 360) as Rotation, own);
   const { inlineSize, ...place } = placeStyle(box, upright);
   return (
     <div class="turned typing-page" style={turnedStyle(turn, page)}>
@@ -439,24 +473,46 @@ function LineBox({ line, own, page, turn, isBad, children }: BoxProps) {
   );
 }
 
-/** The lines of a page, read once. */
-function useReading(model: ToolModel, page: number, isWanted: boolean): TextLines | undefined {
+interface Reading {
+  readonly reading: TextLines | undefined;
+  /** Whether the engine is still to say what the page has. */
+  readonly isComing: () => boolean;
+}
+
+/** The lines of a page, read once, and then those of the pages beside it, which are often pressed next. */
+function useReading(
+  model: ToolModel,
+  { items }: PagesState,
+  page: number,
+  isWanted: boolean,
+): Reading {
   const [known] = useState(() => new Map<number, TextLines>());
-  const [asked] = useState(() => new Set<number>());
-  const [, setCount] = useState(0);
+  const asking = useRef<number>(undefined);
+  const [failed] = useState(() => new Set<number>());
+  const [count, setCount] = useState(0);
   useEffect(() => {
-    if (!isWanted || asked.has(page)) return;
-    asked.add(page);
-    void model
-      .ask(page, (engine, id, at) => engine.textLines(id, at))
-      .then((lines) => {
-        // The engine can have been stopped meanwhile. The next look asks again.
-        if (lines === undefined) asked.delete(page);
-        else known.set(page, lines);
-        setCount((count) => count + 1);
-      });
+    // The engine can have been stopped meanwhile. The next look asks again.
+    failed.clear();
   }, [page, isWanted]);
-  return known.get(page);
+  useEffect(() => {
+    if (!isWanted || asking.current !== undefined) return;
+    const position = items.findIndex((item) => item.page === page);
+    const beside = [items[position + 1]?.page, items[position - 1]?.page];
+    const next = [page, ...beside].find(
+      (one) => one !== undefined && !known.has(one) && !failed.has(one),
+    );
+    if (next === undefined) return;
+    asking.current = next;
+    void model
+      .ask(next, (engine, id, at) => engine.textLines(id, at))
+      .then((lines) => {
+        asking.current = undefined;
+        if (lines === undefined) failed.add(next);
+        else known.set(next, lines);
+        setCount((before) => before + 1);
+      });
+  }, [items, page, isWanted, count]);
+  return { reading: known.get(page), isComing: () => !known.has(page) && !failed.has(page) };
 }
 
 /** The same lines, with the number that their page has in its own file. */
@@ -486,7 +542,7 @@ function useAnswers(model: ToolModel, state: LineState, onChange: Setup['onChang
   });
 }
 
-/** Pictures of the changed lines of the open page. They stay for as long as the file is open. */
+/** Pictures of the changed lines, those of the open page first. They stay for as long as the file is open. */
 function useDrawn(model: ToolModel, { page, changes }: LineState): ReadonlyMap<string, Drawn> {
   const [drawn] = useState(() => new Map<string, Drawn>());
   const [, setCount] = useState(0);
@@ -500,22 +556,27 @@ function useDrawn(model: ToolModel, { page, changes }: LineState): ReadonlyMap<s
     };
   }, []);
   useEffect(() => {
-    const own = changes.filter((one) => one.page === page);
-    if (own.every(({ line, text }) => drawn.has(nameOf(page, line, text)))) return;
-    void model
-      .ask(page, (engine, id, at) => engine.drawLines(id, at, linesAt(own, at), SCALE))
-      .then((pictures = []) => {
-        if (!isShown.current) return;
-        for (const { line, box, png } of pictures) {
-          const text = own.find((one) => one.line === line)?.text;
-          if (text === undefined) continue;
-          const name = nameOf(page, line, text);
-          const old = drawn.get(name);
-          if (old !== undefined) URL.revokeObjectURL(old.url);
-          drawn.set(name, { url: URL.createObjectURL(png), box });
-        }
-        setCount((count) => count + 1);
-      });
+    const draw = async (at: number) => {
+      const own = changes.filter((one) => one.page === at);
+      if (own.every(({ line, text }) => drawn.has(nameOf(at, line, text)))) return;
+      const pictures = await model.ask(at, (engine, id, number) =>
+        engine.drawLines(id, number, linesAt(own, number), SCALE),
+      );
+      if (!isShown.current) return;
+      for (const { line, box, png } of pictures ?? []) {
+        const text = own.find((one) => one.line === line)?.text;
+        if (text === undefined) continue;
+        const name = nameOf(at, line, text);
+        const old = drawn.get(name);
+        if (old !== undefined) URL.revokeObjectURL(old.url);
+        drawn.set(name, { url: URL.createObjectURL(png), box });
+      }
+      setCount((count) => count + 1);
+    };
+    // Usually they are there already, but none is after the file was made and somebody goes on.
+    const others = [...new Set(changes.map((one) => one.page))].filter((one) => one !== page);
+    void draw(page);
+    for (const other of others) void draw(other);
   }, [page, changes]);
   return drawn;
 }

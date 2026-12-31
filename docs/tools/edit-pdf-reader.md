@@ -32,7 +32,8 @@ before, and no side is longer than 2,400.
 
 - `pageToRead` gives the words of a page in the order of `packages/reading`, each with its box. `PageText` lays them over the picture, unseen,
   one element a word, stretched to the next word so that a selection has no gaps. The layer lies below all things and turns with the page.
-- **A click works as before, and pulling selects.** With "Text" open, a click begins a text, also on a word. Pressing and moving over 4 pixels
+- **A click works as before, and pulling selects.** With "Text" open, a click on a line opens it (`edit-pdf-line.md`), and beside all lines it
+  begins a text. Pressing and moving over 4 pixels
   selects. A finger selects as everywhere on its device, by being held on a word. There is no mode and no button for it.
 - A click that takes a selection back does nothing else.
 - Pulling selects only where the press was on the page itself. A tab in which pulling means something else, such as drawing, puts a layer
@@ -51,13 +52,13 @@ before, and no side is longer than 2,400.
   Hamza are the same. A phrase is also found over the end of a line, not over the end of a page.
 - It begins at the open page and goes round. The engine reads for 50 ms at a time, so that the pages still scroll. The text is kept for the next search,
   up to 20 million letters.
-- What people have added themselves is not searched, only what is in the file.
+- What people have added themselves is not searched, only what is in the file. A line that was changed is found by its new words (`edit-pdf-line.md`).
 - A file without any text says so. If only some pages are scans, the answer is "Not in the text of this PDF", which is true there too.
 
 ## Contents and links
 
 - Bookmarks are read when "Contents" is opened, at most 5,000. One whose page was deleted is shown without a button.
-- A link in the file is a button in its place. One to a page goes there. One to a deleted page is not there.
+- A link in the file is a button in its place. One to a page goes there. One to a deleted page is not there. With "Text" open, a line lies over the links in it.
 - **A web link shows its address, with a button to copy it.** The sandbox of the frame (`apps/web/src/components/ToolPage.astro`) lets it open no page, and that stays so.
   Only `http`, `https`, `mailto` and `tel` are shown. Scripts, programs, other files and `file:` are left out by the engine side already (`SAFE`).
 

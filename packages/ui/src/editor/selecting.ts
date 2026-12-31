@@ -14,8 +14,8 @@ import { pageOf, seenPage, turnBetween, turnSpot } from '../turned.ts';
 
 /** A press that moves less than this, in pixels, is a click. */
 const CLICK = 4;
-/** What can be pulled over to select: the page beside all things, and its words. */
-const PLAIN = '.placed-layer, .still-layer, [data-under], [data-under] *';
+/** What can be pulled over to select: the page beside all things, its words, and lines that a click opens. */
+const PLAIN = '.placed-layer, .still-layer, [data-under], [data-under] *, .line';
 
 interface Spot {
   readonly x: number;

@@ -205,7 +205,8 @@ for (const isTouch of [false, true]) {
       const other = (await ui.sheet(1).getAttribute('class'))?.includes('stage ') ? 2 : 1;
       const [view, box] = [await boxOf(ui.view), await boxOf(ui.sheet(other))];
       const y = other === 2 ? view.y + view.height - 40 : view.y + 60;
-      const x = box.x + box.width / 3;
+      // Beside the lines that are in the file.
+      const x = box.x + box.width * 0.8;
       if (isTouch) await page.touchscreen.tap(x, y);
       else await page.mouse.click(x, y);
       await expect(ui.sheet(other)).toHaveClass(/\bstage\b/);
@@ -452,10 +453,11 @@ test.describe('text', () => {
     expect(await ui.frame.evaluate(() => getSelection()?.isCollapsed ?? true)).toBe(true);
     await page.mouse.click(to.x, to.y + 200);
     await expect(ui.typing).toBeFocused();
-    // Also on a word that is there already.
+    // On words that are there already, it opens their line.
     await page.keyboard.press('Escape');
     await page.mouse.click(from.x, from.y);
-    await expect(ui.typing).toBeFocused();
+    await expect(ui.typing).toHaveCount(0);
+    await expect(ui.frame.locator('.line-field input')).toBeFocused();
   });
 
   test('lies over its picture, on turned pages too @cross', async ({ page }) => {
@@ -733,7 +735,7 @@ test('the keys go through the file, and leave alone what fields and texts need @
   await page.keyboard.press('PageUp');
   await expect.poll(() => ui.view.evaluate(({ scrollTop }) => scrollTop)).toBeLessThan(5);
 
-  await ui.layer.click({ position: { x: 100, y: 300 } });
+  await ui.layer.click({ position: { x: 600, y: 300 } });
   await page.keyboard.insertText('Hello');
   await page.keyboard.press('Home');
   await page.keyboard.insertText('Oh, ');
