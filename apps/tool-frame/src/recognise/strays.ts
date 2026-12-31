@@ -41,7 +41,10 @@ export function withoutStrays(lines: readonly RawLine[]): readonly RawLine[] {
   const notes = new Map<RawLine, RawWord[]>();
   const strays = new Set<RawLine>();
   for (const line of whole.length === lines.length ? [] : lines) {
-    if (sureOf(line) >= SURE) continue;
+    const own = line.words.filter(isSureNote);
+    const rest = line.words.filter((word) => !own.includes(word));
+    // The number of a note is kept in any case, so it says nothing for the marks beside it.
+    if (sureOf(rest.length === 0 ? line.words : rest) >= SURE) continue;
     const [nearest] = whole
       .filter((other) => other !== line && isOver(line, other))
       .toSorted((a, b) => Math.abs(distance(line, a)) - Math.abs(distance(line, b)));
@@ -54,9 +57,6 @@ export function withoutStrays(lines: readonly RawLine[]): readonly RawLine[] {
     )
       continue;
     strays.add(line);
-    const own = line.words.filter(
-      ({ text, confidence }) => NOTE.test(typedText(text)) && confidence >= SURE_NOTE,
-    );
     notes.set(nearest, [...(notes.get(nearest) ?? []), ...own]);
   }
   if (strays.size === 0) return lines;
@@ -100,11 +100,14 @@ const footAt = ({ baseline: { x0, y0, x1, y1 } }: RawLine, x: number) =>
   y0 + ((y1 - y0) / Math.max(1, x1 - x0)) * (x - x0);
 
 const lettersOf = ({ text }: RawWord) => typedText(text).match(/[\p{L}\p{Nd}]/gu)?.length ?? 0;
-const lettersIn = ({ words }: RawLine) => words.reduce((sum, word) => sum + lettersOf(word), 0);
+const isSureNote = ({ text, confidence }: RawWord) =>
+  NOTE.test(typedText(text)) && confidence >= SURE_NOTE;
+const lettersIn = ({ words }: Pick<RawLine, 'words'>) =>
+  words.reduce((sum, word) => sum + lettersOf(word), 0);
 
-/** 0 for a line of signs alone. */
-function sureOf(line: RawLine): number {
-  const letters = lettersIn(line);
-  const sum = line.words.reduce((all, word) => all + lettersOf(word) * word.confidence, 0);
+/** 0 for signs alone. */
+function sureOf(words: readonly RawWord[]): number {
+  const letters = lettersIn({ words });
+  const sum = words.reduce((all, word) => all + lettersOf(word) * word.confidence, 0);
   return letters === 0 ? 0 : sum / letters;
 }
