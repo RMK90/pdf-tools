@@ -630,8 +630,15 @@
 [data-strip] .tile-actions > .hint {
   display: none;
 }
+/* On the lower edge of the page: beside its number there is no room for "100 was 101". */
 [data-strip] .page-was {
+  position: absolute;
+  inset-block-end: calc(1.5rem + var(--space-2));
+  inset-inline: var(--space-1);
+  margin: 0;
+  background: var(--color-surface);
   font-size: var(--text-small);
+  text-align: center;
   white-space: nowrap;
 }
 [data-strip] .page-number {

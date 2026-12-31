@@ -245,6 +245,31 @@ test('a page is carried to the end of a long file, past what the column shows @c
   await expect(ui.current).toBeInViewport({ ratio: 0.5 });
 });
 
+test('where a page stood before fits its small page, however long the file is', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page, 'en', pdfFile('report.pdf', 1100));
+  await ui.cell(1).focus();
+  await page.keyboard.press('Control+End');
+  await page.keyboard.press('Alt+ArrowUp');
+  const was = frame.locator('.page-was').last();
+  await expect(was).toBeInViewport();
+  await frame.locator(':root').evaluate((root) => {
+    root.style.setProperty('--font-body', "Verdana, 'DejaVu Sans'");
+  });
+  const over = await was.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const [text, cell] = [range, element.closest('.page-cell') ?? element].map((one) =>
+      one.getBoundingClientRect(),
+    );
+    return Math.max((cell?.left ?? 0) - (text?.left ?? 0), (text?.right ?? 0) - (cell?.right ?? 0));
+  });
+  expect(over).toBeLessThanOrEqual(0);
+  await expect(ui.cell(1100)).toContainText('was 1,100');
+});
+
 test('the keys undo once, wherever the focus is @cross', async ({ page }) => {
   await page.setViewportSize(WIDE);
   const { ui } = await open(page);
