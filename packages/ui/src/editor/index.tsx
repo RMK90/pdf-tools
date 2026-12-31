@@ -243,7 +243,9 @@ export function editorMode(
             onSize={setSize}
             kept={selecting.kept}
             onPress={pulls ? undefined : selecting.onPointerDown}
-            onClickCapture={selecting.onClick}
+            onClickCapture={(event) => {
+              if (!selecting.onClick(event)) lines.onClick(event);
+            }}
             tools={
               <>
                 <HistoryIcons pages={state} onEdit={undo} />

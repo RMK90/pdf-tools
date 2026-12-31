@@ -322,6 +322,7 @@ test('a form of three pages is filled in with the keyboard alone @cross', async 
   await expect.poll(at).toBe('name');
   await page.keyboard.press('Tab');
   await expect.poll(at).toBe('notes');
+  await expect(ui.field('notes')).toBeInViewport({ ratio: 1 });
   // After the last field of the file the way goes on, out of the form.
   await page.keyboard.press('Tab');
   await expect.poll(at).not.toBe('notes');

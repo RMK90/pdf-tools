@@ -32,8 +32,8 @@ export interface Selecting {
   /** Pages where a selection begins or ends, which stay there while it lasts. */
   readonly kept: readonly number[];
   readonly onPointerDown: (event: PointerEvent) => void;
-  /** Keeps clicks away that only ended a selection, or took one back. */
-  readonly onClick: (event: MouseEvent) => void;
+  /** Keeps clicks away that only ended a selection, or took one back. Says whether it did. */
+  readonly onClick: (event: MouseEvent) => boolean;
 }
 
 export function useSelecting({ root, pages, reads }: Setup): Selecting {
@@ -42,6 +42,8 @@ export function useSelecting({ root, pages, reads }: Setup): Selecting {
   const [kept, setKept] = useState<readonly number[]>([]);
   /** What the last press was: a click on the page, or not. */
   const isTaken = useRef(false);
+  /** A finger was put on the page while words were selected. */
+  const isTapped = useRef(false);
   const stop = useRef<() => void>(undefined);
 
   /** The place in the words that is nearest to one on the screen. */
@@ -91,6 +93,7 @@ export function useSelecting({ root, pages, reads }: Setup): Selecting {
     const hadOne = hasSelection();
     // The click that takes a selection back does nothing else, unless it is on a link.
     isTaken.current = hadOne && !(event.target as Element).matches('.page-link');
+    isTapped.current = isTaken.current && event.pointerType === 'touch';
     if (event.pointerType === 'touch') return;
     const from = { x: event.clientX, y: event.clientY };
     if (event.shiftKey && hadOne) selectTo(from);
@@ -192,7 +195,11 @@ export function useSelecting({ root, pages, reads }: Setup): Selecting {
       const wasTaken = isTaken.current;
       isTaken.current = false;
       // The second click of two chose a word.
-      if (wasTaken || (event.detail > 1 && hasSelection())) event.stopPropagation();
+      const isKept = wasTaken || (event.detail > 1 && hasSelection());
+      if (isKept) event.stopPropagation();
+      // Not every device takes back what is selected when a finger taps on it.
+      if (isKept && isTapped.current) getSelection()?.removeAllRanges();
+      return isKept;
     },
   };
 }

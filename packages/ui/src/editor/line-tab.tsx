@@ -47,6 +47,8 @@ interface LinesView {
   readonly tools: ComponentChildren;
   /** A click on the page beside everything that can be pressed there now. */
   readonly onBlank: (at: Spot) => void;
+  /** Before a link on the page hears of a click. A finger goes through the lines, which lie over it. */
+  readonly onClick: (event: MouseEvent) => void;
 }
 
 interface Spot {
@@ -110,10 +112,11 @@ export function useLines(setup: Setup): LinesView {
     choose(line);
   });
 
-  const endsTyping = useRef(false);
+  /** The line whose field the last press has closed. That press does nothing else, unless it is on another line. */
+  const ended = useRef<number>(undefined);
   useEffect(() => {
     const onPointerDown = () => {
-      endsTyping.current = false;
+      ended.current = undefined;
     };
     document.addEventListener('pointerdown', onPointerDown, { capture: true });
     return () => {
@@ -146,15 +149,19 @@ export function useLines(setup: Setup): LinesView {
         return undefined;
     }
   };
+  const boxNow = (line: TextLine) =>
+    drawn.get(nameOf(page, line.line, textOfLine(state, { ...line, page })))?.box ?? line.box;
+  const lineAt = (at: Spot) =>
+    isOpen && shape !== undefined && own !== undefined
+      ? lines.find((one) => isIn(boxOnPage(boxNow(one), own, shape), at))
+      : undefined;
   /** A press on a page whose lines were not read yet, as on one that opens with this press. */
   const [pressed, setPressed] = useState<Spot & { readonly page: number }>();
   useEffect(() => {
     if (pressed === undefined || (pressed.page === page && isOpen && isComing())) return;
     setPressed(undefined);
-    if (pressed.page !== page || shape === undefined || own === undefined) return;
-    const line = isOpen
-      ? lines.find((one) => isIn(boxOnPage(one, own, shape), pressed))
-      : undefined;
+    if (pressed.page !== page) return;
+    const line = lineAt(pressed);
     if (line === undefined) onBeside(pressed);
     else choose(line);
   });
@@ -212,10 +219,7 @@ export function useLines(setup: Setup): LinesView {
               <Lines
                 key={page}
                 lines={lines.filter(({ line }) => line !== opened?.line)}
-                boxOf={(line) =>
-                  drawn.get(nameOf(page, line.line, textOfLine(state, { ...line, page })))?.box ??
-                  line.box
-                }
+                boxOf={boxNow}
                 textOf={(line) => textOfLine(state, { ...line, page })}
                 focused={focused}
                 onChoose={choose}
@@ -239,7 +243,7 @@ export function useLines(setup: Setup): LinesView {
               onChange(resumeLine);
             }}
             onBlur={() => {
-              endsTyping.current = true;
+              ended.current = opened.line;
               onChange(leaveLine);
             }}
             onDone={() => {
@@ -298,18 +302,34 @@ export function useLines(setup: Setup): LinesView {
       </>
     ),
     onBlank: (at) => {
-      const takes = endsTyping.current;
-      endsTyping.current = false;
+      const last = ended.current;
+      ended.current = undefined;
       setRefused(undefined);
-      if (takes) return;
-      if (isOpen && reading === undefined) setPressed({ ...at, page });
+      const line = lineAt(at);
+      if (line !== undefined && line.line !== last) choose(line);
+      else if (last !== undefined) return;
+      else if (isOpen && reading === undefined) setPressed({ ...at, page });
       else onBeside(at);
+    },
+    onClick: (event) => {
+      const target = event.target as Element;
+      const box = target.closest('.stage')?.getBoundingClientRect();
+      // The keyboard presses links too, at no place on the page.
+      if (box === undefined || !target.matches('.page-link') || event.detail === 0) return;
+      const points = (shape?.width ?? 0) / box.width;
+      const line = lineAt({
+        x: (event.clientX - box.left) * points,
+        y: (event.clientY - box.top) * points,
+      });
+      if (line === undefined) return;
+      event.stopPropagation();
+      choose(line);
     },
   };
 }
 
 /** Of a line, in points of the page as it is seen. */
-const boxOnPage = ({ box }: TextLine, own: PageShape, { by }: TurnedPage) =>
+const boxOnPage = (box: TextLine['box'], own: PageShape, { by }: TurnedPage) =>
   turnBox(inPoints(box, own), by, own);
 const inPoints = ({ x, y, ...size }: TextLine['box'], { width, height }: PageShape) => ({
   ...{ x: x * width, y: y * height },
