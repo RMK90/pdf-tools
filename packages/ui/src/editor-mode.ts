@@ -19,6 +19,8 @@ export interface EditorProps {
 export interface EditorMode {
   readonly begin: EditorState;
   readonly Tool: ComponentType<EditorProps>;
+  /** What there is to choose at the save, beside the main button. */
+  readonly AtSave: ComponentType<Pick<EditorProps, 'form' | 'state' | 'onState'>>;
   /** What lies on the pages and in their fields. Their order is in the state of the tool. */
   readonly input: (state: EditorState) => WorkInput;
   /** What to do first, for as long as the result would be the file again. */

@@ -13,14 +13,19 @@ import { useTexts } from '../text-tool.tsx';
 import { useLanguage } from '../text.tsx';
 import { isRearranged } from '../unchanged.ts';
 import { EditorBar } from './bar.tsx';
+import { useFormTab } from './form-tab.tsx';
 import { usePagesTab } from './pages-tab.tsx';
 import { editorParts, hasWork, inputOf, type PartName, type PartStates } from './parts.ts';
 import { beginWith, changePart, openPage, pagesChanged, step, turnOf, type Turn } from './steps.ts';
 
 /** In the order of the bar. */
-const TABS = ['text', 'pages'] as const satisfies readonly Turn[];
+const TABS = ['text', 'pages', 'form'] as const satisfies readonly Turn[];
 type Tab = (typeof TABS)[number];
-const LABELS: Record<Tab, string> = { text: 'tabText', pages: 'pages' };
+const LABELS: Record<Tab, string> = {
+  text: 'tabText',
+  pages: 'pages',
+  form: 'tabForm',
+};
 
 /**
  * Several kinds of work on one file, with one undo and one save (docs/tools/edit-pdf.md). This is the
@@ -34,12 +39,13 @@ export function editorMode(
 ): EditorMode {
   const says = createSays(locale, own);
 
-  function Tool({ model, pages, state, onState }: EditorProps) {
+  function Tool({ model, pages, form, state, onState }: EditorProps) {
     const { t } = useLanguage();
     const isBeside = useIsBeside();
     const root = useRef<HTMLDivElement>(null);
     const [tab, setTab] = useState<Tab>('text');
     const [isUp, setIsUp] = useState(false);
+    const [stripHeight, setStripHeight] = useState<number>();
     const [selected, setSelected] = useState<number>();
     const [said, setSaid] = useState('');
     const { page } = state;
@@ -63,6 +69,12 @@ export function editorMode(
       setSelected(undefined);
       onState((now) => openPage(now, to));
     };
+    /** Opens a tab because of a click on the page, which must not move under the pointer. */
+    const follow = (to: Tab) => {
+      if (to === tab) return;
+      setStripHeight(root.current?.querySelector<HTMLElement>('.editor-strip')?.offsetHeight);
+      setTab(to);
+    };
     const editPages = (edit: PageEdit) => {
       const before = model.state.pages?.past;
       model.editPages(edit);
@@ -74,7 +86,20 @@ export function editorMode(
       onOpen: open,
       onEdit: editPages,
     });
-    const views: Record<Tab, StageView> = { text, pages: pagesView };
+    const fields = useFormTab({
+      ...{ pages, form, ...part('form'), positionOf: common.positionOf },
+      onPage: open,
+      onEnter: () => {
+        setSelected(undefined);
+        follow('form');
+      },
+      onBeside: (at) => {
+        follow('text');
+        text.typeAt(at);
+      },
+      says: { how: says('formHow'), none: says('formNone'), keys: says('formKeys') },
+    });
+    const views: Record<Tab, StageView> = { text, pages: pagesView, form: fields };
 
     const undo = (edit: HistoryEdit) => {
       const turn = turnOf(state, edit);
@@ -136,11 +161,13 @@ export function editorMode(
                   open={tab}
                   onOpen={(name) => {
                     setTab(name);
+                    setStripHeight(undefined);
                     if (name !== tab) setSelected(undefined);
                   }}
                   isUp={isUp}
                   onUp={setIsUp}
                   closeLabel={t('viewer.close')}
+                  leastHeight={stripHeight}
                 >
                   {options}
                   {isBeside && itemTools}
@@ -190,9 +217,28 @@ export function editorMode(
     );
   }
 
+  /** Only a file with fields has the choice. */
+  function AtSave({ form, state, onState }: Pick<EditorProps, 'form' | 'state' | 'onState'>) {
+    if (form?.kind !== 'fields') return null;
+    return (
+      <label class="choice at-save">
+        <input
+          type="checkbox"
+          data-option="permanent"
+          checked={state.parts.form.isPermanent}
+          onChange={({ currentTarget: { checked: isPermanent } }) => {
+            onState((now) => changePart(now, 'form', (before) => ({ ...before, isPermanent })));
+          }}
+        />
+        {says('permanent')}
+      </label>
+    );
+  }
+
   return {
     begin: beginWith(editorParts),
     Tool,
+    AtSave,
     input: ({ parts }) => inputOf(parts),
     problem: ({ parts }, pages) =>
       hasWork(parts) || pages === undefined || isRearranged(pages) ? undefined : says('needsOne'),

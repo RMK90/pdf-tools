@@ -1,4 +1,5 @@
 import type { FormValues } from '@pdf-tools/pdf-core';
+import { emptyForm, formInput, isFormChanged, undoForm, type FormState } from '../form-state.ts';
 import type { HistoryEdit } from '../history-tools.tsx';
 import type { StampInput, WorkInput } from '../model.ts';
 import { emptyText, textInput, undoText, type TextState } from '../text-items.ts';
@@ -25,12 +26,13 @@ export interface EditorPart<State extends PartState> {
   /** Whether it has something to save. */
   hasWork(state: State): boolean;
   /** Its part of the save: answers of fields, or things on pages. "save.ts" of the tool frame has the order. */
-  input(state: State): Pick<WorkInput, 'stamps' | 'formValues'>;
+  input(state: State): Pick<WorkInput, 'stamps' | 'formValues' | 'flattens'>;
 }
 
 /** Each part that keeps its state here. The pages are the state of the tool itself. */
 export interface PartStates {
   readonly text: TextState;
+  readonly form: FormState;
 }
 export type PartName = keyof PartStates;
 export type EditorParts = { readonly [Name in PartName]: EditorPart<PartStates[Name]> };
@@ -43,6 +45,12 @@ export const editorParts: EditorParts = {
     undo: undoText,
     hasWork: ({ items }) => items.length > 0,
     input: (state) => ({ stamps: textInput(state) }),
+  },
+  form: {
+    begin: emptyForm,
+    undo: undoForm,
+    hasWork: isFormChanged,
+    input: formInput,
   },
 };
 
@@ -69,6 +77,7 @@ export function inputOf(states: PartStates, parts: AnyParts = editorParts): Work
   return {
     stamps: joinStamps(inputs.flatMap(({ stamps }) => stamps ?? [])),
     ...(Object.keys(formValues).length === 0 ? {} : { formValues }),
+    ...(inputs.some(({ flattens }) => flattens === true) ? { flattens: true } : {}),
   };
 }
 

@@ -1,9 +1,10 @@
 import type { FormField, FormInfo, FormValues } from '@pdf-tools/pdf-core';
 import type { ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ToolModel } from './model.ts';
 import { PageStage, placeStyle } from './page-stage.tsx';
 import type { PagesState } from './pages.ts';
+import type { StageView } from './stage-view.ts';
 import { useLanguage } from './text.tsx';
 import { Workspace } from './workspace.tsx';
 
@@ -17,15 +18,173 @@ interface Props {
   readonly children: ComponentChildren;
 }
 
+interface FieldsSetup {
+  readonly pages: PagesState;
+  readonly form: FormInfo | undefined;
+  /** The page that is open, from 0. */
+  readonly page: number;
+  readonly values: FormValues;
+  readonly onAnswer: (field: FormField, value: FormValues[string]) => void;
+  readonly onPage: (page: number) => void;
+  /** Where a page stands now, from 0. Below 0 it has been taken out. */
+  readonly positionOf: (page: number) => number;
+  /**
+   * Beside other work on the same page: the Tab key goes on to the next page with fields, and the button
+   * for that page puts the focus into its first one.
+   */
+  readonly asTab?: {
+    /** A field has the focus. */
+    readonly onEnter: () => void;
+    /** Whatever is typed next is another step. */
+    readonly onLeave: () => void;
+  };
+}
+
 /**
- * The fields of a form as controls of the browser, each where the page shows it. As high with fields
- * as without, on every page: the page around the tool sees the height, and must learn nothing.
+ * The fields of the page that is open, as controls of the browser, each where the page shows it. The same
+ * code is a tool of its own and a tab of the editor (docs/tools/edit-pdf.md).
+ */
+export function useFormFields({
+  pages,
+  form,
+  page,
+  values,
+  onAnswer,
+  onPage,
+  positionOf,
+  asTab,
+}: FieldsSetup): StageView {
+  const { t } = useLanguage();
+  const layer = useRef<HTMLDivElement>(null);
+  /** Which field of the page that opens next gets the focus. */
+  const goesTo = useRef<'first' | 'last'>(undefined);
+  useEffect(() => {
+    const way = goesTo.current;
+    goesTo.current = undefined;
+    if (way !== undefined)
+      stopsIn(layer.current)
+        .at(way === 'first' ? 0 : -1)
+        ?.focus();
+  }, [page]);
+  const editable = form?.fields.filter(({ isReadOnly }) => !isReadOnly) ?? [];
+  const withFields = [...new Set(editable.map((field) => field.page))]
+    .filter((one) => positionOf(one) >= 0)
+    .sort((one, other) => positionOf(one) - positionOf(other));
+  const shape = pages.shapes[page] ?? { width: 1, height: 1 };
+  const here = editable.filter((field) => field.page === page);
+  const at = positionOf(page);
+  const later = withFields.find((one) => positionOf(one) > at);
+  const earlier = withFields.findLast((one) => positionOf(one) < at);
+  // With other work to do, people come to a page without fields that has none after it.
+  const next = later ?? (asTab !== undefined && here.length === 0 ? earlier : undefined);
+  const goTo = (to: number, way: 'first' | 'last') => {
+    if (asTab !== undefined) goesTo.current = way;
+    onPage(to);
+  };
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Tab' || event.ctrlKey || event.altKey || event.metaKey) return;
+    const to = event.shiftKey ? earlier : later;
+    if (to === undefined) return;
+    if (stopsIn(layer.current).at(event.shiftKey ? 0 : -1) !== stopOf(event.target)) return;
+    event.preventDefault();
+    goTo(to, event.shiftKey ? 'last' : 'first');
+  };
+  return {
+    options: (
+      <>
+        {next !== undefined && (
+          <button
+            type="button"
+            class="button"
+            data-kind="plain"
+            data-action="next-fields"
+            onClick={() => {
+              goTo(next, 'first');
+            }}
+          >
+            {t('form.next', { page: positionOf(next) + 1 })}
+          </button>
+        )}
+        {here.length === 0 && <p class="hint">{t('form.noneHere')}</p>}
+      </>
+    ),
+    over: here.length > 0 && (
+      <div
+        ref={layer}
+        class="form-layer"
+        {...(asTab !== undefined && {
+          onKeyDown,
+          onFocusCapture: asTab.onEnter,
+          onBlurCapture: asTab.onLeave,
+        })}
+      >
+        {here.map((field, index) => (
+          // The place is one of the page. The field in it takes the direction of what is typed.
+          <div
+            // A field can be shown in several places, all with the same key.
+            key={`${field.key}-${String(index)}`}
+            class="form-place"
+            style={{
+              ...placeStyle(
+                {
+                  x: field.box[0],
+                  y: field.box[1],
+                  width: field.box[2],
+                  height: field.box[3],
+                },
+                shape,
+              ),
+              fontSize: `${String((textSize(field) / shape.width) * 100)}cqi`,
+            }}
+          >
+            <Control
+              field={field}
+              value={values[field.key] ?? field.value}
+              onChange={(value) => {
+                onAnswer(field, value);
+              }}
+            />
+          </div>
+        ))}
+      </div>
+    ),
+    first: { step: 'first.fill-form', isNeeded: Object.keys(values).length === 0 },
+  };
+}
+
+/** Where the Tab key stops: every field, and once in a group of radio buttons. */
+function stopsIn(layer: HTMLElement | null): HTMLElement[] {
+  const controls = Array.from(layer?.querySelectorAll<HTMLElement>('.form-control') ?? []);
+  return [...new Set(controls.map(stopOf))];
+}
+
+/** The control itself, or the one that stands for its group: what is marked, or else the first. */
+function stopOf(target: EventTarget | HTMLElement | null): HTMLElement {
+  const control = target as HTMLElement;
+  if (!(control instanceof HTMLInputElement) || control.type !== 'radio') return control;
+  const group = Array.from(
+    control.closest('.form-layer')?.querySelectorAll<HTMLInputElement>('[type=radio]') ?? [],
+  ).filter(({ name }) => name === control.name);
+  return group.find(({ checked }) => checked) ?? group[0] ?? control;
+}
+
+/**
+ * Fills in a form. As high with fields as without, on every page: the page around the tool sees the
+ * height, and must learn nothing.
  */
 export function FormFill({ model, pages, form, values, onChange, children }: Props) {
   const { t } = useLanguage();
-  const editable = form.fields.filter(({ isReadOnly }) => !isReadOnly);
-  const withFields = [...new Set(editable.map(({ page }) => page))].sort((a, b) => a - b);
-  const [page, setPage] = useState(withFields[0] ?? 0);
+  const [page, setPage] = useState(
+    () => form.fields.find(({ isReadOnly }) => !isReadOnly)?.page ?? 0,
+  );
+  const { options, over, first } = useFormFields({
+    ...{ pages, form, page, values },
+    onAnswer: ({ key }, value) => {
+      onChange(key, value);
+    },
+    onPage: setPage,
+    positionOf: (at) => at,
+  });
   if (form.kind !== 'fields') {
     return (
       <Workspace
@@ -38,9 +197,6 @@ export function FormFill({ model, pages, form, values, onChange, children }: Pro
       />
     );
   }
-  const shape = pages.shapes[page] ?? { width: 1, height: 1 };
-  const here = editable.filter((field) => field.page === page);
-  const next = withFields.find((one) => one > page);
   return (
     <Workspace
       side={children}
@@ -51,48 +207,11 @@ export function FormFill({ model, pages, form, values, onChange, children }: Pro
             images={model.pageImages}
             page={page}
             onPage={setPage}
-            first={{ step: 'first.fill-form', isNeeded: Object.keys(values).length === 0 }}
+            first={first}
           >
-            {here.map((field, index) => (
-              <Control
-                // A field can be shown in several places, all with the same key.
-                key={`${field.key}-${String(index)}`}
-                field={field}
-                value={values[field.key] ?? field.value}
-                style={{
-                  ...placeStyle(
-                    {
-                      x: field.box[0],
-                      y: field.box[1],
-                      width: field.box[2],
-                      height: field.box[3],
-                    },
-                    shape,
-                  ),
-                  fontSize: `${String((textSize(field) / shape.width) * 100)}cqi`,
-                }}
-                onChange={(value) => {
-                  onChange(field.key, value);
-                }}
-              />
-            ))}
+            {over}
           </PageStage>
-          <div class="form-next">
-            {next !== undefined && (
-              <button
-                type="button"
-                class="button"
-                data-kind="plain"
-                data-action="next-fields"
-                onClick={() => {
-                  setPage(next);
-                }}
-              >
-                {t('form.next', { page: next + 1 })}
-              </button>
-            )}
-            {here.length === 0 && <p class="hint">{t('form.noneHere')}</p>}
-          </div>
+          <div class="form-next">{options}</div>
         </>
       }
     />
@@ -108,14 +227,12 @@ function textSize({ box: [, , , height], ...field }: FormField): number {
 interface ControlProps {
   readonly field: FormField;
   readonly value: FormValues[string];
-  readonly style: Record<string, string>;
   readonly onChange: (value: FormValues[string]) => void;
 }
 
-function Control({ field, value, style, onChange }: ControlProps) {
+function Control({ field, value, onChange }: ControlProps) {
   const common = {
     class: 'form-control',
-    style,
     'data-field': field.name,
     required: field.isRequired,
     'aria-label': field.label,

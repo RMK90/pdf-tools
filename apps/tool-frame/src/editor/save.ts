@@ -21,9 +21,10 @@ interface Step {
 const steps: readonly Step[] = [
   // The answers in fields.
   {
-    isNeeded: ({ input }) => Object.keys(input.formValues ?? {}).length > 0,
-    run: (engine, source, { input, options }) =>
-      engine.fillForm(source, input.formValues ?? {}, { flatten: options['flatten'] === true }),
+    isNeeded: ({ input }) =>
+      Object.keys(input.formValues ?? {}).length > 0 || input.flattens === true,
+    run: (engine, source, { input }) =>
+      engine.fillForm(source, input.formValues ?? {}, { flatten: input.flattens === true }),
   },
   // What lies on the pages.
   {

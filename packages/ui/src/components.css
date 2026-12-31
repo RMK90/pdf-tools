@@ -1927,9 +1927,28 @@ html:has(.files-sheet[open]) {
   resize: none;
 }
 
+/*
+ * As large as the page. It measures the letters in the fields, so what turns it turns all of them. Beside
+ * the fields, clicks go to what lies below.
+ */
+.form-layer {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  pointer-events: none;
+}
+.form-place {
+  position: absolute;
+}
+.form-place:focus-within {
+  z-index: 1;
+}
 /* On paper, so in the colours of paper whatever the theme. */
 .form-control {
-  position: absolute;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: auto;
   margin: 0;
   padding: 0 0.2em;
   border: 1px solid var(--color-paper-mark);
@@ -1945,7 +1964,6 @@ html:has(.files-sheet[open]) {
   border-color: var(--color-paper-danger);
 }
 .form-control:focus-visible {
-  z-index: 1;
   outline: 3px solid var(--color-paper-mark);
 }
 .form-control[type='checkbox'],

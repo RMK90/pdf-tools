@@ -9,7 +9,7 @@ export const editPdf: LocalContent = {
     intro:
       'Write on the pages of a PDF and change their order, then save it all as one file. Text stays on its page when you move the page.',
     howTo: [
-      'Click the page and type, or choose a tick, cross or date.',
+      'Click the page or a field and type, or choose a tick.',
       'Drag the small pages to change their order.',
       'Click Save changes and download.',
     ],
@@ -17,7 +17,7 @@ export const editPdf: LocalContent = {
       {
         question: "What can't I change here?",
         answer:
-          'Words and images that are already in the file. You can add text and move pages. To change a word, edit the original document and save it as a PDF again.',
+          'Words and images that are already in the file. You can add text, fill in form fields and move pages. To change a word, edit the original document and save it as a PDF again.',
       },
       {
         question: 'What happens to my text when I move its page?',
@@ -27,7 +27,7 @@ export const editPdf: LocalContent = {
       {
         question: 'Can I take back a step?',
         answer:
-          'Yes. “Undo” takes back the last thing you did, text or page, and “Redo” brings it back. You can go back up to 100 steps.',
+          'Yes. “Undo” takes back the last thing you did, and “Redo” brings it back. You can go back up to 100 steps.',
       },
       {
         question: 'Can I rotate or delete pages too?',
@@ -41,10 +41,10 @@ export const editPdf: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Moving a page drops attachments, the title and author, and the tags for screen readers. If you only add text, they stay.',
-      'Links and bookmarks still lead to the right page after a move.',
-      'If the PDF needs a password, the new file opens with the same one.',
-      'A digital signature in the file is no longer valid after a change.',
+      'Moving a page drops attachments, the title and author, and the tags for screen readers. If no page moves, they stay.',
+      'Links, bookmarks and form fields still work after a move.',
+      'If the PDF needs a password, the new file opens with the same one. A digital signature is no longer valid after a change.',
+      "Signature fields stay empty, and totals in a form aren't calculated. Enter those yourself.",
       'Up to 500 items per file and 1,000 characters per text box.',
     ],
   },
@@ -71,7 +71,12 @@ export const editPdf: LocalContent = {
       pages: 'Pages',
       only: "Words that are already in the file can't be changed.",
       keys: 'Arrow keys go from page to page, and Enter opens one. Alt with an arrow key moves the page.',
-      needsOne: 'Add some text or move a page first.',
+      needsOne: 'Change something first.',
+      tabForm: 'Form',
+      formHow: 'You can also type anywhere beside the fields.',
+      formNone: 'This PDF has no fields to fill in. With “Text” you can type anywhere on the page.',
+      formKeys: 'In a form, Tab goes to the next field and Space ticks a box.',
+      permanent: 'Make answers permanent',
     },
   },
   variants: {},

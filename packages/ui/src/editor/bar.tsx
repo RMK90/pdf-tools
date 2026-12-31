@@ -12,6 +12,8 @@ interface Props<Name extends string> {
   readonly isUp: boolean;
   readonly onUp: (isUp: boolean) => void;
   readonly closeLabel: string;
+  /** In pixels: the strip is at least as high, so that the page below it stays where it is. */
+  readonly leastHeight: number | undefined;
   /** The options of the open tab. */
   readonly children: ComponentChildren;
 }
@@ -25,6 +27,7 @@ export function EditorBar<Name extends string>({
   isUp,
   onUp,
   closeLabel,
+  leastHeight,
   children,
 }: Props<Name>) {
   const id = useId();
@@ -81,6 +84,11 @@ export function EditorBar<Name extends string>({
         <div
           id={`${id}-options`}
           class="editor-strip"
+          style={
+            isBeside && leastHeight !== undefined
+              ? { minBlockSize: `${String(leastHeight)}px` }
+              : {}
+          }
           role="tabpanel"
           aria-labelledby={`${id}-${open}`}
           onKeyDown={(event) => {
