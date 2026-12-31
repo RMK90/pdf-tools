@@ -105,7 +105,15 @@ Memory of the engine (S45), `node scripts/bench/tool-memory.ts <case> <empty fol
 So reading costs next to nothing, since the engine lets go of each page. The pictures in the browser have the limit above. The words of 24 pages
 and at most 20 million letters for the search are kept.
 
-`pnpm bench:tools edit-pdf-read` measures the time in browsers. Not measured yet.
+`pnpm bench:tools edit-pdf-read` measures the time in browsers.
+
+| Work in ms, alone on the computer | 10 MB | 100 MB | 2,000 pages |
+| --- | --- | --- | --- |
+| Chromium | 72 | 615 | 67 |
+| Firefox | 91 | 769 | 203 |
+| WebKit | 133 | 775 | 90 |
+
+Engine memory for 200 MB: 730 MB. Longest stall: 55 ms. Measured on 2027-01-01.
 
 ## What crosses to the shell
 

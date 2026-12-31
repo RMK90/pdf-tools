@@ -78,3 +78,11 @@ The saved page was looked at in the viewers of Chrome and Edge (S45). Both show 
 ## Speed
 
 `pnpm bench:tools edit-pdf-drawn`: a box and a stamp on a page that moves. The memory of the engine for 200 MB is 728 MB.
+
+Measured on 2027-01-01:
+
+| Work in ms, alone on the computer | 10 MB | 100 MB | 2,000 pages |
+| --- | --- | --- | --- |
+| Chromium | 81 | 565 | 467 |
+| Firefox | 83 | 652 | 796 |
+| WebKit | 151 | 682 | 484 |

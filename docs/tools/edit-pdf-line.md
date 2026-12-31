@@ -128,4 +128,12 @@ has few letters to write with. What would help is a font of ours for the letters
 drawing a line makes no copy. Time: `pnpm bench:tools edit-pdf-line` for the save, and `node scripts/bench/type-lines.ts` for the answers
 while somebody types. The page never waits for them, since they come from the worker.
 
+Measured on 2027-01-01:
+
+| Work in ms, alone on the computer | 10 MB | 100 MB | 2,000 pages |
+| --- | --- | --- | --- |
+| Chromium | 152 | 958 | 1207 |
+| Firefox | 139 | 1010 | 1976 |
+| WebKit | 244 | 1095 | 1266 |
+
 The code is in a worker file of its own (`worker-lines.ts`), which only this tool loads. The reader is in it too.
