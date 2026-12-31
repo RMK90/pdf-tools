@@ -1,6 +1,6 @@
 # Tables in scans, and a scanned PDF to Excel
 
-How tables are found on pages that were read from images, and the page `pdf-to-excel/scan`, for whoever changes them. Built in S44, on staging alone. It joins text recognition (`docs/tools/recognition.md`), the way of a scan to Word (`docs/tools/scan-to-word.md`) and PDF to Excel (`docs/tools/pdf-to-excel.md`).
+How tables are found on pages that were read from images, and the page `pdf-to-excel/scan`, for whoever changes them. Built in S44 and S45, on staging alone. It joins text recognition (`docs/tools/recognition.md`), the way of a scan to Word (`docs/tools/scan-to-word.md`) and PDF to Excel (`docs/tools/pdf-to-excel.md`).
 
 | What | Where |
 | --- | --- |
@@ -78,36 +78,70 @@ It keeps what was read in the folder. `--before` leaves the finder out. No page 
 
 | | Found | With the right rows and columns | Right cells | Wrong tables |
 | --- | --- | --- | --- | --- |
-| Clean, before | 7 of 25 | 3 | 895 of 1,793 | 3 |
-| Clean, after | 14 of 25 | 7 | 1,077 of 1,793 | 2 |
-| Poor, before | 2 of 25 | 1 | 57 of 1,793 | 3 |
-| Poor, after | 7 of 25 | 4 | 81 of 1,793 | 5 |
+| Clean, before S44 | 7 of 25 | 3 | 895 of 1,793 | 3 |
+| Clean, S44 | 14 of 25 | 7 | 1,077 of 1,793 | 2 |
+| Clean, S45 | 14 of 25 | 7 | 1,080 of 1,793 | 3 |
+| Poor, before S44 | 2 of 25 | 1 | 57 of 1,793 | 3 |
+| Poor, S44 | 7 of 25 | 4 | 81 of 1,793 | 5 |
+| Poor, S45 | 7 of 25 | 4 | 81 of 1,793 | 5 |
 
-No wrong table stands on a page without a table, before or after. Those on the poor pages are mostly tables that are there, with too many figures misread to count as found. 27 pages with form fields are counted by themselves: 0 of 5 tables found before and 1 after, with one wrong table after (a matrix of NIST FIPS 197).
+The third is a page of NASA with a table of 16 columns, which its own text does not show. No wrong table stands on a page without a table. Those on the poor pages are mostly tables that are there, with too many figures misread to count as found. 27 pages with form fields are counted by themselves: 0 of 5 tables found before and 1 after, with one wrong table after (a matrix of NIST FIPS 197).
 
 **Paper that was scanned**: 174 pages of 34 files in seven languages, 42 tables. Claude counted them from the pictures (`scan-truth.ts`), and no person has checked that.
 
 | | Found | With the right rows and columns | With the right columns | Rows with figures in those | Wrong tables |
 | --- | --- | --- | --- | --- | --- |
-| Clean, before | 9 of 42 | 2 | 5 | 31 of 1,049 | 8 |
-| Clean, after | 31 of 42 | 20 | 26 | 614 of 1,049 | 0 |
-| Poor, before | 5 of 42 | 0 | 1 | 3 of 1,049 | 2 |
-| Poor, after | 28 of 42 | 20 | 24 | 564 of 1,049 | 0 |
+| Clean, before S44 | 9 of 42 | 2 | 5 | 31 of 1,049 | 8 |
+| Clean, S44 | 31 of 42 | 20 | 26 | 614 of 1,049 | 0 |
+| Clean, S45 | 33 of 42 | 22 | 28 | 662 of 1,049 | 0 |
+| Poor, before S44 | 5 of 42 | 0 | 1 | 3 of 1,049 | 2 |
+| Poor, S44 | 28 of 42 | 20 | 24 | 564 of 1,049 | 0 |
+| Poor, S45 | 28 of 42 | 20 | 25 | 590 of 1,049 | 0 |
 
-The rules were made while looking at these same pages, and there is no other set to judge them on. New scans will do worse.
+The rules were made while looking at these same pages, so new scans do worse. **Pages kept aside** show by how much. They are other pages of the same files, and nobody looked at them before the rules of S45 were done:
 
-On the 13 pages of real scans that S41 looked at there are 4 tables: none was found before, and one after.
+| 84 pages, 21 tables | Found | With the right rows and columns | With the right columns | Rows with figures in those | Wrong tables |
+| --- | --- | --- | --- | --- | --- |
+| Clean, S44 | 13 of 21 | 8 | 10 | 324 of 596 | 1 |
+| Clean, S45 | 13 of 21 | 9 | 12 | 400 of 596 | 1 |
+| Poor, S44 | 11 of 21 | 7 | 8 | 229 of 596 | 1 |
+| Poor, S45 | 11 of 21 | 9 | 10 | 288 of 596 | 1 |
+
+One thing was changed after that look, and only taken away: an `S` is no longer made a 5. The sets are `--set=real-aside` and `--set=public-aside`. They have been looked at now, so the next change of the rules needs new pages.
+
+On the public files kept aside (206 pages, 76 tables by their own text) 29 were found before and after S45, with 9 and then 10 wholly right. 11 count as wrong, the same as before S45, 6 of them on pages without a table by their text. By their pictures five of those six are tables that the text of the file does not show. The sixth is wrong: **footnotes of a report of the IPCC became a table of four rows**. A page of a gazette (`dz-1968#2`) and a chart became one too. None of these three is mended.
+
+On the 13 pages of real scans that S41 looked at there are 4 tables: none was found before S44, and one after. S45 did not count these again.
+
+### The language
+
+`node scripts/public-files/scan-languages.ts <folder>` counts how often the sentence about another language is right, on real scans and on public files in seven languages. By file:
+
+| Read as | Files | Right | Silent | Wrong |
+| --- | --- | --- | --- | --- |
+| Its own language | 71 | 71 | | 0 |
+| English | 67 | 65 | 2 | 0 |
+| Another language in Latin letters | 61 | 57 | 4 | 0 |
+| Arabic | 56 | 30 | 26 | 0 |
+
+"Right" in the first row means that nothing is said. Files of one page alone do worse: it spoke wrongly on 1 of 141 pages in their own language, and on 1 of 122 that were read as another. The limits were set on these same files.
+
+### For the owner
+
+`node scripts/public-files/scan-table-sheet.ts <folder with readings> <folder to write in>` makes `tables.html` and `tables-pictures`: each table that came out of the 13 Arabic scans beside its cells, to mark as right or wrong, and the pages where one was not found. In S45 that was 9 tables and 5 such pages. It opens from disk, asks for nothing and gives the marks as a file. Never commit it.
 
 `node scripts/spikes/ocr/lines-time.ts` times the look for lines, in half a minute.
 
 ## Limits
 
-- **Without drawn lines** between the columns, most tables are still missed.
-- **Two figures printed close together** are often one word to the recogniser, and stand in one cell: 72 of 3,599 cells with figures on the real scans.
+- **Without drawn lines** between the columns, many tables are still missed, and one of two columns beside text always is.
+- **Lost points and signs.** `23,1 %` can be read as `231%`, and a minus can be lost. The first is pointed to, the second is not.
+- **Money with points for thousands**, as in the Algerian gazettes, is often misread altogether: `6.000.000` came out as `68.000 .000`.
+- **Two figures printed close together** are often one word to the recogniser, and stand in one cell: 59 of 3,804 cells with figures on the real scans.
 - A chart with lines, or a matrix, can come out as a table.
 - What was misread is wrong in Excel too, and nothing in the file shows it. ٠ to ٩ are misread more often.
 - A page on its side is not read.
 
 ## Tests
 
-`e2e/scan-to-excel.spec.ts` (`tablePdf` in `fixtures/scans.ts` makes the scan), `packages/reading/test/scanned-tables.test.ts`, `drawn-lines.test.ts`, `excel/scans.test.ts`, and "pages that were read from their pictures" in `xlsx/reading.test.ts`.
+`e2e/scan-to-excel.spec.ts` (`tablePdf` in `fixtures/scans.ts` makes the scan), `scanned-tables.test.ts`, `scanned-columns.test.ts` and `misread-figures.test.ts` in `packages/reading/test`, `scan/other-language.test.ts`, `drawn-lines.test.ts`, `excel/scans.test.ts`, and "pages that were read from their pictures" in `xlsx/reading.test.ts`.
