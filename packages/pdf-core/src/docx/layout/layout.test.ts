@@ -1429,6 +1429,10 @@ describe('lines', () => {
     expect(fitOf([text], { ...given, width: wide(5) * 0.83 }, fonts)).toBe(82);
     // Three lines whatever is done: as few letters as possible look different.
     expect(fitOf([text], { ...given, width: wide(5) * 0.7 }, fonts)).toBeGreaterThanOrEqual(86);
+    // Formulas one below the other: as many lines, and none of them as on the page.
+    expect(
+      fitOf([text], { ...given, ends: [10], width: wide(5) * 0.83 }, fonts),
+    ).toBeGreaterThanOrEqual(86);
     // An end that is wrong moves nothing.
     expect(
       fitOf([text], { ...given, width: wide(5) * 0.83, lines: 3 }, fonts),

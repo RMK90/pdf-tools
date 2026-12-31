@@ -82,7 +82,7 @@ Since S45:
 
 - **The digits of an Arabic text name their font for both kinds of letters.** Word writes 0 to 9 in a run from the right in the font for Latin letters, and not in the one for Arabic. The file named only the second, so digits came in Calibri, however wide they were measured. They have a run of their own now, with the font that is nearest to the digits of the page.
 - **Letters set closer are as wide as Word draws them**: the whole hundredths that Word takes are looked at for each font before a line is said to fit.
-- **Where a line too many would be left, letters may stand up to 20 per cent closer** instead of 14. In a full column one line more is a page more.
+- **Where a line too many would be left, letters may stand up to 20 per cent closer** instead of 14, if at least one line then ends as on the page. In a full column one line more is a page more.
 
 Text between tabs is drawn as close as 65 per cent, because a word that passes its tab goes to the next one. Where it passes it all the same, a space stands for the tab. Text of one line runs on over the side instead of making a second. Where every line has a break of its own, the whole side is free. In justified text Word takes one more word by making the spaces narrower, by a quarter at most, and only by less than half of what they would grow without it.
 

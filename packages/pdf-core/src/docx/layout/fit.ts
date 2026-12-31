@@ -80,10 +80,14 @@ export function fitOf(runs: readonly Run[], room: Room, fonts: Fonts): number {
   if (best.wrong >= 10)
     for (const fit of CLOSER) {
       const ends = endsOf(wordsOf(runs, fonts, fit), SPARE, room);
-      if (ends.length + 1 === room.lines) return fit;
+      if (ends.length + 1 === room.lines && isAsOnPage(ends, wanted)) return fit;
     }
   return best.wrong >= 10 && wanted === undefined ? 100 : best.fit;
 }
+
+/** Whether a line at least ends as on the page. Formulas below each other have as many lines, and none does. */
+const isAsOnPage = (ends: readonly number[], wanted: readonly number[] | undefined) =>
+  wanted === undefined || wanted.some((end) => ends.some((own) => Math.abs(own - end) <= 1));
 
 /** How the lines of a paragraph come to end where they did. */
 export interface Lines {
