@@ -87,7 +87,9 @@ async function saved({ added, moves = [], answers = [], ...input }: Edits, own =
   const shares: number[] = [];
   const task: Task = {
     ...{ ids: [id], files: [], names: ['report.pdf'], sizes: [5], options: {}, pages },
-    added: files,
+    added: files.filter(({ first, count }) =>
+      pages.items.some(({ page }) => page >= first && page < first + count),
+    ),
     input: { ...input, formValues },
   };
   const result = await saveEdited(engine, task, (share) => shares.push(share));
@@ -216,4 +218,15 @@ test('chosen pages become a file of their own, with what was put on them alone',
 test('chosen pages can be all pages, also when nothing was changed', async () => {
   const { lines } = await saved({ added: [], only: [0, 1, 2] });
   expect(lines).toEqual([['Form page 1'], ['Form page 2'], ['Form page 3']]);
+});
+
+test('what was put on added pages that are gone is written nowhere, and the file is given as it is', async () => {
+  const { lines, fields } = await saved({
+    added: [[blobOf('collision-first'), 0]],
+    answers: [[1, 'name', 'Omar']],
+    stamps: texts(3),
+    moves: [{ type: 'undo' }],
+  });
+  expect(lines).toEqual([['Form page 1'], ['Form page 2'], ['Form page 3']]);
+  expect(JSON.stringify(fields)).not.toContain('Omar');
 });

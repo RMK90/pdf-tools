@@ -10,7 +10,7 @@ export const editPdf: LocalContent = {
       "Ajoutez du texte, signez, remplissez un formulaire et réorganisez les pages d'un PDF, puis enregistrez le tout dans un seul fichier.",
     howTo: [
       'Cliquez sur la page ou dans un champ et tapez.',
-      'Signez sous « Signature », et déplacez, pivotez ou supprimez des pages sous « Pages ».',
+      'Signez sous « Signature ». Ajoutez, déplacez, pivotez ou supprimez des pages sous « Pages ».',
       'Cliquez sur Enregistrer et téléchargez.',
     ],
     faq: [
@@ -41,9 +41,9 @@ export const editPdf: LocalContent = {
       },
     ],
     goodToKnow: [
-      "Déplacer ou supprimer une page fait perdre les pièces jointes, le titre, l'auteur et les balises pour lecteurs d'écran. Les autres changements les conservent.",
-      "Les liens, les signets et les champs fonctionnent encore après un déplacement. Ceux d'une page supprimée partent avec elle.",
-      "Si le PDF est protégé par un mot de passe, le nouveau fichier garde le même. Une signature avec certificat déjà présente n'est plus valable.",
+      "Ajouter, déplacer ou supprimer une page, ou n'en enregistrer que certaines, fait perdre les pièces jointes, le titre, l'auteur et les balises pour lecteurs d'écran.",
+      "Les liens, les signets et les champs fonctionnent encore, aussi ceux d'un PDF ajouté. Un champ dont le nom est déjà pris reçoit un numéro.",
+      "Le nouveau fichier garde le mot de passe du PDF d'origine, mais pas celui d'un PDF ajouté. Les signatures avec certificat ne sont plus valables.",
       "Les champs de signature restent vides et les totaux d'un formulaire ne sont pas calculés. Saisissez-les vous-même.",
       "Jusqu'à 500 textes et signes par fichier et 1 000 caractères par zone de texte.",
     ],
@@ -60,6 +60,8 @@ export const editPdf: LocalContent = {
     'pivoter et supprimer des pages',
     'signer et modifier',
     'modifier pdf en ligne',
+    'ajouter des pages',
+    'insérer une page',
   ],
   labels: {
     start: 'Enregistrer',
@@ -80,6 +82,26 @@ export const editPdf: LocalContent = {
         "Ce PDF n'a pas de champs à remplir. Avec « Texte », vous pouvez écrire n'importe où sur la page.",
       formKeys: 'Dans un formulaire, Tab passe au champ suivant et Espace coche une case.',
       permanent: 'Figer les réponses',
+      // Pages from elsewhere, and pages as a file of their own.
+      addPages: 'Ajouter des pages',
+      addWhere: 'Emplacement',
+      addBefore: 'Avant la page {page}',
+      addAfter: 'Après la page {page}',
+      addBlank: 'Page blanche',
+      addFiles: 'PDF ou images',
+      addOut: "Ne pas l'ajouter",
+      addLocked: "Saisissez le mot de passe du PDF ajouté, ou ne l'ajoutez pas.",
+      addName: 'Page ajoutée, en position {position}',
+      addDone: {
+        one: '{count} page ajoutée.',
+        many: '{count} pages ajoutées.',
+        other: '{count} pages ajoutées.',
+      },
+      addSave: 'Enregistrer certaines pages',
+      addSaveHow:
+        'Cochez les petites pages ou tapez leurs numéros. Elles forment un nouveau PDF, avec tout ce que vous y avez ajouté.',
+      addSaveNow: 'Enregistrer en nouveau PDF',
+      addPick: 'Sélectionner la page {page}',
     },
   },
   variants: {},

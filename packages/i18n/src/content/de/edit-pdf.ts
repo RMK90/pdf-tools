@@ -10,7 +10,7 @@ export const editPdf: LocalContent = {
       'Fügen Sie Text ein, unterschreiben Sie, füllen Sie Formulare aus und ordnen Sie die Seiten, und speichern Sie alles in einer Datei.',
     howTo: [
       'Klicken Sie auf die Seite oder in ein Feld und schreiben Sie.',
-      'Unterschreiben Sie unter „Unterschrift“. Unter „Seiten“ verschieben, drehen oder löschen Sie Seiten.',
+      'Unterschreiben Sie unter „Unterschrift“. Unter „Seiten“ können Sie Seiten einfügen, verschieben, drehen oder löschen.',
       'Klicken Sie auf „Änderungen speichern“ und laden Sie das Ergebnis herunter.',
     ],
     faq: [
@@ -41,9 +41,9 @@ export const editPdf: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Beim Verschieben oder Löschen einer Seite gehen Anhänge, Titel und Verfasser und die Tags für Screenreader verloren. Bei allen anderen Änderungen bleiben sie erhalten.',
-      'Links, Lesezeichen und Felder funktionieren auch nach dem Verschieben. Die einer gelöschten Seite verschwinden mit ihr.',
-      'Ist die PDF mit einem Passwort geschützt, gilt es auch für die neue Datei. Eine digitale Signatur in der Datei wird ungültig.',
+      'Wenn Sie Seiten einfügen, verschieben, löschen oder nur einige speichern, gehen Anhänge, Titel, Verfasser und die Tags für Screenreader verloren. Sonst bleiben sie erhalten.',
+      'Links, Lesezeichen und Felder funktionieren weiter, auch die einer eingefügten PDF. Ein Feld, dessen Name schon vorkommt, bekommt eine Nummer dazu.',
+      'Ist die PDF mit einem Passwort geschützt, gilt es auch für die neue Datei, das einer eingefügten PDF nicht. Digitale Signaturen werden ungültig.',
       'Unterschriftsfelder bleiben leer, und Summen im Formular werden nicht berechnet. Tragen Sie sie selbst ein.',
       'Höchstens 500 Texte und Zeichen je Datei und 1.000 Zeichen je Textfeld.',
     ],
@@ -60,6 +60,8 @@ export const editPdf: LocalContent = {
     'unterschreiben und bearbeiten',
     'pdf online bearbeiten',
     'aendern',
+    'Seiten einfügen',
+    'Seite hinzufügen',
   ],
   labels: {
     start: 'Änderungen speichern',
@@ -81,6 +83,22 @@ export const editPdf: LocalContent = {
       formKeys:
         'Im Formular führt Tab zum nächsten Feld, und die Leertaste kreuzt ein Kästchen an.',
       permanent: 'Antworten fest einfügen',
+      // Pages from elsewhere, and pages as a file of their own.
+      addPages: 'Seiten einfügen',
+      addWhere: 'Wo',
+      addBefore: 'Vor Seite {page}',
+      addAfter: 'Nach Seite {page}',
+      addBlank: 'Leere Seite',
+      addFiles: 'PDF oder Bilder',
+      addOut: 'Weglassen',
+      addLocked: 'Geben Sie das Passwort der eingefügten PDF ein, oder lassen Sie sie weg.',
+      addName: 'Eingefügte Seite, an Stelle {position}',
+      addDone: { one: '{count} Seite eingefügt.', other: '{count} Seiten eingefügt.' },
+      addSave: 'Einige Seiten speichern',
+      addSaveHow:
+        'Haken Sie die kleinen Seiten an oder tippen Sie ihre Nummern ein. Daraus wird eine neue PDF, mit allem, was Sie darauf ergänzt haben.',
+      addSaveNow: 'Als neue PDF speichern',
+      addPick: 'Seite {page} auswählen',
     },
   },
   variants: {},

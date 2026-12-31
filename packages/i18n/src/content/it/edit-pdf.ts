@@ -10,7 +10,7 @@ export const editPdf: LocalContent = {
       'Aggiungi testo, firma, compila moduli e riordina le pagine di un PDF, poi salva tutto in un solo file.',
     howTo: [
       'Fai clic sulla pagina o in un campo e scrivi.',
-      'Firma in “Firma”, e sposta, ruota o elimina pagine in “Pagine”.',
+      'Firma in “Firma”, e aggiungi, sposta, ruota o elimina pagine in “Pagine”.',
       'Fai clic su Salva le modifiche e scarica.',
     ],
     faq: [
@@ -41,9 +41,9 @@ export const editPdf: LocalContent = {
       },
     ],
     goodToKnow: [
-      "Spostando o eliminando una pagina si perdono gli allegati, il titolo e l'autore, e i tag per gli screen reader. Con le altre modifiche restano.",
-      'Link, segnalibri e campi funzionano ancora dopo uno spostamento. Quelli di una pagina eliminata vanno via con essa.',
-      'Se il PDF richiede una password, il nuovo file si apre con la stessa. Una firma digitale già presente nel file perde la validità.',
+      "Se aggiungi, sposti o elimini una pagina, o ne salvi solo alcune, si perdono gli allegati, il titolo, l'autore e i tag per gli screen reader.",
+      'Link, segnalibri e campi funzionano ancora, anche quelli di un PDF aggiunto. Un campo con un nome già usato riceve un numero.',
+      'Se il PDF richiede una password, il nuovo file si apre con la stessa. Quella di un PDF aggiunto non resta. Le firme digitali perdono la validità.',
       'I campi per la firma restano vuoti e i totali di un modulo non vengono calcolati. Scrivili tu.',
       'Fino a 500 testi e segni per file e 1000 caratteri per riquadro di testo.',
     ],
@@ -59,6 +59,8 @@ export const editPdf: LocalContent = {
     'ruotare ed eliminare pagine',
     'firmare e modificare',
     'modificare pdf online',
+    'aggiungere pagine',
+    'inserire pagina',
   ],
   labels: {
     start: 'Salva le modifiche',
@@ -79,6 +81,26 @@ export const editPdf: LocalContent = {
         'Questo PDF non ha campi da compilare. Con “Testo” puoi scrivere ovunque sulla pagina.',
       formKeys: 'In un modulo, Tab passa al campo successivo e Spazio spunta una casella.',
       permanent: 'Rendi definitive le risposte',
+      // Pages from elsewhere, and pages as a file of their own.
+      addPages: 'Aggiungi pagine',
+      addWhere: 'Dove',
+      addBefore: 'Prima di pagina {page}',
+      addAfter: 'Dopo pagina {page}',
+      addBlank: 'Pagina vuota',
+      addFiles: 'PDF o immagini',
+      addOut: 'Non aggiungerlo',
+      addLocked: 'Scrivi la password del PDF aggiunto, oppure non aggiungerlo.',
+      addName: 'Pagina aggiunta, in posizione {position}',
+      addDone: {
+        one: '{count} pagina aggiunta.',
+        many: '{count} pagine aggiunte.',
+        other: '{count} pagine aggiunte.',
+      },
+      addSave: 'Salva alcune pagine',
+      addSaveHow:
+        'Spunta le pagine piccole o scrivi i loro numeri. Diventano un nuovo PDF, con tutto quello che hai aggiunto.',
+      addSaveNow: 'Salva come nuovo PDF',
+      addPick: 'Seleziona pagina {page}',
     },
   },
   variants: {},

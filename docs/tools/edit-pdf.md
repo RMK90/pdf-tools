@@ -9,6 +9,7 @@ and the tests for every page tool in `e2e/page-tools.spec.ts`.
 
 - One file. Text, a tick, a cross, a dot or a date on any page, as in `add-text.md`. A signature that is drawn, typed or an
   image, as in `sign` (`signing.md`). Pages moved, turned and deleted (`pages.md`). Fields of a form, as in `fill-form` (`signing.md`).
+- Pages of other files, images and empty pages can be added, and some pages saved as a file: `edit-pdf-add-pages.md`.
 - The signature lives in the state of the open tool alone, as in `sign`. It is gone with the file.
 - What was added belongs to its page and goes with it when the page moves. "Page 2 of 8" above the page, and its two
   arrows, follow the new order.
@@ -94,7 +95,7 @@ Things of every tab are always on the page. Choosing one opens its tab.
 1. The answers in fields. With "Make answers permanent", every field becomes part of its page.
 2. What lies on the pages. Every page still has its place.
 3. If pages were turned and none has moved or gone, `turn` of the engine sets that.
-4. If a page has moved or was deleted, a new document is made of the pages of that copy, turned as they are.
+4. If a page has moved, was added or deleted, or only some are saved, a new document is made of the pages of that copy, turned as they are.
 
 The first of them that is needed makes a copy of the file, and the others up to the third go on in that copy.
 What lies on a deleted page is not written into any copy, and a test looks for it, and for the page, in the saved bytes.
@@ -104,9 +105,10 @@ What lies on a deleted page is not written into any copy, and a test looks for i
 - "Make answers permanent" stands beside the main button, only when the file has fields, and is off at first. It is no step for undo, and a new file
   begins without it. By itself it is enough to save: it makes the answers permanent that the file has already.
 
-So a file whose pages were only written on, signed or turned keeps everything. With a page that moved or went, attachments,
+So a file whose pages were only written on, signed or turned keeps everything. With a page that moved, came or went, attachments,
 the title and author, and the tags for screen readers go, as in `reorder`. The page says so under "Good to know". The password
-rule (D-043) follows the file that was opened. In memory there are up to three documents for a moment.
+rule (D-043) follows the file that was opened. In memory there are up to three documents for a moment, and two more for each added file
+that is written on.
 
 ## Not on the public site
 

@@ -1,13 +1,15 @@
 import { isolate } from '@pdf-tools/i18n/words';
 import type { PageGridSetup } from '@pdf-tools/tools';
 import type { ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
+import { useId, useRef, useState } from 'preact/hooks';
 import { useIsBeside } from '../media.ts';
 import type { ToolModel } from '../model.ts';
-import { moveEdit, PageGrid, TileActions } from '../page-grid.tsx';
-import type { PageEdit, PagesState } from '../pages.ts';
+import { moveEdit, PageGrid, RangeField, TileActions } from '../page-grid.tsx';
+import type { PageEdit, PagePlace, PagesState } from '../pages.ts';
 import type { StageView } from '../stage-view.ts';
 import { useLanguage } from '../text.tsx';
+import { AddPages, type Says } from './add-pages.tsx';
+import { chosenOf, nonePages, rangeOf, togglePage, typePages } from './chosen-pages.ts';
 
 interface Props {
   readonly model: ToolModel;
@@ -15,10 +17,17 @@ interface Props {
   readonly setup: PageGridSetup;
   /** The page that is open, by its number in the file from 0. */
   readonly page: number;
-  readonly keys: string;
+  readonly says: Says;
   readonly onOpen: (page: number) => void;
   readonly onEdit: (edit: PageEdit) => void;
+  /** Pages from elsewhere are there, by their numbers. */
+  readonly onAdded: (pages: readonly number[]) => void;
+  /** Makes a file of these pages alone, by their numbers. */
+  readonly onSave: (pages: readonly number[]) => void;
 }
+
+/** What the buttons open below themselves, one at a time. */
+type Panel = 'add' | 'save';
 
 /** The pages: small ones to drag, and buttons for the one that is open. */
 export function usePagesTab({
@@ -26,18 +35,24 @@ export function usePagesTab({
   pages,
   setup,
   page,
-  keys,
+  says,
   onOpen,
   onEdit,
+  onAdded,
+  onSave,
 }: Props): StageView & {
   /** The small pages, where there is room for them beside the page. */
   readonly column: ComponentChildren;
 } {
   const { t } = useLanguage();
+  const id = useId();
   const isBeside = useIsBeside();
   const [moves, setMoves] = useState(0);
   /** Somebody tried to delete the only page that is left. */
   const [isRefused, setIsRefused] = useState(false);
+  const [panel, setPanel] = useState<Panel>();
+  const [chosen, setChosen] = useState(nonePages);
+  const { adding } = model.state;
   const isLast = pages.items.length === 1;
   const edit = (wanted: PageEdit) => {
     const deletes = wanted.type === 'remove';
@@ -46,7 +61,21 @@ export function usePagesTab({
     // A deleted page leaves the small pages, and undo brings it back.
     onEdit(deletes ? { ...wanted, leaves: true } : wanted);
   };
+  const added = useRef(onAdded);
+  added.current = onAdded;
+  const add = async (what: readonly File[] | 'blank', place: PagePlace) => {
+    const numbers = await model.addPages(what, place);
+    if (numbers.length > 0) added.current(numbers);
+  };
   const open = pages.items.findIndex((item) => item.page === page);
+  const nameOf = (at: number) => {
+    const isOwn = (pages.items[at]?.page ?? 0) < pages.own;
+    return isOwn ? undefined : says('addName', { position: at + 1 });
+  };
+  const saved = chosenOf(chosen, pages.items);
+  const range = rangeOf(chosen, pages.items);
+  // A question that is open is always shown.
+  const shown = adding?.locked === undefined ? panel : 'add';
   const list = (
     <PageGrid
       pages={pages}
@@ -54,10 +83,38 @@ export function usePagesTab({
       images={model.pageImages}
       name={isolate(model.state.files[0]?.file.name ?? '')}
       isAside
-      strip={{ page, keys, moves, onOpen }}
+      strip={{
+        ...{ page, keys: says('keys'), moves, onOpen, nameOf },
+        ...(shown === 'save'
+          ? {
+              choice: {
+                has: (one: number) => chosen.pages.has(one),
+                toggle: (one: number) => {
+                  setChosen((before) => togglePage(before, one));
+                },
+                labelOf: (at: number) => says('addPick', { page: at + 1 }),
+              },
+            }
+          : {}),
+      }}
       onPartsBySize={(maxBytes, onProgress) => model.partsBySize(maxBytes, onProgress)}
       onEdit={edit}
     />
+  );
+  const toggle = (name: Panel, text: string) => (
+    <button
+      type="button"
+      class="button"
+      data-kind="plain"
+      data-panel={name}
+      aria-expanded={shown === name}
+      aria-controls={shown === name ? `${id}-panel` : undefined}
+      onClick={() => {
+        setPanel(panel === name ? undefined : name);
+      }}
+    >
+      {says(text)}
+    </button>
   );
   return {
     column: isBeside && list,
@@ -73,6 +130,7 @@ export function usePagesTab({
           canRotate={setup.canRotate}
           canDelete={setup.canDelete === true}
           isInLine={false}
+          name={nameOf(open)}
           onMove={(positions, step) => {
             edit(moveEdit(positions, step));
             setMoves((count) => count + 1);
@@ -83,6 +141,51 @@ export function usePagesTab({
             setMoves((count) => count + 1);
           }}
         />
+        <div class="page-tools">
+          {toggle('add', 'addPages')}
+          {toggle('save', 'addSave')}
+        </div>
+        <div id={`${id}-panel`} class="page-panel-box" hidden={shown === undefined}>
+          {shown === 'add' && (
+            <AddPages
+              says={says}
+              page={page}
+              place={open + 1}
+              adding={adding}
+              onAdd={(what, place) => void add(what, place)}
+              onUnlock={(password) => {
+                model.unlockAdded(password);
+              }}
+            />
+          )}
+          {shown === 'save' && (
+            <div class="page-panel">
+              <RangeField
+                range={range}
+                count={pages.items.length}
+                onText={(text) => {
+                  setChosen((before) => typePages(before, pages.items, text));
+                }}
+              />
+              <button
+                type="button"
+                class="button"
+                data-kind="plain"
+                data-action="save-pages"
+                aria-disabled={saved.length === 0 || range.rangeError !== undefined}
+                aria-describedby={`${id}-how`}
+                onClick={() => {
+                  if (saved.length > 0 && range.rangeError === undefined) onSave(saved);
+                }}
+              >
+                {says('addSaveNow')}
+              </button>
+              <p id={`${id}-how`} class="hint page-panel-line">
+                {says('addSaveHow')}
+              </p>
+            </div>
+          )}
+        </div>
         <p class="hint">{t('first.reorder')}</p>
         {!isBeside && list}
       </>

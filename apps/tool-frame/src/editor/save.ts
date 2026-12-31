@@ -1,16 +1,10 @@
 import type { DocumentId, OnProgress, RemoteEngine } from '@pdf-tools/pdf-core';
-import {
-  isRearranged,
-  isTurned,
-  keptPages,
-  type PageItem,
-  type StampInput,
-  type WorkInput,
-} from '@pdf-tools/ui';
+import { isRearranged, isTurned, keptPages, type PageItem, type StampInput } from '@pdf-tools/ui';
 import { resultName } from '../names.ts';
 import { makeFrom, onePdf } from '../operations.ts';
 import { pageSuffix } from '../split-plan.ts';
 import type { NamedBlob, Task } from '../workspace.ts';
+import { answersOf } from './added-fields.ts';
 
 const SUFFIX = '-edited.pdf';
 
@@ -79,7 +73,7 @@ function sourcesOf(task: Task, kept: readonly PageItem[]): readonly Source[] {
         ...task,
         input: {
           stamps: stampsIn(task.input.stamps, source, new Set(kept.map(({ page }) => page))),
-          formValues: answersIn(task.input.formValues, key, added),
+          formValues: answersOf(task.input.formValues, key),
           flattens: task.input.flattens === true && hasFields,
         },
       },
@@ -104,25 +98,6 @@ function stampsIn(
   };
 }
 
-/** The keys of fields of an added file begin with its own. */
-function answersIn(
-  values: WorkInput['formValues'] = {},
-  key: string | undefined,
-  added: NonNullable<Task['added']>,
-): NonNullable<WorkInput['formValues']> {
-  const beginning = (of: string) => `${of}:`;
-  const isOf = (field: string) =>
-    key === undefined
-      ? !added.some((one) => field.startsWith(beginning(one.key)))
-      : field.startsWith(beginning(key));
-  const from = key === undefined ? 0 : beginning(key).length;
-  return Object.fromEntries(
-    Object.entries(values).flatMap(([field, value]) =>
-      isOf(field) ? [[field.slice(from), value]] : [],
-    ),
-  );
-}
-
 /**
  * Each part of the work in turn, and the pages at the end. So a text stays with its page. New pages are
  * only made when one was added, moved or deleted: that leaves out what belongs to the whole file, such as
@@ -145,8 +120,9 @@ export async function saveEdited(
     needed: steps.filter(({ isNeeded }) => isNeeded(source.task)),
   }));
   const count = sources.reduce((sum, { needed }) => sum + needed.length, makesPages ? 1 : 0);
-  // The button waits until there is something to save, or somebody chose pages.
-  if (count === 0 || kept.length === 0) throw new Error('Nothing was changed');
+  // The button waits until there is something to save. All of that may have been on added pages that are gone.
+  if (count === 0 && pages.shapes.length === pages.own) throw new Error('Nothing was changed');
+  if (kept.length === 0) throw new Error('No page was chosen');
   let done = 0;
   const partOf = (index: number) => (share: number) => {
     onProgress((index + share) / count);

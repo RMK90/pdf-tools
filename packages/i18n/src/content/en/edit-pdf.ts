@@ -10,7 +10,7 @@ export const editPdf: LocalContent = {
       'Add text to a PDF, sign it, fill in forms and arrange the pages, then save it all as one file.',
     howTo: [
       'Click the page or a field and type.',
-      'Sign under “Sign”, and move, rotate or delete pages under “Pages”.',
+      'Sign under “Sign”, and add, move, rotate or delete pages under “Pages”.',
       'Click Save changes and download.',
     ],
     faq: [
@@ -41,9 +41,9 @@ export const editPdf: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Moving or deleting a page drops attachments, the title and author, and the tags for screen readers. All other changes keep them.',
-      'Links, bookmarks and form fields still work after a move. Those of a deleted page go with it.',
-      'If the PDF needs a password, the new file opens with the same one. A digital signature in the file is no longer valid after a change.',
+      'Attachments, title, author and screen reader tags are lost when you add, move or delete a page, or save only some. Other changes keep them.',
+      "Links, bookmarks and form fields still work, also in added PDFs, and go with a deleted page. A field name that's already used gets a number.",
+      "If the PDF needs a password, the new file opens with the same one. An added PDF's password isn't kept. Digital signatures are no longer valid.",
       "Signature fields stay empty, and totals in a form aren't calculated. Enter those yourself.",
       'Up to 500 texts and marks per file, and 1,000 characters per text box.',
     ],
@@ -61,6 +61,8 @@ export const editPdf: LocalContent = {
     'rotate and delete pages',
     'sign and edit',
     'edit pdf online',
+    'insert pages',
+    'add pages to pdf',
   ],
   labels: {
     start: 'Save changes',
@@ -80,6 +82,22 @@ export const editPdf: LocalContent = {
       formNone: 'This PDF has no fields to fill in. With “Text” you can type anywhere on the page.',
       formKeys: 'In a form, Tab goes to the next field and Space ticks a box.',
       permanent: 'Make answers permanent',
+      // Pages from elsewhere, and pages as a file of their own.
+      addPages: 'Add pages',
+      addWhere: 'Where',
+      addBefore: 'Before page {page}',
+      addAfter: 'After page {page}',
+      addBlank: 'Blank page',
+      addFiles: 'PDF or images',
+      addOut: 'Leave it out',
+      addLocked: 'Enter the password of the added PDF, or leave it out.',
+      addName: 'Added page, at position {position}',
+      addDone: { one: '{count} page added.', other: '{count} pages added.' },
+      addSave: 'Save some pages',
+      addSaveHow:
+        'Tick the small pages or type their numbers. They become a new PDF, with everything you added to them.',
+      addSaveNow: 'Save as new PDF',
+      addPick: 'Select page {page}',
     },
   },
   variants: {},

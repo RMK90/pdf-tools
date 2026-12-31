@@ -13,6 +13,7 @@ import {
 } from '@pdf-tools/ui';
 import { pdfOfPictures } from '../pictures/operations.ts';
 import type { AddedFile, AddedPages, AddingHost } from '../workspace.ts';
+import { fieldOf, keyOfAdded } from './added-fields.ts';
 import { blankPage } from './blank-page.ts';
 
 /** What can be chosen. Images are turned into pages with what "images-to-pdf" begins with. */
@@ -61,7 +62,7 @@ export class PagesFromElsewhere implements AddedPages {
     this.#tell({ isOpening: true, refused: [] });
     const opened: OpenFile[] = [];
     for (const file of files) {
-      const key = `added ${String(++this.#lastKey)}`;
+      const key = keyOfAdded(++this.#lastKey);
       try {
         const found = await this.#open(key, file, isCurrent);
         if (found !== undefined) opened.push(found);
@@ -206,7 +207,7 @@ export class PagesFromElsewhere implements AddedPages {
     const more = this.#files.flatMap(({ key, first, form }) =>
       form.fields
         .filter(({ page }) => numbers.has(first + page))
-        .map((field) => ({ ...field, key: `${key}:${field.key}`, page: first + field.page })),
+        .map((field) => fieldOf({ key, first }, field)),
     );
     return more.length === 0
       ? this.#ownForm
