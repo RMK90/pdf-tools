@@ -45,8 +45,12 @@ export const sizes = {
 } as const satisfies Record<string, PdfOptions>;
 export type SizeName = keyof typeof sizes;
 
+/** What e2e/real-files.ts opens. No time is taken with it, so it is not among "sizes". */
+export const REAL_SIZE = 'real';
+const real: PdfOptions = { kind: 'mixed', pages: 70, bytes: 3 * MB };
+
 const sizeOf = (size: string): PdfOptions => {
-  const found = Object.entries(sizes).find(([name]) => name === size);
+  const found = Object.entries({ ...sizes, [REAL_SIZE]: real }).find(([name]) => name === size);
   if (found === undefined) throw new Error(`There is no size "${size}"`);
   return found[1];
 };

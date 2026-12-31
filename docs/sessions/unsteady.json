@@ -1,0 +1,18 @@
+{
+  "tests": [
+    {
+      "test": "scan-to-word.spec.ts › a file waits for a language that is still on its way, and for a second try",
+      "seen": [
+        {
+          "session": "S45",
+          "project": "mobile",
+          "where": "by hand: https://github.com/RMK90/pdf-tools/actions/runs/53003697642, first attempt"
+        }
+      ],
+      "mended": {
+        "session": "S45",
+        "cause": "It pressed the button while the notice about waiting was going away, and did not wait until the page was ready"
+      }
+    }
+  ]
+}

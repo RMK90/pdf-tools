@@ -54,66 +54,54 @@ describe('readPage', () => {
     { ink: 210, paper: 232, noise: 8 },
     { ink: 170, paper: 232, noise: 14 },
     { ink: 200, paper: 255, noise: 0 },
-  ])(
-    'pale print, $ink on $paper with noise of $noise, is read as black print is',
-    { timeout: 30_000 },
-    async (how) => {
-      const page = await drawn('arabic');
-      const wanted = textOf(read(page)).split(/\s+/);
-      const { lines, unread } = read(pale(page, how));
-      const found = new Set(lines.flatMap(({ words }) => words.map(({ text }) => text)));
-      expect(wanted.filter((word) => found.has(word)).length / wanted.length).toBeGreaterThan(0.9);
-      expect(unread).toBeLessThan(0.1);
-    },
-  );
-  test(
-    'print that hardly stands out of the noise costs no time, and black print none either',
-    { timeout: 30_000 },
-    async () => {
-      const page = await drawn('arabic');
-      const even = (how: Parameters<typeof pale>[1]) =>
-        darkened(evenLight(greyOf(pale(page, how)), DPI), DPI);
-      expect(even({ ink: 0, paper: 255, noise: 0 })).toBeUndefined();
-      expect(even({ ink: 60, paper: 232, noise: 8 })).toBeUndefined();
-      expect(even({ ink: 222, paper: 232, noise: 14 })).toBeUndefined();
-      // Paper alone.
-      expect(even({ ink: 232, paper: 232, noise: 8 })).toBeUndefined();
-      expect(even({ ink: 190, paper: 232, noise: 8 })).toBeDefined();
-    },
-  );
-  test(
-    'a crooked page: every word is where it stands on the sheet',
-    { timeout: 30_000 },
-    async () => {
-      const straight = read(await drawn('arabic'));
-      const crooked = read(await drawn('arabic-slanted'));
-      expect(straight.slant).toBe(0);
-      expect(crooked.slant).toBeCloseTo(2.5, 0);
-      const middles = ({ lines }: RecognisedPage) =>
-        new Map(
-          lines.flatMap(({ words }) =>
-            words.map(({ text, box: [left, top, right, bottom] }) => [
-              text,
-              [(left + right) / 2, (top + bottom) / 2] as const,
-            ]),
-          ),
-        );
-      const wanted = middles(straight);
-      const sheet = { width: 595, height: 842, slant: 2.5 };
-      let found = 0;
-      for (const [text, middle] of middles(crooked)) {
-        const level = wanted.get(text);
-        if (level === undefined) continue;
-        const [x, y] = onPage(crooked, middle);
-        const [wantedX, wantedY] = onPage(sheet, level);
-        expect(Math.hypot(x - wantedX, y - wantedY)).toBeLessThan(6);
-        found++;
-      }
-      expect(found).toBeGreaterThan(20);
-    },
-  );
+  ])('pale print, $ink on $paper with noise of $noise, is read as black print is', async (how) => {
+    const page = await drawn('arabic');
+    const wanted = textOf(read(page)).split(/\s+/);
+    const { lines, unread } = read(pale(page, how));
+    const found = new Set(lines.flatMap(({ words }) => words.map(({ text }) => text)));
+    expect(wanted.filter((word) => found.has(word)).length / wanted.length).toBeGreaterThan(0.9);
+    expect(unread).toBeLessThan(0.1);
+  });
+  test('print that hardly stands out of the noise costs no time, and black print none either', async () => {
+    const page = await drawn('arabic');
+    const even = (how: Parameters<typeof pale>[1]) =>
+      darkened(evenLight(greyOf(pale(page, how)), DPI), DPI);
+    expect(even({ ink: 0, paper: 255, noise: 0 })).toBeUndefined();
+    expect(even({ ink: 60, paper: 232, noise: 8 })).toBeUndefined();
+    expect(even({ ink: 222, paper: 232, noise: 14 })).toBeUndefined();
+    // Paper alone.
+    expect(even({ ink: 232, paper: 232, noise: 8 })).toBeUndefined();
+    expect(even({ ink: 190, paper: 232, noise: 8 })).toBeDefined();
+  });
+  test('a crooked page: every word is where it stands on the sheet', async () => {
+    const straight = read(await drawn('arabic'));
+    const crooked = read(await drawn('arabic-slanted'));
+    expect(straight.slant).toBe(0);
+    expect(crooked.slant).toBeCloseTo(2.5, 0);
+    const middles = ({ lines }: RecognisedPage) =>
+      new Map(
+        lines.flatMap(({ words }) =>
+          words.map(({ text, box: [left, top, right, bottom] }) => [
+            text,
+            [(left + right) / 2, (top + bottom) / 2] as const,
+          ]),
+        ),
+      );
+    const wanted = middles(straight);
+    const sheet = { width: 595, height: 842, slant: 2.5 };
+    let found = 0;
+    for (const [text, middle] of middles(crooked)) {
+      const level = wanted.get(text);
+      if (level === undefined) continue;
+      const [x, y] = onPage(crooked, middle);
+      const [wantedX, wantedY] = onPage(sheet, level);
+      expect(Math.hypot(x - wantedX, y - wantedY)).toBeLessThan(6);
+      found++;
+    }
+    expect(found).toBeGreaterThan(20);
+  });
 
-  test('a page in deep shadow is read with even light', { timeout: 30_000 }, async () => {
+  test('a page in deep shadow is read with even light', async () => {
     const { width, height, pixels } = await drawn('arabic');
     // Darker to the right, and grey on grey at the end.
     const dark = pixels.map((value, at) =>
@@ -124,45 +112,33 @@ describe('readPage', () => {
     expect(textOf(page)).toContain('المكتبة العامة');
   });
 
-  test(
-    'digits that the Arabic data loses come from the second reading',
-    { timeout: 30_000 },
-    async () => {
-      const text = textOf(read(await drawn('mixed')));
-      for (const number of ['15/01/2014', '3,482', '48,000', '6,150', '555-0142'])
-        expect(text).toContain(number);
-    },
-  );
+  test('digits that the Arabic data loses come from the second reading', async () => {
+    const text = textOf(read(await drawn('mixed')));
+    for (const number of ['15/01/2014', '3,482', '48,000', '6,150', '555-0142'])
+      expect(text).toContain(number);
+  });
 
-  test('numbers in ٠ to ٩ come from a reader of their own', { timeout: 30_000 }, async () => {
+  test('numbers in ٠ to ٩ come from a reader of their own', async () => {
     const text = textOf(read(await drawn('arabic-digits')));
     for (const number of ['١٥/٠١/٢٠١٤', '٣٤٨٢', '٢٧', '٦٩', '١٩٥٨', '٤٨٠٠٠', '٦١٥٠', '٩', '٢١'])
       expect(text.split(/\s/)).toContain(number);
   });
 
-  test(
-    'Latin words in an Arabic page are read with Arabic alone, and never become numbers',
-    { timeout: 30_000 },
-    async () => {
-      const text = textOf(read(await drawn('arabic-latin')));
-      for (const words of [
-        ...['قسم Finance كتابا', 'إلى Islamic Bank في', 'التقرير COVID-19 كما'],
-        ...['الوثيقة A76/4 نفسها', 'العنوان library@example.org أو'],
-        ...['على Microsoft Word وعلى', 'نظام Koha منذ عام 2014'],
-      ])
-        expect(text).toContain(words);
-      expect(text.match(/\p{Nd}+/gu)).toEqual(['19', '76', '4', '2014', '3', '482', '2015']);
-    },
-  );
+  test('Latin words in an Arabic page are read with Arabic alone, and never become numbers', async () => {
+    const text = textOf(read(await drawn('arabic-latin')));
+    for (const words of [
+      ...['قسم Finance كتابا', 'إلى Islamic Bank في', 'التقرير COVID-19 كما'],
+      ...['الوثيقة A76/4 نفسها', 'العنوان library@example.org أو'],
+      ...['على Microsoft Word وعلى', 'نظام Koha منذ عام 2014'],
+    ])
+      expect(text).toContain(words);
+    expect(text.match(/\p{Nd}+/gu)).toEqual(['19', '76', '4', '2014', '3', '482', '2015']);
+  });
 
-  test(
-    'Arabic text has Arabic commas, and a number keeps its own',
-    { timeout: 30_000 },
-    async () => {
-      const text = textOf(read(await drawn('arabic-latin')));
-      for (const words of ['الكتاب،', 'والرسالة؟', '3,482', '2015،']) expect(text).toContain(words);
-    },
-  );
+  test('Arabic text has Arabic commas, and a number keeps its own', async () => {
+    const text = textOf(read(await drawn('arabic-latin')));
+    for (const words of ['الكتاب،', 'والرسالة؟', '3,482', '2015،']) expect(text).toContain(words);
+  });
 
   test('dots above a line, and a piece of a word, are no numbers', () => {
     const at = (text: string, x0: number, y0: number, x1: number, y1: number) => ({
@@ -217,7 +193,6 @@ describe('readPage', () => {
 
   test.each([1, 2] as const)(
     'a page that lies on its side or its head is not read, and says so (%i)',
-    { timeout: 30_000 },
     async (quarters) => {
       const picture = turned(await drawn('arabic'), quarters);
       const page = readPage(
@@ -229,7 +204,7 @@ describe('readPage', () => {
     },
   );
 
-  test('a page with every vowel mark gives its text', { timeout: 30_000 }, async () => {
+  test('a page with every vowel mark gives its text', async () => {
     const page = read(await drawn('arabic-vowelled'));
     expect(page.unread).toBeLessThan(UNREAD_LIMIT);
     expect(isHardToRead(page)).toBe(true);
@@ -238,15 +213,11 @@ describe('readPage', () => {
       expect(plain).toContain(word);
   });
 
-  test(
-    'a page in letters of another language is not read, and says so',
-    { timeout: 30_000 },
-    async () => {
-      expect(read(await drawn('english'))).toMatchObject({ lines: [], nothing: 'other-letters' });
-    },
-  );
+  test('a page in letters of another language is not read, and says so', async () => {
+    expect(read(await drawn('english'))).toMatchObject({ lines: [], nothing: 'other-letters' });
+  });
 
-  test('large print stands where it stands in a smaller picture', { timeout: 30_000 }, async () => {
+  test('large print stands where it stands in a smaller picture', async () => {
     const usual = read(await drawn('arabic'));
     const large = read(await drawn('arabic', 3 * DPI));
     expect(textOf(large)).toContain('وكانت أكثرها إقبالا ندوة عن تاريخ');
@@ -255,7 +226,7 @@ describe('readPage', () => {
       expect(Math.abs(side - (second?.[at] ?? 0))).toBeLessThan(2);
   });
 
-  test('an empty page has nothing left out', { timeout: 30_000 }, () => {
+  test('an empty page has nothing left out', () => {
     const pixels = new Uint8ClampedArray(4 * 1653 * 2339).fill(255);
     expect(read({ width: 1653, height: 2339, pixels })).toMatchObject({ lines: [], unread: 0 });
   });

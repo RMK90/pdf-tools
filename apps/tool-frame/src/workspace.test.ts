@@ -1024,7 +1024,7 @@ describe('tools that write on pages', () => {
     const isDone = () =>
       vi.waitFor(() => {
         expect(workspace.state.tables).toEqual(seenOf(3));
-      }, 3000);
+      });
 
     test('goes on until it is done, and is forgotten with the file', async () => {
       let looked = 0;
@@ -1051,7 +1051,7 @@ describe('tools that write on pages', () => {
       workspace.add([file('a.pdf')]);
       await vi.waitFor(() => {
         expect(operate).toHaveBeenCalled();
-      }, 3000);
+      });
       expect(workspace.state.tables?.isDone).toBe(false);
       workspace.cancel();
       await isDone();
@@ -1062,7 +1062,7 @@ describe('tools that write on pages', () => {
       workspace.add([file('a.pdf')]);
       await vi.waitFor(() => {
         expect(workspace.state.files[0]?.state).toEqual({ type: 'failed', code: 'engine-failure' });
-      }, 3000);
+      });
     });
   });
 

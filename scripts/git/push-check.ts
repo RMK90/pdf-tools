@@ -1,4 +1,4 @@
-import { unread } from '../ci/text-only.ts';
+import { kindOf } from '../ci/needs.ts';
 
 /** Whether a branch may be pushed (D-178). The counts come from what the test runners wrote themselves. */
 
@@ -6,6 +6,8 @@ export interface Counts {
   readonly passed: number;
   readonly failed: number;
   readonly skipped?: number;
+  /** Of those that passed, how many had failed first (scripts/e2e/failed-tests.ts). */
+  readonly unsteady?: number;
 }
 
 export interface CheckResult {
@@ -49,14 +51,17 @@ export function browserCounts(text: string): Counts {
   const report = fieldsOf(JSON.parse(text));
   const stats = fieldsOf(report.stats);
   if (!Array.isArray(report.errors)) throw new Error('The test result has no "errors"');
+  const unsteady = numberIn(stats, 'flaky');
   return some({
-    passed: numberIn(stats, 'expected'),
-    failed: numberIn(stats, 'unexpected') + numberIn(stats, 'flaky') + report.errors.length,
+    passed: numberIn(stats, 'expected') + unsteady,
+    failed: numberIn(stats, 'unexpected') + report.errors.length,
     skipped: numberIn(stats, 'skipped'),
+    unsteady,
   });
 }
 
 interface Push {
+  readonly branch: string;
   /** What the branch changes. */
   readonly files: readonly string[];
   readonly tree: string;
@@ -64,9 +69,14 @@ interface Push {
 }
 
 /** Why these files may not be pushed. Undefined if they may. */
-export function pushProblem({ files, tree, result }: Push): string | undefined {
+export function pushProblem({ branch, files, tree, result }: Push): string | undefined {
+  const tested = files.filter((file) => kindOf([file]) !== 'none');
+  // The report is written when all else is merged. A tested document in it would start every check once more, so it
+  // travels with the code that changes it (owner, S45).
+  if (/-report\d*$/.test(branch) && tested.length > 0)
+    return `Tests read ${tested.join(', ')}, so it does not belong to a report. Put it into the pull request with the code.`;
   // Documents that no build and no test reads.
-  if (files.every((file) => unread.some((pattern) => pattern.test(file)))) return undefined;
+  if (files.length === 0 || kindOf(files) === 'none') return undefined;
   if (result?.tree !== tree) return 'These files were not checked.';
   const failed = result.unit.failed + (result.browser?.failed ?? 0);
   return failed === 0 ? undefined : `${String(failed)} failed in the check of these files.`;

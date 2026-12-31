@@ -130,7 +130,7 @@ for (const { path, id } of samples) {
     }
   });
 
-  test(`${path} sends the strict policy, and still refuses other scripts @cross`, async ({
+  test(`${path} sends the strict policy, and still refuses other scripts @policy @cross`, async ({
     page,
     context,
     request,
