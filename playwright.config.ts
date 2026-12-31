@@ -93,7 +93,12 @@ export default defineConfig({
     },
     { name: 'webkit', use: devices['Desktop Safari'] },
     // With another density, Chromium's emulation lays out frames of other origins far too narrow.
-    { name: 'mobile', use: { ...devices['Pixel 7'], deviceScaleFactor: 1 } },
+    // It is the engine of Chromium again, so the files of real size say nothing new here.
+    {
+      name: 'mobile',
+      use: { ...devices['Pixel 7'], deviceScaleFactor: 1 },
+      testIgnore: /\/real-files\.spec\.ts$/,
+    },
   ],
 });
 

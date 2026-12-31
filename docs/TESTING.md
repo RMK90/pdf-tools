@@ -115,12 +115,13 @@ hangs (`scripts/unit/limits.ts`), and `no-clock.test.ts` there refuses any other
 `e2e/real-files.spec.ts` goes the main way of every tool once in Chromium, Firefox and WebKit, up to the download, with a file as people have
 them. Forms failed in Safari on the public site, because every form in our tests was small (D-249). `scripts/e2e/tags.test.ts` names a tool without one.
 
-**The size:** what three of four of the 63 public files do not exceed.
+**The size:** what three of four of the 63 public files do not exceed. A form is as large as the largest of them, since the fault in Safari
+came most of all with large files.
 
 | Kind | Size |
 | --- | --- |
 | Document | 70 pages, 3 MB |
-| Form | 12 pages, 132 fields. Three of four of the 16 public forms have at most 130 |
+| Form | 12 pages, 456 fields. The largest of the 16 public forms has 450 on 12 pages |
 | Photograph | 12 megapixels, as a phone takes it |
 | Scan to read | 3 pages, since each takes seconds |
 
