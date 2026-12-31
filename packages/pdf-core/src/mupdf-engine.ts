@@ -1,4 +1,5 @@
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
+import type { RecognisedPage } from '@pdf-tools/reading';
 import { zipFiles } from './archive.ts';
 import { blobOf } from './blob.ts';
 import * as mupdf from 'mupdf';
@@ -90,10 +91,16 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
     };
   };
 
-  const readingOf = (id: DocumentId): TablesReading => {
-    const known = readings.get(id) ?? part('readTables')(mupdf, inputOf(id).open);
-    readings.set(id, known);
-    return known;
+  const { scannedTables } = parts;
+  /** What was found before pages were read from their pictures says nothing of them. */
+  const readingOf = (id: DocumentId, recognised: readonly RecognisedPage[] = []): TablesReading => {
+    const found = readings.get(id);
+    if (found !== undefined && recognised.length === 0) return found;
+    found?.close();
+    readings.delete(id);
+    const reading = part('readTables')(mupdf, inputOf(id).open, recognised, scannedTables);
+    readings.set(id, reading);
+    return reading;
   };
 
   /** Changes a copy, so that the document in use can be worked on again with other choices. */
@@ -206,11 +213,16 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
     stillUnreadable: (id, pages, onProgress) =>
       guard(() => part('stillUnreadable')(mupdf, inputOf(id).open, pages, onProgress)),
     toWord: (id, recognised, onProgress) =>
-      guardAsync(() => part('toWord')(mupdf, inputOf(id).open, recognised, onProgress)),
+      guardAsync(() =>
+        part('toWord')(mupdf, inputOf(id).open, recognised, onProgress, undefined, scannedTables),
+      ),
     toWordWithLayout: (id, recognised, onProgress) =>
-      guardAsync(() => part('toWordWithLayout')(mupdf, inputOf(id).open, recognised, onProgress)),
+      guardAsync(() =>
+        part('toWordWithLayout')(mupdf, inputOf(id).open, recognised, onProgress, scannedTables),
+      ),
     lookForTables: (id, time, onProgress) => guard(() => readingOf(id).look(time, onProgress)),
-    toExcel: (id, wish, onProgress) => guardAsync(() => readingOf(id).write(wish, onProgress)),
+    toExcel: (id, wish, recognised, onProgress) =>
+      guardAsync(() => readingOf(id, recognised).write(wish, onProgress)),
     repair: (id, onProgress) =>
       guard(() => {
         const found = damaged.get(id);

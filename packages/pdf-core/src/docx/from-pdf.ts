@@ -2,6 +2,7 @@ import type * as mupdf from 'mupdf';
 import {
   partsOfRecognised,
   recognisedProblems,
+  type ScannedTables,
   type DocumentBlocks,
   type LeftOut,
   type Letter,
@@ -31,7 +32,8 @@ export interface LayoutKeeper {
 /**
  * A Word file of a document, opened again and held against the pages before it is handed over
  * (docs/tools/pdf-to-word.md). Each picture leaves the memory as soon as it is drawn. A page that was read
- * from its picture comes with that text, and without the picture (docs/tools/scan-to-word.md).
+ * from its picture comes with that text, and without the picture (docs/tools/scan-to-word.md). Its tables with
+ * drawn lines are found only with "tables", which some builds do not have.
  */
 export async function toWord(
   mu: typeof mupdf,
@@ -39,6 +41,7 @@ export async function toWord(
   recognised: readonly RecognisedPage[] = [],
   onProgress: OnProgress = () => undefined,
   layout?: LayoutKeeper,
+  tables?: ScannedTables,
 ): Promise<WordFile> {
   if (recognisedProblems({ languages: ['und'], pages: recognised }).length > 0)
     throw new Error('Not as the contract says');
@@ -73,7 +76,7 @@ export async function toWord(
             : own.lines.map(({ words }) => words.map(({ text }) => text).join(' ')).join('\n'),
         );
       },
-      recognised: partsOfRecognised([...read.values()]),
+      recognised: partsOfRecognised([...read.values()], tables),
       ...(layout === undefined ? {} : { layout: layout.reads }),
       putAside(number, bytes) {
         shelf.set(number, {
