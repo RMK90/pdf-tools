@@ -296,3 +296,40 @@ describe('a stamp by itself, for the screen', () => {
     expect(faded).toBeGreaterThan(10);
   });
 });
+
+test('a stamp as a file is a PNG, see-through and in its own colour, as large as it is asked for', async () => {
+  const blue = [0.05, 0.15, 0.6] as const;
+  const file = engine.stampPicture(
+    {
+      type: 'strokes',
+      size: [40, 20],
+      color: blue,
+      strokes: [{ width: 4, start: [2, 2], curves: [[10, 6, 20, 10, 38, 18]] }],
+    },
+    2,
+  );
+  expect(file.type).toBe('image/png');
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  // The header of a PNG: its size, 8 bits, and colours with their opacity.
+  const header = new DataView(bytes.buffer);
+  expect([header.getUint32(16), header.getUint32(20)]).toEqual([80, 40]);
+  expect([bytes[24], bytes[25]]).toEqual([8, 6]);
+  const pixmap = new mupdf.Image(bytes).toPixmap();
+  const pixels = pixmap.getPixels();
+  let [ink, faded, nothing] = [0, 0, 0];
+  for (let at = 0; at < pixels.length; at += 4) {
+    const opacity = pixels[at + 3] ?? 0;
+    if (opacity === 0) nothing++;
+    else if (opacity < 255) faded++;
+    else {
+      ink++;
+      const colour = [...pixels.slice(at, at + 3)];
+      colour.forEach((part, side) => {
+        expect(Math.abs(part - (blue[side] ?? 0) * 255)).toBeLessThan(2);
+      });
+    }
+  }
+  expect(ink).toBeGreaterThan(200);
+  expect(faded).toBeGreaterThan(20);
+  expect(nothing).toBeGreaterThan(1500);
+});

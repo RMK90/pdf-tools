@@ -788,6 +788,11 @@ export const ar = {
   'sign.padHint': 'ارسم بإصبعك أو بالقلم أو بالماوس.',
   'sign.add': 'أضف إلى الصفحة',
   'sign.clear': 'امسح',
+  'sign.saveFile': 'احفظ التوقيع في ملف',
+  'sign.saveNote':
+    'في المرة القادمة، أضفه من «صورة». لا يحتفظ الموقع بنسخة منه، فاحفظ الملف في مكان آمن.',
+  // The name of that file, before ".png".
+  'sign.fileName': 'توقيع',
   'sign.name': 'اسمك',
   'sign.date': 'التاريخ',
   'sign.addDate': 'أضف التاريخ',

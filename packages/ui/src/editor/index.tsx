@@ -8,19 +8,26 @@ import { useIsBeside } from '../media.ts';
 import { PageStage } from '../page-stage.tsx';
 import type { PageEdit } from '../pages.ts';
 import { ItemTools, PlacedItems } from '../placed-items.tsx';
+import { useSigning } from '../sign-tool.tsx';
 import type { StageSetup, StageView } from '../stage-view.ts';
 import { useTexts } from '../text-tool.tsx';
 import { useLanguage } from '../text.tsx';
-import { isRearranged } from '../unchanged.ts';
+import { seenPage } from '../turned.ts';
+import { isRearranged, isTurned } from '../unchanged.ts';
 import { EditorBar } from './bar.tsx';
+import { pageAfter } from './open-page.ts';
 import { usePagesTab } from './pages-tab.tsx';
 import { editorParts, hasWork, inputOf, type PartName, type PartStates } from './parts.ts';
 import { beginWith, changePart, openPage, pagesChanged, step, turnOf, type Turn } from './steps.ts';
 
 /** In the order of the bar. */
-const TABS = ['text', 'pages'] as const satisfies readonly Turn[];
+const TABS = ['text', 'sign', 'pages'] as const satisfies readonly Turn[];
 type Tab = (typeof TABS)[number];
-const LABELS: Record<Tab, string> = { text: 'tabText', pages: 'pages' };
+const LABELS: Record<Tab, string> = {
+  text: 'tabText',
+  sign: 'tabSign',
+  pages: 'pages',
+};
 
 /**
  * Several kinds of work on one file, with one undo and one save (docs/tools/edit-pdf.md). This is the
@@ -43,7 +50,7 @@ export function editorMode(
     const [selected, setSelected] = useState<number>();
     const [said, setSaid] = useState('');
     const { page } = state;
-    const shape = pages.shapes[page];
+    const shape = seenPage(pages, page);
     const order = pages.items.map((item) => item.page);
 
     const common: StageSetup = {
@@ -54,6 +61,7 @@ export function editorMode(
     };
     /** The state of a part, and the way to change it. */
     const part = <Name extends PartName>(name: Name) => ({
+      isOpen: tab === name,
       state: { ...state.parts[name], page },
       onChange: (by: (before: PartStates[Name]) => PartStates[Name]) => {
         onState((now) => changePart(now, name, by));
@@ -63,18 +71,32 @@ export function editorMode(
       setSelected(undefined);
       onState((now) => openPage(now, to));
     };
-    const editPages = (edit: PageEdit) => {
-      const before = model.state.pages?.past;
+    /** Whether the pages did change. */
+    const changePages = (edit: PageEdit) => {
+      const before = model.state.pages;
       model.editPages(edit);
-      if (model.state.pages?.past !== before) onState(pagesChanged);
+      const after = model.state.pages;
+      if (before === undefined || after === undefined || after.items === before.items) return false;
+      onState((now) => ({ ...now, page: pageAfter(before.items, after.items, now.page, edit) }));
+      return true;
+    };
+    const editPages = (edit: PageEdit) => {
+      if (!changePages(edit)) return;
+      setSelected(undefined);
+      onState(pagesChanged);
     };
     const text = useTexts({ ...common, ...part('text') });
+    const sign = useSigning({ ...common, ...part('sign') });
     const { column, ...pagesView } = usePagesTab({
       ...{ model, pages, setup, page, keys: says('keys') },
       onOpen: open,
       onEdit: editPages,
     });
-    const views: Record<Tab, StageView> = { text, pages: pagesView };
+    const views: Record<Tab, StageView> = {
+      text,
+      sign,
+      pages: pagesView,
+    };
 
     const undo = (edit: HistoryEdit) => {
       const turn = turnOf(state, edit);
@@ -82,7 +104,7 @@ export function editorMode(
       setSelected(undefined);
       onState((now) => step(now, editorParts, edit));
       // The pages say themselves what became of them.
-      if (turn === 'pages') model.editPages(edit);
+      if (turn === 'pages') changePages(edit);
       setSaid(turn === 'pages' ? '' : t(edit.type === 'undo' ? 'pages.undone' : 'pages.redone'));
     };
     useUndoKeys(undo);
@@ -117,6 +139,7 @@ export function editorMode(
             shapes={pages.shapes}
             images={model.pageImages}
             page={page}
+            turn={shape?.by ?? 0}
             order={order}
             tools={<HistoryIcons pages={state} onEdit={undo} />}
             // It is about keys, and a phone needs the room.
@@ -195,6 +218,8 @@ export function editorMode(
     Tool,
     input: ({ parts }) => inputOf(parts),
     problem: ({ parts }, pages) =>
-      hasWork(parts) || pages === undefined || isRearranged(pages) ? undefined : says('needsOne'),
+      hasWork(parts) || pages === undefined || isRearranged(pages) || isTurned(pages)
+        ? undefined
+        : says('needsOne'),
   };
 }

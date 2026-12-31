@@ -309,6 +309,11 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       const [box] = engine.contentBoxes(id, [0]);
       await expectSaved(engine.crop(id, box === undefined ? [] : [{ page: 0, box }]));
     },
+    /** Every page, by a quarter. */
+    async turn() {
+      const turns = engine.pageSizes(id).map((_, page) => ({ page, by: 90 }));
+      await expectSaved(engine.turn(id, turns));
+    },
     async properties() {
       const removed = engine.setProperties(id, 'remove');
       if (Object.values(engine.properties(removed)).some((text) => text !== '')) {

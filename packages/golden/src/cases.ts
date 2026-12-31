@@ -477,6 +477,18 @@ export const goldenCases: readonly GoldenCase[] = [
     },
     inputs: inputs(['geometry']),
   },
+  ...(['structure', 'geometry', 'encrypted-aes-256'] as const).map((name) => ({
+    // In the file itself, which keeps all the rest: the pages are not made anew.
+    name: `turn-${name}`,
+    operation: {
+      type: 'turn' as const,
+      turns: [
+        { page: 0, by: 90 },
+        { page: 1, by: 180 },
+      ],
+    },
+    inputs: inputs([name]),
+  })),
   {
     name: 'properties-changed',
     operation: {

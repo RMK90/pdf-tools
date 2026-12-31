@@ -2,11 +2,12 @@ import { marks, type FormInfo } from '@pdf-tools/pdf-core';
 import { longDate, type MessageKey } from '@pdf-tools/i18n/words';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Chips } from './chips.tsx';
+import { useFocusPlaced } from './focus-placed.ts';
 import { HistoryTools, letterOf, useUndoKeys, type HistoryEdit } from './history-tools.tsx';
 import type { Thumbnail, ToolModel } from './model.ts';
 import { NumberInput } from './number-input.tsx';
 import { PageStage } from './page-stage.tsx';
-import type { PageShape, PagesState } from './pages.ts';
+import type { PageShape, PagesState, Rotation } from './pages.ts';
 import { ItemTools, PlacedItems } from './placed-items.tsx';
 import { moveBox, newKey, scaleBox, type Box } from './placement.ts';
 import type { StageSetup, StageView } from './stage-view.ts';
@@ -35,7 +36,9 @@ import {
   type TextItem,
   type TextState,
 } from './text-items.ts';
+import { turnedStyle } from './picture.tsx';
 import { useLanguage } from './text.tsx';
+import { ownBox, pageOf, placedOn, seenBox, seenPage, turnShape } from './turned.ts';
 import { Workspace } from './workspace.tsx';
 
 interface Props {
@@ -76,6 +79,7 @@ export function useTexts({
   root,
   selected,
   onSelect: setSelected,
+  isOpen,
   positionOf,
   say: setSaid,
   state,
@@ -95,23 +99,18 @@ export function useTexts({
   const [draft, setDraft] = useState<TextBox>();
   const [isFull, setIsFull] = useState(false);
   const { items, page } = state;
-  const shape = pages.shapes[page];
+  /** The page as it is turned now. What lies there counts from the page as it was turned before. */
+  const shape = seenPage(pages, page);
   const { drawn, failed } = usePictures(model, state, draft?.key, pages, onChange);
 
-  const focusNext = useRef<number>(undefined);
-  useEffect(() => {
-    if (focusNext.current === undefined) return;
-    const item = root.current?.querySelector<HTMLElement>(
-      `[data-placed="${String(focusNext.current)}"]`,
-    );
-    if (item === null || item === undefined) return;
-    focusNext.current = undefined;
-    // Not when people went on to something else meanwhile.
-    if (document.activeElement === document.body || document.activeElement === null) item.focus();
-    else if (root.current?.contains(document.activeElement) === true) item.focus();
-  });
+  const focusPlaced = useFocusPlaced(root, isOpen);
 
   const extentOf = (item: TextItem) => drawn.get(pictureOf(item).name)?.extent;
+  /** Only for what lies on the page that is open. */
+  const seen = (item: TextItem, extent = extentOf(item)) => {
+    const box = boxOf(item, extent);
+    return shape === undefined ? { box, turn: 0 as const } : seenBox(item, box, shape);
+  };
   const current = items.find(({ key }) => key === selected);
   const shownStyle: ItemStyle = { ...style, ...current, ...draft };
 
@@ -122,7 +121,10 @@ export function useTexts({
       return;
     }
     const key = newKey();
-    const item = newItem(kind === 'date' ? 'text' : kind, key, page, at, style, shape);
+    const item = {
+      ...newItem(kind === 'date' ? 'text' : kind, key, page, at, style, shape),
+      ...placedOn(shape),
+    };
     if (item.kind === 'text' && kind === 'text') {
       setSelected(undefined);
       setDraft(item);
@@ -140,7 +142,7 @@ export function useTexts({
         : item;
     onChange((before) => change(before, upsert(before.items, made)));
     setSelected(key);
-    focusNext.current = key;
+    focusPlaced(key);
     setSaid(t('sign.placed', { page: positionOf(page) + 1 }));
   };
   const addInTheMiddle = () => {
@@ -159,7 +161,7 @@ export function useTexts({
   const type = (text: string) => {
     if (draft === undefined || shape === undefined) return;
     // Until it has a letter, a box has no direction, and grows from where the page was clicked.
-    const typed = fitted({ ...draft, text }, shape);
+    const typed = fitted({ ...draft, text }, pageOf(draft, shape));
     setDraft({ ...typed, at: text.trim() === '' ? draft.at : typed.at });
     const isEmpty = text.trim() === '';
     onChange((before) => {
@@ -175,7 +177,7 @@ export function useTexts({
     settle();
     if (draft.text.trim() === '') return;
     setSelected(draft.key);
-    if (goesToItem) focusNext.current = draft.key;
+    if (goesToItem) focusPlaced(draft.key);
   };
   const open = (key: number) => {
     const item = items.find((one) => one.key === key);
@@ -192,12 +194,14 @@ export function useTexts({
   };
   const place = (key: number, box: Box) => {
     const item = items.find((one) => one.key === key);
-    if (item !== undefined) alter(resized(item, box, extentOf(item)), `place ${String(key)}`);
+    if (item === undefined || shape === undefined) return;
+    alter(resized(item, ownBox(item, box, shape), extentOf(item)), `place ${String(key)}`);
   };
   const scale = (by: number) => {
     if (current === undefined || shape === undefined) return;
-    const box = boxOf(current, extentOf(current));
-    alter(resized(current, scaleBox(box, box.width * by, shape), extentOf(current)));
+    const { box } = seen(current);
+    const scaled = ownBox(current, scaleBox(box, box.width * by, shape), shape);
+    alter(resized(current, scaled, extentOf(current)));
   };
   const remove = (key: number) => {
     onChange((before) =>
@@ -221,7 +225,8 @@ export function useTexts({
       return;
     }
     const { align = current.align, ...others } = wanted;
-    alter(fitted({ ...realigned(current, align, extentOf(current)), ...others }, shape));
+    const own = pageOf(current, shape);
+    alter(fitted({ ...realigned(current, align, extentOf(current)), ...others }, own));
   };
   /** Also while a box is typed in, which stays open. */
   const toggleBold = () => {
@@ -349,9 +354,8 @@ export function useTexts({
         .flatMap((item) => {
           const { picture, extent, hasFailed } = drawn.get(pictureOf(item).name) ?? {};
           if (item.kind === 'text' && extent === undefined) return [];
-          const box = boxOf(item, extent);
           const isBad = hasFailed === true ? { hasProblem: true } : {};
-          return [{ key: item.key, box, picture, name: nameOf(item), ...isBad }];
+          return [{ key: item.key, ...seen(item, extent), picture, name: nameOf(item), ...isBad }];
         }),
       onChange: place,
       onSettle: settle,
@@ -369,7 +373,8 @@ export function useTexts({
       <Typing
         key={draft.key}
         item={draft}
-        page={shape}
+        page={pageOf(draft, shape)}
+        turn={seen(draft).turn}
         onText={type}
         onBold={toggleBold}
         onMeasured={(extent) => {
@@ -531,13 +536,13 @@ function usePictures(
   model: ToolModel,
   { items, page }: TextState,
   typing: number | undefined,
-  { shapes }: PagesState,
+  pages: PagesState,
   onChange: Props['onChange'],
 ) {
   const [drawn] = useState(() => new Map<string, Drawn>());
   const [asked] = useState(() => new Set<string>());
   const [, setCount] = useState(0);
-  const shape = shapes[page];
+  const shape = seenPage(pages, page);
   const here = items.filter((item) => item.page === page && item.key !== typing);
   const isShown = useRef(true);
   useEffect(() => {
@@ -570,7 +575,8 @@ function usePictures(
         );
         setCount((count) => count + 1);
         if (shape !== undefined && extent !== undefined && item.kind === 'text') {
-          onChange((before) => amend(before, item.key, (one) => inside(one, extent, name, shape)));
+          const own = pageOf(item, shape);
+          onChange((before) => amend(before, item.key, (one) => inside(one, extent, name, own)));
         }
       });
     }
@@ -591,7 +597,10 @@ function inside(item: TextItem, extent: Extent, name: string, shape: PageShape):
 
 interface TypingProps {
   readonly item: TextBox;
+  /** As it was turned when the box was put there. */
   readonly page: PageShape;
+  /** How far it was turned since. */
+  readonly turn: Rotation;
   readonly onText: (text: string) => void;
   readonly onBold: () => void;
   /** Its size in multiples of the size of its letters. */
@@ -600,7 +609,7 @@ interface TypingProps {
 }
 
 /** The box people type in, as large as its text, with the letters that the file will have. */
-function Typing({ item, page, onText, onBold, onMeasured, onDone }: TypingProps) {
+function Typing({ item, page, turn, onText, onBold, onMeasured, onDone }: TypingProps) {
   const { t } = useLanguage();
   const box = useRef<HTMLDivElement>(null);
   const area = useRef<HTMLTextAreaElement>(null);
@@ -611,7 +620,7 @@ function Typing({ item, page, onText, onBold, onMeasured, onDone }: TypingProps)
   }, []);
   const share = (part: number, whole: number) => `${String((part / whole) * 100)}%`;
   const side = sideOf(item);
-  return (
+  const typing = (
     <div
       ref={box}
       class="typing"
@@ -661,12 +670,20 @@ function Typing({ item, page, onText, onBold, onMeasured, onDone }: TypingProps)
           const own = box.current?.getBoundingClientRect();
           const stage = box.current?.parentElement?.getBoundingClientRect();
           if (own !== undefined && stage !== undefined && stage.width > 0) {
-            const letter = (item.size * stage.width) / page.width;
-            onMeasured([own.width / letter, own.height / letter]);
+            // As they are on the screen, where the text may lie on its side.
+            const [measured, around] = [turnShape(own, turn), turnShape(stage, turn)];
+            const letter = (item.size * around.width) / page.width;
+            onMeasured([measured.width / letter, measured.height / letter]);
           }
           onDone(false);
         }}
       />
+    </div>
+  );
+  if (turn === 0) return typing;
+  return (
+    <div class="turned typing-page" style={turnedStyle(turn, turnShape(page, turn))}>
+      {typing}
     </div>
   );
 }

@@ -28,7 +28,7 @@ export const editPdf: ToolDefinition = {
     kind: 'browser',
     operation: 'edit-pdf',
     minFiles: 1,
-    pages: { choice: 'act', canRotate: false, canMove: true },
+    pages: { choice: 'act', canRotate: true, canMove: true, canDelete: true },
     stage: 'editor',
     writesText: true,
     offersBold: true,

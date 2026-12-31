@@ -45,3 +45,33 @@ test('a picture that is all white is left as it is', () => {
   const white = picture(1, [255, 255, 255, 255]);
   expect(withoutWhite(white)).toEqual(white);
 });
+
+test('ink without paper keeps its colour and its soft edge, as in a signature that was saved', () => {
+  for (const [red, green, blue] of [
+    [13, 38, 153],
+    [179, 13, 13],
+    [18, 18, 26],
+  ] as const) {
+    const cut = withoutWhite(
+      picture(
+        5,
+        [0, 0, 0, 0],
+        [red, green, blue, 128],
+        [red, green, blue, 255],
+        [red, green, blue, 9],
+        [0, 0, 0, 0],
+      ),
+    );
+    // Only what holds nothing at all is cut off.
+    expect([cut.width, cut.height]).toEqual([3, 1]);
+    expect(at(cut, 0)).toEqual([red, green, blue, 128]);
+    expect(at(cut, 1)).toEqual([red, green, blue, 255]);
+    expect(at(cut, 2)).toEqual([red, green, blue, 9]);
+  }
+});
+
+test('paper goes from a picture that is see-through only around its paper', () => {
+  const white = [255, 255, 255, 255] as [number, number, number, number];
+  const cut = withoutWhite(picture(4, [0, 0, 0, 0], white, [20, 20, 20, 255], white));
+  expect([cut.width, cut.height]).toEqual([1, 1]);
+});

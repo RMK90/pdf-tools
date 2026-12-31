@@ -78,6 +78,13 @@
   padding: 0;
 }
 
+/* The ways to sign and the ink stand together, beside the pad where there is room. */
+.sign-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
 /* Small pages beside a large one. */
 [data-strip] .page-number {
   display: inline-flex;
@@ -173,6 +180,11 @@
     border-start-end-radius: var(--radius-row);
     background: var(--color-surface);
   }
+  /* All the width there is for a finger, also below the button that closes the options. */
+  .editor-strip > .sign-pad-box {
+    flex: 1 0 100%;
+    margin-inline-end: calc(-1 * var(--size-control));
+  }
   .editor-close {
     position: absolute;
     inset-block-start: var(--space-2);
@@ -250,6 +262,31 @@
     clip-path: inset(50%);
     inline-size: 1px;
     block-size: 1px;
+  }
+  .sign-choices {
+    flex-direction: column;
+  }
+  /* The pad, and its buttons beside it. */
+  .editor-strip > .sign-pad-box {
+    flex: 1 1 38rem;
+    grid-template-columns: 18rem minmax(0, 26rem);
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+  }
+  .editor-strip .sign-pad {
+    grid-row: 1 / 4;
+    align-self: center;
+  }
+  .editor-strip > .sign-made {
+    min-inline-size: 0;
+    padding-block: 0;
+  }
+  .editor-strip .sign-again {
+    inline-size: 5rem;
+    block-size: var(--size-control);
+  }
+  .editor-strip .sign-again canvas {
+    max-block-size: 1.75rem;
   }
   /* What is chosen stands beside what can be added, and how it looks below both. */
   .editor-strip > .item-tools {

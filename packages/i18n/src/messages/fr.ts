@@ -579,6 +579,11 @@ export const fr = typeset({
   'sign.padHint': 'Dessinez avec le doigt, un stylet ou la souris.',
   'sign.add': 'Ajouter à la page',
   'sign.clear': 'Effacer',
+  'sign.saveFile': 'Enregistrer la signature dans un fichier',
+  'sign.saveNote':
+    "La prochaine fois, ajoutez-la sous « Image ». Ce site n'en garde aucune copie : conservez le fichier en lieu sûr.",
+  // The name of that file, before ".png".
+  'sign.fileName': 'signature',
   'sign.name': 'Votre nom',
   'sign.date': 'Date',
   'sign.addDate': 'Ajouter la date',

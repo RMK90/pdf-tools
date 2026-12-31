@@ -1,6 +1,7 @@
 import type { FormValues } from '@pdf-tools/pdf-core';
 import type { HistoryEdit } from '../history-tools.tsx';
 import type { StampInput, WorkInput } from '../model.ts';
+import { emptySigning, signingInput, undoSigning, type SignState } from '../sign-tool.tsx';
 import { emptyText, textInput, undoText, type TextState } from '../text-items.ts';
 
 /**
@@ -31,6 +32,8 @@ export interface EditorPart<State extends PartState> {
 /** Each part that keeps its state here. The pages are the state of the tool itself. */
 export interface PartStates {
   readonly text: TextState;
+  /** Holds the signatures themselves, and goes with the file (docs/tools/signing.md). */
+  readonly sign: SignState;
 }
 export type PartName = keyof PartStates;
 export type EditorParts = { readonly [Name in PartName]: EditorPart<PartStates[Name]> };
@@ -43,6 +46,12 @@ export const editorParts: EditorParts = {
     undo: undoText,
     hasWork: ({ items }) => items.length > 0,
     input: (state) => ({ stamps: textInput(state) }),
+  },
+  sign: {
+    begin: emptySigning,
+    undo: undoSigning,
+    hasWork: ({ placed }) => placed.length > 0,
+    input: (state) => ({ stamps: signingInput(state) }),
   },
 };
 

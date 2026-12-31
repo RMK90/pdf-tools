@@ -70,7 +70,12 @@ export type PageEdit =
   /** Moves the chosen pages, in their order, so that the first of them is at "to". */
   | { readonly type: 'move-chosen'; readonly to: number }
   /** Marks pages to be left out, or brings them back if all of them are marked. */
-  | { readonly type: 'remove'; readonly positions: readonly number[] }
+  | {
+      readonly type: 'remove';
+      readonly positions: readonly number[];
+      /** They leave the list instead, and only undo brings them back. */
+      readonly leaves?: true;
+    }
   | { readonly type: 'parts'; readonly edit: PartEdit }
   | { readonly type: 'undo' }
   | { readonly type: 'redo' }
@@ -301,9 +306,12 @@ function editOnce(state: PagesState, edit: Exclude<PageEdit, { type: 'undo' | 'r
       if (marking.size === 0) return { state, notice: undefined };
       // Deleting pages that are all marked brings them back.
       const isRemoved = ![...marking].every((position) => items[position]?.removed === true);
-      const marked = items.map((item, position) =>
-        marking.has(position) ? { ...item, removed: isRemoved } : item,
-      );
+      const marked =
+        edit.leaves === true
+          ? items.filter((_, position) => !marking.has(position))
+          : items.map((item, position) =>
+              marking.has(position) ? { ...item, removed: isRemoved } : item,
+            );
       if (marked.every(({ removed }) => removed === true)) {
         return { state, notice: { type: 'last-page' } };
       }

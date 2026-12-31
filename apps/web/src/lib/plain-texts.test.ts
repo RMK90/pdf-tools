@@ -60,7 +60,7 @@ const summaries: Readonly<Record<string, string>> = {
   sign: 'Draw or type your signature on a PDF.',
   'fill-form': 'Fill in PDF form fields.',
   // On staging: the owner has not read this one yet.
-  'edit-pdf': 'Add text to a PDF and change the order of its pages.',
+  'edit-pdf': 'Add text to a PDF, sign it and arrange its pages.',
   flatten: 'Make form fields and comments permanent.',
 };
 

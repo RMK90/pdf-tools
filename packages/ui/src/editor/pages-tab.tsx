@@ -36,6 +36,16 @@ export function usePagesTab({
   const { t } = useLanguage();
   const isBeside = useIsBeside();
   const [moves, setMoves] = useState(0);
+  /** Somebody tried to delete the only page that is left. */
+  const [isRefused, setIsRefused] = useState(false);
+  const isLast = pages.items.length === 1;
+  const edit = (wanted: PageEdit) => {
+    const deletes = wanted.type === 'remove';
+    setIsRefused(deletes && isLast);
+    if (deletes && isLast) return;
+    // A deleted page leaves the small pages, and undo brings it back.
+    onEdit(deletes ? { ...wanted, leaves: true } : wanted);
+  };
   const open = pages.items.findIndex((item) => item.page === page);
   const list = (
     <PageGrid
@@ -46,11 +56,14 @@ export function usePagesTab({
       isAside
       strip={{ page, keys, moves, onOpen }}
       onPartsBySize={(maxBytes, onProgress) => model.partsBySize(maxBytes, onProgress)}
-      onEdit={onEdit}
+      onEdit={edit}
     />
   );
   return {
     column: isBeside && list,
+    // The strip says what to do. What the text tab asks for would be wrong here.
+    first: { step: 'first.reorder', isNeeded: false },
+    problem: isRefused && isLast ? t('pages.keepOne') : undefined,
     options: (
       <>
         <TileActions
@@ -61,10 +74,14 @@ export function usePagesTab({
           canDelete={setup.canDelete === true}
           isInLine={false}
           onMove={(positions, step) => {
-            onEdit(moveEdit(positions, step));
+            edit(moveEdit(positions, step));
             setMoves((count) => count + 1);
           }}
-          onEdit={onEdit}
+          onEdit={(wanted) => {
+            edit(wanted);
+            // A turned page can change the height of all, and is to stay in view.
+            setMoves((count) => count + 1);
+          }}
         />
         <p class="hint">{t('first.reorder')}</p>
         {!isBeside && list}

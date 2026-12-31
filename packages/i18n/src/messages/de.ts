@@ -604,6 +604,11 @@ export const de = {
   'sign.padHint': 'Zeichnen Sie mit Finger, Stift oder Maus.',
   'sign.add': 'Auf die Seite setzen',
   'sign.clear': 'Leeren',
+  'sign.saveFile': 'Unterschrift als Datei speichern',
+  'sign.saveNote':
+    'Beim nächsten Mal fügen Sie sie unter „Bild“ ein. Diese Website behält keine Kopie. Bewahren Sie die Datei also sicher auf.',
+  // The name of that file, before ".png".
+  'sign.fileName': 'unterschrift',
   'sign.name': 'Ihr Name',
   'sign.date': 'Datum',
   'sign.addDate': 'Datum einfügen',
