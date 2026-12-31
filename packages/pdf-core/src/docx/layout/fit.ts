@@ -47,7 +47,7 @@ export function fitOf(runs: readonly Run[], room: Room, fonts: Fonts): number {
       : Math.max(CLOSEST, Math.floor((most / (wide * SPARE)) * 100));
   }
   const wanted = room.ends;
-  let best = { fit: 100, wrong: Infinity };
+  let best = { fit: 100, wrong: Infinity, later: Infinity };
   const wrongAt = (words: readonly Word[], more: number) => {
     const ends = endsOf(words, more, room);
     // A line too many moves everything below it.
@@ -61,17 +61,18 @@ export function fitOf(runs: readonly Run[], room: Room, fonts: Fonts): number {
   // Most texts have one scale, and need no second count of their words.
   const scales = new Set(runs.map((run) => fonts.of(run).scale));
   const [areAlike, scale] = [scales.size === 1, [...scales][0] ?? 100];
-  const spares = runs.some(isArabicRun) ? [SPARE, SPARE_ARABIC] : [SPARE];
+  const isArabic = runs.some(isArabicRun);
   for (const fit of TRIES) {
-    const wrong = Math.max(
-      ...spares.map((spare) =>
-        areAlike
-          ? wrongAt(words, (scaleOf(scale, fit) / scale) * spare)
-          : wrongAt(wordsOf(runs, fonts, fit), spare),
-      ),
-    );
-    if (wrong < best.wrong) best = { fit, wrong };
-    if (wrong === 0) break;
+    const wrongWith = (spare: number) =>
+      areAlike
+        ? wrongAt(words, (scaleOf(scale, fit) / scale) * spare)
+        : wrongAt(wordsOf(runs, fonts, fit), spare);
+    // The figures of the font come first. Of two fits that are as good, the one with room to spare is.
+    const wrong = wrongWith(SPARE);
+    if (wrong > best.wrong) continue;
+    const later = isArabic ? wrongWith(SPARE_ARABIC) : wrong;
+    if (wrong < best.wrong || later < best.later) best = { fit, wrong, later };
+    if (wrong === 0 && later === 0) break;
   }
   return best.wrong >= 10 && wanted === undefined ? 100 : best.fit;
 }

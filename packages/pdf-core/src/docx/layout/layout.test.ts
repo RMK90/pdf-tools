@@ -1289,6 +1289,20 @@ describe('lines', () => {
       );
   });
 
+  test('Arabic lines that end right by the figures of the font stay as they are', () => {
+    const lines = [
+      'كتاب من كتاب كلمات مدرسة كلمة',
+      'من كلمات بيت كلمات كلمات من',
+      'مدرسة بيت من من من بيت من',
+      'من بيت كلمة كتاب بيت',
+    ];
+    const arabic = { ...ar.run(lines.join(' ')), size: 10 };
+    let end = 0;
+    const ends = lines.slice(0, -1).map((line) => (end += line.length + 1));
+    const own = { ...room, width: 110, lines: 4, ends, isJustified: false };
+    expect(fitOf([arabic], own, fonts)).toBe(100);
+  });
+
   // Measured in Word: its Arabic words are up to 1.3 hundredths wider than the figures of the font.
   test('Arabic words have a little more room than their figures say', () => {
     const arabic = { ...ar.run('كلمة '.repeat(9).trim()), size: 10 };
