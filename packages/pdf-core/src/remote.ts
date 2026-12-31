@@ -139,6 +139,7 @@ export function connectEngine(port: Port): RemoteEngine {
     useFonts: call('useFonts'),
     measureText: call('measureText'),
     drawStamp: call('drawStamp'),
+    stampPicture: call('stampPicture'),
     stamp: call('stamp'),
     formFields: call('formFields'),
     fillForm: call('fillForm'),

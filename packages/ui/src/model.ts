@@ -616,6 +616,8 @@ export interface ToolModel {
   planStamps(options: OptionValues, input: WorkInput): Promise<StampInput | undefined>;
   /** Content of a stamp as it will be in the document. Undefined if it cannot be made. */
   drawStamp(content: RemoteContent, fit: number): Promise<DrawnStamp | undefined>;
+  /** The same as a PNG to keep, "scale" pixels for each unit of its size. Undefined if it cannot be made. */
+  stampPicture(content: RemoteContent, scale: number): Promise<Blob | undefined>;
   /** A picture for a stamp, without its paper if asked. Undefined if it cannot be read. */
   readStampPicture(file: File, cutsPaper: boolean): Promise<PicturePixels | undefined>;
   cancel(): void;

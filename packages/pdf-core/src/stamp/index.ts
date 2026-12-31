@@ -92,7 +92,34 @@ export function stampPages(
 }
 
 /** For the screen: exactly what will be in the document. */
-export function drawStamp(content: StampContent, fit: number, fonts: () => TextFonts): DrawnStamp {
+export const drawStamp = (content: StampContent, fit: number, fonts: () => TextFonts): DrawnStamp =>
+  byItself(content, fonts, (page, size) => ({
+    ...seeThrough(page, fit / Math.max(...size)),
+    size,
+  }));
+
+/** As a PNG that is see-through around it, with "scale" pixels for each unit of its size. */
+export const stampPicture = (
+  content: StampContent,
+  scale: number,
+  fonts: () => TextFonts,
+): Uint8Array =>
+  byItself(content, fonts, (page) => {
+    const pixmap = pixmapOf(page, scale);
+    try {
+      // A copy, before the engine uses that memory again. A PNG holds colours that are not darkened.
+      return pixmap.asPNG().slice();
+    } finally {
+      pixmap.destroy();
+    }
+  });
+
+/** Draws a content on a page of its own size. */
+function byItself<Made>(
+  content: StampContent,
+  fonts: () => TextFonts,
+  make: (page: mupdf.Page, size: Drawn['size']) => Made,
+): Made {
   const document = new mupdf.PDFDocument();
   try {
     const sheet = content.type === 'text' ? new FontSheet(document, fonts()) : undefined;
@@ -100,15 +127,22 @@ export function drawStamp(content: StampContent, fit: number, fonts: () => TextF
     sheet?.finish();
     const page = document.addPage([0, 0, ...size], 0, { XObject: { Stamp: form } }, '/Stamp Do');
     document.insertPage(-1, page);
-    const scale = fit / Math.max(...size);
-    return { ...seeThrough(document.loadPage(0), scale), size };
+    const loaded = document.loadPage(0);
+    try {
+      return make(loaded, size);
+    } finally {
+      loaded.destroy();
+    }
   } finally {
     document.destroy();
   }
 }
 
+const pixmapOf = (page: mupdf.Page, scale: number) =>
+  page.toPixmap(mupdf.Matrix.scale(scale, scale), mupdf.ColorSpace.DeviceRGB, true);
+
 function seeThrough(page: mupdf.Page, scale: number): RenderedPage {
-  const pixmap = page.toPixmap(mupdf.Matrix.scale(scale, scale), mupdf.ColorSpace.DeviceRGB, true);
+  const pixmap = pixmapOf(page, scale);
   try {
     const [width, height] = [pixmap.getWidth(), pixmap.getHeight()];
     const pixels = new Uint8ClampedArray(pixmap.getPixels());
@@ -123,7 +157,6 @@ function seeThrough(page: mupdf.Page, scale: number): RenderedPage {
     return { width, height, pixels };
   } finally {
     pixmap.destroy();
-    page.destroy();
   }
 }
 

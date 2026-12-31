@@ -576,6 +576,11 @@ export const es = {
   'sign.padHint': 'Dibuja con el dedo, un lápiz o el ratón.',
   'sign.add': 'Añadir a la página',
   'sign.clear': 'Borrar',
+  'sign.saveFile': 'Guardar la firma en un archivo',
+  'sign.saveNote':
+    'La próxima vez, añádela en “Imagen”. Este sitio no guarda ninguna copia, así que ten el archivo en un lugar seguro.',
+  // The name of that file, before ".png".
+  'sign.fileName': 'firma',
   'sign.name': 'Tu nombre',
   'sign.date': 'Fecha',
   'sign.addDate': 'Añadir fecha',

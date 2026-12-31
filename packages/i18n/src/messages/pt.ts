@@ -567,6 +567,11 @@ export const pt = {
   'sign.padHint': 'Desenhe com o dedo, uma caneta ou o mouse.',
   'sign.add': 'Colocar na página',
   'sign.clear': 'Limpar',
+  'sign.saveFile': 'Salvar a assinatura em um arquivo',
+  'sign.saveNote':
+    'Da próxima vez, adicione-a em “Imagem”. Este site não guarda cópia, então mantenha o arquivo em um lugar seguro.',
+  // The name of that file, before ".png".
+  'sign.fileName': 'assinatura',
   'sign.name': 'Seu nome',
   'sign.date': 'Data',
   'sign.addDate': 'Adicionar data',

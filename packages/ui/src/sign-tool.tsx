@@ -1,7 +1,7 @@
 import { longDate } from '@pdf-tools/i18n/words';
 import type { RemoteContent } from '@pdf-tools/pdf-core';
 import type { ComponentChildren } from 'preact';
-import { useId, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { Chips } from './chips.tsx';
 import { Picture } from './picture.tsx';
 import { useFocusPlaced } from './focus-placed.ts';
@@ -206,6 +206,26 @@ export function useSigning({
     });
   };
 
+  /** For the next time. This page keeps nothing of it, so the browser gives it to the person at once. */
+  const saved = useRef<string>(undefined);
+  useEffect(
+    () => () => {
+      if (saved.current !== undefined) URL.revokeObjectURL(saved.current);
+    },
+    [],
+  );
+  const saveDrawing = async (content: RemoteContent, scale: number) => {
+    const picture = await model.stampPicture(content, scale);
+    if (picture === undefined) return;
+    // The last one is let go only now: a phone asks first whether to save, and reads the file after that.
+    if (saved.current !== undefined) URL.revokeObjectURL(saved.current);
+    saved.current = URL.createObjectURL(picture);
+    const link = document.createElement('a');
+    link.href = saved.current;
+    link.download = `${t('sign.fileName')}.png`;
+    link.click();
+  };
+
   const change = (key: number, seen: Box) => {
     if (shape === undefined) return;
     onChange((current) => ({
@@ -298,6 +318,7 @@ export function useSigning({
           onStrokes={setStrokes}
           color={COLOURS[colour]}
           onDone={(content) => void make('signature', content)}
+          onSave={saveDrawing}
         />
       )}
       {way === 'type' && (
@@ -529,13 +550,17 @@ function DrawPad({
   strokes,
   onStrokes: setStrokes,
   onDone,
+  onSave,
 }: {
   readonly strokes: Strokes;
   readonly onStrokes: (change: Strokes | ((before: Strokes) => Strokes)) => void;
   readonly color: readonly [number, number, number];
   readonly onDone: (content: RemoteContent) => void;
+  /** "scale" is the number of pixels for each unit of the drawing. */
+  readonly onSave: (content: RemoteContent, scale: number) => Promise<void>;
 }) {
   const { t } = useLanguage();
+  const note = useId();
   const pointer = useRef<number>(undefined);
   const pad = useRef<SVGSVGElement>(null);
 
@@ -612,10 +637,31 @@ function DrawPad({
         >
           {t('sign.clear')}
         </button>
+        <button
+          type="button"
+          class="button"
+          data-kind="plain"
+          data-action="save-drawing"
+          aria-describedby={note}
+          disabled={strokes.length === 0}
+          onClick={() => {
+            const content = inkContent(strokes, PAD.pen, color);
+            if (content !== undefined) void onSave(content, pixelsOf(pad.current));
+          }}
+        >
+          {t('sign.saveFile')}
+        </button>
       </div>
+      <p id={note} class="hint">
+        {t('sign.saveNote')}
+      </p>
     </div>
   );
 }
+
+/** As many as the screen shows for each unit of the pad, and never less than one. */
+const pixelsOf = (pad: SVGSVGElement | null) =>
+  Math.max(1, ((pad?.getBoundingClientRect().width ?? 0) * devicePixelRatio) / PAD.width);
 
 /** The line on the screen, from the same curves that go into the document. */
 function pathOf(points: readonly Point[]): string {

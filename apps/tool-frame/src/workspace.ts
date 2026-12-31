@@ -495,6 +495,16 @@ export class Workspace implements ToolModel {
     }
   }
 
+  async stampPicture(content: RemoteContent, scale: number): Promise<Blob | undefined> {
+    const { engine } = this.#engineSession();
+    try {
+      await this.#fontsReady;
+      return await engine.stampPicture(content, scale);
+    } catch {
+      return undefined;
+    }
+  }
+
   async readStampPicture(file: File, cutsPaper: boolean): Promise<PicturePixels | undefined> {
     return this.#setup.readStampPicture?.(file, cutsPaper).catch(() => undefined);
   }

@@ -377,6 +377,8 @@ export interface Engine {
   readonly measureText: (text: string, style: TextStyle) => PageSize;
   /** Content of a stamp by itself, see-through around it. "fit" is the longest side in pixels. */
   readonly drawStamp: (content: StampContent, fit: number) => DrawnStamp;
+  /** The same as a PNG to keep, with "scale" pixels for each unit of its size. */
+  readonly stampPicture: (content: StampContent, scale: number) => Blob;
   /**
    * Makes a copy of an opened file with text, pictures or strokes on its pages, as part of what
    * the pages show (docs/tools/stamps.md). Save it with "protectLike".
@@ -443,6 +445,7 @@ export type EngineCalls = Omit<
   | 'useFonts'
   | 'stamp'
   | 'drawStamp'
+  | 'stampPicture'
   | 'letters'
   | 'lookAgain'
 > & {
@@ -450,6 +453,7 @@ export type EngineCalls = Omit<
   readonly readText: (id: DocumentId, onProgress?: OnProgress) => FileText;
   readonly useFonts: (files: FontSet<Blob>) => void;
   readonly drawStamp: (content: RemoteContent, fit: number) => DrawnStamp;
+  readonly stampPicture: (content: RemoteContent, scale: number) => Blob;
   readonly stamp: (
     id: DocumentId,
     contents: readonly RemoteContent[],
