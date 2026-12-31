@@ -30,6 +30,7 @@ import {
   type PictureNote,
   type PictureFormat,
   type PixelSize,
+  type ReaderSource,
   type ResultFile,
   type JobState,
   type Thumbnail,
@@ -202,6 +203,9 @@ interface OpenFile {
   readonly id: DocumentId;
 }
 
+/** In ms: how long a search reads before the pages in view get their turn again. */
+const SEARCH_SLICE = 50;
+
 /** Holds the files, the engine and the job of one tool. Knows nothing about how they look. */
 export class Workspace implements ToolModel {
   readonly #setup: WorkspaceSetup;
@@ -220,6 +224,7 @@ export class Workspace implements ToolModel {
   };
   readonly #images = new PageImageStore();
   readonly pageImages: PageImages;
+  readonly reader: ReaderSource;
   #session: EngineSession | undefined;
   /** Settles once the engine of the session can write text. */
   #fontsReady = Promise.resolve();
@@ -260,6 +265,11 @@ export class Workspace implements ToolModel {
       get: (page) => this.#images.get(page),
       subscribe: (listener) => this.#images.subscribe(listener),
       large: (page, fit) => this.drawPage(0, page, fit),
+    };
+    this.reader = {
+      page: (page) => this.#inFirst((engine, id) => engine.pageToRead(id, page)),
+      texts: (from) => this.#inFirst((engine, id) => engine.textsFrom(id, from, SEARCH_SLICE)),
+      outline: () => this.#inFirst((engine, id) => engine.outline(id)),
     };
   }
 
@@ -907,6 +917,21 @@ export class Workspace implements ToolModel {
     try {
       const id = await this.#idOf(entry.key, entry.file);
       return await this.#engineSession().engine.renderPage(id, page, { fit });
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Asks about the first file. Undefined if there is no answer, or if the file is gone by then. */
+  async #inFirst<T>(
+    ask: (engine: RemoteEngine, id: DocumentId) => Promise<T>,
+  ): Promise<T | undefined> {
+    const [entry] = this.#state.files;
+    if (entry?.state.type !== 'ready') return undefined;
+    try {
+      const id = await this.#idOf(entry.key, entry.file);
+      const answer = await ask(this.#engineSession().engine, id);
+      return this.#has(entry.key) ? answer : undefined;
     } catch {
       return undefined;
     }

@@ -11,6 +11,7 @@ export const operationNames = [
   'saveReopen',
   'extractText',
   'readText',
+  'reader',
   'blocks',
   'word',
   'excel',

@@ -8,6 +8,8 @@ import type {
   Elsewhere,
   FormInfo,
   FormValues,
+  OutlineEntry,
+  PageToRead,
   PicturePixels,
   RedactMark,
   Removed,
@@ -19,6 +21,7 @@ import type {
   SeenBox,
   SizedParts,
   StampPlace,
+  TextsFrom,
 } from '@pdf-tools/pdf-core';
 import type { NameEncoding } from '@pdf-tools/pdf-core/zip/names';
 import type { ZipProblem } from '@pdf-tools/pdf-core/zip/read';
@@ -633,12 +636,24 @@ export interface ToolModel {
   /** Changes the pages, for tools that show them. */
   editPages(edit: PageEdit): void;
   readonly pageImages: PageImages;
+  readonly reader: ReaderSource;
   /** Goes back from a result to the files it was made from. */
   edit(): void;
   /** Forgets all files. */
   restart(): void;
   /** Asks again for what the tool needs and did not get. The files that wait for it then open. */
   retry(): void;
+}
+
+/**
+ * What the first file holds to read, for the editor alone: other tools have no engine for it. Undefined if
+ * that cannot be read, or if the file is gone by then. Pages count as in `pages.shapes`.
+ */
+export interface ReaderSource {
+  page(page: number): Promise<PageToRead | undefined>;
+  /** The text of the pages from this one on, as many as there is time for. */
+  texts(from: number): Promise<TextsFrom | undefined>;
+  outline(): Promise<readonly OutlineEntry[] | undefined>;
 }
 
 /** Pictures of the pages of the file. Kept apart from the state, as they arrive one by one. */

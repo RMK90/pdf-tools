@@ -28,6 +28,7 @@ import { excelPdf } from '../../../fixtures/excel.ts';
 import { tableEdgesPdf } from '../../../fixtures/table-edges.ts';
 import { wordPdf } from '../../../fixtures/word.ts';
 import { PdfBuilder } from '../../../fixtures/builder.ts';
+import { readerPdf } from '../../../fixtures/reader.ts';
 import readArabic from '../../../fixtures/recognised/report-arabic.json' with { type: 'json' };
 import readEnglish from '../../../fixtures/recognised/report-english.json' with { type: 'json' };
 import type { Operation, PlannedPage, SuiteInput } from './suite.ts';
@@ -251,6 +252,17 @@ export const goldenCases: readonly GoldenCase[] = [
       type: 'redact',
       marks: [{ page: 0, box: { x: 0.3, y: 0.05, width: 0.35, height: 0.2 } }],
     },
+    inputs: inputs([name]),
+  })),
+  // What the editor shows to read (docs/tools/edit-pdf-reader.md): words, links and bookmarks.
+  {
+    name: 'reader-links-and-arabic',
+    operation: { type: 'reader' },
+    inputs: () => [{ bytes: readerPdf() }],
+  },
+  ...['geometry', 'text-mixed', 'encrypted-aes-256'].map((name): GoldenCase => ({
+    name: `reader-${name}`,
+    operation: { type: 'reader' },
     inputs: inputs([name]),
   })),
   // What pages do not show (docs/tools/inspect.md): each kind by itself, and a copy without it.

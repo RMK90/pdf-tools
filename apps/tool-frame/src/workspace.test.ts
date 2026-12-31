@@ -71,6 +71,10 @@ function fakeEngine() {
             ],
       ),
     outlinePages: () => Promise.resolve([0, 2]),
+    outline: (id: number) =>
+      behaviours.get(open.get(id)?.name ?? '')?.hasOddFonts === true
+        ? Promise.reject(new EngineError('engine-failure'))
+        : Promise.resolve([{ title: 'Start', level: 0, to: { page: 0, share: 0 } }]),
     partsBySize: (_id: number, maxBytes: number, onProgress?: (share: number) => void) => {
       if (maxBytes === 13) return Promise.reject(new EngineError('engine-failure'));
       onProgress?.(1);
@@ -764,6 +768,20 @@ describe('the pages of a file', () => {
     expect(await workspace.partsBySize(13)).toBeUndefined();
     expect(fake.log.at(-1)).toBe('end');
     expect(await workspace.partsBySize(500)).toBeDefined();
+  });
+
+  test('are read for the editor, and a file that is gone or cannot be read says nothing', async () => {
+    workspace = new Workspace(setup({ showsPages: 'grid' }));
+    expect(await workspace.reader.outline()).toBeUndefined();
+    workspace.add([file('a.pdf')]);
+    await settle();
+    expect(await workspace.reader.outline()).toHaveLength(1);
+    const late = workspace.reader.outline();
+    workspace.remove(keyOf('a.pdf'));
+    expect(await late).toBeUndefined();
+    workspace.add([file('odd.pdf', { hasOddFonts: true })]);
+    await settle();
+    expect(await workspace.reader.outline()).toBeUndefined();
   });
 
   test('of a file that is gone by then come to nothing', async () => {

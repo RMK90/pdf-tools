@@ -304,6 +304,9 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
           page.destroy();
         }
       }),
+    pageToRead: (id, index) => guard(() => part('pageToRead')(mupdf, get(id), index)),
+    textsFrom: (id, from, time) => guard(() => part('textsFrom')(mupdf, get(id), from, time)),
+    outline: (id) => guard(() => part('outlineOf')(get(id))),
     merge: (ids, options = { outline: 'keep' }, onProgress) =>
       guard(() => add(mergePdfs(ids.map(get), options, onProgress))),
     save: (id, options = {}) =>

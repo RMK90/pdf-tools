@@ -70,10 +70,17 @@ export interface EngineSession {
 export type { PageCrop, SeenBox } from './crop.ts';
 export type { PageTurn } from './turn.ts';
 export type { Left, Promised, Trace } from './look-again/index.ts';
+export type { OutlineEntry, PageGoal, PageLink, PageToRead, TextsFrom } from './reader/index.ts';
 export type { SizedParts } from './parts-by-size.ts';
 export type { DocumentProperties } from './properties.ts';
 export {
+  placedWords,
+  readPage,
+  textOf as textOfPage,
   textOfBlock,
+  type Box,
+  type PageText as WordsOfPage,
+  type PlacedWord,
   type Block,
   type Borders,
   type Cell,

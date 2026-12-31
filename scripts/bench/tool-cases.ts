@@ -322,6 +322,39 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       engine.save(engine.assemble([...pages.slice(1), ...pages.slice(0, 1)]), { protectLike: id });
     },
   },
+  // Read first: scrolled through, searched to the end and its contents asked for. Then a mark is saved.
+  'edit-pdf-read': {
+    page: 'edit-pdf',
+    files: whole,
+    prepare: async (frame) => {
+      await frame.locator('.stage[data-drawn=true]').waitFor();
+      await frame.locator('[data-reader=search]').click();
+      await frame.locator('[data-panel=search] input').fill('no page has this');
+      // The last answer comes when every page was looked through.
+      await frame.locator('.reader-said', { hasText: 'Not in the text' }).waitFor();
+      await frame.locator('[data-panel=search] [data-reader=close]').click();
+      for (let view = 0; view < 40; view++)
+        await frame.locator('.stage-scroller').press('PageDown');
+      await frame.locator('.stage[data-drawn=true]').waitFor();
+      await frame.locator('.choice-row label', { hasText: 'Tick' }).click();
+      await frame.locator('[data-action=add-item]').click();
+    },
+    engine: (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      const id = engine.open(file);
+      const count = engine.pageCount(id);
+      for (let page = 0; page < count; page++) engine.pageToRead(id, page);
+      for (let page = 0; page < count;) page = engine.textsFrom(id, page, 50).next;
+      engine.outline(id);
+      const curves = [[5, 5, 15, 15, 20, 20]] as const;
+      const line = { type: 'strokes', size: [20, 20], color: [0, 0, 0] } as const;
+      const strokes = [{ width: 2, start: [0, 0], curves }] as const;
+      const place = { content: 0, page: 0, at: [100, 100] } as const;
+      const copy = engine.stamp(id, [{ ...line, strokes }], [place]);
+      const pages = Array.from({ length: count }, (_, page) => ({ document: copy, page }));
+      engine.save(engine.assemble([...pages.slice(1), ...pages.slice(0, 1)]), { protectLike: id });
+    },
+  },
   // Turned and not moved, so that the page is turned in the copy that holds the signature.
   'edit-pdf-signed': {
     page: 'edit-pdf',
