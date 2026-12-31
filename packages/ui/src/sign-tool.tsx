@@ -586,6 +586,10 @@ function DrawPad({
         viewBox={`0 0 ${String(PAD.width)} ${String(PAD.height)}`}
         role="img"
         aria-label={t('sign.pad')}
+        // Or Safari selects the drawing, drags it like a picture at the next stroke, and that stroke ends.
+        onMouseDown={(event) => {
+          event.preventDefault();
+        }}
         onPointerDown={(event) => {
           if (event.button !== 0 || pointer.current !== undefined) return;
           pointer.current = event.pointerId;
