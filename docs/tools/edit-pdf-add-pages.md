@@ -61,4 +61,6 @@ on the page still opens it. With the keys, Tab goes from the small page to its b
 
 `pnpm bench:tools edit-pdf-add`: 40 pages of a second file with 20 MB, and a mark in each file. Not measured yet.
 
-MEMORY
+Memory of the engine for a file of 200 MB with those pages, `node scripts/bench/tool-memory.ts edit-pdf-add <empty folder>`: **754 MB**
+(S45), against 729 for `edit-pdf` alone. Five documents are open then: both files, a copy of each with its mark, and the new one. As in
+the editor without added pages, the peak comes when the new document is written.

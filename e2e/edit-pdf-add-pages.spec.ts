@@ -312,3 +312,32 @@ test('everything works with the keys alone @cross', async ({ page }) => {
   expect(name).toBe('report-pages-2-3.pdf');
   expect(pagesOf(openPdf(bytes))).toEqual([1, 2]);
 });
+
+test.describe('with a finger', () => {
+  test.use({ hasTouch: true, viewport: PHONE });
+
+  test('a tap on the box chooses a small page, and a tap beside it opens the page', async ({
+    page,
+  }) => {
+    const { frame, ui } = await open(page);
+    await ui.button(ui.says('addPages')).tap();
+    await frame.getByRole('radio', { name: ui.says('addBefore', { page: 1 }) }).tap();
+    await ui.button(ui.says('addBlank')).tap();
+    await expect(ui.cells).toHaveCount(4, WORK);
+    await ui.button(ui.says('addSave')).tap();
+    const box = frame.getByRole('checkbox', { name: ui.says('addPick', { page: 2 }) });
+    // Large enough for a finger, with its label around it.
+    const target = await frame.locator('.page-pick').first().boundingBox();
+    expect(Math.min(target?.width ?? 0, target?.height ?? 0)).toBeGreaterThanOrEqual(44);
+    await box.tap();
+    await expect(box).toBeChecked();
+    await expect(ui.at).toHaveText(ui.t('stage.page', { page: 1, total: 4 }));
+    await ui.cell(1).locator('.page-number').tap();
+    await expect(ui.at).toHaveText(ui.t('stage.page', { page: 2, total: 4 }));
+    await expect(box).toBeChecked();
+    await ui.button(ui.says('addSaveNow')).tap();
+    await expect(resultLink(frame)).toBeVisible(WORK);
+    const { name } = await download(page, resultLink(frame));
+    expect(name).toBe('report-page-2.pdf');
+  });
+});

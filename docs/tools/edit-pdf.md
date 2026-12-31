@@ -147,6 +147,7 @@ Memory of the engine for 200 MB, `node scripts/bench/tool-memory.ts <case> <empt
 | `edit-pdf-signed`: a signature and a turned page | 526 |
 | `edit-pdf-form` | 735 |
 | `edit-pdf-form-permanent` | 745 |
+| `edit-pdf-add`: 40 pages of another file with 20 MB, and a mark in each file (S45) | 754 |
 
 All of the peak comes at the end, when the new document is written: 23 MB with the answers and the mark, 248 with the new document, then
 the peak. The engine writes into a buffer that it makes larger and copies again and again, and has no other way to write. Closing the copy before that changes nothing.
