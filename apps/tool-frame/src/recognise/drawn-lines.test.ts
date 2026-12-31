@@ -14,13 +14,35 @@ function sheet(shapes: readonly Shape[], slant = 0): Grey {
   const dots = new Uint8Array(width * height).fill(255);
   const angle = (slant * Math.PI) / 180;
   const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++) {
-      const [across, down] = [((x + 0.5) * 72) / DPI - WIDE / 2, ((y + 0.5) * 72) / DPI - HIGH / 2];
-      const [px, py] = [across * cos + down * sin + WIDE / 2, down * cos - across * sin + HIGH / 2];
-      for (const [left, top, right, bottom, light = 0] of shapes)
+  for (const [left, top, right, bottom, light = 0] of shapes) {
+    // Only the dots around the shape: a page has a million, and one of these has a hundred shapes.
+    const corners = [left, right].flatMap((x) =>
+      [top, bottom].map((y): readonly [number, number] => {
+        const [across, down] = [x - WIDE / 2, y - HIGH / 2];
+        return [across * cos - down * sin + WIDE / 2, down * cos + across * sin + HIGH / 2];
+      }),
+    );
+    const range = (side: 0 | 1, end: number) => {
+      const all = corners.map((corner) => (corner[side] * DPI) / 72);
+      return [
+        Math.max(0, Math.floor(Math.min(...all)) - 1),
+        Math.min(end, Math.ceil(Math.max(...all)) + 1),
+      ] as const;
+    };
+    const [[fromX, toX], [fromY, toY]] = [range(0, width), range(1, height)];
+    for (let y = fromY; y < toY; y++)
+      for (let x = fromX; x < toX; x++) {
+        const [across, down] = [
+          ((x + 0.5) * 72) / DPI - WIDE / 2,
+          ((y + 0.5) * 72) / DPI - HIGH / 2,
+        ];
+        const [px, py] = [
+          across * cos + down * sin + WIDE / 2,
+          down * cos - across * sin + HIGH / 2,
+        ];
         if (px >= left && px < right && py >= top && py < bottom) dots[y * width + x] = light;
-    }
+      }
+  }
   return { width, height, dots };
 }
 const find = (shapes: readonly Shape[], slant = 0, words: readonly Box[] = []) =>
