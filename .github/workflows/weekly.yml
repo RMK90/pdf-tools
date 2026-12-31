@@ -51,7 +51,8 @@ jobs:
           - { project: firefox, part: 2, parts: 2 }
           - { project: webkit, part: 1, parts: 2 }
           - { project: webkit, part: 2, parts: 2 }
-          - { project: mobile, packages: chromium }
+          - { project: mobile, packages: chromium, part: 1, parts: 2 }
+          - { project: mobile, packages: chromium, part: 2, parts: 2 }
           - { project: dark, packages: chromium }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
