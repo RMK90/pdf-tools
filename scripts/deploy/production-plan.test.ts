@@ -37,6 +37,14 @@ test('the example site can be tried out, and never published', () => {
   expect(() => productionPlan(['--example', confirm], {})).toThrow(/--dry-run/);
 });
 
+test('the example site has every language of the public one, so that CI builds them all', () => {
+  const file = { ...settings, SITE_NAME: 'The real one', SITE_LOCALES: 'en,ar,it' };
+  expect(productionPlan(['--dry-run', '--example'], file).settings).toEqual({
+    ...settings,
+    SITE_LOCALES: 'en,ar,it',
+  });
+});
+
 test('refuses an option that it does not know, rather than ignore it', () => {
   expect(() => productionPlan(['--dry-run', '--dryrun'], settings)).toThrow(/--dryrun/);
 });
