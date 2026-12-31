@@ -268,7 +268,8 @@ test('the lines of a table are looked for only by whoever gives the function for
   const bytes = new Uint8Array(await tablePdf(table).arrayBuffer());
   const picture = engine.renderPage(engine.open(bytesSource(bytes)), 0, DPI / 72);
   const wanted = { page: 0, size: [595, 842], drawn: picture } as const;
-  expect(readPage(english, wanted, 'en')).not.toHaveProperty('drawnLines');
+  const plain = readPage(english, wanted, 'en');
+  expect(plain).not.toHaveProperty('drawnLines');
   const page = readPage(english, wanted, 'en', drawnLines);
   expect(recognisedProblems({ languages: ['en'], pages: [page] })).toEqual([]);
   const across = page.drawnLines?.filter(
@@ -276,4 +277,7 @@ test('the lines of a table are looked for only by whoever gives the function for
   );
   expect(across?.map(([, top]) => Math.round(top / 10) * 10)).toEqual([130, 160, 280]);
   expect(page.drawnLines?.length).toBeGreaterThanOrEqual(5);
+  // Lines hold no words, so nothing is missing.
+  expect(plain.unread).toBeGreaterThan(UNREAD_LIMIT);
+  expect(page.unread).toBeLessThan(0.05);
 });

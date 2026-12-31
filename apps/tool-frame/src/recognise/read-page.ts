@@ -1,4 +1,4 @@
-import { UNREAD_LIMIT, type NothingRead, type RecognisedPage } from '@pdf-tools/reading';
+import { UNREAD_LIMIT, type Box, type NothingRead, type RecognisedPage } from '@pdf-tools/reading';
 import { withArabicCommas } from './commas.ts';
 import type { drawnLines } from './drawn-lines.ts';
 import { seenIn, unpackedNet, type Net } from './digit-net.ts';
@@ -32,6 +32,8 @@ interface Attempt {
   readonly slant: number;
   readonly lines: readonly RawLine[];
   readonly unread: number;
+  /** Of the words, in dots on the level page. */
+  readonly boxes: readonly Box[];
   readonly nothing?: NothingRead;
 }
 
@@ -64,6 +66,7 @@ export function readPage(
       slant,
       lines,
       unread: unreadShare(even, { dpi, slant, boxes }),
+      boxes,
       ...(nothing && { nothing }),
     };
   };
@@ -87,7 +90,19 @@ export function readPage(
   });
   if (linesOf === undefined || read.lines.length === 0) return read;
   const words = read.lines.flatMap((line) => line.words.map(({ box }) => box));
-  return { ...read, drawnLines: linesOf(light, { size, dpi, slant: read.slant, words }) };
+  const rules = linesOf(light, { size, dpi, slant: read.slant, words });
+  // A line holds no words, so it is not among what is missing.
+  const around = dpi / 24;
+  const [across, down] = [width / size[0], height / size[1]];
+  const covered = rules.map(([left, top, right, bottom]): Box => [
+    left * across - around,
+    top * down - around,
+    right * across + around,
+    bottom * down + around,
+  ]);
+  const boxes = [...best.boxes, ...covered];
+  const unread = Math.min(read.unread, unreadShare(even, { dpi, slant: best.slant, boxes }));
+  return { ...read, unread, drawnLines: rules };
 }
 
 /**

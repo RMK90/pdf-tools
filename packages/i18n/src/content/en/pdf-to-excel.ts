@@ -131,7 +131,7 @@ export const pdfToExcel: LocalContent = {
         'Convert a scanned PDF to Excel: tables with printed lines are read from the page images into cells. Check the numbers. Free, and nothing is uploaded.',
       h1: 'Convert a scanned PDF to Excel',
       intro:
-        'Get the tables of a scan as an Excel file (.xlsx), one sheet per table. Digits can be misread, so the result names the pages to check first.',
+        'Get the tables of a scan as an Excel file (.xlsx), one sheet per table. Digits can be misread, so every number has to be checked.',
       howTo: [
         'Wait until the language is ready, then choose your scan.',
         'Click Convert to Excel.',
