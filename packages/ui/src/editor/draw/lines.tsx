@@ -46,7 +46,7 @@ export function Lines({ item, view = boxAround(item) }: Props) {
   const path = linesOf(item);
   const fill = 'fill' in item ? rgb(FILLS[item.fill]) : 'none';
   return (
-    <Drawing view={view}>
+    <Drawing view={view} kind={'fill' in item ? 'filled' : 'open'}>
       <path
         d={path}
         fill={fill}
@@ -63,7 +63,7 @@ export function Lines({ item, view = boxAround(item) }: Props) {
 }
 
 const NoteSign = ({ colour }: { readonly colour: TextColour }) => (
-  <Drawing view={{ x: 0, y: 0, width: NOTE_SIZE, height: NOTE_SIZE }}>
+  <Drawing view={{ x: 0, y: 0, width: NOTE_SIZE, height: NOTE_SIZE }} kind="note">
     {noteWays.map((way, at) => (
       <path
         key={at}
@@ -81,14 +81,17 @@ const NoteSign = ({ colour }: { readonly colour: TextColour }) => (
 
 function Drawing({
   view: { x, y, width, height },
+  kind,
   children,
 }: {
   readonly view: Box;
+  readonly kind: 'filled' | 'open' | 'note';
   readonly children: ComponentChildren;
 }) {
   return (
     <svg
       class="lines"
+      data-kind={kind}
       viewBox={[x, y, width, height].join(' ')}
       preserveAspectRatio="none"
       aria-hidden="true"

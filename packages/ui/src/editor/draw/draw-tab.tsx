@@ -8,7 +8,7 @@ import {
   type RemoteContent,
   type StampName,
 } from '@pdf-tools/pdf-core';
-import { useId, useRef, useState } from 'preact/hooks';
+import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Chips } from '../../chips.tsx';
 import { useFocusPlaced } from '../../focus-placed.ts';
 import { placeStyle } from '../../page-stage.tsx';
@@ -130,6 +130,11 @@ export function useDrawing({
   const focusPlaced = useFocusPlaced(root, isOpen);
 
   const current = items.find(({ key }) => key === selected);
+  // Somebody pressed a drawing with another tab open, to change it. The next press is not to draw.
+  const isChosen = current !== undefined;
+  useLayoutEffect(() => {
+    if (isOpen && isChosen) setTool('select');
+  }, [isOpen]);
   const style = { colour, line, fill };
   const madeOf = (item: NewDrawing) =>
     item.kind === 'stamp' ? made.find((one) => one.id === item.made) : undefined;
@@ -324,6 +329,7 @@ export function useDrawing({
             setSelected(undefined);
           }}
         />
+        {hasFill && <p class="hint draw-says">{says('drawHides')}</p>}
         {canDraw(tool) && tool !== 'pen' && (
           <button
             type="button"
@@ -394,17 +400,19 @@ export function useDrawing({
           </div>
         )}
         {(tool === 'stamp' || tool === 'image') && (
-          <PicturePicker
-            // The paper around ink is no part of a stamp, but white is a colour of a photo.
-            key={tool}
-            model={model}
-            label={says(tool === 'stamp' ? 'drawOwnStamp' : 'drawChooseImage')}
-            cutsPaper={tool === 'stamp'}
-            onDone={(picture) => {
-              if (picture === undefined) setProblem(t('sign.noPicture'));
-              else void make('Image', { type: 'picture', picture });
-            }}
-          />
+          <div class="draw-image">
+            <PicturePicker
+              // The paper around ink is no part of a stamp, but white is a colour of a photo.
+              key={tool}
+              model={model}
+              label={says(tool === 'stamp' ? 'drawOwnStamp' : 'drawChooseImage')}
+              cutsPaper={tool === 'stamp'}
+              onDone={(picture) => {
+                if (picture === undefined) setProblem(t('sign.noPicture'));
+                else void make('Image', { type: 'picture', picture });
+              }}
+            />
+          </div>
         )}
         {tool === 'code' && (
           <div class="sign-row">
@@ -461,7 +469,6 @@ export function useDrawing({
             ))}
           </ul>
         )}
-        <p class="hint draw-says">{says(hasFill ? 'drawHides' : HOW[tool])}</p>
       </>
     ),
     things: {
@@ -603,6 +610,6 @@ export function useDrawing({
       (items.some((item) => !isSaved(item) && item.key !== selected)
         ? says('drawEmptyNote')
         : undefined),
-    first: { text: says(HOW[tool]), isNeeded: items.length === 0 },
+    first: { text: says(HOW[tool]), isNeeded: true },
   };
 }

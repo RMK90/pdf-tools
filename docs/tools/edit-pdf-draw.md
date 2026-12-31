@@ -53,6 +53,8 @@ follow the page as those of texts do (`edit-pdf.md`, "Turned pages").
 - With a tool that draws, a layer lies over the page and all else is paper: also fields, and what was drawn before. Only what is chosen can be moved, which is what was drawn last.
 - With "Select", or in another tab, a box without a fill, a line and a drawing are held by their lines, 20 pixels wide. What lies between can
   be pressed. So a text can go into a box.
+- On a phone the first stroke puts the options away. To scroll a page with one finger, choose "Select".
+- Choosing a drawing from another tab opens this one with "Select", so that the next press does not draw.
 - The pen needs a pointer. All else has "Add to the middle of the page" for the keyboard, then the arrows, plus, minus and Delete.
 - To give a line another direction, draw it again. Its corner changes only how long it is.
 
@@ -68,4 +70,4 @@ follow the page as those of texts do (`edit-pdf.md`, "Turned pages").
 
 ## Speed
 
-`pnpm bench:tools edit-pdf-drawn`: a box and a stamp on a page that moves. The memory of the engine for 200 MB is {MEM} MB.
+`pnpm bench:tools edit-pdf-drawn`: a box and a stamp on a page that moves. The memory of the engine for 200 MB is 728 MB.

@@ -64,10 +64,10 @@ async function putAway(ui: Editor) {
   if ((await close.count()) > 0) await press(close);
 }
 /** Chooses one of a row of choices, by its value. */
-async function choose(ui: Editor, value: string) {
+async function choose(ui: Editor, value: string, of = ui.strip.locator('.chips')) {
   await openTab(ui.frame, 'draw');
-  await ui.strip.locator(`label:has(input[value="${value}"])`).click();
-  await expect(ui.strip.locator(`input[value="${value}"]`)).toBeChecked();
+  await of.locator(`label:has(input[value="${value}"])`).click();
+  await expect(of.locator(`input[value="${value}"]`)).toBeChecked();
 }
 /** Pixels from the top left corner of the page that is open. */
 async function drag(page: Page, ui: Editor, from: Spot, to: Spot) {
@@ -178,7 +178,7 @@ for (const locale of own) {
       await expect(ui.start).toBeDisabled();
       // The pen is chosen, and what to do is said.
       await expect(ui.strip.locator('input[value=pen]')).toBeChecked();
-      await expect(ui.strip.getByText(ui.says('drawPenHow'))).toBeInViewport({ ratio: 1 });
+      await expect(ui.frame.getByText(ui.says('drawPenHow'))).toBeInViewport({ ratio: 1 });
       await expect(ui.start).toBeInViewport({ ratio: 1 });
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
@@ -187,8 +187,8 @@ for (const locale of own) {
         await expect(tab).toBeInViewport({ ratio: 1 });
 
       // Above the options, which a phone puts away with the first stroke.
-      const { x, y } = await boxOf(ui.stage);
-      await pull(page, { x: x + 60, y: y + 30 }, { x: x + 160, y: y + 60 });
+      const { x, y } = await boxOf(ui.paper);
+      await pull(page, { x: x + 60, y: y + 12 }, { x: x + 160, y: y + 50 });
       await expect(ui.placed).toHaveCount(1);
       if (size === PHONE) await expect(ui.strip).toHaveCount(0);
       const pdf = openPdf((await save(page, ui)).bytes);
@@ -332,14 +332,18 @@ test('what lies inside of a box can still be reached, and its line opens the tab
   await page.mouse.click(x + 200, y + 80);
   await expect(ui.frame.locator('[data-tab=draw]')).toHaveAttribute('aria-selected', 'true');
   await expect(ui.item('larger')).toBeVisible();
+  // The next click beside it draws nothing.
+  await expect(ui.strip.locator('input[value=select]')).toBeChecked();
+  await page.mouse.click(x + 340, y + 200);
+  await expect(ui.placed).toHaveCount(2);
+  await expect(ui.item('larger')).toHaveCount(0);
 });
 
 test('no choice covers what is on the page', async ({ page }) => {
   const ui = await open(page);
   await choose(ui, 'box');
-  const fills = await ui.strip
-    .locator('.chips')
-    .filter({ hasText: ui.says('drawFill') })
+  const filling = ui.strip.getByRole('group', { name: ui.says('drawFill'), exact: true });
+  const fills = await filling
     .locator('input')
     .evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
   expect(fills).toEqual(['none', 'yellow', 'green', 'blue', 'pink']);
@@ -353,7 +357,7 @@ test('no choice covers what is on the page', async ({ page }) => {
   };
   await drag(page, ui, [80, 80], [300, 260]);
   for (const fill of fills.slice(1)) {
-    await choose(ui, fill);
+    await choose(ui, fill, filling);
     const [colour, opacity] = await ui.lines
       .first()
       .evaluate((line) => [getComputedStyle(line).fill, getComputedStyle(line).fillOpacity]);
@@ -431,6 +435,12 @@ test('a finger draws, and the options get out of its way', async ({ browser }) =
   await expect(ui.strip).toHaveCount(0);
   await expect(ui.placed).toHaveCount(1);
   expect((await ui.lines.first().getAttribute('d'))?.split('M')).toHaveLength(4);
+  // The words of a note lie below the options, not over them.
+  await choose(ui, 'note');
+  await putAway(ui);
+  await page.touchscreen.tap(x + 120, y + 200);
+  await expect(ui.note).toBeFocused();
+  await choose(ui, 'stamp');
   await context.close();
 });
 
