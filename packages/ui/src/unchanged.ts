@@ -59,6 +59,6 @@ export function unchangedProblem(
 export const isTurned = ({ items }: PagesState): boolean =>
   items.some(({ rotation }) => rotation !== 0);
 /** Whether the pages are no longer as in the file, apart from turns. */
-export const isRearranged = ({ items, shapes }: PagesState): boolean =>
-  items.length !== shapes.length ||
+export const isRearranged = ({ items, own }: PagesState): boolean =>
+  items.length !== own ||
   items.some(({ page, removed }, position) => page !== position || removed === true);

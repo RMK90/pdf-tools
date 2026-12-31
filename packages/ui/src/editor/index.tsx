@@ -49,7 +49,7 @@ export function editorMode(
 ): EditorMode {
   const says = createSays(locale, own);
 
-  function Tool({ model, pages, form, state, onState }: EditorProps) {
+  function Tool({ model, pages, form, state, onState, onSave }: EditorProps) {
     const { t } = useLanguage();
     const isBeside = useIsBeside();
     const root = useRef<HTMLDivElement>(null);
@@ -122,9 +122,15 @@ export function editorMode(
     const text = useTexts({ ...common, ...part('text') });
     const sign = useSigning({ ...common, ...part('sign') });
     const { column, ...pagesView } = usePagesTab({
-      ...{ model, pages, setup, page, keys: says('keys') },
+      ...{ model, pages, setup, page, says, onSave },
       onOpen: open,
       onEdit: editPages,
+      onAdded: (added) => {
+        onState(pagesChanged);
+        // Somebody who went on elsewhere in the meantime stays there.
+        if (tab === 'pages') open(added[0] ?? page);
+        setSaid(says('addDone', { count: added.length }));
+      },
     });
     const fields = useFormTab({
       ...{ pages, form, ...part('form'), positionOf: common.positionOf },
@@ -307,9 +313,11 @@ export function editorMode(
     Tool,
     AtSave,
     input: ({ parts }) => inputOf(parts),
-    problem: ({ parts }, pages) =>
-      hasWork(parts) || pages === undefined || isRearranged(pages) || isTurned(pages)
-        ? undefined
-        : says('needsOne'),
+    problem: ({ parts }, pages, adding) =>
+      adding?.locked !== undefined
+        ? says('addLocked')
+        : hasWork(parts) || pages === undefined || isRearranged(pages) || isTurned(pages)
+          ? undefined
+          : says('needsOne'),
   };
 }

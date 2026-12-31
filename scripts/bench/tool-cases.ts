@@ -205,6 +205,50 @@ const editorForm = (flatten: boolean): ToolCase => ({
   },
 });
 
+/** The file whose pages come into the other one, written beside it. The tool opens with one file alone. */
+let addedPath = '';
+const ADDED = { kind: 'mixed', pages: 40, bytes: 20 * MB } as const;
+
+/** 40 pages of another file in the editor, with a mark in each file. Run "pnpm bench:tools edit-pdf-add". */
+const editorAdds: ToolCase = {
+  page: 'edit-pdf',
+  files: (folder, size) => {
+    addedPath = `${folder}/added.pdf`;
+    writeFile(addedPath, generatePdf({ ...ADDED, label: 'added' }));
+    return whole(folder, size);
+  },
+  prepare: async (frame) => {
+    await frame.locator('.stage[data-drawn=true]').waitFor();
+    const addMark = async () => {
+      await frame.locator('[data-tab=text]').click();
+      await frame.locator('.choice-row label', { hasText: 'Tick' }).click();
+      await frame.locator('[data-action=add-item]').click();
+    };
+    await addMark();
+    await frame.locator('[data-tab=pages]').click();
+    await frame.locator('[data-panel=add]').click();
+    await frame.locator('.page-panel input[type=file]').setInputFiles(addedPath);
+    // The first of the new pages is open then.
+    await frame.locator('.page-cell[data-position="1"][aria-current]').waitFor();
+    await addMark();
+  },
+  engine: (engine, [file]) => {
+    if (file === undefined) throw new Error('No file');
+    const curves = [[5, 5, 15, 15, 20, 20]] as const;
+    const line = { type: 'strokes', size: [20, 20], color: [0, 0, 0] } as const;
+    const strokes = [{ width: 2, start: [0, 0], curves }] as const;
+    const place = { content: 0, page: 0, at: [100, 100] } as const;
+    const pagesOf = (id: number) => {
+      const document = engine.stamp(id, [{ ...line, strokes }], [place]);
+      return Array.from({ length: engine.pageCount(id) }, (_, page) => ({ document, page }));
+    };
+    const [id, added] = [engine.open(file), engine.open(openFile(addedPath).source)];
+    const [first = [], more = []] = [id, added].map(pagesOf);
+    const picks = [...first.slice(0, 1), ...more, ...first.slice(1)];
+    engine.save(engine.assemble(picks), { protectLike: id });
+  },
+};
+
 const isNew = (path: string, at: number, all: readonly string[]) => all.indexOf(path) === at;
 
 /** Photographs as a phone takes them, of 12 megapixels each. */
@@ -383,6 +427,7 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
   // An answer, a mark and a moved page, so that all three copies are made.
   'edit-pdf-form': editorForm(false),
   'edit-pdf-form-permanent': editorForm(true),
+  'edit-pdf-add': editorAdds,
   'header-footer': {
     files: whole,
     // A number on every page, and the date.

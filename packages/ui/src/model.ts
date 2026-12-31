@@ -28,7 +28,7 @@ import type { ZipProblem } from '@pdf-tools/pdf-core/zip/read';
 import type { Inspection } from './inspect-report.ts';
 import type { CropState } from './crop.ts';
 import type { Box } from './placement.ts';
-import type { PageEdit, PageNotice, PagesState } from './pages.ts';
+import type { PageEdit, PageNotice, PagePlace, PagesState } from './pages.ts';
 
 /** The last ones are about what a person typed or chose, or what a file holds. The page around the tool never hears of them. */
 export type ToolErrorCode =
@@ -52,6 +52,8 @@ export interface WorkInput {
   readonly formValues?: FormValues;
   /** Of the editor: the answers in fields become part of the page. */
   readonly flattens?: boolean;
+  /** Of the editor: the only pages of the new file, by their numbers. */
+  readonly only?: readonly number[];
   readonly properties?: DocumentProperties;
   /** The part of a picture that stays, in its pixels. */
   readonly crop?: Box;
@@ -95,6 +97,8 @@ export interface ToolState {
   readonly pages: PagesState | undefined;
   /** The fields of the file, for the tool that fills them in. */
   readonly form: FormInfo | undefined;
+  /** Pages from elsewhere, for the tool that takes them in. */
+  readonly adding?: Adding | undefined;
   /** What the file says about itself, for the tool that changes it. */
   readonly properties: DocumentProperties | undefined;
   /** What the pages do not show, as far as it was looked for. It stays in the frame. */
@@ -110,6 +114,24 @@ export interface ToolState {
   /** What just happened, for people who cannot see it, or cannot see why. */
   readonly notice: Notice | undefined;
 }
+
+/** What becomes of files whose pages were to go into the one that is open. */
+export interface Adding {
+  readonly isOpening: boolean;
+  /** The one that waits for its password. */
+  readonly locked?:
+    { readonly name: string; readonly state: Extract<FileState, { type: 'locked' }> } | undefined;
+  /** What the last ones that were chosen left out, and why. */
+  readonly refused: readonly RefusedPages[];
+  /** Of all files that pages came from, in bytes. */
+  readonly bytes: number;
+}
+
+export type RefusedPages =
+  /** All files together, with the one that is open, are larger than this many bytes. */
+  | { readonly why: 'limit'; readonly limit: number }
+  | { readonly why: 'type'; readonly count: number }
+  | { readonly why: 'failed'; readonly name: string; readonly code: ToolErrorCode };
 
 export interface FileEntry {
   readonly key: string;
@@ -635,6 +657,13 @@ export interface ToolModel {
   stop(): void;
   /** Changes the pages, for tools that show them. */
   editPages(edit: PageEdit): void;
+  /**
+   * Puts the pages of other files, images or an empty page into the file, for the tool that does that. Settles
+   * with their numbers, once they are there.
+   */
+  addPages(what: readonly File[] | 'blank', place: PagePlace): Promise<readonly number[]>;
+  /** For the file of these that asks for its password. Without one, it is left out. */
+  unlockAdded(password: string | undefined): void;
   readonly pageImages: PageImages;
   readonly reader: ReaderSource;
   /** Goes back from a result to the files it was made from. */

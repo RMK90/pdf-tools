@@ -592,3 +592,55 @@
       'page page' minmax(0, 1fr) / auto minmax(0, 1fr);
   }
 }
+
+/* What a button of the pages opens: where new pages go, or which pages to save. */
+.page-panel-box {
+  flex: 1 0 100%;
+}
+.page-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.page-panel-line {
+  flex: 1 0 100%;
+  margin-block: 0;
+}
+/* Always there, so that screen readers hear what comes into it. Only the gap goes. */
+.page-panel-line:empty {
+  margin-block-start: calc(-1 * var(--space-2));
+}
+.page-panel .button:has([aria-disabled='true']) {
+  opacity: 0.5;
+  cursor: default;
+}
+.page-panel > .button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+.editor-strip .button[aria-expanded='true'] {
+  background: var(--color-surface-pressed);
+}
+/* Large enough for a finger, over a corner of the small page. */
+.page-pick {
+  display: grid;
+  position: absolute;
+  z-index: 1;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  cursor: pointer;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}
+.page-pick > input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+.page-panel .password {
+  max-inline-size: 28rem;
+}

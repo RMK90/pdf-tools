@@ -555,6 +555,52 @@ test.describe('search', () => {
   });
 });
 
+test('pages of another file are read, copied, searched and linked like all others @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const ui = await open(page, 'en', pdfFile('report.pdf', 3));
+  await openPages(ui.frame);
+  await press(ui.button(ui.says('addPages')));
+  await ui.frame.locator('.page-panel input[type=file]').setInputFiles([book]);
+  // They stand after the first page, and have the numbers after those of the file.
+  await expect(ui.at).toHaveText('Page 2 of 7', WORK);
+  await expect(ui.sheet(4)).toHaveClass(/\bstage\b/);
+  await expect(wordsOn(ui, 4)).toHaveCount(13);
+  await expect(wordsOn(ui, 1).first()).toBeAttached();
+  await makeSmall(ui);
+  await scrollTo(ui, 1);
+  // From the page of the file into the one that was added.
+  await pull(
+    page,
+    await spotIn(wordsOn(ui, 1).first(), 0.02),
+    await spotIn(wordsOn(ui, 4).nth(5), 0.95),
+  );
+  expect(await copied(ui)).toMatch(/page 1 line[^]*\nReading this page takes a minute\.$/);
+
+  // A link leads to a page of its own file, by the place where that stands now.
+  const link = ui.sheet(4).locator('.page-link').first();
+  await expect(link).toHaveAccessibleName(ui.says('readerGoTo', { page: 4 }));
+  await press(link);
+  await expect(ui.at).toHaveText('Page 4 of 7');
+  await expect(ui.sheet(6)).toHaveClass(/\bstage\b/);
+
+  await press(ui.frame.locator('[data-reader=search]'));
+  const field = ui.frame.getByRole('searchbox');
+  const said = ui.frame.locator('.reader-said');
+  await field.fill('محمد');
+  await expect(said).toHaveText(ui.says('readerFound', { at: 1, count: 1 }));
+  await expect(ui.sheet(6).locator('.page-found[data-now=true]')).toBeInViewport();
+  // The pages of the file after them are searched too.
+  await field.fill('page 3 line 1');
+  await expect(ui.sheet(3).locator('.page-found[data-now=true]').first()).toBeInViewport();
+
+  await press(ui.button(ui.t('pages.undo')));
+  await expect(ui.at).toHaveText(/of 3$/);
+  await field.fill('محمد');
+  await expect(said).toHaveText(ui.says('readerNone'));
+});
+
 test('the contents lead to their places, also after a page was moved @cross', async ({ page }) => {
   await page.setViewportSize(WIDE);
   const ui = await open(page, 'en', book);
