@@ -151,6 +151,9 @@ const CANDIDATES = {
   mono: ['Courier New', 'Consolas'],
   arabic: ['Arial', 'Times New Roman'],
 } as const;
+/** Word is told whole hundredths. */
+export const scaleOf = (scale: number, fit: number): number => Math.round((scale * fit) / 100);
+
 /** Narrower or wider than this, letters look like others. */
 const [NARROWEST, WIDEST] = [62, 118];
 const CLEARLY = 0.06;
@@ -178,14 +181,14 @@ export class Fonts {
     return known;
   }
 
-  /** In points, at the size of the run. */
-  widthOf(run: Run, text = run.text): number {
+  /** In points, at the size of the run. "fit" says how much closer or wider its letters are drawn, in hundredths. */
+  widthOf(run: Run, text = run.text, fit = 100): number {
     const { name, scale } = this.of(run);
     const facts = run.font === undefined ? undefined : this.#facts.get(run.font);
     // A font by its own name is as wide in Word as in the file.
     if (!widthsOf.has(name) && facts !== undefined && isMeasured(text, facts))
-      return widthBy(facts, text) * run.size;
-    return (widthIn(name, styleOf(run), text) * run.size * scale) / 100;
+      return (widthBy(facts, text) * run.size * scaleOf(scale, fit)) / scale;
+    return (widthIn(name, styleOf(run), text) * run.size * scaleOf(scale, fit)) / 100;
   }
 
   #keyOf(run: Run): string {

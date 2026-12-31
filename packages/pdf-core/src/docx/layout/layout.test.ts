@@ -1273,6 +1273,21 @@ describe('lines', () => {
     expect(fitOf([text], { ...room, width: wide(5) + 2, lines: 2 }, fonts)).toBe(100);
   });
 
+  test('the width of letters is counted as it is written: in whole hundredths', () => {
+    // A font that is drawn at 62 hundredths of Arial: 99 of that are 61.38, and Word is told 61.
+    const thin = new Fonts(
+      documentOf([page(0, [{ ...en.says(), runs: [text] }])], {
+        fonts: new Map([[0, facts('Thin', 0.345)]]),
+      }),
+    );
+    const { scale } = thin.of(text);
+    expect(scale).toBeLessThan(80);
+    for (const fit of [99, 97, 93])
+      expect(thin.widthOf(text, 'aaaa', fit)).toBeCloseTo(
+        (thin.widthOf(text, 'aaaa') * Math.round((scale * fit) / 100)) / scale,
+      );
+  });
+
   // Measured in Word: its Arabic words are up to 1.3 hundredths wider than the figures of the font.
   test('Arabic words have a little more room than their figures say', () => {
     const arabic = { ...ar.run('كلمة '.repeat(9).trim()), size: 10 };
