@@ -98,37 +98,6 @@ function gridOf({ columns, rows }: Table): Placed[][] {
   });
 }
 
-/** In shares of a table: no page shows so narrow a column. */
-const NO_WIDTH = 0.001;
-
-/**
- * Without the columns that have no width and no text. The tags of a PDF can name them, and Word would give each
- * the width that it wants, and take that from the others (measured).
- */
-function withoutThin(table: Table): Table {
-  const total = table.columns.reduce((sum, share) => sum + share, 0);
-  const thin = table.columns.map((share) => share < total * NO_WIDTH);
-  if (!thin.includes(true)) return table;
-  const grid = gridOf(table);
-  const widthOf = ({ at, span }: Placed) => {
-    const own = thin.slice(at, at + span);
-    return own.filter((isThin) => !isThin).length;
-  };
-  // A text keeps the column that it stands in.
-  for (const own of grid.flat())
-    if ((own.cell?.blocks.length ?? 0) > 0 && widthOf(own) === 0) thin[own.at] = false;
-  return {
-    ...table,
-    columns: table.columns.filter((_, at) => thin[at] !== true),
-    rows: grid.map((row) =>
-      row.flatMap((own) => {
-        const columnSpan = widthOf(own);
-        return own.cell === undefined || columnSpan === 0 ? [] : [{ ...own.cell, columnSpan }];
-      }),
-    ),
-  };
-}
-
 /** So far over an edge, a text still stands in its cell: its box is a little wider than its letters. */
 const OVER = 4;
 
@@ -191,10 +160,9 @@ function paddedAnew(own: Placed, from: readonly number[], to: readonly number[])
  * borders and with the room in a cell was measured: docs/tools/docx.md, "Tables".
  */
 export function tableOf(
-  given: Table,
+  table: Table,
   how: Placement,
 ): { item: TableItem; bottom: number; hanging: string } {
-  const table = withoutThin(given);
   let hanging = '';
   const { direction, columns } = table;
   const { frame, shared } = how;
@@ -361,17 +329,13 @@ function asLevel(blocks: Cell['blocks'], long: number): [blocks: Block[], end: n
 const TINY = 20;
 
 /** Whether the rows of a table on the next page are more rows of this one. */
-export function isSameTable(item: TableItem, table: Table): boolean {
-  const { columns, layout, direction } = withoutThin(table);
-  return (
-    layout !== undefined &&
-    item.direction === direction &&
-    item.columns.length === columns.length &&
-    item.columns.every((share, at) => Math.abs(share - (columns[at] ?? 0)) < 0.02) &&
-    Math.abs(item.left - layout.box[0]) < 4 &&
-    Math.abs(item.right - layout.box[2]) < 4
-  );
-}
+export const isSameTable = (item: TableItem, { columns, layout, direction }: Table): boolean =>
+  layout !== undefined &&
+  item.direction === direction &&
+  item.columns.length === columns.length &&
+  item.columns.every((share, at) => Math.abs(share - (columns[at] ?? 0)) < 0.02) &&
+  Math.abs(item.left - layout.box[0]) < 4 &&
+  Math.abs(item.right - layout.box[2]) < 4;
 
 export function addRows(item: TableItem, { rows }: TableItem): void {
   item.rows += rows;
