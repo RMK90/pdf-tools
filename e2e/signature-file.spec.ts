@@ -155,6 +155,8 @@ for (const { id, locale, path } of cases) {
       // It is still there to be added.
       await press(ui.add);
       await expect(ui.placed).toHaveCount(1);
+      // It gets the focus a moment later, and then the options of a phone go away. Before that they look open.
+      await expect(ui.placed).toBeFocused();
 
       await openTab(ui.frame, 'sign');
       await tick(ui.typed);
