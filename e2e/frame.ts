@@ -118,9 +118,23 @@ export async function unfold(frame: Frame): Promise<void> {
   }).toPass();
 }
 
+/** Opens a tab of the editor, and on a phone its options, which lie over the page. */
+export async function openTab(frame: Frame, name: string): Promise<void> {
+  const tab = frame.locator(`[data-tab="${name}"]`);
+  if ((await tab.count()) === 0) return;
+  const isOpen = async () =>
+    (await tab.getAttribute('aria-selected')) === 'true' &&
+    (await tab.getAttribute('aria-expanded')) !== 'false';
+  if (!(await isOpen())) await press(tab);
+  await expect(frame.locator('.editor-strip')).toBeVisible();
+}
+
 /** Opens the pages where they are folded away, as those of "PDF to images" are on a phone. */
 export async function openPages(frame: Frame): Promise<void> {
-  await expect(frame.locator('.page-cell, details[data-fold=pages]').first()).toBeAttached();
+  await expect(
+    frame.locator('.page-cell, details[data-fold=pages], [data-tab]').first(),
+  ).toBeAttached();
+  await openTab(frame, 'pages');
   await frame.locator('details[data-fold=pages]').evaluateAll((folds) => {
     for (const fold of folds) (fold as HTMLDetailsElement).open = true;
   });

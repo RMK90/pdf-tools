@@ -235,6 +235,7 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       await frame.locator('.stage[data-drawn=true]').waitFor();
       await frame.locator('.choice-row label', { hasText: 'Tick' }).click();
       await frame.locator('[data-action=add-item]').click();
+      await frame.locator('[data-tab=pages]').click();
       await frame.getByRole('button', { name: 'Move forward', exact: true }).click();
     },
     engine: (engine, [file]) => {

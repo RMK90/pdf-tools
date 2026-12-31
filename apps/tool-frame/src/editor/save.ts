@@ -1,15 +1,45 @@
-import type { OnProgress, RemoteEngine } from '@pdf-tools/pdf-core';
+import type { DocumentId, OnProgress, RemoteEngine } from '@pdf-tools/pdf-core';
 import { isRearranged, keptPages } from '@pdf-tools/ui';
 import { resultName } from '../names.ts';
-import { makeFrom, onePdf, placed } from '../operations.ts';
+import { makeFrom, onePdf } from '../operations.ts';
 import type { NamedBlob, Task } from '../workspace.ts';
 
 const SUFFIX = '-edited.pdf';
 
+/** One kind of work, in a copy of what the one before has made. */
+interface Step {
+  readonly isNeeded: (task: Task) => boolean;
+  readonly run: (
+    engine: RemoteEngine,
+    source: DocumentId,
+    task: Task,
+    onProgress: OnProgress,
+  ) => Promise<DocumentId>;
+}
+
+/** In this order every place is still where it was drawn (docs/studies/editor.md). */
+const steps: readonly Step[] = [
+  // The answers in fields.
+  {
+    isNeeded: ({ input }) => Object.keys(input.formValues ?? {}).length > 0,
+    run: (engine, source, { input, options }) =>
+      engine.fillForm(source, input.formValues ?? {}, { flatten: options['flatten'] === true }),
+  },
+  // What lies on the pages.
+  {
+    isNeeded: ({ input }) => (input.stamps?.places.length ?? 0) > 0,
+    run: (engine, source, { input }, onProgress) => {
+      const { contents, places } = input.stamps ?? { contents: [], places: [] };
+      return engine.stamp(source, contents, places, onProgress);
+    },
+  },
+];
+
 /**
- * First what lies on the pages, in a copy where every page is still in its place, and then their order. So
- * a text stays with its page. New pages are only made when one was moved: that leaves out what belongs to
- * the whole file, such as attachments (docs/tools/pages.md), and writing on a page does not.
+ * Each part of the work in turn, and the pages at the end. So a text stays with its page. New pages are
+ * only made when one was changed: that leaves out what belongs to the whole file, such as attachments
+ * (docs/tools/pages.md), and writing on a page does not. A copy is closed as soon as the next one is
+ * made, so that no more than three documents are open at once.
  */
 export async function saveEdited(
   engine: RemoteEngine,
@@ -17,22 +47,27 @@ export async function saveEdited(
   onProgress: OnProgress,
 ): Promise<NamedBlob> {
   const { id, name, pages } = onePdf(task);
-  if (!isRearranged(pages)) return placed(engine, task, SUFFIX, onProgress);
-  const { contents, places } = task.input.stamps ?? { contents: [], places: [] };
-  const hasText = places.length > 0;
-  const share = hasText ? 0.5 : 1;
-  const source = hasText
-    ? await engine.stamp(id, contents, places, (done) => {
-        onProgress(done * (1 - share));
-      })
-    : id;
+  const needed = steps.filter(({ isNeeded }) => isNeeded(task));
+  const makesPages = isRearranged(pages);
+  const count = needed.length + (makesPages ? 1 : 0);
+  // The button waits until there is something to save.
+  if (count === 0) throw new Error('Nothing was changed');
+  const partOf = (index: number) => (done: number) => {
+    onProgress((index + done) / count);
+  };
+  let source = id;
   try {
-    const blob = await makeFrom(engine, source, keptPages(pages, 'act'), {
-      like: id,
-      onProgress: (done) => {
-        onProgress(1 - share + done * share);
-      },
-    });
+    for (const [index, { run }] of needed.entries()) {
+      const before = source;
+      source = await run(engine, before, task, partOf(index));
+      if (before !== id) await engine.close(before);
+    }
+    const blob = makesPages
+      ? await makeFrom(engine, source, keptPages(pages, 'act'), {
+          like: id,
+          onProgress: partOf(needed.length),
+        })
+      : await engine.save(source, { protectLike: id });
     return { name: resultName(name, SUFFIX), blob };
   } finally {
     if (source !== id) await engine.close(source);

@@ -29,7 +29,7 @@ Downloading is one more, in every tool.
 | `unlock` | The field for the password, and nothing else | | 2: the password, Unlock PDF or Enter. 1 for a file that opens without one |
 | `sign` | The page, and the pad beside it | The pad, then the page | 3: draw, add the signature, Sign PDF |
 | `add-text` | "Click where you want to type." on the page | | 3: a place, the text, Save changes |
-| `edit-pdf` | "Click where you want to type." on the page, and the pages before it with "Drag a page to move it." | The page. The pages are folded | 2: a move, Save changes. 3 for a text |
+| `edit-pdf` | "Click where you want to type." above the page, and the pages before it | The page. The options and the pages open from below | 2: a move, Save changes. 3 for a text |
 | `fill-form` | "Click a field and type." on the page | | 2: a field, Save changes |
 | `flatten` | The first page | | 1: Flatten PDF |
 | `watermark` | The page, and "Draft", "Confidential", "Copy" | | 2: one of the words, Add watermark |

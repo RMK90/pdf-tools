@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { createTranslator, locales } from '@pdf-tools/i18n';
 import { unzipSync } from 'fflate';
-import { chooseFiles, openTool, pdfFile, resultLink } from './frame.ts';
+import { chooseFiles, openPages, openTab, openTool, pdfFile, resultLink } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import {
   chooseWay,
@@ -75,8 +75,10 @@ const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<vo
   },
   // A text goes with its page, see "edit-pdf.spec.ts" for the rest.
   'edit-pdf': async (page, frame, ui) => {
+    await openTab(frame, 'text');
     await frame.locator('.choice-row label', { hasText: ui.t('text.tick') }).click();
     await press(frame.locator('[data-action=add-item]'));
+    await openPages(frame);
     // The column shows no more than two whole pages in this window.
     await dragPage(page, ui, 1, 2);
     await expect(ui.status.last()).toHaveText(

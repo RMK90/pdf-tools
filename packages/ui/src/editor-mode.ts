@@ -1,7 +1,7 @@
 import type { FormInfo } from '@pdf-tools/pdf-core';
 import type { ComponentType } from 'preact';
 import type { EditorState } from './editor/steps.ts';
-import type { StampInput, ToolModel } from './model.ts';
+import type { ToolModel, WorkInput } from './model.ts';
 import type { PagesState } from './pages.ts';
 
 export interface EditorProps {
@@ -19,8 +19,8 @@ export interface EditorProps {
 export interface EditorMode {
   readonly begin: EditorState;
   readonly Tool: ComponentType<EditorProps>;
-  /** What lies on the pages. Their order is in the state of the tool. */
-  readonly input: (state: EditorState) => StampInput;
+  /** What lies on the pages and in their fields. Their order is in the state of the tool. */
+  readonly input: (state: EditorState) => WorkInput;
   /** What to do first, for as long as the result would be the file again. */
   readonly problem: (state: EditorState, pages: PagesState | undefined) => string | undefined;
 }

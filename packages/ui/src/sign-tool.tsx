@@ -9,7 +9,7 @@ import { PageStage } from './page-stage.tsx';
 import type { PagesState } from './pages.ts';
 import { ItemTools, PlacedItems } from './placed-items.tsx';
 import { PicturePicker } from './picture-picker.tsx';
-import { firstPlace, scaleBox, type Box } from './placement.ts';
+import { firstPlace, newKey, scaleBox, type Box } from './placement.ts';
 import { useLanguage } from './text.tsx';
 import { Workspace } from './workspace.tsx';
 
@@ -73,8 +73,6 @@ const WAYS = ['draw', 'type', 'image'] as const;
 const PICTURE_PIXELS = 900;
 const DATE_SIZE = 12;
 
-let lastId = 0;
-
 /** Makes signatures and dates, and puts them on pages. */
 export function SignTool({ model, pages, state, onChange }: Props) {
   const { locale, t } = useLanguage();
@@ -110,7 +108,7 @@ export function SignTool({ model, pages, state, onChange }: Props) {
 
   const put = ({ id: madeId, size, kind }: Made, from = document.activeElement) => {
     if (shape === undefined) return;
-    const key = ++lastId;
+    const key = newKey();
     onChange((current) => {
       const others = current.placed.filter((one) => one.page === page).map(({ box }) => box);
       const box = firstPlace(size, shape, others, kind === 'date');
@@ -128,7 +126,7 @@ export function SignTool({ model, pages, state, onChange }: Props) {
       setProblem(content.type === 'picture' ? 'sign.noPicture' : 'sign.noLetters');
       return;
     }
-    const one: Made = { id: ++lastId, kind, content, picture: drawn, size: drawn.size };
+    const one: Made = { id: newKey(), kind, content, picture: drawn, size: drawn.size };
     onChange((current) => ({ ...current, made: [...current.made, one] }));
     put(one, from);
   };
@@ -180,7 +178,7 @@ export function SignTool({ model, pages, state, onChange }: Props) {
         const height = (width * box.height) / box.width;
         const x = Math.min(box.x, other.width - width);
         const y = Math.min(box.y, other.height - height);
-        return [{ key: ++lastId, made: current.made, page: at, box: { x, y, width, height } }];
+        return [{ key: newKey(), made: current.made, page: at, box: { x, y, width, height } }];
       });
       return { ...before, placed: [...before.placed, ...more] };
     });

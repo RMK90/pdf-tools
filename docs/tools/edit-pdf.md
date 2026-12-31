@@ -15,26 +15,49 @@ On staging (`stagingOnly`), step 1 of `docs/studies/editor.md`. Code: `packages/
 
 ## What it is made of
 
-It has no stage and no grid of its own. It puts the two that exist beside each other:
+A frame of its own (`packages/ui/src/editor/`), and in it what the single tools have:
 
-- `TextTool` gets `together`: the order of the pages, the history, and where the pages stand. Without it, it is `add-text`.
+- `index.tsx` holds the page, the bar, the strip and the small pages. `bar.tsx` is the bar with one tab open at a time.
+- A tab is a hook that gives back a `StageView` (`stage-view.ts`). `useTexts` is the same code in `add-text` and here.
+- `parts.ts` lists the parts that have a state, and `steps.ts` whose turn it was, such as "text" or "pages". Undo asks the last
+  one to go back by one step in its own history. The list keeps 100 steps, and every part at least as many.
 - `PageGrid` gets `strip`: a click, Enter or Space opens a page instead of choosing it. Without it, it is `reorder`.
-- `steps.ts` holds no edits. It is a list of whose turn it was, "text" or "pages". Undo asks the last one to go back by one step
-  in its own history. It keeps 100 steps, as they do.
-- Its code is a chunk of its own, loaded for this tool alone, behind `__EDITOR__` in `vite.config.ts`.
+- Its code and its styles are a chunk of their own, loaded for this tool alone, behind `__EDITOR__` in `vite.config.ts`.
 
-## Where the pages stand
+## A new tab
 
-- From 64 rem of width in the frame (a window of 1280): a column before the page. It scrolls by itself, which
-  `workspace.md` allows here alone. Undo and redo then stand above the page, since they are for both.
-- Below that: folded under "Pages", at the top of the options, below the page on a phone. Undo and redo stand under it.
+What it adds, in this order. The types ask for most of it.
+
+1. **Its state:** a record in `PartStates` and in `editorParts` (`parts.ts`), with `page`, `past`, `future` and `group`. Changes
+   with the same `group` are one step, such as a drag. `undo` also goes to the page where something changes.
+2. **What it shows:** a hook that takes `StageSetup` and returns a `StageView`. `things` are what can be moved on the page, with keys from
+   `newKey()`, since all parts share one layer and one choice. `over` lies above them: a box that is typed in, or fields. `onBlank` is a
+   click beside all things, and only the open tab gets it. `tools` are the buttons for the chosen thing.
+3. **Its place in the bar:** its name in `TABS` and `LABELS`, its view in `views` (`index.tsx`), its words in `says`.
+4. **Its part of the save:** `input` gives `stamps` or `formValues`. The order is in `apps/tool-frame/src/editor/save.ts`.
+
+Things of every tab are always on the page. Choosing one opens its tab.
+
+## Where everything stands
+
+- The options lie in a strip under the bar, in two lines at 1280 px, so that the page has the width: 832 px there, 415 before
+  S44. It begins as wide as its room, up to 52 rem, and scrolls. Minus shows all of it.
+- From 48 rem in the frame the small pages stand in a column before the page, which scrolls by itself. The main button is in the line of the file
+  from 64 rem, and below the page under that.
+- On a phone the bar and the main button stay in view. A tab opens its options from below, over the page and above
+  the main button. They go when something on the page gets the focus, with the button to close them, and with Escape.
+- Under a small page stands its present number. A page that somebody moved has a dot. Where it stood is in its name for screen
+  readers, and under the mouse.
 
 ## Saving
 
-`save.ts`, in two steps:
+`save.ts`, one copy after the other, each only if it is needed:
 
-1. The texts are written into a copy, where every page still has its place.
-2. If a page has moved, a new document is made of the pages of that copy, and the copy is closed.
+1. The answers in fields.
+2. What lies on the pages. Every page still has its place.
+3. If a page has moved, a new document is made of the pages of that copy.
+
+A copy is closed as soon as the next one is made.
 
 So a file without a moved page keeps everything, as in `add-text`. With one, attachments, the title and author, and the tags for
 screen readers go, as in `reorder`. The page says so under "Good to know". The password rule (D-043) follows the file that

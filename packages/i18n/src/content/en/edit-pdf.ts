@@ -66,7 +66,10 @@ export const editPdf: LocalContent = {
     done: 'Your PDF is ready',
     options: {},
     says: {
+      tabs: 'What do you want to do?',
+      tabText: 'Text',
       pages: 'Pages',
+      only: "Words that are already in the file can't be changed.",
       keys: 'Arrow keys go from page to page, and Enter opens one. Alt with an arrow key moves the page.',
       needsOne: 'Add some text or move a page first.',
     },

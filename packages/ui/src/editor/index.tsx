@@ -1,22 +1,31 @@
-import { createSays, isolate, type Locale, type ToolLabels } from '@pdf-tools/i18n/words';
+import { createSays, type Locale, type ToolLabels } from '@pdf-tools/i18n/words';
 import type { PageGridSetup } from '@pdf-tools/tools';
+import { Fragment } from 'preact';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { EditorMode, EditorProps } from '../editor-mode.ts';
-import type { HistoryEdit } from '../history-tools.tsx';
-import { useMedia } from '../media.ts';
-import { PageGrid } from '../page-grid.tsx';
+import { HistoryIcons, useUndoKeys, type HistoryEdit } from '../history-tools.tsx';
+import { useIsBeside } from '../media.ts';
+import { PageStage } from '../page-stage.tsx';
 import type { PageEdit } from '../pages.ts';
-import { textInput } from '../text-items.ts';
-import { TextTool } from '../text-tool.tsx';
+import { ItemTools, PlacedItems } from '../placed-items.tsx';
+import type { StageSetup, StageView } from '../stage-view.ts';
+import { useTexts } from '../text-tool.tsx';
+import { useLanguage } from '../text.tsx';
 import { isRearranged } from '../unchanged.ts';
-import { Fold } from '../workspace.tsx';
-import { changeTexts, emptyEditor, pagesMoved, step, turnOf } from './steps.ts';
+import { EditorBar } from './bar.tsx';
+import { usePagesTab } from './pages-tab.tsx';
+import { editorParts, hasWork, inputOf, type PartName, type PartStates } from './parts.ts';
+import { beginWith, changePart, openPage, pagesChanged, step, turnOf, type Turn } from './steps.ts';
 
-/** Room for a column of pages beside the page and the options, as in "workspace.css". */
-const HAS_COLUMN = '(width >= 64rem)';
+/** In the order of the bar. */
+const TABS = ['text', 'pages'] as const satisfies readonly Turn[];
+type Tab = (typeof TABS)[number];
+const LABELS: Record<Tab, string> = { text: 'tabText', pages: 'pages' };
 
 /**
- * Text on the pages and the order of the pages, with one undo (docs/tools/edit-pdf.md). The stage is that of
- * "add-text", and the pages are those of "reorder".
+ * Several kinds of work on one file, with one undo and one save (docs/tools/edit-pdf.md). This is the
+ * frame: the bar, the strip with the options, the page and the small pages. What a tab adds comes from
+ * its hook, a `StageView`, and its state from `editorParts`.
  */
 export function editorMode(
   locale: Locale,
@@ -25,68 +34,167 @@ export function editorMode(
 ): EditorMode {
   const says = createSays(locale, own);
 
-  function Tool({ model, pages, form, state, onState }: EditorProps) {
-    const hasColumn = useMedia(HAS_COLUMN);
-    const movePages = (edit: PageEdit) => {
+  function Tool({ model, pages, state, onState }: EditorProps) {
+    const { t } = useLanguage();
+    const isBeside = useIsBeside();
+    const root = useRef<HTMLDivElement>(null);
+    const [tab, setTab] = useState<Tab>('text');
+    const [isUp, setIsUp] = useState(false);
+    const [selected, setSelected] = useState<number>();
+    const [said, setSaid] = useState('');
+    const { page } = state;
+    const shape = pages.shapes[page];
+    const order = pages.items.map((item) => item.page);
+
+    const common: StageSetup = {
+      ...{ model, pages, root, selected },
+      onSelect: setSelected,
+      positionOf: (at) => order.indexOf(at),
+      say: setSaid,
+    };
+    /** The state of a part, and the way to change it. */
+    const part = <Name extends PartName>(name: Name) => ({
+      state: { ...state.parts[name], page },
+      onChange: (by: (before: PartStates[Name]) => PartStates[Name]) => {
+        onState((now) => changePart(now, name, by));
+      },
+    });
+    const open = (to: number) => {
+      setSelected(undefined);
+      onState((now) => openPage(now, to));
+    };
+    const editPages = (edit: PageEdit) => {
       const before = model.state.pages?.past;
       model.editPages(edit);
-      if (model.state.pages?.past !== before) onState(pagesMoved);
+      if (model.state.pages?.past !== before) onState(pagesChanged);
     };
-    const travel = (edit: HistoryEdit) => {
+    const text = useTexts({ ...common, ...part('text') });
+    const { column, ...pagesView } = usePagesTab({
+      ...{ model, pages, setup, page, keys: says('keys') },
+      onOpen: open,
+      onEdit: editPages,
+    });
+    const views: Record<Tab, StageView> = { text, pages: pagesView };
+
+    const undo = (edit: HistoryEdit) => {
       const turn = turnOf(state, edit);
-      onState((now) => step(now, edit));
+      if (turn === undefined) return;
+      setSelected(undefined);
+      onState((now) => step(now, editorParts, edit));
+      // The pages say themselves what became of them.
       if (turn === 'pages') model.editPages(edit);
-      return turn === 'text';
+      setSaid(turn === 'pages' ? '' : t(edit.type === 'undo' ? 'pages.undone' : 'pages.redone'));
     };
-    const list = (
-      <PageGrid
-        pages={pages}
-        setup={setup}
-        images={model.pageImages}
-        name={isolate(model.state.files[0]?.file.name ?? '')}
-        isAside
-        strip={{
-          page: state.texts.page,
-          keys: says('keys'),
-          onOpen: (page) => {
-            onState((now) => changeTexts(now, (texts) => ({ ...texts, page, group: undefined })));
-          },
-        }}
-        onPartsBySize={(maxBytes, onProgress) => model.partsBySize(maxBytes, onProgress)}
-        onEdit={movePages}
-      />
+    useUndoKeys(undo);
+    // Another page is shown from its top.
+    useLayoutEffect(() => {
+      root.current?.querySelector('.stage-scroller')?.scrollTo({ top: 0 });
+    }, [page]);
+
+    const all = TABS.map((name) => ({ name, view: views[name] }));
+    const ownerOf = (key: number) =>
+      all.find(({ view }) => view.things?.items.some((item) => item.key === key) === true);
+    const { options, onBlank, first = text.first, help } = views[tab];
+    const problem = all.find(({ view }) => view.problem !== undefined)?.view.problem;
+    /** Of the chosen thing, whichever tab is open. */
+    const tools = all
+      .map(({ view }) => view.tools)
+      .find((one) => one !== undefined && one !== false);
+    const itemTools = (isBeside || tools !== undefined) && (
+      <ItemTools isShown={tools !== undefined}>{tools}</ItemTools>
     );
     return (
-      <TextTool
-        model={model}
-        pages={pages}
-        form={form}
-        state={state.texts}
-        onChange={(by) => {
-          onState((now) => changeTexts(now, by));
-        }}
-        together={{
-          order: pages.items.map(({ page }) => page),
-          history: state,
-          onHistory: travel,
-          column: hasColumn ? list : undefined,
-          folded: hasColumn ? undefined : (
-            <Fold name="pages" title={says('pages')}>
-              {list}
-            </Fold>
-          ),
-        }}
-      />
+      <div class="workspace" data-editor="" ref={root}>
+        {column !== false && <div class="workspace-pages">{column}</div>}
+        <div
+          class="workspace-stage"
+          onFocusCapture={({ target }) => {
+            // What is worked on now lies on the page, which the options would cover on a phone.
+            if ((target as Element).closest('.stage') !== null) setIsUp(false);
+          }}
+        >
+          <PageStage
+            shapes={pages.shapes}
+            images={model.pageImages}
+            page={page}
+            order={order}
+            tools={<HistoryIcons pages={state} onEdit={undo} />}
+            // It is about keys, and a phone needs the room.
+            help={
+              isBeside ? (
+                <p>
+                  {t('stage.keys')} {help}
+                </p>
+              ) : undefined
+            }
+            first={first}
+            above={
+              <>
+                <EditorBar
+                  label={says('tabs')}
+                  tabs={TABS.map((name) => ({ name, label: says(LABELS[name]) }))}
+                  open={tab}
+                  onOpen={(name) => {
+                    setTab(name);
+                    if (name !== tab) setSelected(undefined);
+                  }}
+                  isUp={isUp}
+                  onUp={setIsUp}
+                  closeLabel={t('viewer.close')}
+                >
+                  {options}
+                  {isBeside && itemTools}
+                </EditorBar>
+                <p class="hint editor-note">{says('only')}</p>
+                <div role="alert">{problem !== undefined && <p class="problem">{problem}</p>}</div>
+              </>
+            }
+            onPage={open}
+          >
+            {shape !== undefined && (
+              <PlacedItems
+                page={shape}
+                selected={selected}
+                items={all.flatMap(({ view }) => view.things?.items ?? [])}
+                {...(help === undefined ? {} : { hint: help })}
+                onSelect={(key) => {
+                  setSelected(key);
+                  const owner = ownerOf(key);
+                  if (owner !== undefined) setTab(owner.name);
+                }}
+                onChange={(key, box) => {
+                  ownerOf(key)?.view.things?.onChange(key, box);
+                }}
+                onSettle={() => {
+                  for (const { view } of all) view.things?.onSettle?.();
+                }}
+                onRemove={(key) => {
+                  ownerOf(key)?.view.things?.onRemove(key);
+                }}
+                onOpen={(key) => {
+                  ownerOf(key)?.view.things?.onOpen?.(key);
+                }}
+                {...(onBlank === undefined ? {} : { onBlank })}
+              />
+            )}
+            {all.map(({ name, view }) => (
+              <Fragment key={name}>{view.over}</Fragment>
+            ))}
+          </PageStage>
+          {!isBeside && itemTools}
+          <p role="status" class="visually-hidden">
+            {said}
+          </p>
+        </div>
+      </div>
     );
   }
 
   return {
-    begin: emptyEditor,
+    begin: beginWith(editorParts),
     Tool,
-    input: ({ texts }) => textInput(texts),
-    problem: ({ texts }, pages) =>
-      texts.items.length > 0 || pages === undefined || isRearranged(pages)
-        ? undefined
-        : says('needsOne'),
+    input: ({ parts }) => inputOf(parts),
+    problem: ({ parts }, pages) =>
+      hasWork(parts) || pages === undefined || isRearranged(pages) ? undefined : says('needsOne'),
   };
 }

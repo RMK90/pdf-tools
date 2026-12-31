@@ -21,6 +21,8 @@ interface StageProps {
   readonly help?: ComponentChildren;
   /** What to do first, directly above the page. */
   readonly first?: FirstStepProps | undefined;
+  /** Above everything else. */
+  readonly above?: ComponentChildren;
   /** At the start of the line above it. */
   readonly bar?: ComponentChildren;
   /** Told how wide it is shown, in pixels, whenever that changes much. */
@@ -41,6 +43,7 @@ export function Stage({
   isDrawn,
   help,
   first,
+  above,
   bar,
   onWidth,
   onLook,
@@ -85,6 +88,7 @@ export function Stage({
   );
   return (
     <div class="stage-box">
+      {above}
       <div class="stage-pages">
         {bar}
         <span class="stage-gap" />
@@ -146,6 +150,8 @@ interface Props {
   readonly help?: ComponentChildren;
   /** What to do first, directly above the page. */
   readonly first?: FirstStepProps | undefined;
+  /** Above the line with the way to the other pages. */
+  readonly above?: ComponentChildren;
   /** In the line above the page, before the help. */
   readonly tools?: ComponentChildren;
   /** Lies on top of the page. Places in it are shares of its width and height. */
@@ -164,6 +170,7 @@ export function PageStage({
   onPage,
   help,
   first,
+  above,
   tools,
   children,
 }: Props) {
@@ -208,6 +215,7 @@ export function PageStage({
       isDrawn={picture?.page === page}
       help={help}
       first={first}
+      above={above}
       onWidth={setWidth}
       bar={
         <>

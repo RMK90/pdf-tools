@@ -10,6 +10,8 @@ export interface PageItem {
   readonly rotation: Rotation;
   /** Marked to be left out, while reordering. */
   readonly removed?: boolean;
+  /** Somebody moved this one. The pages that made room for it are not marked. */
+  readonly moved?: true;
 }
 
 /** As the page appears in the file, before any turn added here. */
@@ -277,7 +279,7 @@ function editOnce(state: PagesState, edit: Exclude<PageEdit, { type: 'undo' | 'r
       if (item === undefined || items[to] === undefined || from === to)
         return { state, notice: undefined };
       const moved = items.filter((_, position) => position !== from);
-      moved.splice(to, 0, item);
+      moved.splice(to, 0, { ...item, moved: true });
       return {
         state: { ...state, items: moved, anchor: to },
         notice: { type: 'moved', page: item.page + 1, position: to + 1, total: items.length },
@@ -288,7 +290,7 @@ function editOnce(state: PagesState, edit: Exclude<PageEdit, { type: 'undo' | 'r
       if (moving.length === 0) return { state, notice: undefined };
       const staying = items.filter(({ page }) => !state.selected.has(page));
       const at = Math.min(Math.max(edit.to, 0), staying.length);
-      staying.splice(at, 0, ...moving);
+      staying.splice(at, 0, ...moving.map((item) => ({ ...item, moved: true }) as const));
       return {
         state: { ...state, items: staying, anchor: at },
         notice: { type: 'moved-many', count: moving.length, position: at + 1 },

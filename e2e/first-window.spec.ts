@@ -75,7 +75,9 @@ for (const { width, height, toolBy } of windows) {
       // Large enough to recognise the file, and not under the button.
       expect(seen.width).toBeGreaterThan(width * 0.5);
       const isBeside = main.x >= seen.x + seen.width || main.x + main.width <= seen.x;
-      const shown = isBeside ? seen.height : Math.min(seen.end, main.y) - seen.y;
+      // In the editor it stands in the line of the file.
+      const isAbove = main.end <= seen.y;
+      const shown = isBeside || isAbove ? seen.height : Math.min(seen.end, main.y) - seen.y;
       expect(shown).toBeGreaterThan(height * (isChosenFirst(id, width) ? 0.15 : 0.2));
       // One line for the file, and nothing of the large drop zone.
       if (id !== 'compare') {

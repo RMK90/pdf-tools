@@ -19,7 +19,7 @@ export interface PlacedItem {
   readonly name: string;
 }
 
-interface Props {
+export interface PlacedProps {
   readonly items: readonly PlacedItem[];
   readonly page: PageShape;
   readonly selected: number | undefined;
@@ -70,7 +70,7 @@ export function PlacedItems({
   onBlank,
   onSettle,
   hint,
-}: Props) {
+}: PlacedProps) {
   const { t } = useLanguage();
   const keysId = useId();
   const layer = useRef<HTMLDivElement>(null);

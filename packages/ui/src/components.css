@@ -623,28 +623,6 @@
   margin-inline-start: var(--space-1);
   color: var(--color-text-muted);
 }
-/* Small pages beside a large one: what the buttons are about is marked below them. */
-[data-strip] .tile-actions {
-  justify-content: center;
-}
-[data-strip] .tile-actions > .hint {
-  display: none;
-}
-/* On the lower edge of the page: beside its number there is no room for "100 was 101". */
-[data-strip] .page-was {
-  position: absolute;
-  inset-block-end: calc(1.5rem + var(--space-2));
-  inset-inline: var(--space-1);
-  margin: 0;
-  background: var(--color-surface);
-  font-size: var(--text-small);
-  text-align: center;
-  white-space: nowrap;
-}
-[data-strip] .page-number {
-  padding-inline: 0;
-}
-
 /* Parts of a split: a colour, and always the number of the part as well. */
 [data-part='0'] {
   --part: var(--part-0);

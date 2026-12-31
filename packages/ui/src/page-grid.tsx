@@ -38,13 +38,15 @@ interface Props {
 }
 
 /**
- * The pages beside one that is shown large. A click opens a page there, and pages can only be moved. The
- * tool around it has the undo for both.
+ * The pages beside one that is shown large. A click opens a page there. The tool around it has the undo
+ * for both, and the buttons for the page that is open ("TileActions").
  */
 export interface PageStrip {
   /** The one that is open, by its number in the document from 0. */
   readonly page: number;
   readonly onOpen: (page: number) => void;
+  /** Another number whenever the open page was moved by a button, and is to come into view again. */
+  readonly moves: number;
   /** What the keys do, for screen readers. */
   readonly keys: string;
 }
@@ -279,7 +281,7 @@ export function PageGrid({
     // Where something around the pages scrolls, it stays where it is.
     if (scrollerOf(element) === element) moveFocus(open, false);
     // Only when another page was opened. A page that moves takes the focus with it, or leaves it alone.
-  }, [strip?.page]);
+  }, [strip?.page, strip?.moves]);
 
   /** Opens the closer look, and comes back to the page that was looked at last. */
   const enlarge = (position: number) => {
@@ -311,11 +313,7 @@ export function PageGrid({
   };
   /** Moves pages, and keeps the focused page in view where it went. */
   const moveBy = (positions: readonly number[], step: number) => {
-    const [first = 0] = positions;
-    const edit: PageEdit =
-      positions.length > 1
-        ? { type: 'move-chosen', to: first + step }
-        : { type: 'move', from: first, to: first + step };
+    const edit = moveEdit(positions, step);
     const page = pages.items[acting]?.page;
     onEdit(edit);
     const after = editPages(pages, edit).state.items.findIndex((item) => item.page === page);
@@ -721,13 +719,21 @@ export function PageGrid({
           <span class="page-number" aria-hidden="true">
             {setup.canMove ? (
               <>
-                <span class="page-handle" data-handle>
-                  <Icon name="handle" />
-                </span>
-                <strong>{place ?? '–'}</strong>
-                {place !== number && (
-                  <span class="page-was">{t('pages.was', { page: number })}</span>
-                )}
+                {strip === undefined ? (
+                  <span class="page-handle" data-handle>
+                    <Icon name="handle" />
+                  </span>
+                ) : null}
+                <strong data-handle={strip === undefined ? undefined : ''}>{place ?? '–'}</strong>
+                {/* Beside a large page there is room for one number only. The old one is in its name. */}
+                {place !== number &&
+                  (strip === undefined ? (
+                    <span class="page-was">{t('pages.was', { page: number })}</span>
+                  ) : (
+                    item.moved === true && (
+                      <span class="page-moved" title={t('pages.was', { page: number })} />
+                    )
+                  ))}
               </>
             ) : (
               number
@@ -939,13 +945,9 @@ export function PageGrid({
   /** What stands above the pages. */
   const head =
     strip !== undefined ? (
-      <>
-        <p class="hint">{t('first.reorder')}</p>
-        <p id={keysId} hidden>
-          {strip.keys}
-        </p>
-        {tileActions(true)}
-      </>
+      <p id={keysId} hidden>
+        {strip.keys}
+      </p>
     ) : (
       <>
         {isParts && <SplitWays pages={pages} onEdit={onEdit} onPartsBySize={onPartsBySize} />}
@@ -1110,6 +1112,14 @@ function isUntouched(pages: PagesState, { canMove, canRotate }: PageGridSetup): 
   return pages.selected.size === 0;
 }
 
+/** The step that buttons move pages by, as an edit. */
+export function moveEdit(positions: readonly number[], step: number): PageEdit {
+  const [first = 0] = positions;
+  return positions.length > 1
+    ? { type: 'move-chosen', to: first + step }
+    : { type: 'move', from: first, to: first + step };
+}
+
 interface TileActionsProps {
   readonly pages: PagesState;
   readonly targets: readonly number[];
@@ -1123,7 +1133,7 @@ interface TileActionsProps {
 }
 
 /** What can be done to the focused page, or to the chosen ones, by pointer, finger or keyboard. */
-function TileActions({
+export function TileActions({
   pages,
   targets,
   focused,

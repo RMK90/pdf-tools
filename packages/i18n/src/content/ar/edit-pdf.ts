@@ -65,7 +65,10 @@ export const editPdf: LocalContent = {
     done: 'ملفك جاهز',
     options: {},
     says: {
+      tabs: 'ماذا تريد أن تفعل؟',
+      tabText: 'نص',
       pages: 'الصفحات',
+      only: 'لا يمكن تغيير الكلمات الموجودة في الملف.',
       keys: 'تنقلك الأسهم من صفحة إلى صفحة، ويفتح Enter الصفحة. وينقلها Alt مع سهم.',
       needsOne: 'أضف نصًا أو انقل صفحة أولًا.',
     },

@@ -1,0 +1,76 @@
+import type { FormValues } from '@pdf-tools/pdf-core';
+import type { HistoryEdit } from '../history-tools.tsx';
+import type { StampInput, WorkInput } from '../model.ts';
+import { emptyText, textInput, undoText, type TextState } from '../text-items.ts';
+
+/**
+ * What a tab adds to the editor, apart from what it shows (docs/tools/edit-pdf.md, "A new tab"). What it
+ * shows is a `TabView`, in "view.ts".
+ */
+
+/** The state of a part. It keeps its own steps, at least 100 of them. */
+export interface PartState {
+  /** The page that is open, from 0. The editor tells every part, and follows the one that changes it. */
+  readonly page: number;
+  readonly past: readonly unknown[];
+  readonly future: readonly unknown[];
+  /** Changes of one group are one step, such as a drag. Another part's step ends the group. */
+  readonly group: string | undefined;
+}
+
+export interface EditorPart<State extends PartState> {
+  readonly begin: State;
+  /** Goes back or forth by one step, and to the page where something changes. */
+  undo(state: State, way: HistoryEdit['type']): State;
+  /** Whether it has something to save. */
+  hasWork(state: State): boolean;
+  /** Its part of the save: answers of fields, or things on pages. "save.ts" of the tool frame has the order. */
+  input(state: State): Pick<WorkInput, 'stamps' | 'formValues'>;
+}
+
+/** Each part that keeps its state here. The pages are the state of the tool itself. */
+export interface PartStates {
+  readonly text: TextState;
+}
+export type PartName = keyof PartStates;
+export type EditorParts = { readonly [Name in PartName]: EditorPart<PartStates[Name]> };
+/** The same for code that treats all parts alike. Each gets only the state it made itself. */
+export type AnyParts = Readonly<Record<PartName, EditorPart<PartState>>>;
+
+export const editorParts: EditorParts = {
+  text: {
+    begin: emptyText,
+    undo: undoText,
+    hasWork: ({ items }) => items.length > 0,
+    input: (state) => ({ stamps: textInput(state) }),
+  },
+};
+
+export const partNames = Object.keys(editorParts) as readonly PartName[];
+
+/** One list of contents and places out of several. What comes later lies on top. */
+export function joinStamps(all: readonly StampInput[]): StampInput {
+  const contents: StampInput['contents'][number][] = [];
+  const places: StampInput['places'][number][] = [];
+  for (const one of all) {
+    const first = contents.length;
+    contents.push(...one.contents);
+    places.push(...one.places.map((place) => ({ ...place, content: place.content + first })));
+  }
+  return { contents, places };
+}
+
+/** What all parts together give to the save. */
+export function inputOf(states: PartStates, parts: AnyParts = editorParts): WorkInput {
+  const inputs = partNames.map((name) => parts[name].input(states[name]));
+  const formValues: FormValues = Object.fromEntries(
+    inputs.flatMap((one) => Object.entries(one.formValues ?? {})),
+  );
+  return {
+    stamps: joinStamps(inputs.flatMap(({ stamps }) => stamps ?? [])),
+    ...(Object.keys(formValues).length === 0 ? {} : { formValues }),
+  };
+}
+
+export const hasWork = (states: PartStates, parts: AnyParts = editorParts): boolean =>
+  partNames.some((name) => parts[name].hasWork(states[name]));

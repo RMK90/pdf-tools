@@ -247,7 +247,7 @@ function ToolView({
     }
     if (tool.run.stage === 'sign') return { stamps: signingInput(signing) };
     if (tool.run.stage === 'text') return { stamps: textInput(texts) };
-    if (editor !== undefined) return edited && { stamps: editor.input(edited) };
+    if (editor !== undefined) return edited && editor.input(edited);
     if (tool.run.stage === 'form') return { formValues };
     if (tool.run.stage === 'crop') return { cropping };
     if (tool.run.stage === 'redact') {
