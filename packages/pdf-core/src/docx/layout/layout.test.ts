@@ -1176,6 +1176,22 @@ describe('lines', () => {
     expect(linesOf([text], none, fonts)).toEqual({ scale: 100, narrower: 0, breaks: [] });
   });
 
+  // Word breaks a word that has no room, and the numbers at the side of a chart took two lines each.
+  test('a column that is narrower than its longest word gets as much room as that needs', () => {
+    const width = word * 0.7;
+    const narrow = { ...room, width, lines: 3, ends: [5, 10] };
+    const { scale, narrower } = linesOf([run('aaaa aaaa aa')], narrow, fonts);
+    expect(width - narrower).toBeGreaterThanOrEqual((word * scale) / 100);
+    expect(width - narrower).toBeLessThan((word * scale) / 100 + space);
+    const own = at({ ...en.says(), runs: [run('aaaa aaaa aa')] }, 90, {
+      ...{ lines: 3, lineEnds: [5, 10], box: [COLUMN[0], 90, COLUMN[0] + width, 132] },
+      indentEnd: COLUMN[2] - COLUMN[0] - width,
+    });
+    const xml = bodyOf(documentOf([page(0, [own])], { fonts: new Map([[0, facts('ArialMT')]]) }));
+    const end = Number(/w:right="(-?\d+)"/.exec(xml)?.[1]) / 20;
+    expect(COLUMN[2] - COLUMN[0] - end).toBeGreaterThanOrEqual((word * scale) / 100);
+  });
+
   test('a tab that the text has passed already is a space', () => {
     const of = (text: string) => {
       const box: Box = [COLUMN[0], 90, COLUMN[0] + wide(6), 104];

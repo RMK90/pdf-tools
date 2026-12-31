@@ -83,6 +83,25 @@ const CLEARLY = 0.97;
  * that somebody ended the line. Only text that is even on one side shows which (docs/tools/docx.md, "Lines").
  */
 export function linesOf(runs: readonly Run[], room: Room, fonts: Fonts): Lines {
+  const own = sidesOf(runs, room, fonts);
+  if (room.width <= 0 || room.lines < 2 || runs.some(({ text }) => text.includes('\t'))) return own;
+  const least = longestWord(wordsOf(runs, fonts), room.ends) * (own.scale / 100) * NO_BREAK;
+  return room.width - own.narrower >= least ? own : { ...own, narrower: room.width - least };
+}
+
+/** A word that has a little too little room is parted by Word, wherever that is. */
+const NO_BREAK = 1.02;
+
+/** Of the words that the page has in one piece. The address of a page can go on in the next line. */
+function longestWord(words: readonly Word[], ends: readonly number[] = []): number {
+  const whole = words.filter(({ end }, at) => {
+    const from = words[at - 1]?.end ?? 0;
+    return !ends.some((one) => one > from && one < end - 1);
+  });
+  return Math.max(0, ...whole.map(({ width }) => width));
+}
+
+function sidesOf(runs: readonly Run[], room: Room, fonts: Fonts): Lines {
   const scale = fitOf(runs, room, fonts);
   const { ends, lines, isJustified } = room;
   const plain = { scale, narrower: 0, breaks: [] };
