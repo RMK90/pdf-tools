@@ -1,0 +1,122 @@
+[
+  { "name": "whole-1", "file": "BILLS-118hr2", "page": 4, "from": "Homeland", "to": "Maritime" },
+  { "name": "whole-2", "file": "pone-0185809", "page": 3, "from": "decline", "to": "quarter" },
+  { "name": "whole-3", "file": "PLAW-117", "page": 5, "from": "crash", "to": "puzzle" },
+  { "name": "cut-1", "file": "cpi-pdf", "page": 3, "from": "gasoline", "to": "electricity" },
+  { "name": "cut-2", "file": "de-gg", "page": 5, "from": "genießen", "to": "erhalten" },
+  { "name": "cut-3", "file": "BOE-A-2018", "page": 2, "from": "Acreditación", "to": "Creación" },
+  {
+    "name": "missing-1-word",
+    "file": "vis-statements-flu",
+    "page": 1,
+    "from": "protection",
+    "to": "quiz",
+    "route": "our font"
+  },
+  {
+    "name": "missing-1-line",
+    "file": "vis-statements-flu",
+    "page": 1,
+    "from": "protection",
+    "to": "quiz",
+    "route": "our font",
+    "isLine": true
+  },
+  {
+    "name": "missing-2-word",
+    "file": "it-istat",
+    "page": 3,
+    "from": "ricettivi",
+    "to": "jazz",
+    "route": "our font"
+  },
+  {
+    "name": "missing-2-line",
+    "file": "it-istat",
+    "page": 3,
+    "from": "ricettivi",
+    "to": "jazz",
+    "route": "our font",
+    "isLine": true
+  },
+  {
+    "name": "missing-3-word",
+    "file": "fs2020",
+    "page": 1,
+    "from": "August",
+    "to": "July",
+    "route": "our font"
+  },
+  {
+    "name": "missing-3-line",
+    "file": "fs2020",
+    "page": 1,
+    "from": "August",
+    "to": "July",
+    "route": "our font",
+    "isLine": true
+  },
+  { "name": "notable-1", "file": "AR-const", "page": 3, "from": "مفتوحة", "to": "واسعة" },
+  {
+    "name": "notable-2",
+    "file": "de-gg",
+    "page": 5,
+    "from": "genießen",
+    "to": "erhalten",
+    "withoutTables": true
+  },
+  {
+    "name": "notable-3",
+    "file": "iw9",
+    "page": 2,
+    "from": "withholding",
+    "to": "reporting",
+    "withoutTables": true
+  },
+  {
+    "name": "notable-4",
+    "file": "AR-const",
+    "page": 3,
+    "from": "مفتوحة",
+    "to": "واسعة",
+    "route": "our font"
+  },
+  { "name": "arabic-1", "file": "pub-450", "page": 12, "from": "الحماية", "to": "التسجيل" },
+  { "name": "arabic-2", "file": "M-618-a", "page": 20, "from": "عنوانك", "to": "اسمك" },
+  { "name": "arabic-3", "file": "ca9692", "page": 30, "from": "المزارع", "to": "الحقول" },
+  {
+    "name": "arabic-1-ours",
+    "file": "pub-450",
+    "page": 12,
+    "from": "الحماية",
+    "to": "التسجيل",
+    "route": "our font"
+  },
+  {
+    "name": "arabic-2-ours",
+    "file": "M-618-a",
+    "page": 20,
+    "from": "عنوانك",
+    "to": "اسمك",
+    "route": "our font"
+  },
+  {
+    "name": "arabic-3-ours",
+    "file": "ca9692",
+    "page": 30,
+    "from": "المزارع",
+    "to": "الحقول",
+    "route": "our font"
+  },
+  { "name": "outside-1", "file": "gg-englisch", "page": 5, "from": "political", "to": "economic" },
+  { "name": "outside-2", "file": "pt-dl-1991", "page": 2, "from": "rendimentos", "to": "salários" },
+  { "name": "outside-3", "file": "g-28", "page": 3, "from": "attorney", "to": "lawyer" },
+  {
+    "name": "justified-ours",
+    "file": "NIST-AI-100-1",
+    "page": 30,
+    "from": "those",
+    "to": "average",
+    "route": "our font"
+  }
+]
