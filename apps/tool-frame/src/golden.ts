@@ -29,8 +29,8 @@ const kinds: Partial<Record<Operation['type'], EngineKind>> = {
 
 /** Runs one case of the golden suite with the engine in its worker, as the tools use it. */
 globalThis.runGolden = async (operation, inputs) => {
-  const session =
-    operation.type === 'change-lines' ? startLinesEngine() : startEngine(kinds[operation.type]);
+  const isOfEditor = operation.type === 'change-lines' || operation.type === 'reader';
+  const session = isOfEditor ? startLinesEngine() : startEngine(kinds[operation.type]);
   try {
     const files = inputs.map(({ base64, password }) => ({
       bytes: Uint8Array.fromBase64(base64),

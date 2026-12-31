@@ -60,7 +60,8 @@ export const editPdf: LocalContent = {
     'girar e excluir páginas',
     'assinar e editar',
     'editar pdf online',
-    'desenhar em pdf',
+    // Not "desenhar": it holds "senha", and a search for a password would find this tool.
+    'desenho em pdf',
     'anotar pdf',
     'comentar',
     'destacar',

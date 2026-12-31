@@ -83,7 +83,8 @@ for (const { width, height, toolBy } of windows) {
       if (id !== 'compare') {
         expect((await placeOf(frame.locator('.source'))).height).toBeLessThan(70);
       }
-      await expect(frame.locator('.help-text')).toBeHidden();
+      // The menu "View" of the editor looks like the help, and is folded away too.
+      await expect(frame.locator('.help-text:visible')).toHaveCount(0);
       // What will happen stands beside the button.
       await expect(frame.locator('.start .hint, .start .will')).not.toHaveText('');
       expect((await placeOf(frame.locator('.start'))).end).toBeLessThanOrEqual(height + 1);
