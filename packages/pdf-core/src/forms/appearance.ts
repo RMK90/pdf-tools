@@ -2,7 +2,7 @@ import type * as mupdf from 'mupdf';
 import { FontSheet, number } from '../text/font-sheet.ts';
 import type { TextFonts } from '../text/fonts.ts';
 import { shapeText, type ShapedText } from '../text/shape.ts';
-import { directionOf, wrapText } from '../text/wrap.ts';
+import { directionOf } from '../text/wrap.ts';
 
 /** Letters of the encoding that the fonts of forms have (WinAnsi). The engine writes these well. */
 export const canBeWrittenByEngine = (text: string): boolean =>
@@ -34,10 +34,9 @@ export function writeAppearance(
 
   const shape = (size: number): ShapedText => {
     const style = { size, direction, align: alignOf(widget, direction) } as const;
-    const lines = isMultiline
-      ? wrapText(text, room, (line) => shapeText(fonts, line, style).width).join('\n')
-      : text.replaceAll('\n', ' ');
-    return shapeText(fonts, lines, style);
+    return isMultiline
+      ? shapeText(fonts, text, { ...style, maxWidth: room })
+      : shapeText(fonts, text.replaceAll('\n', ' '), style);
   };
   const isAutomatic = wanted === 0;
   let size = isAutomatic ? Math.min(LARGEST_AUTOMATIC, Math.max(height * 0.6, SMALLEST)) : wanted;

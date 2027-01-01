@@ -89,6 +89,23 @@ Code: `packages/ui/src/header-slots.tsx`.
 - A quick start fills only the places it names. What is written elsewhere stays.
 - Direction, digits, distance, size and bold are under "More options".
 
+## The order of a line
+
+Text that runs both ways is put in order by the rules of Unicode (UAX #9), as every browser does it: what people see
+while they type is what stands in the file. `packages/pdf-core/src/text/bidi.ts` decides, and the layout engine only draws
+each piece. All tools that write text use it: `add-text`, `watermark`, `header-footer`, `page-numbers`, `bates`,
+`fill-form`, `sign` and the editor.
+
+- **After an Arabic word a dash parts a number.** "2026-17" is then seen as "17-2026", since Arabic is read from the
+  right: first 2026, then 17. That is the rule of Unicode, and the same in every browser and in this box. At the very
+  beginning of a text, and after a Latin word, it stands as "2026-17". "12/05/2026" and "10.5" are never parted.
+- **Until S46 the file differed where a line broke.** The order was made for each line alone, so a number that began a
+  line stood the other way round than in the box. Now it is made for the whole paragraph. Lines that are not broken are
+  the same as before, to 0.01 points.
+- Proof: all 91,707 cases that Unicode publishes (`node scripts/bidi/conformance.ts <file>`, which is not in the
+  repository), and 134 samples held against three browsers, `e2e/mixed-lines.spec.ts`.
+- Signs that force letters the other way (U+202D, U+202E) move the piece, but do not turn the letters in it.
+
 ## Read by other programs (S38, S39)
 
 What copying gives from the Arabic that our tools write, for `add-text`, `sign`, `header-footer`, `page-numbers`,

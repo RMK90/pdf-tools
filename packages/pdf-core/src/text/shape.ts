@@ -1,6 +1,6 @@
 import * as mupdf from 'mupdf';
 import { EngineError } from '../engine.ts';
-import { pairBrackets } from './brackets.ts';
+import { inVisualOrder, levelsOf, levelsOfLine } from './bidi.ts';
 import type { FontName } from './font-set.ts';
 import { fontNamed, type TextFonts } from './fonts.ts';
 import { asOneSign } from './pairs.ts';
@@ -52,8 +52,8 @@ const LAYOUT_SIZE = 20;
 const LAYOUT_WIDTH = 30_000;
 
 /**
- * Turns text into glyphs with the layout engine of MuPDF, which joins Arabic letters, places
- * marks and orders runs of both directions.
+ * Turns text into glyphs with the layout engine of MuPDF, which joins Arabic letters and places marks. The
+ * order of what runs both ways is ours ("bidi.ts"), so that it is the one that browsers show.
  */
 export function shapeText(fonts: TextFonts, text: string, style: TextStyle): ShapedText {
   const { size, align, maxWidth, bold = false } = style;
@@ -63,12 +63,26 @@ export function shapeText(fonts: TextFonts, text: string, style: TextStyle): Sha
     .split(/\r\n?|\n/)
     .flatMap((paragraph) => {
       const direction = style.direction === 'auto' ? directionOf(paragraph) : style.direction;
-      const shape = (line: string) => shapeLine(fonts, line, direction, bold);
+      const letters = Array.from(paragraph);
+      // Of the whole paragraph: what a line begins with can depend on the line before.
+      const levels = levelsOf(letters, direction);
+      const shape = (piece: string) => shapeLine(fonts, runsOf(Array.from(piece), direction), bold);
       const pieces =
         maxWidth === undefined
-          ? [paragraph]
+          ? [{ text: paragraph, from: 0 }]
           : fitText(paragraph, maxWidth / scale, (piece) => shape(piece).width);
-      return pieces.map((piece) => ({ ...shape(piece), text: piece, direction }));
+      return pieces.map(({ text: own, from }) => {
+        const start = Array.from(paragraph.slice(0, from)).length;
+        const part = [start, start + Array.from(own).length] as const;
+        const runs = runsOf(
+          Array.from(own),
+          direction,
+          levelsOfLine(letters, levels, direction, part),
+        );
+        // Nothing but marks that nobody sees.
+        if (runs.length === 0 && own !== '') throw new EngineError('unsupported-text');
+        return { ...shapeLine(fonts, runs, bold), text: own, direction };
+      });
     });
   const width = Math.max(...lines.map((line) => line.width)) * scale;
   const pitch = LINE_HEIGHT * size;
@@ -102,38 +116,73 @@ interface Placed {
   text: string;
   readonly x: number;
   readonly y: number;
-  readonly isRtl: boolean;
 }
 
+/** A piece of a line that runs one way. */
+interface Run {
+  /** Even from left to right, odd from right to left. */
+  readonly level: number;
+  text: string;
+}
+
+/** Marks of direction. They have done their work once the order is known. */
+const OF_DIRECTION = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u;
+
+/** In the order in which they are read. */
+function runsOf(
+  letters: readonly string[],
+  direction: Direction,
+  levels = levelsOf(letters, direction),
+): Run[] {
+  const runs: Run[] = [];
+  const first = levels.find((level) => level !== undefined) ?? 0;
+  for (const [at, letter] of letters.entries()) {
+    if (OF_DIRECTION.test(letter)) continue;
+    const last = runs.at(-1);
+    // One without a level, such as the sign that keeps two letters apart, belongs to the letter before.
+    const level = levels[at] ?? last?.level ?? first;
+    if (last?.level === level) last.text += letter;
+    else runs.push({ level, text: letter });
+  }
+  return runs;
+}
+
+/** Glyphs in the order in which they are read, each where it is seen. */
 function shapeLine(
   fonts: TextFonts,
-  line: string,
-  direction: Direction,
+  runs: readonly Run[],
   bold: boolean,
-): { readonly glyphs: readonly Omit<Placed, 'isRtl'>[]; readonly width: number } {
-  if (line === '') return { glyphs: [], width: 0 };
-  if (/\p{Cc}/u.test(line)) throw new EngineError('unsupported-text');
-  const placed = layOut(fonts, pairBrackets(line, direction), direction, bold);
-  const right = Math.max(...placed.map((glyph) => glyph.x + advanceOf(fonts, glyph)));
-  const left = Math.min(...placed.map(({ x }) => x));
+): { readonly glyphs: readonly Placed[]; readonly width: number } {
+  if (runs.length === 0) return { glyphs: [], width: 0 };
+  if (runs.some(({ text }) => /\p{Cc}/u.test(text))) throw new EngineError('unsupported-text');
+  const laid = layOut(fonts, runs, bold).map((placed, nth) => {
+    const right = Math.max(...placed.map((glyph) => glyph.x + advanceOf(fonts, glyph)));
+    const left = Math.min(...placed.map(({ x }) => x));
+    return { level: runs[nth]?.level ?? 0, placed, left, width: right - left, nth };
+  });
+  let width = 0;
+  const starts = new Map<number, number>();
+  for (const run of inVisualOrder(laid)) {
+    starts.set(run.nth, width);
+    width += run.width;
+  }
   return {
-    width: right - left,
-    glyphs: placed
-      .flatMap((glyph, at) => oneByOne(fonts, glyph, placed[at + 1]))
-      .map(({ font, glyph, text, x, y }) => ({
-        font,
-        glyph,
-        text,
-        x: x - left,
-        y,
-      })),
+    width,
+    glyphs: laid.flatMap(({ level, placed, left, nth }) =>
+      placed
+        .flatMap((glyph, at) =>
+          level % 2 === 1 ? oneByOne(fonts, glyph, placed[at + 1]) : [glyph],
+        )
+        .map((glyph) => ({ ...glyph, x: glyph.x - left + (starts.get(nth) ?? 0) })),
+    ),
   };
 }
 
 const advanceOf = (fonts: TextFonts, { font, glyph }: Pick<Placed, 'font' | 'glyph'>) =>
   fontNamed(fonts, font).font.advanceGlyph(glyph) * LAYOUT_SIZE;
 
-function layOut(fonts: TextFonts, line: string, direction: Direction, bold: boolean): Placed[] {
+/** Each run by itself, on a page of its own, so that nothing of MuPDF puts them in an order. */
+function layOut(fonts: TextFonts, runs: readonly Run[], bold: boolean): Placed[][] {
   const [arabic, latin] = bold
     ? (['arabicBold', 'latinBold'] as const)
     : (['arabic', 'latin'] as const);
@@ -144,31 +193,36 @@ function layOut(fonts: TextFonts, line: string, direction: Direction, bold: bool
   const isArabic = (letter: string) =>
     ARABIC.test(letter) &&
     fontNamed(fonts, latin).font.encodeCharacter(letter.codePointAt(0) ?? 0) === 0;
-  const runs: { readonly isArabic: boolean; text: string }[] = [];
-  for (const letter of line) {
-    const [last, is] = [runs.at(-1), isArabic(letter)];
-    if (last?.isArabic === is) last.text += letter;
-    else runs.push({ isArabic: is, text: letter });
-  }
-  // The parser would read "&amp;amp;" twice, so what follows an ampersand is kept apart from it.
-  // Never by "b" or a bold style: the engine would thicken the letters of the font from then on.
-  const escaped = runs
-    .map((run) =>
-      run.isArabic
-        ? `<span>${run.text}</span>`
-        : run.text.replace(/[&<]/g, (sign) => (sign === '<' ? '&lt;' : '&amp;<span></span>')),
-    )
-    .join('');
-  const html = `<html><head><style>@page { margin: 0 } body { margin: 0; font-family: ${latin} } span { font-family: ${arabic} } p { margin: 0; white-space: pre; font-size: ${String(LAYOUT_SIZE)}px }</style></head><body><p dir="${direction}">${escaped}</p></body></html>`;
+  const paragraphs = runs.map(({ level, text }) => {
+    const parts: { readonly isArabic: boolean; text: string }[] = [];
+    for (const letter of text) {
+      const [last, is] = [parts.at(-1), isArabic(letter)];
+      if (last?.isArabic === is) last.text += letter;
+      else parts.push({ isArabic: is, text: letter });
+    }
+    // The parser would read "&amp;amp;" twice, so what follows an ampersand is kept apart from it.
+    // Never by "b" or a bold style: the engine would thicken the letters of the font from then on.
+    const escaped = parts
+      .map((part) =>
+        part.isArabic
+          ? `<span>${part.text}</span>`
+          : part.text.replace(/[&<]/g, (sign) => (sign === '<' ? '&lt;' : '&amp;<span></span>')),
+      )
+      .join('');
+    return `<p dir="${level % 2 === 1 ? 'rtl' : 'ltr'}">${escaped}</p>`;
+  });
+  const html = `<html><head><style>@page { margin: 0 } body { margin: 0; font-family: ${latin} } span { font-family: ${arabic} } p { margin: 0; white-space: pre; font-size: ${String(LAYOUT_SIZE)}px; page-break-after: always }</style></head><body>${paragraphs.join('')}</body></html>`;
   const document = mupdf.Document.openDocument(new TextEncoder().encode(html), 'text/html');
   try {
     document.layout(LAYOUT_WIDTH, 1000, LAYOUT_SIZE);
-    const page = document.loadPage(0);
-    try {
-      return read(own, page);
-    } finally {
-      page.destroy();
-    }
+    return runs.map((_, at) => {
+      const page = document.loadPage(at);
+      try {
+        return read(own, page);
+      } finally {
+        page.destroy();
+      }
+    });
   } finally {
     document.destroy();
   }
@@ -183,9 +237,7 @@ function read(fonts: readonly (readonly [FontName, mupdf.Font])[], page: mupdf.P
   const device = new mupdf.Device({
     fillText(text) {
       text.walk({
-        showGlyph(font, matrix, glyph, unicode, _mode, level) {
-          // Marks of direction have done their work.
-          if (unicode === 0x200e || unicode === 0x200f) return;
+        showGlyph(font, matrix, glyph, unicode) {
           const letter = unicode < 0 ? '' : String.fromCodePoint(unicode);
           if (glyph < 0) {
             // One more letter of a glyph that stands for several.
@@ -201,8 +253,7 @@ function read(fonts: readonly (readonly [FontName, mupdf.Font])[], page: mupdf.P
           const [, , , , x, y] = matrix;
           // Letters rest on the line. Marks are placed from it.
           baseline ??= y;
-          const isRtl = level % 2 === 1;
-          placed.push({ font: name, glyph, text: letter, x, y: baseline - y, isRtl });
+          placed.push({ font: name, glyph, text: letter, x, y: baseline - y });
         },
       });
     },
@@ -218,16 +269,16 @@ function read(fonts: readonly (readonly [FontName, mupdf.Font])[], page: mupdf.P
 }
 
 /**
- * Some readers turn the letters of a right-to-left glyph that stands for several around, such as those of
+ * Of a run from right to left. Some readers turn the letters of a glyph that stands for several around, such as those of
  * lam-alef. So it stands for the one sign that Unicode has for them (docs/studies/arabic-text.md, rule 3).
  * Without such a sign, or with a vowel mark, it stands for the first, and blanks on top of it for the
  * others: a mark after the one sign would go to the wrong letter in our own "pdf-to-text".
  */
 function oneByOne(fonts: TextFonts, glyph: Placed, next: Placed | undefined): Placed[] {
   const hasMark = /^\p{M}/u.test(next?.text ?? '');
-  const text = glyph.isRtl && !hasMark ? asOneSign(glyph.text) : glyph.text;
+  const text = hasMark ? glyph.text : asOneSign(glyph.text);
   const [first = '', ...others] = text;
-  if (!glyph.isRtl || others.length === 0) return [{ ...glyph, text }];
+  if (others.length === 0) return [{ ...glyph, text }];
   const step = advanceOf(fonts, glyph) / (others.length + 1);
   const blank = fontNamed(fonts, glyph.font).font.encodeCharacter(' '.charCodeAt(0));
   return [

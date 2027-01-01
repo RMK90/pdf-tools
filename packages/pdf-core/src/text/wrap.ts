@@ -14,24 +14,34 @@ export function wrapText(text: string, width: number, widthOf: (line: string) =>
   });
 }
 
+/** A line of a paragraph, and where it begins in it, counted in units of the string. */
+interface Line {
+  readonly text: string;
+  readonly from: number;
+}
+
 /**
  * Breaks a paragraph into lines no wider than a width, also inside a word that is wider by itself.
  * Measures each word once, since measuring is slow and letters do not join across spaces.
  */
-export function fitText(text: string, width: number, widthOf: (piece: string) => number): string[] {
-  if (widthOf(text) <= width) return [text];
+export function fitText(text: string, width: number, widthOf: (piece: string) => number): Line[] {
+  if (widthOf(text) <= width) return [{ text, from: 0 }];
   const space = widthOf('a a') - 2 * widthOf('a');
-  const lines: string[] = [];
-  let line: string | undefined;
+  const lines: Line[] = [];
+  let line: Line | undefined;
   let used = 0;
+  let from = 0;
   for (const word of text.split(' ').flatMap((one) => breakWord(one, width, widthOf))) {
+    if (!word.isRest && (line !== undefined || lines.length > 0)) from++;
+    const start = from;
+    from += word.text.length;
     if (line !== undefined && used + space + word.width <= width && !word.isRest) {
-      line += ` ${word.text}`;
+      line = { ...line, text: `${line.text} ${word.text}` };
       used += space + word.width;
       continue;
     }
     if (line !== undefined) lines.push(line);
-    line = word.text;
+    line = { text: word.text, from: start };
     used = word.width;
   }
   return line === undefined ? lines : [...lines, line];
