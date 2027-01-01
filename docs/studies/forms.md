@@ -2,7 +2,7 @@
 
 S46, 1 January 2027. A study. There is no page and no tool. `fill-form` fills in a form that somebody else made. The question: can we let people make one, what does it have to be made of so that others can fill it in, and can the fields of a printed form be found without placing each by hand? It is phase 6 of `docs/EDITOR_PLAN.md`, and step 6 of `docs/studies/builder.md`.
 
-**Answer:** yes, in the browser and without a new library. The engine has no call that makes a field, so we write the entries ourselves, in about 190 lines for thirteen kinds. Chrome, Edge, Firefox and Acrobat filled in every one of them, and sums and dates came out right in all four. Three things shape the work. **Arabic answers are kept right everywhere, but most readers draw them badly**, and we cannot mend that from inside the form. **Sums are small scripts:** Safari's engine has no code that would run them, our own tool does not either, and `inspect` takes them out. **Fields can be found:** plain rules found 77% of 380 places on eleven public forms they had never seen, with 28 wrong ones, so it is a suggestion to look through and never a finished form. **Begin with placing fields by hand** in the tab "Form" of the editor, without sums. But first mend `fill-form`: the trial found three faults in it, and one of them writes a code word in plain letters.
+**Answer:** yes, in the browser and without a new library. The engine has no call that makes a field, so we write the entries ourselves, in about 270 lines for twelve kinds. Chrome, Edge, Firefox and Acrobat took answers in nearly all of them, and sums and dates came out right in all four. Three things shape the work. **Arabic answers are kept right everywhere, but most readers draw them badly**, and we cannot mend that from inside the form. **Sums are small scripts:** Safari's engine has no code that would run them, our own tool does not either, and `inspect` takes them out. **Fields can be found:** plain rules found 77% of 380 places on eleven public forms they had never seen, with 28 wrong ones, so it is a suggestion to look through and never a finished form. **Begin with placing fields by hand** in the tab "Form" of the editor, without sums. But first mend `fill-form`: the trial found three faults in it, and one of them writes a code word in plain letters.
 
 ## Faults in our own tool, found on the way
 
@@ -44,19 +44,19 @@ Read on 1 January 2027, public pages only, through a service that reads a page a
 
 | | Kinds of fields | Finds fields | Account | Paid, or limited | Where the file goes |
 | --- | --- | --- | --- | --- | --- |
-| Acrobat [1][2] | All, with sums, checks and scripts | Yes: "automatically recognizes static form fields" | Yes | "Create, fill, sign, and send forms" is in all three plans: $14.99, $19.99 and $24.99 a month, bound for a year. Without the year $24.99, $29.99 and $34.99 | Not asked |
+| Acrobat [1][2] | All, with sums, checks and scripts | Yes: "automatically recognizes static form fields" | Not said | "Create, fill, sign, and send forms" is in all three plans: $14.99, $19.99 and $24.99 a month, bound for a year. Without the year $24.99, $29.99 and $34.99 | Not asked |
 | Sejda [3][4] | Text, several lines, one of several, boxes, drop-down, signature | Not said | None: "no signup" | 3 tasks an hour, 200 pages or 50 MB. Elsewhere on the same page 20 pages. $5 a week, $63 a year | Uploaded, "deleted after 2 hours" |
 | PDF24 [5] | The same, lists and buttons | Not said | "No registration required" | Free, with ads | Edited in the browser, but "our server creates the finished PDF". Deleted after one hour |
 | iLovePDF [6][7] | Text, boxes, one of several, lists, drop-down, signature | **Yes, with AI, and only in Premium** | Not said | Premium is $7 a month, or $48 a year | Uploaded, deleted after 2 hours |
-| Jotform [8][9] | Text, boxes, one of several, drop-down, date, signature | Yes | **Yes**: "log in to your Jotform account" | Free: 5 forms, 100 answers a month. Then from $39 a month | Its servers |
+| Jotform [8][9] | Text, boxes, one of several, drop-down, date, signature | It "will then detect all the form fields in your PDF file". Whether that means lines on paper, the page leaves open | **Yes**: "log in to your Jotform account" | Free: 5 forms, 100 answers a month. Then from $39 a month | Its servers |
 | Formester [10] | Text, several lines, boxes, one of several, drop-down, date, signature | Not said | "No signup" | Free, 10 MB and 50 pages | "Your file never leaves this tab" |
 | PDFgear [11] | Text, boxes, one of several, drop-down | Not said | Not said | Free, 100 MB | "Processed locally in your browser" |
 | Syncfusion [12] | The widest of the free ones: also date, code word, buttons, barcode | Not said | "No sign-up needed" | Not said | "Runs directly in the browser" |
 
-- **Placing fields by hand is free in many places**, and at least three say that the file stays in the browser. By itself it sets nobody apart.
-- **Finding fields is what costs something:** a plan at Acrobat and iLovePDF, an account at Jotform. None of the three pages says that it happens on the device.
-- **None of these pages speaks of Arabic.** What their forms do with an Arabic answer we do not know.
-- Sums are named by Acrobat alone.
+- **Placing fields by hand is free in many places**, and two pages say that the file stays in the browser. By itself it sets nobody apart.
+- **Finding fields is what costs something:** a plan at Acrobat and iLovePDF, an account at Jotform. The page of iLovePDF does not say where it is done, and we did not look for it at the other two.
+- What their forms do with an Arabic answer we do not know.
+- Sums we saw named by Acrobat alone.
 
 Acrobat's own finder is not perfect either. A guide of Clemson University [13] says: "Automatic detection may not identify all fields", and it "may identify some fields as the incorrect type".
 
@@ -65,7 +65,7 @@ Acrobat's own finder is not perfect either. A guide of Clemson University [13] s
 MuPDF fills fields and has no call that makes one. We write the field, its place on the page and its drawing as plain objects. `form.ts` does it for all kinds above but the barcode.
 
 - **We have to draw every field ourselves.** The engine draws nothing for a field that did not change, leaves Arabic entries out of a list, writes dots for an Arabic button, and paints an orange "SIGN" into an empty place for a signature.
-- **Size:** forms with four to twelve fields are 6 to 13 KB. Those with a whole Arabic font inside are 91 and 98 KB.
+- **Size:** forms with six to twelve fields are 6 to 13 KB. Those with a whole Arabic font inside are 91 and 98 KB.
 - **Never give a field our own Arabic font.** It looks like the answer to the Arabic question, and is the opposite. Edge and Firefox then write the letters backwards and apart. Acrobat alone used it well. With the ordinary Helvetica, Edge and Acrobat draw Arabic right.
 
 ## Filled in by others
@@ -142,7 +142,7 @@ It is right to say so, since a script is a script. But people would make a form 
 
 ## Finding the fields
 
-**The forms.** 22 public forms that cannot be filled in, one page of each: 9 in English alone, 5 in Arabic or with Arabic beside another language, 2 each in Italian, French and Spanish or German, and mixtures. All places to write or tick were counted by eye and committed **before there was a finder** (`by-eye.json`): 528 for text, 257 to tick, and 30 more with room but without any line or box.
+**The forms.** 22 public forms that cannot be filled in, one page of each: 8 in English, 5 in Arabic, 2 in Arabic beside German or English, 3 in Italian (two of them with English), 2 in French, 1 in Spanish and 1 in German. All places to write or tick were counted from pictures, once, by Claude and not by a person, and committed **before there was a finder** (`by-eye.json`): 528 for text, 257 to tick, and 30 more with room but without any line or box.
 
 **The finder** (`find-fields.ts`, about 450 lines) draws the page without its letters. What is of one colour and hangs together is an area, and a light rectangle is a cell, however it was drawn. To that come single lines, rows of dots and strokes, brackets, signs of a font that look like a box, and rows of small cells. It uses no model and no data from elsewhere.
 
@@ -208,7 +208,7 @@ Step 0 at once, as a correction. Then step 1 on staging, and step 2 as soon as i
 - That a form works, or looks the same, in every app
 - That sums are worked out everywhere
 - That an Arabic answer looks right in the reader of whoever fills it in
-- That a required field has to be filled in: every reader we tried saves without it
+- That a required field has to be filled in. The mark is a wish to the reader, and we did not try who keeps to it
 - That a code word in a form is protected
 - That a form is accessible, official or accepted
 
@@ -219,7 +219,7 @@ Step 0 at once, as a correction. Then step 1 on staging, and step 2 as soon as i
 - No tool of another maker was used.
 - No form was filled in by a person, and no screen reader was used.
 - No names of found fields were counted, no scans tried, no time taken.
-- The 22 forms are what a search found, mostly of public bodies. Forms of schools, clubs and firms may be drawn differently. One person counted, once.
+- The 22 forms are what a search found, mostly of public bodies. Forms of schools, clubs and firms may be drawn differently. They were counted once, by Claude, and nobody has checked the count.
 - `/Tabs` left out together with the mark for Arabic, a barcode, and forms of more than one page were not tried.
 - Fields in files with a signature, and what `compress`, `merge` and `redact` do to new fields, were not looked at.
 
@@ -246,7 +246,28 @@ Fetched on 1 January 2027 into `spike-files/s46-forms/`, which is not in Git. Th
 
 | Form | Size | Address |
 | --- | --- | --- |
-ADDRESSES
+| Verona, goods for events | 516 KB | https://www.comune.verona.it/content/download/8531/178759/file/Modello_richiesta_nolo_materiale_per_manifestazioni_-_2025_(1).pdf |
+| France, building notice (cerfa 13404) | 159 KB | https://www.cantal.gouv.fr/contenu/telechargement/5118/64922/file/FormulaireCerfa13404-01_DeclarationPrealableTravaux_CodeUrbanisme_cle256c88.pdf |
+| Ottawa, Italian certificates | 578 KB | https://ambottawa.esteri.it/wp-content/uploads/2025/06/modulo_richiesta_certificati_comune-UPDATE-2023_NOV.pdf |
+| Jordan, ministry of energy | 368 KB | https://www.memr.gov.jo/ebv4.0/root_storage/ar/eb_list_page/e3a4f891-609b-4533-a992-4de2c9d5ca35.pdf |
+| England, permission in principle | 220 KB | https://assets.publishing.service.gov.uk/media/5b06d04440f0b67320446b6a/Form037_england_en.pdf |
+| Visa, German mission in Iraq | 248 KB | https://irak.diplo.de/resource/blob/1349174/5a685cb3b1640a5c51ff4d5f424cda32/antragsformular-schengen-ku-de-ar-data.pdf |
+| France, register of voters (cerfa 12670) | 291 KB | https://brignais.com/wp-content/uploads/cerfa_12670-02-election-municipale.pdf |
+| Planning permission, England | 837 KB | https://assets.publishing.service.gov.uk/media/65c6133a14b83c000ea715e8/App_Form_-_04_-_Application_for_Planning_Permission.pdf |
+| Perth, Italian civil records | 232 KB | https://consperth.esteri.it/wp-content/uploads/2025/06/Modulo-richiesta-atti-di-stato-civile-ai-comuni-italiani.pdf |
+| Dover, volunteers | 52 KB | https://www.dover.nh.gov/Assets/government/city-operations/1form/executive/human-resources/volunteer-program/CityofDover.VolunteerApplication.pdf |
+| El Paso, volunteers | 27 KB | https://elpasotexas.gov/assets/Documents/CoEP/Environmental-Services/Forms/Volunteer-Application.pdf |
+| West Norfolk, licence | 346 KB | https://www.west-norfolk.gov.uk/download/downloads/id/1132/premises_licence_transfer_application_form.pdf |
+| Hull, householder application | 274 KB | https://hull.gov.uk/downloads/file/3602/HouseholderApplication.pdf |
+| Visa, Czech mission | 413 KB | https://mzv.gov.cz/file/3846682/Arabic_and_English.pdf |
+| Florida, liability release | 29 KB | https://SFWMD.gov/sites/default/files/documents/form_1165_liability_release_parent_guardian.pdf |
+| Valladolid, school books | 122 KB | https://www.valladolid.es/en/actualidad/noticias/ayuda-material-escolar-curso-2023-2024.files/855749-Solicitud%20de%20ayuda%20material%20escolar%202023-2024.pdf |
+| Saudi university, staff card | 148 KB | https://seu.edu.sa/media/1117931/نموذج-طلب-إصدار-بطاقة-الجامعه013.pdf |
+| Saudi university, leave | 317 KB | https://seu.edu.sa/media/1117932/نموذج-حسم012.pdf |
+| England, lawful development certificate | 1205 KB | https://assets.publishing.service.gov.uk/media/67dbf586cb8c6838d74b4f7f/LDC_application_template.pdf |
+| Austria, register of voters | 386 KB | https://www.bmi.gv.at/412/europawahlen/europawahl_2004/files/gelb_blatt1.pdf |
+| Saudi ministry of health, permit | 917 KB | https://www.moh.gov.sa/Documents/17-3-2025.pdf |
+| Kuwait, ministry of justice | 153 KB | https://www.moj.gov.kw/ar/Documents/HeadOffice/Perusal-Request.pdf |
 
 ## Sources
 
