@@ -270,6 +270,15 @@ export function PageGrid({
     // At once: WebKit may tell of the scrolling late, and until then the page is not there to focus.
     follow(element);
   };
+  /** The page that had the focus last, by its number in the document. */
+  const heldPage = useRef<number>(undefined);
+  const isHeld = grid.current?.contains(document.activeElement) === true;
+  // Undo can bring a page to another row, where it is another element, and the focus goes with it.
+  // Before the effect below, which puts it there.
+  useLayoutEffect(() => {
+    const position = pages.items.findIndex(({ page }) => page === heldPage.current);
+    if (isHeld && position >= 0) moveFocus(position);
+  }, [pages.items]);
   useLayoutEffect(() => {
     const target = pendingFocus.current;
     if (target === undefined) return;
@@ -522,6 +531,14 @@ export function PageGrid({
   const positionOf = (event: Event) => {
     const cell = (event.target as Element).closest<HTMLElement>('[data-position]');
     return cell === null ? undefined : Number(cell.dataset['position']);
+  };
+
+  /** However it came there. A screen reader puts the focus on a page without a click or an arrow key. */
+  const onFocusIn = (event: FocusEvent) => {
+    const position = positionOf(event);
+    if (position === undefined) return;
+    heldPage.current = items[position]?.page;
+    setFocus(position);
   };
 
   const onPointerDown = (event: PointerEvent) => {
@@ -820,9 +837,6 @@ export function PageGrid({
               aria-label={t('parts.cut', { page: number })}
               aria-pressed={cuts.has(item.page)}
               title={t(cuts.has(item.page) ? 'parts.removeCut' : 'parts.cut', { page: number })}
-              onFocus={() => {
-                setFocus(position);
-              }}
               onClick={() => {
                 editParts({ type: 'cut', after: item.page });
               }}
@@ -1081,6 +1095,7 @@ export function PageGrid({
             '--beyond': `${String(edge)}px`,
           }}
           onKeyDown={onKeyDown}
+          onFocusIn={onFocusIn}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
