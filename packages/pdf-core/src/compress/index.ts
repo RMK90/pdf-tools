@@ -179,6 +179,16 @@ function withOpen<Result>(input: Input, use: (pdf: mupdf.PDFDocument) => Result)
   }
 }
 
+/** Copied out of the memory of the engine, which otherwise holds every version until the browser tidies up. */
+function savedBytes(pdf: mupdf.PDFDocument, options: string): Uint8Array {
+  const buffer = pdf.saveToBuffer(options);
+  try {
+    return new Uint8Array(buffer.asUint8Array());
+  } finally {
+    buffer.destroy();
+  }
+}
+
 /** One version of the document: pictures brought to the step, then saved compactly. */
 function makeVersion(
   input: Input,
@@ -199,8 +209,7 @@ function makeVersion(
       onImage: (done, total) => onProgress?.(total === 0 ? 0.9 : (done / total) * 0.9),
     });
     tidy(pdf, settings.stripMetadata === true);
-    const bytes = new Uint8Array(pdf.saveToBuffer(saveOptions(input, settings)).asUint8Array());
-    return { bytes, scanDpi };
+    return { bytes: savedBytes(pdf, saveOptions(input, settings)), scanDpi };
   } finally {
     pdf.destroy();
   }
@@ -238,7 +247,7 @@ function rasterisePdf(
       const contents = `q ${String(width)} 0 0 ${String(height)} 0 0 cm /Page Do Q`;
       output.insertPage(-1, output.addPage([0, 0, width, height], 0, resources, contents));
     }
-    return new Uint8Array(output.saveToBuffer(saveOptions(input, settings)).asUint8Array());
+    return savedBytes(output, saveOptions(input, settings));
   } finally {
     source.destroy();
     output.destroy();

@@ -1,7 +1,9 @@
 import * as mupdf from 'mupdf';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { fixture } from '../../../fixtures/index.ts';
+import { photoPagesPdf } from '../../../fixtures/compress.ts';
 import { photograph } from '../../../fixtures/quality.ts';
+import { surveyImages } from './compress/images.ts';
 import { compressPdf, PRESETS, type CompressPreset } from './compress/index.ts';
 import { bytesSource, type Engine } from './engine.ts';
 import { createMupdfEngine } from './mupdf-engine.ts';
@@ -300,5 +302,29 @@ describe('compressToSize', () => {
     test('a picture on a part of a page is no scan', async () => {
       expect(await smallest(pageOf(1, 0.5), true)).toEqual({ scanDpi: undefined, width: 298 });
     });
+  });
+});
+
+describe('memory', () => {
+  test('a second and a third time take no more than the first', () => {
+    const id = engine.open(bytesSource(photoPagesPdf(4)));
+    const twice = () => {
+      engine.compress(id, { preset: 'balanced' });
+      engine.compressToSize(id, { target: 300_000 });
+      return engine.memoryBytes();
+    };
+    const first = twice();
+    twice();
+    expect(twice()).toBe(first);
+  });
+
+  test('pictures looked at a few at a time give what all at once give', () => {
+    for (const name of ['photos', 'scan-colour', 'masks', 'mixed']) {
+      const pdf = open(fixture(name).make());
+      const all = surveyImages(pdf);
+      expect(all.length).toBeGreaterThan(0);
+      expect(all.every(({ dpi }) => dpi !== undefined)).toBe(true);
+      expect(surveyImages(pdf, 1)).toEqual(all);
+    }
   });
 });
