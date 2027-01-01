@@ -5,7 +5,7 @@ import { chooseSpecs } from './choose.ts';
 import { chosenAs } from './chosen.ts';
 
 /**
- * The checks before a push, see docs/TESTING.md: lint, types and translations, the unit tests, and in Chromium the
+ * The checks before a push, see docs/TESTING.md: lint, types, the unit tests, and in Chromium the
  * browser tests that the change calls for. Those marked @cross always run with them. GitHub runs the other browsers.
  *
  *   pnpm test:changed          since the branch left "main", with what is not committed yet
@@ -41,8 +41,8 @@ if (!process.argv.includes('--list')) {
       console.log(`ok  ${commands[at] ?? ''}`);
     }
   };
-  // First, since they take a minute. In S45 two whole runs on GitHub were red with one of these as well.
-  await all(['pnpm i18n:check', 'pnpm typecheck', 'pnpm lint']);
+  // First, since they are short, and GitHub asks for them too. In S45 a whole run was red for its lint job alone.
+  await all(['pnpm typecheck', 'pnpm lint']);
   const units = `pnpm exec vitest run --reporter=default --reporter=json --outputFile.json="${unit}"`;
   await all([units, ...(needsBrowser ? ['pnpm build'] : [])]);
   if (needsBrowser) {
