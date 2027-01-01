@@ -90,6 +90,37 @@ function Invoke-Of($object, [string]$name, $arguments = @()) { [System.__ComObje
 function Get-Of($object, [string]$name) { [System.__ComObject].InvokeMember($name, $flags::GetProperty, $null, $object, $null) }
 function Set-Of($object, [string]$name, $value) { [void][System.__ComObject].InvokeMember($name, $flags::SetProperty, $null, $object, @(, $value)) }
 
+# Clicks on a mark, as people do: on its middle, or on its edge where it is hollow. Says whether it is chosen then.
+# Never on a page with a link or an address in its text: a click on one asks for the network.
+function Test-Chosen($script, $shown, $main, [int]$page, $box, [string]$words) {
+  $links = @(Invoke-Of $script 'getLinks' @($page, (Invoke-Of $script 'getPageBox' @('Crop', $page))) | Where-Object { $null -ne $_ })
+  if ($links.Count -gt 0 -or $words -match 'https?:|www') { return 'not tried, there are links' }
+  if ([int](Invoke-Of $script 'getPageRotation' @($page)) -ne 0) { return 'not tried, the page is turned' }
+  [void]$shown.GoTo($page); [void]$shown.ZoomTo(1, 100); Start-Sleep -Milliseconds 500
+  $pane = [ViewerWindows]::PageView($main)
+  $point = New-Object -ComObject AcroExch.Point
+  # Device points count from the corner of the page. It stands in the middle of the pane, with 96 pixels beside it for
+  # the small bar of the page.
+  $sheet = $shown.GetPage().GetSize()
+  $point.X = [int]$sheet.x; $point.Y = 0
+  $far = $shown.PointToDevice($point)
+  $room = [ViewerWindows]::Size($pane)
+  $left = 96 + [int](($room[0] - $far.X) / 2); $top = [int](($room[1] - $far.Y) / 2)
+  foreach ($share in @(0.5, 0.5), @(0.01, 0.5), @(0.5, 0.01), @(0.25, 0.25), @(0.25, 0.75)) {
+    $point.X = [int]($box[0] + ($box[2] - $box[0]) * $share[0]); $point.Y = [int]($box[1] + ($box[3] - $box[1]) * $share[1])
+    $there = $shown.PointToDevice($point)
+    [ViewerWindows]::Click($pane, $left + $there.X, $top + $there.Y)
+    Start-Sleep -Milliseconds 500
+    $chosen = $null
+    try { $chosen = Get-Of $script 'selectedAnnots' } catch {}
+    foreach ($one in @($chosen | Where-Object { $null -ne $_ })) {
+      $its = @(Get-Of $one 'rect')
+      if ([Math]::Abs($its[0] - $box[0]) -lt 1 -and [Math]::Abs($its[1] - $box[1]) -lt 1) { return $true }
+    }
+  }
+  return $false
+}
+
 $seen = Join-Path $Folder 'seen'
 [void](New-Item -ItemType Directory -Force $seen)
 $files = @(Get-ChildItem -LiteralPath $Folder -Filter *.pdf | Where-Object { $_.Name -like "*$Match*" } | Sort-Object Name)
@@ -113,7 +144,7 @@ try {
       if (-not $said.opened) { continue }
       Start-Sleep -Seconds 2
       $main = [ViewerWindows]::Frame($process)
-      [ViewerWindows]::Behind($main, 1100, 1400)
+      [ViewerWindows]::Behind($main, 1800, 1400)
       Start-Sleep -Seconds 1
       $script = $view.GetPDDoc().GetJSObject()
       $said.changed = [bool](Get-Of $script 'dirty')
@@ -141,6 +172,7 @@ try {
           $one = [ordered]@{ page = $page + 1; kind = "$(Get-Of $mark 'type')"; says = "$(Get-Of $mark 'contents')"; author = "$(Get-Of $mark 'author')" }
           $box = @(Get-Of $mark 'rect')
           $one.box = @($box | ForEach-Object { [Math]::Round($_, 1) })
+          $one.chosen = Test-Chosen $script $shown $main $page $box @($said.words)[$page]
           foreach ($locked in 'lock', 'readOnly') { try { $one[$locked] = [bool](Get-Of $mark $locked) } catch {} }
           try {
             Set-Of $mark 'strokeColor' ([object[]]@('RGB', 0.0, 0.5, 0.0))
@@ -159,7 +191,7 @@ try {
         [void][ViewerWindows]::Picture($main, (Join-Path $seen "$($file.BaseName)-changed.png"))
       }
     } catch { $said.error = "$($_.Exception.Message) $($_.Exception.InnerException.Message)" } finally {
-      $said.windows = @([ViewerWindows]::Take())
+      $said.windows = @([ViewerWindows]::Take() | Select-Object -Unique)
       $result[$file.BaseName] = $said
       # True: without asking, and without saving.
       if ($said.opened) { [void]$view.Close($true) }
