@@ -112,6 +112,7 @@ export const editPdf: LocalContent = {
         "Ce PDF contient une signature électronique. Elle n'est plus valable après une modification.",
       lineLeft: {
         one: '{words} se trouve encore à la page {pages}.',
+        many: '{words} se trouve encore aux pages {pages}.',
         other: '{words} se trouve encore aux pages {pages}.',
       },
       lineLeftUnseen:

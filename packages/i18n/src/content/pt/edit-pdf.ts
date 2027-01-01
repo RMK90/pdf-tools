@@ -111,6 +111,7 @@ export const editPdf: LocalContent = {
         'Este PDF tem uma assinatura digital. Depois de uma mudança, ela deixa de ser válida.',
       lineLeft: {
         one: '{words} ainda está na página {pages}.',
+        many: '{words} ainda está nas páginas {pages}.',
         other: '{words} ainda está nas páginas {pages}.',
       },
       lineLeftUnseen:

@@ -109,6 +109,7 @@ export const editPdf: LocalContent = {
       lineSigned: 'Este PDF tiene una firma digital. Después de un cambio deja de ser válida.',
       lineLeft: {
         one: '{words} sigue en la página {pages}.',
+        many: '{words} sigue en las páginas {pages}.',
         other: '{words} sigue en las páginas {pages}.',
       },
       lineLeftUnseen:
