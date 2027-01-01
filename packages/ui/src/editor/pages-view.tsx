@@ -276,13 +276,16 @@ export function PagesView({
     const [box, view] = [worked.getBoundingClientRect(), element.getBoundingClientRect()];
     return box.bottom > view.top && box.top < view.bottom;
   };
-  const latest = useRef({ page, follow, isWorkedOn });
-  latest.current = { page, follow, isWorkedOn };
+  const mostNow = () => mostSeen(sheet, scroller.current?.scrollTop ?? 0, room.height, page);
+  const latest = useRef({ page, follow, isWorkedOn, mostNow });
+  latest.current = { page, follow, isWorkedOn, mostNow };
   useEffect(() => {
     if (seen.most === page || held.current !== undefined) return undefined;
     const timer = setTimeout(() => {
       const now = latest.current;
-      if (seen.most !== now.page && !now.isWorkedOn()) now.follow(seen.most);
+      // As the view stands now. It may have moved since, which Safari tells later.
+      const most = now.mostNow();
+      if (most !== undefined && most !== now.page && !now.isWorkedOn()) now.follow(most);
     }, OPEN_AFTER);
     return () => {
       clearTimeout(timer);

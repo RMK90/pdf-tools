@@ -25,6 +25,8 @@ Code: `packages/ui/src/editor/` (`pages-view.tsx`, `sheet.ts`, `page-text.tsx`, 
 - Every other page shows its `still` (`stage-view.ts`): the same pictures without handles, inert. A tab that puts things on pages has to give one, or
   its things are only seen on the open page.
 
+The page that opens by itself is looked up at that moment. Safari tells late that the view has moved, and the page of before would open.
+
 **Pictures.** Each page in view has one canvas. One that leaves the view is emptied. All of them together have at most 8.2 million pixels, which is what one large page took
 before, and no side is longer than 2,400.
 
@@ -37,6 +39,8 @@ before, and no side is longer than 2,400.
 - **A click works as before, and pulling selects.** With "Text" open, a click on a line opens it (`edit-pdf-line.md`), and beside all lines it
   begins a text. Pressing and moving over 4 pixels
   selects. A finger selects as everywhere on its device, by being held on a word. There is no mode and no button for it.
+- On a phone the lines that can be changed (`edit-pdf-line.md`) lie over the words and let every touch through, or a held finger would
+  select nothing. A tap finds its line by the place.
 - A click that takes a selection back does nothing else. Only a link works with it.
 - Pulling selects only where the press was on the page itself. A tab in which pulling means something else, such as drawing, puts a layer
   of its own over the page (`over`), and gets the press there.

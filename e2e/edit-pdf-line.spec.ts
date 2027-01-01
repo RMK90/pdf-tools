@@ -73,7 +73,8 @@ async function open(page: Page, locale: Locale = 'en', file = letter()) {
 
 /** Opens a line and types something else in its place. */
 async function type(ui: Editor, from: string, to: string) {
-  await ui.line(from).click();
+  // By its place: a finger meets the words below the line, which it can select.
+  await ui.line(from).click({ force: true });
   await expect(ui.field).toBeFocused();
   await expect(ui.field).toHaveValue(from);
   await ui.field.fill(to);
@@ -394,9 +395,9 @@ test('a press on a line opens it, and pulling over it selects its words @cross',
   expect(await copied(frame)).toBe('27 Mill Road');
   await expect(ui.field).toHaveCount(0);
   // The next click takes the selection back, and the one after it opens the line.
-  await ui.line('27 Mill Road').click();
+  await ui.line('27 Mill Road').click({ force: true });
   await expect(ui.field).toHaveCount(0);
-  await ui.line('27 Mill Road').click();
+  await ui.line('27 Mill Road').click({ force: true });
   await expect(ui.field).toBeFocused();
 });
 
