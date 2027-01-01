@@ -50,7 +50,13 @@ const titlesOf = ({ specs = [], suites = [] }: Suite): string[] => [
 
 function run(env: Readonly<Record<string, string>> = {}, ...args: string[]) {
   // Also on GitHub, these runs are not those of GitHub.
-  const own = { ...process.env, CI: undefined, GITHUB_ACTIONS: undefined };
+  const own = {
+    ...process.env,
+    CI: undefined,
+    GITHUB_ACTIONS: undefined,
+    GITHUB_OUTPUT: undefined,
+    GITHUB_STEP_SUMMARY: undefined,
+  };
   const { status, stdout, stderr } = spawnSync(
     process.execPath,
     [path.join(root, 'node_modules/@playwright/test/cli.js'), 'test', ...args],
@@ -103,8 +109,11 @@ test('a failed test runs again once, alone, and passes as unsteady, which is wri
     for (const n of [1, 2, 3, 4]) test('steady ' + n, async () => { await new Promise((done) => setTimeout(done, 100)); say('other'); });`,
   );
   write('e2e/split.spec.ts', quiet('steady too'));
-  const { status, stats, output } = run({ GITHUB_ACTIONS: 'true' });
+  const GITHUB_OUTPUT = path.join(folder, 'answers.txt');
+  const { status, stats, output } = run({ GITHUB_ACTIONS: 'true', GITHUB_OUTPUT });
   expect({ status, ...stats }).toMatchObject({ status: 0, expected: 5, flaky: 1, unexpected: 0 });
+  // So that the recordings of this green run are kept.
+  expect(readFileSync(GITHUB_OUTPUT, 'utf8')).toBe('unsteady=true\n');
   // After all others.
   expect(readFileSync(path.join(folder, 'order.txt'), 'utf8').trim().split('\n')).toEqual([
     'first 0',

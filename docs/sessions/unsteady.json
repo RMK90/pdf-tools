@@ -9,9 +9,11 @@
           "where": "here, 2026-12-31"
         }
       ],
-      "mended": {
+      "cause": {
         "session": "S45",
-        "cause": "The tool: a page that was about to open stayed shut if the view got another height just then"
+        "of": "tool",
+        "what": "A page that was about to open stayed shut if the view got another height just then",
+        "isMended": true
       }
     },
     {
@@ -23,9 +25,11 @@
           "where": "https://github.com/RMK90/pdf-tools/actions/runs/53051856985"
         }
       ],
-      "mended": {
+      "cause": {
         "session": "S45",
-        "cause": "The tool, in Safari: the view moved to a wrong place when a field got the focus right after its page was shown"
+        "of": "tool",
+        "what": "In Safari: the view moved to a wrong place when a field got the focus right after its page was shown",
+        "isMended": true
       }
     },
     {
@@ -42,9 +46,11 @@
           "where": "https://github.com/RMK90/pdf-tools/actions/runs/53082820708"
         }
       ],
-      "mended": {
+      "cause": {
         "session": "S45",
-        "cause": "It selected a line while the words of the page were being read again, and now waits for them"
+        "of": "test",
+        "what": "It selected a line while the words of the page were being read again, and now waits for them",
+        "isMended": true
       }
     },
     {
@@ -86,9 +92,11 @@
           "where": "by hand: https://github.com/RMK90/pdf-tools/actions/runs/53003697642, first attempt"
         }
       ],
-      "mended": {
+      "cause": {
         "session": "S45",
-        "cause": "It pressed the button while the notice about waiting was going away, and did not wait until the page was ready"
+        "of": "test",
+        "what": "It pressed the button while the notice about waiting was going away, and did not wait until the page was ready",
+        "isMended": true
       }
     }
   ]
