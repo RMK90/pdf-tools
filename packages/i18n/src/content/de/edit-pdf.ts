@@ -7,17 +7,17 @@ export const editPdf: LocalContent = {
       'PDF online bearbeiten: Text einfügen, unterschreiben, Formulare ausfüllen, Seiten verschieben, drehen oder löschen. Kostenlos, nichts wird hochgeladen.',
     h1: 'PDF bearbeiten',
     intro:
-      'Ändern Sie Text, fügen Sie Text und Seiten ein, zeichnen und unterschreiben Sie, füllen Sie Formulare aus und ordnen Sie die Seiten. Gespeichert wird alles in einer Datei.',
+      'Ändern Sie Text, fügen Sie Text und Seiten ein, markieren Sie Wörter, zeichnen und unterschreiben Sie, füllen Sie Formulare aus und ordnen Sie die Seiten. Gespeichert wird alles in einer Datei.',
     howTo: [
       'Klicken Sie auf Seite oder Zeile und schreiben Sie, oder zeichnen Sie unter „Zeichnen“.',
-      'Unterschreiben Sie unter „Unterschrift“. Unter „Seiten“ können Sie Seiten einfügen, verschieben, drehen oder löschen.',
-      'Klicken Sie auf „Änderungen speichern“ und laden Sie das Ergebnis herunter.',
+      'Unterschreiben Sie unter „Unterschrift“. Unter „Seiten“ können Sie einfügen, verschieben, drehen, zuschneiden oder löschen.',
+      'Passwort oder kleinere Datei? Öffnen Sie „Weitere Optionen“. Klicken Sie dann auf „Änderungen speichern“.',
     ],
     faq: [
       {
         question: 'Kann ich Wörter ändern oder verdecken, die schon in der PDF stehen?',
         answer:
-          'Ändern lässt sich eine Zeile nach der anderen, aber kein Scan, kein Bild und kein arabischer Text. Was Sie einfügen, verdeckt nichts: Die Wörter darunter lassen sich weiter kopieren. „PDF schwärzen“ entfernt sie endgültig.',
+          'Ändern lässt sich eine Zeile nach der anderen, aber kein Scan, kein Bild und kein arabischer Text. Einfügen und Zuschneiden löschen nichts: Die Wörter bleiben in der Datei. „PDF schwärzen“ entfernt sie endgültig.',
       },
       {
         question: 'Was passiert mit meinem Text, wenn ich die Seite verschiebe?',
@@ -43,9 +43,9 @@ export const editPdf: LocalContent = {
     goodToKnow: [
       'Wenn Sie Seiten einfügen, verschieben, löschen oder nur einige speichern, gehen Anhänge, Titel, Verfasser und die Tags für Screenreader verloren. Sonst bleiben sie erhalten.',
       'Links, Lesezeichen und Felder funktionieren weiter, auch die einer eingefügten PDF. Ein Feld, dessen Name schon vorkommt, bekommt eine Nummer dazu.',
-      'Ist die PDF mit einem Passwort geschützt, gilt es auch für die neue Datei, das einer eingefügten PDF nicht. Digitale Signaturen werden ungültig.',
-      'Eine geänderte Zeile nimmt nur Buchstaben an, die ihre Schrift enthält, und die Zeilen darunter rücken nicht nach. Unterschriftsfelder bleiben leer, Summen im Formular werden nicht berechnet.',
-      'Höchstens 500 Texte und Zeichen und 500 Zeichnungen je Datei und 1.000 Zeichen je Textfeld oder Notiz.',
+      'Das Passwort der PDF gilt auch für die neue Datei, außer Sie legen ein neues fest. Das einer eingefügten PDF gilt nicht. Digitale Signaturen werden ungültig.',
+      'Fehlt der Schrift einer geänderten Zeile ein Buchstabe, kann die Zeile eine ähnliche bekommen. Die Zeilen darunter rücken nicht nach. Unterschriftsfelder bleiben leer, Summen werden nicht berechnet.',
+      'Höchstens 500 Texte und Zeichen, 500 Zeichnungen und 500 markierte Stellen je Datei und 1.000 Zeichen je Textfeld oder Notiz.',
     ],
   },
   name: 'PDF bearbeiten',
@@ -90,6 +90,33 @@ export const editPdf: LocalContent = {
       formKeys:
         'Im Formular führt Tab zum nächsten Feld, und die Leertaste kreuzt ein Kästchen an.',
       permanent: 'Antworten fest einfügen',
+      finishCount: { one: '{count} ausgewählt', other: '{count} ausgewählt' },
+      finishPassword: 'Passwort festlegen',
+      finishSize: 'Dateigröße',
+      finishSame: 'So lassen, wie sie ist',
+      finishSmaller: 'Datei verkleinern',
+      finishSmallerHow: 'Bilder bleiben am Bildschirm scharf.',
+      finishEmailHow: 'Bilder verlieren nur so viele Details wie nötig.',
+      finishMegabytes: 'Andere Größe in MB',
+      finishHidden: 'Versteckte Daten entfernen',
+      finishHiddenHow: 'Zum Beispiel Eigenschaften, Anhänge und unsichtbaren Text.',
+      finishCropped: 'Auch abgeschnittener Text wird entfernt, Bilder dort bleiben aber erhalten.',
+      finishNotes: 'Kommentare und Zeichnungen behalten',
+      finishNotesGo: 'Auch was Sie gezeichnet und markiert haben, wird entfernt.',
+      finishNotesStay:
+        'Auch Kommentare, die schon in der Datei waren, bleiben mit ihren Verfassern erhalten.',
+      finishLocked: 'Sie lässt sich nur mit Ihrem neuen Passwort öffnen (AES-256).',
+      finishNotSmaller: 'Sie ließ sich nicht verkleinern.',
+      finishFits: 'Sie passt in eine E-Mail mit {limit}.',
+      finishTooLarge:
+        'Sie passt nicht in eine E-Mail mit {limit}. Erlaubt sind höchstens {room}, und kleiner geht es nicht.',
+      finishScans:
+        'Gescannte Seiten haben jetzt {dpi} Pixel pro Zoll. Kleine Schrift kann schwer lesbar sein.',
+      finishCleaned: 'Versteckte Daten wurden entfernt.',
+      finishNothing: 'Von den versteckten Daten, nach denen wir suchen, war nichts vorhanden.',
+      // In “Text”, where the line above the page says what to do.
+      lineHow: 'Klicken Sie auf eine Zeile, um ihren Text zu ändern.',
+      lineHowTap: 'Tippen Sie auf eine Zeile, um ihren Text zu ändern.',
       // Lines that are in the file already.
       lines: 'Zeilen dieser Seite',
       lineKeys:
@@ -101,6 +128,10 @@ export const editPdf: LocalContent = {
       lineUnfinished: 'Schließen Sie zuerst die offene Zeile ab, oder behalten Sie die alte.',
       lineMissing:
         'Die Schrift dieser Zeile enthält kein {letters}. Schreiben Sie es anders, oder behalten Sie die alte Zeile.',
+      ownFontShown:
+        'Die Schrift dieser Zeile enthält kein {letters}. Die ganze Zeile bekommt eine ähnliche Schrift, wie Sie daneben sehen.',
+      ownFontEarly:
+        'Unsere eigenen Schriften waren noch nicht geladen, als Sie die Datei geöffnet haben. Laden Sie die Seite neu, dann klappt es vielleicht.',
       lineLong:
         'Für den unterstrichenen Teil ist hier kein Platz. Kürzen Sie ihn, oder behalten Sie die alte Zeile.',
       lineFont: 'Diese Zeile lässt sich nicht ändern, weil sich das Ergebnis nicht prüfen lässt.',
@@ -169,6 +200,36 @@ export const editPdf: LocalContent = {
         'Diese Adresse ist zu lang für einen QR-Code, den Handys scannen können. Verwenden Sie eine kürzere.',
       drawTooMany:
         'Eine Datei kann bis zu {count} Zeichnungen haben. Entfernen Sie eine, um eine neue einzufügen.',
+      // Marks along words, and the comments of the file.
+      markBar: 'Ausgewählte Wörter',
+      markHighlight: 'Hervorheben',
+      markUnderline: 'Unterstreichen',
+      markStrike: 'Durchstreichen',
+      markNote: 'Notiz',
+      markCopy: 'Kopieren',
+      markNamed: '{kind}: {text}',
+      markDone: 'Die Wörter sind markiert.',
+      markTooMany:
+        'Eine Datei kann bis zu {count} Markierungen an Wörtern haben. Entfernen Sie eine, um eine neue einzufügen.',
+      markKeys:
+        'Um Wörter mit der Tastatur zu markieren, wählen Sie sie mit Umschalt und den Pfeiltasten aus und drücken dann Tab.',
+      comments: 'Kommentare',
+      commentsNone: 'Diese PDF hat keine Kommentare oder Markierungen.',
+      commentsSome: 'Nur die ersten {count} sind aufgelistet.',
+      commentReplies: 'Antworten',
+      commentHidden: 'Auf der Seite nicht zu sehen',
+      commentPage: 'Seite {page}',
+      commentFixed: 'Sie können dies hier entfernen, aber nicht ändern.',
+      commentNameGoes: 'Wenn Sie diese Notiz ändern, werden Autor und Datum entfernt.',
+      commentHighlight: 'Hervorhebung',
+      commentUnderline: 'Unterstreichung',
+      commentStrike: 'Durchstreichung',
+      commentSquiggle: 'Wellenlinie',
+      commentShape: 'Form',
+      commentText: 'Textfeld',
+      commentCaret: 'Einfügemarke',
+      commentFile: 'Angehängte Datei',
+      commentOther: 'Kommentar',
       readerView: 'Ansicht',
       readerSearch: 'Suchen',
       readerSearchFor: 'In der PDF suchen',
@@ -204,6 +265,13 @@ export const editPdf: LocalContent = {
         'Haken Sie die kleinen Seiten an oder tippen Sie ihre Nummern ein. Daraus wird eine neue PDF, mit allem, was Sie darauf ergänzt haben.',
       addSaveNow: 'Als neue PDF speichern',
       addPick: 'Seite {page} auswählen',
+      cropPages: 'Zuschneiden',
+      cropHow:
+        'Ziehen Sie an den Kanten, um zu wählen, was bleibt. Der Rest wird ausgeblendet, nicht gelöscht.',
+      cropNone: 'Ganze Seite zeigen',
+      cropChosen: 'Auf diesen Seiten verwenden',
+      cropDone: { one: '{count} Seite zugeschnitten.', other: '{count} Seiten zugeschnitten.' },
+      cropWhole: 'Die ganze Seite ist wieder zu sehen.',
     },
   },
   variants: {},

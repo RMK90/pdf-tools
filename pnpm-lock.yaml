@@ -389,6 +389,12 @@ importers:
 
   packages/pdf-core:
     dependencies:
+      '@expo-google-fonts/carlito':
+        specifier: 0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/gelasio':
+        specifier: 0.4.1
+        version: 0.4.1
       '@expo-google-fonts/noto-sans':
         specifier: 0.4.2
         version: 0.4.2
@@ -1041,6 +1047,12 @@ packages:
 
   '@expo-google-fonts/cairo@0.4.2':
     resolution: {integrity: sha512-iWXHgE4MH6BfFqs8IxhbjNphAboUsb8NSEVIf1kWVGkiwCkAXDHxotgASabuPhhM1SQQXrgOPdmjT9VyeakM3Q==}
+
+  '@expo-google-fonts/carlito@0.4.1':
+    resolution: {integrity: sha512-S4vhxWiS1mKp6AAx44VvNt7edQhnoXJU3obKcBZRjMkvQn0MJlm+Sz3O2bhcXy3h01CMi/soREOjDcZYFDzL/Q==}
+
+  '@expo-google-fonts/gelasio@0.4.1':
+    resolution: {integrity: sha512-mqSxj6OCIHnyRxqYYd3HSgDyWw9bI+DBWdyQRw9sNrqoceEh+3f43mY6yTrCKrBXqq0a1q9z76IvAp3HKHZQBw==}
 
   '@expo-google-fonts/noto-sans@0.4.2':
     resolution: {integrity: sha512-zYD8G2ijWLxqmquoQgghNh/x9p0yxWwArD0oxO1oXY1qx5vOd4t0Kbhnu/Cx8RTy08OgA8RtxuULZFaXwVPnPw==}
@@ -4249,6 +4261,10 @@ snapshots:
       levn: 0.4.1
 
   '@expo-google-fonts/cairo@0.4.2': {}
+
+  '@expo-google-fonts/carlito@0.4.1': {}
+
+  '@expo-google-fonts/gelasio@0.4.1': {}
 
   '@expo-google-fonts/noto-sans@0.4.2': {}
 

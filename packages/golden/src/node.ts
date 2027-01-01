@@ -3,9 +3,11 @@ import {
   bytesSource,
   createMupdfEngine,
   fontFiles,
+  lineFontFiles,
   type ByteSource,
   readText,
   type FontSet,
+  type LineFontSet,
   type RemoteContent,
   type StampContent,
 } from '@pdf-tools/pdf-core/node';
@@ -26,12 +28,21 @@ export function nodeEngine(): SuiteEngine {
       );
       engine.useFonts(Object.fromEntries(sources) as unknown as FontSet<ByteSource>);
     },
+    useLineFonts: async (files) => {
+      const sources = await Promise.all(
+        Object.entries<Blob>(files).map(
+          async ([name, file]) => [name, await source(file)] as const,
+        ),
+      );
+      engine.useLineFonts(Object.fromEntries(sources) as unknown as LineFontSet<ByteSource>);
+    },
     stamp: async (id, contents, places) =>
       engine.stamp(id, await Promise.all(contents.map(localContent)), places),
     annotate: async (id, contents, annotations) =>
       engine.annotate(id, await Promise.all(contents.map(localContent)), annotations),
     lookAtLines: async (id, finished, pages, drawn) =>
       engine.lookAtLines(id, await source(finished), pages, drawn),
+    openLike: async (file, like) => engine.openLike(await source(file), like),
     openDamaged: async (file, password) => engine.openDamaged(await source(file), password),
     open: async (file, password) => engine.open(await source(file), password),
   };
@@ -44,6 +55,14 @@ async function localContent(content: RemoteContent): Promise<StampContent> {
 }
 
 const source = async (blob: Blob) => bytesSource(new Uint8Array(await blob.arrayBuffer()));
+
+/** The fonts for changed lines, as the tool frame serves them. */
+export async function nodeLineFonts(): Promise<LineFontSet<Blob>> {
+  const files = Object.entries(lineFontFiles).map(
+    async ([name, file]) => [name, new Blob([await readFile(file)])] as const,
+  );
+  return Object.fromEntries(await Promise.all(files)) as unknown as LineFontSet<Blob>;
+}
 
 /** The fonts for stamps, as the tool frame serves them. */
 export async function nodeFonts(): Promise<FontSet<Blob>> {

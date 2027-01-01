@@ -12,9 +12,15 @@ export interface ChangedLine extends LineChange {
 export interface OpenLine extends ChangedLine {
   /** What the engine says of the present text. Undefined until it has. */
   readonly answer?: LineTry;
+  /** The line goes into a font of ours, and this was shown. It stays while the next letter is looked at. */
+  readonly told?: Told;
+  /** Whoever types knows of the other font, from this time or from the one before. */
+  readonly isTold: boolean;
   /** Somebody has gone on to something else. It closes by itself as soon as its text fits. */
   readonly isLeft: boolean;
 }
+
+type Told = NonNullable<Extract<LineTry, { outcome: 'fits' }>['ours']>;
 
 interface LineStep {
   readonly page: number;
@@ -58,10 +64,12 @@ export function openLine(
   line: { readonly page: number; readonly line: number; readonly text: string },
 ): LineState {
   const { page, line: number, text: before } = line;
+  const isTold = state.changes.find((one) => isSameLine(one, line))?.inOurs === true;
   const open: OpenLine = {
-    ...{ page, line: number, before, isLeft: false },
+    ...{ page, line: number, before, isLeft: false, isTold },
     text: textOfLine(state, line),
-    answer: { outcome: 'fits' },
+    // One in a font of ours is looked at again, so that it is shown as it will be.
+    ...(isTold ? {} : { answer: { outcome: 'fits' } }),
   };
   return { ...state, open };
 }
@@ -73,16 +81,27 @@ export const resumeLine = (state: LineState): LineState =>
 export function typeInLine(state: LineState, text: string): LineState {
   const { open } = state;
   if (open === undefined || open.text === text) return state;
-  const { page, line, before } = open;
-  return { ...state, open: { page, line, before, text, isLeft: false } };
+  const { page, line, before, isTold, told } = open;
+  const shown = told === undefined ? {} : { told };
+  return { ...state, open: { page, line, before, text, isLeft: false, isTold, ...shown } };
 }
 
-/** What the engine says of a text. It can come after the next letter, and then says nothing any more. */
+/**
+ * What the engine says of a text. It can come after the next letter, and then says nothing any more. A line that
+ * goes into another font does not close before that was shown, also if somebody has gone on already.
+ */
 export function answerLine(state: LineState, change: LineChange, answer: LineTry): LineState {
   const { open } = state;
   if (open === undefined || !isSameLine(open, change) || open.text !== change.text) return state;
-  const known = { ...state, open: { ...open, answer } };
-  return open.isLeft ? closed(known) : known;
+  const { page, line, text, before } = open;
+  const told = answer.outcome === 'fits' ? answer.ours : undefined;
+  const isLeft = open.isLeft && (told === undefined || open.isTold);
+  const isTold = told !== undefined;
+  const known = {
+    ...state,
+    open: { page, line, text, before, answer, isLeft, isTold, ...(isTold ? { told } : {}) },
+  };
+  return isLeft ? closed(known) : known;
 }
 
 /** Somebody goes on to something else. A text that cannot stay as it is keeps its line open. */
@@ -111,12 +130,14 @@ function closed(state: LineState): LineState {
 
 function withLine(
   changes: readonly ChangedLine[],
-  { page, line, text, before }: ChangedLine,
+  { page, line, text, before, isTold }: OpenLine,
 ): readonly ChangedLine[] {
   const old = changes.find((one) => isSameLine(one, { page, line }));
   if ((old?.text ?? before) === text) return changes;
   const others = changes.filter((one) => one !== old);
-  return text === before ? others : [...others, { page, line, text, before }];
+  return text === before
+    ? others
+    : [...others, { page, line, text, before, ...(isTold ? { inOurs: true } : {}) }];
 }
 
 export function undoLines(state: LineState, way: 'undo' | 'redo'): LineState {
@@ -146,6 +167,9 @@ const present = (state: LineState): readonly ChangedLine[] =>
 export const hasChangedLines = (state: LineState): boolean => present(state).length > 0;
 
 export const linesInput = (state: LineState): Pick<WorkInput, 'lines'> => {
-  const lines = present(state).map(({ page, line, text }) => ({ page, line, text }));
+  const lines = present(state).map(({ page, line, text, inOurs }) => ({
+    ...{ page, line, text },
+    ...(inOurs === true ? { inOurs } : {}),
+  }));
   return lines.length === 0 ? {} : { lines };
 };

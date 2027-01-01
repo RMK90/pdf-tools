@@ -455,22 +455,26 @@ export function InspectedReportView({
   readonly labels: ToolLabels['options'];
 }) {
   const { t, locale } = useLanguage();
+  const gone = things
+    .map((thing) => [thing, removed[thing] ?? 0] as const)
+    .filter(([, count]) => count > 0);
   return (
     <div class="report">
-      <h3 class="hint">{t('inspect.removed')}</h3>
-      <ul class="inspect-plain" data-removed="">
-        {things
-          .map((thing) => [thing, removed[thing] ?? 0] as const)
-          .filter(([, count]) => count > 0)
-          .map(([thing, count]) => (
-            <li key={thing}>
-              {t('inspect.named', {
-                name: titleOf(thing, t, labels),
-                text: count.toLocaleString(locale),
-              })}
-            </li>
-          ))}
-      </ul>
+      {gone.length > 0 && (
+        <>
+          <h3 class="hint">{t('inspect.removed')}</h3>
+          <ul class="inspect-plain" data-removed="">
+            {gone.map(([thing, count]) => (
+              <li key={thing}>
+                {t('inspect.named', {
+                  name: titleOf(thing, t, labels),
+                  text: count.toLocaleString(locale),
+                })}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {stays.length > 0 && (
         <>
           <h3 class="hint">{t('inspect.stays')}</h3>

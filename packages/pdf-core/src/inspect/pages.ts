@@ -78,7 +78,10 @@ export function lookAtPage(mu: Mu, document: mupdf.PDFDocument, at: number): Pag
   const list = page.toDisplayList(true);
   try {
     const bounds = page.getBounds() as Area;
-    const { glyphs, covers, pictured } = glyphsOf(mu, list, bounds);
+    let drawn = glyphsOf(mu, list, bounds);
+    // A list is empty when nothing at all is seen on the page, also with text beyond its edge. The page has it.
+    if (drawn.glyphs.length === 0) drawn = glyphsOf(mu, page, bounds);
+    const { glyphs, covers, pictured } = drawn;
     if (glyphs.length === 0) return { going: {}, findings: [] };
     const { unread, shares, covered, faint } = unseenOf(mu, list, bounds, glyphs, covers);
     const tiny = glyphs.filter((glyph) => glyph.size < TINY && !unread.has(glyph));
@@ -268,7 +271,7 @@ function runsOver(glyphs: readonly Glyph[], outside: ReadonlySet<Glyph>): Set<Gl
 /** Every letter that the page draws, whether it can be seen or not, and how much of it is picture. */
 function glyphsOf(
   mu: Mu,
-  list: mupdf.DisplayList,
+  from: Pick<mupdf.DisplayList | mupdf.PDFPage, 'run'>,
   bounds: Area,
 ): { readonly glyphs: Glyph[]; readonly covers: Cover[]; readonly pictured: number } {
   const glyphs: Glyph[] = [];
@@ -356,7 +359,7 @@ function glyphsOf(
     fillImageMask: onImage,
   });
   try {
-    list.run(device, mu.Matrix.identity);
+    from.run(device, mu.Matrix.identity);
     device.close();
   } finally {
     device.destroy();

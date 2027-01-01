@@ -5,6 +5,7 @@ import { rowsOf } from './layout/spaces.ts';
 import { isMostlyRtl, isRtlLine, type Row } from './lines.ts';
 import { inReadingOrder, isInNumber, withBracketsMeant, type OrderedPart } from './order.ts';
 import { withInitials } from './initials.ts';
+import { withNotesApart, withRaised } from './raised.ts';
 import { asArabic, evidenceIn, isArabic } from './script.ts';
 
 export type { Box, Letter } from './letter.ts';
@@ -26,6 +27,8 @@ export interface Word {
   readonly box: Box;
   /** The groups of one number, "4 968", are words by themselves, and this one goes on with it. */
   readonly goesOn?: true;
+  /** In which direction it is read, in degrees clockwise. Left out for upright text. */
+  readonly turn?: number;
 }
 
 export interface TextLine {
@@ -92,7 +95,9 @@ function linesOf(letters: readonly Letter[]): TextLine[] {
     else same.push(letter);
   }
   return [...turns].flatMap(([turn, own]) => {
-    const rows = rowsOf(withInitials(clustersOf(own)));
+    const rows = rowsOf(withRaised(withInitials(clustersOf(own)))).map((parts) =>
+      parts.map(withNotesApart),
+    );
     const isRtl = isMostlyRtl(rows);
     const lines = partsInOrder(rows, isRtl);
     const parts = withBracketsMeant(lines.flat());
@@ -126,7 +131,11 @@ function wordsOf(line: readonly Cluster[], turn: number): Word[] {
   const end = () => {
     if (letters.length === 0) return;
     const text = letters.map((letter) => letter.text).join('');
-    words.push({ text, box: boxAround(letters, turn), ...(goesOn ? { goesOn } : {}) });
+    words.push({
+      ...{ text, box: boxAround(letters, turn) },
+      ...(goesOn ? { goesOn } : {}),
+      ...(turn === 0 ? {} : { turn }),
+    });
     letters = [];
   };
   for (const cluster of line) {

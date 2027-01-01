@@ -45,6 +45,16 @@ export class Letters {
     return undefined;
   }
 
+  /** All letters that the font has, with the number that the page uses for each. */
+  codesOf(font: PageFont): ReadonlyMap<string, number> {
+    const codes = new Map([...font.typed].filter(([, code]) => font.hasRoom(code)));
+    for (const [letter, own] of this.#used.get(font) ?? []) {
+      const [most] = [...own].sort(([, a], [, b]) => b - a);
+      if (most !== undefined) codes.set(letter, most[0]);
+    }
+    return codes;
+  }
+
   /** How wide a letter of this number is on the page, written like another one. */
   widthOf(code: number, { glyph: { show } }: LineLetter): number {
     const space = show.letterSpace + (show.font.step === 1 && code === 32 ? show.wordSpace : 0);

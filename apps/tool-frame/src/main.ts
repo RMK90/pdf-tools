@@ -124,7 +124,14 @@ async function excelOf(
 async function editorOf({ id, run }: FrameTool, language: Language): Promise<Editor | undefined> {
   if (!__EDITOR__ || run.stage !== 'editor' || run.pages === undefined) return undefined;
   const { startEditor } = await import('./editor/index.ts');
-  return startEditor(language.locale, textOf(language, id).labels, run.pages);
+  const other = (name: string) => ({
+    fields: findTool(name)?.fields ?? [],
+    labels: textOf(language, name).labels.options,
+  });
+  return startEditor(language.locale, textOf(language, id).labels, run.pages, {
+    inspect: other('inspect'),
+    zip: other('zip'),
+  });
 }
 
 /** For the tool that writes Word files, and the page of Excel files for scans, in a build that can read them. */

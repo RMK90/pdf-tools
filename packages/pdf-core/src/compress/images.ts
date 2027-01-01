@@ -1,4 +1,5 @@
 import * as mupdf from 'mupdf';
+import { ownImage } from '../own-image.ts';
 import { DOWNSAMPLE_THRESHOLD, type ImageStep } from './presets.ts';
 
 /** A picture that the presets may make smaller, with what is known about where pages show it. */
@@ -18,79 +19,120 @@ export interface ImageUse {
 
 type Pointed = { readonly pointer: number };
 
+/** How many bytes of pictures are held at a time while the pages are looked at. */
+const AT_ONCE = 64_000_000;
+
+/** What is known of a picture before the pages are looked at. */
+type Found = Pick<ImageUse, 'object' | 'width' | 'height' | 'rawLength' | 'softMask'>;
+
 /**
  * Finds the pictures that can be recompressed: 8 bits per sample, in grey, RGB or CMYK, with or
  * without an ICC profile. Left alone: 1-bit pictures and stencil masks, indexed and special colour
  * spaces, colour-key masks, soft masks themselves, and anything no page was seen to show.
+ *
+ * The engine says which picture a page shows only by the place of it in memory. So the pictures are
+ * held while the pages are looked at, and in a large file the pages are looked at several times, for
+ * some of the pictures each time: all of them at once would take three times the size of the file.
  */
-export function surveyImages(pdf: mupdf.PDFDocument): ImageUse[] {
-  const candidates = new Map<number, { object: mupdf.PDFObject; image: mupdf.Image }>();
+export function surveyImages(pdf: mupdf.PDFDocument, atOnce = AT_ONCE): ImageUse[] {
+  const found = recompressible(pdf);
+  const dpi = new Map<number, number>();
+  /** What each page shows, over all times. */
+  const places = new Map<number, Place[]>();
+  for (const some of inParts(found, atOnce)) lookAtPages(pdf, some, dpi, places);
+  const scans = new Set<number>();
+  for (const [index, shown] of places) {
+    const page = pdf.loadPage(index);
+    for (const number of coveringMost(shown, page.getBounds())) scans.add(number);
+    page.destroy();
+  }
+  return found.map((one) => ({ ...one, dpi: dpi.get(one.object), isScan: scans.has(one.object) }));
+}
+
+function inParts(found: readonly Found[], atOnce: number): Found[][] {
+  const parts: Found[][] = [];
+  let bytes = Infinity;
+  for (const one of found) {
+    bytes += one.rawLength;
+    if (bytes > atOnce) {
+      parts.push([]);
+      bytes = one.rawLength;
+    }
+    parts.at(-1)?.push(one);
+  }
+  return parts;
+}
+
+function recompressible(pdf: mupdf.PDFDocument): Found[] {
+  const found = new Map<number, Found>();
   const maskUsers = new Map<number, number>();
   for (let number = 1; number < pdf.countObjects(); number++) {
     const object = pdf.newIndirect(number);
     if (!object.isStream() || object.get('Subtype').asName() !== 'Image') continue;
     const mask = object.get('SMask');
-    if (mask.isIndirect())
-      maskUsers.set(mask.asIndirect(), (maskUsers.get(mask.asIndirect()) ?? 0) + 1);
+    const softMask = mask.isIndirect() ? mask.asIndirect() : undefined;
+    if (softMask !== undefined) maskUsers.set(softMask, (maskUsers.get(softMask) ?? 0) + 1);
     if (!isRecompressible(object)) continue;
     try {
-      candidates.set(number, { object, image: pdf.loadImage(object) });
+      const image = ownImage(pdf, object);
+      const [width, height] = [image.getWidth(), image.getHeight()];
+      image.destroy();
+      const raw = object.readRawStream();
+      const rawLength = raw.getLength();
+      raw.destroy();
+      found.set(number, { object: number, width, height, rawLength, softMask });
     } catch {
       // A picture the engine cannot read is left as it is.
     }
   }
-  for (const mask of maskUsers.keys()) candidates.delete(mask);
+  for (const mask of maskUsers.keys()) found.delete(mask);
+  return [...found.values()].map(({ softMask, ...one }) => ({
+    ...one,
+    softMask: softMask !== undefined && maskUsers.get(softMask) === 1 ? softMask : undefined,
+  }));
+}
 
+function lookAtPages(
+  pdf: mupdf.PDFDocument,
+  some: readonly Found[],
+  dpi: Map<number, number>,
+  places: Map<number, Place[]>,
+): void {
   // The engine gives every use of a picture the one image it loaded, so it is known by its pointer.
-  const byPointer = new Map<number, number>();
-  for (const [number, { image }] of candidates)
-    byPointer.set((image as unknown as Pointed).pointer, number);
-  const dpi = new Map<number, number>();
-  const scans = new Set<number>();
-  /** What the page at hand shows. */
-  let places: Place[] = [];
+  const held = new Map<number, { readonly image: mupdf.Image; readonly one: Found }>();
+  let index = 0;
   const device = new mupdf.Device({
     fillImage(image, ctm) {
-      const number = byPointer.get((image as unknown as Pointed).pointer);
-      const found = number === undefined ? undefined : candidates.get(number);
-      if (number === undefined || found === undefined) return;
+      const { pointer } = image as unknown as Pointed;
+      // It was lent for this look, and would stay in memory otherwise.
+      image.destroy();
+      const one = held.get(pointer)?.one;
+      if (one === undefined) return;
       // Points across and down, at 72 to the inch.
       const across = Math.hypot(ctm[0], ctm[1]);
       const down = Math.hypot(ctm[2], ctm[3]);
       if (across === 0 || down === 0) return;
-      const here = Math.min(
-        (found.image.getWidth() * 72) / across,
-        (found.image.getHeight() * 72) / down,
-      );
-      dpi.set(number, Math.min(here, dpi.get(number) ?? Infinity));
-      places.push({ number, box: mupdf.Rect.transform([0, 0, 1, 1], ctm) });
+      const here = Math.min((one.width * 72) / across, (one.height * 72) / down);
+      dpi.set(one.object, Math.min(here, dpi.get(one.object) ?? Infinity));
+      const place = { number: one.object, box: mupdf.Rect.transform([0, 0, 1, 1], ctm) };
+      places.set(index, [...(places.get(index) ?? []), place]);
     },
   });
   try {
-    for (let index = 0; index < pdf.countPages(); index++) {
+    for (const one of some) {
+      const image = ownImage(pdf, pdf.newIndirect(one.object));
+      held.set((image as unknown as Pointed).pointer, { image, one });
+    }
+    for (; index < pdf.countPages(); index++) {
       const page = pdf.loadPage(index);
-      places = [];
       page.run(device, mupdf.Matrix.identity);
-      for (const number of coveringMost(places, page.getBounds())) scans.add(number);
+      page.destroy();
     }
   } finally {
     device.close();
+    device.destroy();
+    for (const { image } of held.values()) image.destroy();
   }
-
-  return [...candidates].map(([number, { object, image }]) => {
-    const mask = object.get('SMask');
-    const softMask =
-      mask.isIndirect() && maskUsers.get(mask.asIndirect()) === 1 ? mask.asIndirect() : undefined;
-    return {
-      object: number,
-      width: image.getWidth(),
-      height: image.getHeight(),
-      dpi: dpi.get(number),
-      isScan: scans.has(number),
-      rawLength: object.readRawStream().getLength(),
-      softMask,
-    };
-  });
 }
 
 interface Place {

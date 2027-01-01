@@ -8,8 +8,9 @@ and `turned-pages.test.ts` beside the code, `e2e/edit-pdf.spec.ts`, `e2e/edit-pd
 ## What it does
 
 - One file. Lines that are in the file already get other words (`edit-pdf-line.md`). Text, a tick, a cross, a dot or a date on any page, as in `add-text.md`. A signature that is drawn, typed or an
-  image, as in `sign` (`signing.md`). Drawings, notes, images, stamps and QR codes (`edit-pdf-draw.md`). Pages moved, turned and deleted (`pages.md`). Fields of a form, as in `fill-form` (`signing.md`).
+  image, as in `sign` (`signing.md`). Drawings, notes, images, stamps and QR codes (`edit-pdf-draw.md`). Marks along words, and the marks that a file has (`edit-pdf-marks.md`). Pages moved, turned and deleted (`pages.md`). Fields of a form, as in `fill-form` (`signing.md`).
 - Pages of other files, images and empty pages can be added, and some pages saved as a file: `edit-pdf-add-pages.md`.
+- Pages can be cropped, and the finished file can get a password, be made smaller, or lose its hidden data: `edit-pdf-finish.md`.
 - The signature lives in the state of the open tool alone, as in `sign`. It is gone with the file.
 - What was added belongs to its page and goes with it when the page moves. "Page 2 of 8" above the page, and its two
   arrows, follow the new order.
@@ -30,6 +31,7 @@ A frame of its own (`packages/ui/src/editor/`), and in it what the single tools 
 - `useFormFields` in `form-fill.tsx` is the fields, for `fill-form` and here. `form-tab.tsx` adds what is said, and `form-state.ts`
   the steps. Typing in one field is one step. All fields lie in one layer, which is turned as a whole with its page.
 - `draw/` is the tab "Draw", which no single tool has (`edit-pdf-draw.md`).
+- `marks/` belongs to no tab: words can be marked, and marks of the file chosen, in all of them (`edit-pdf-marks.md`).
 - `parts.ts` lists the parts that have a state, and `steps.ts` whose turn it was, such as "text" or "pages". Undo asks the last
   one to go back by one step in its own history. The list keeps 100 steps, and every part at least as many.
 - `PageGrid` gets `strip`: a click, Enter or Space opens a page instead of choosing it. Without it, it is `reorder`.
@@ -59,7 +61,7 @@ What it adds, in this order. The types ask for most of it.
    click beside all things, and only the open tab gets it. `pulls` says that pulling over a page is its own, so that no words are selected. `tools` are the buttons for the chosen thing. `still` shows what it has on a page
    that is not the open one, as a picture that nobody can press (`edit-pdf-reader.md`, "The pages").
 3. **Its place in the bar:** its name in `TABS` and `LABELS`, its view in `views` (`index.tsx`), its words in `says`.
-4. **Its part of the save:** `input` gives `lines`, `stamps`, `drawn`, or `formValues` and `flattens`. The order is in `apps/tool-frame/src/editor/save.ts`.
+4. **Its part of the save:** `input` gives `lines`, `stamps`, `drawn`, `crops`, or `formValues` and `flattens`. The order is in `apps/tool-frame/src/editor/save.ts`.
 
 Things of every tab are always on the page. Choosing one opens its tab.
 
@@ -86,8 +88,17 @@ Things of every tab are always on the page. Choosing one opens its tab.
 - From 48 rem in the frame the small pages stand in a column before the page, which scrolls by itself. The main button is in the line of the file
   from 64 rem, and below the page under that.
 - The pad for a signature stands in the strip, with its buttons beside it. On a phone it has the whole width of the options.
+- **What is put there without a place of its own** (a stamp, a code, an image, a signature, and all that a button adds, for the keyboard too) goes to the free place
+  nearest to the middle of what is in view, and never over anything that a tab has put there (`freePlace` in `placement.ts`). Frames and lines are left alone
+  as long as there is other room. On a full page it goes beside what was put there last, never exactly over it. Words of the page do not count: a page of text has no free
+  place. A part of its own learns from `surroundings` in `stage-view.ts` what the others have put there, and `sign`, `add-text` and `redact` use the same code.
+- The line under the two arrows says what a click does: with "Text" open, to click a line, and in every other tab, where lines are changed. It keeps
+  the height of the longer sentence, or the page would move under a press that opens another tab.
+- The line of the file says how many pages there are now, also after some were added or deleted.
+- On a phone the page is counted as "3/12" between the two arrows. Screen readers hear "Page 3 of 12" everywhere.
 - On a phone the bar and the main button stay in view. A tab opens its options from below, over the page and above
   the main button. They go when something on the page gets the focus, with the button to close them, and with Escape.
+  A tab that says what is `chosen` in it, as "Draw" does, opens with one line under the bar instead. A tap on that line opens the options.
 - Under a small page stands its present number. A page that somebody moved has a dot. Where it stood is in its name for screen
   readers, and under the mouse.
 
@@ -98,12 +109,15 @@ Things of every tab are always on the page. Choosing one opens its tab.
 1. Changed lines, which are found by their place in the file as it was opened (`edit-pdf-line.md`).
 2. The answers in fields. With "Make answers permanent", every field becomes part of its page.
 3. What lies on the pages. Every page still has its place.
-4. What is drawn over the pages, as annotations.
-5. If pages were turned and none has moved or gone, `turn` of the engine sets that.
-6. If a page has moved, was added or deleted, or only some are saved, a new document is made of the pages of that copy, turned as they are.
-7. If lines were changed, the finished file is opened again and looked at. If they are not as they should be, there is no file, only the reason.
+4. Marks that the file has: changed or removed, before new ones change their places in the list of a page (`edit-pdf-marks.md`).
+5. What is drawn over the pages, and marks along words, as annotations.
+6. What stays of cropped pages. After all that is put on them, whose places count from the corner as it was, and before they are turned (`edit-pdf-finish.md`).
+7. If pages were turned and none has moved or gone, `turn` of the engine sets that.
+8. If a page has moved, was added or deleted, or only some are saved, a new document is made of the pages of that copy, turned as they are.
+9. What was chosen under "More options": `edit-pdf-finish.md`, "The order".
+10. If lines or marks of the file were changed, the finished file is opened again and looked at, after the ninth step. If they are not as they should be, there is no file, only the reason.
 
-The first of them that is needed makes a copy of the file, and the others up to the fifth go on in that copy.
+The first of them that is needed makes a copy of the file, and the others up to the seventh go on in that copy.
 What lies on a deleted page is not written into any copy, and a test looks for it, and for the page, in the saved bytes.
 
 - **Fields and answers go with their page** when it moves, and can still be filled in there. Those of a deleted page go with it, and a field that
@@ -115,6 +129,42 @@ So a file whose pages were only written on, signed or turned keeps everything. W
 the title and author, and the tags for screen readers go, as in `reorder`. The page says so under "Good to know". The password
 rule (D-043) follows the file that was opened. In memory there are up to three documents for a moment, and two more for each added file
 that is written on.
+
+## In another viewer
+
+What each part saves was opened in Acrobat Pro 26.3 on 2027-01-01 (S46, the owner's leave goes beyond D-205, which is about Word). To repeat it, on a computer that has Acrobat and while it is closed:
+
+```
+pnpm build
+node scripts/viewer/files.ts --out=<folder>
+powershell -File scripts/viewer/open-in-viewer.ps1 -Folder <folder>
+```
+
+The first script works in the editor itself, as a visitor does, and saves one file for each part. The second opens copies with the read-only mark, writes `seen/said.json` and takes
+a picture of each page. It saves nothing, changes no setting, and closes what Acrobat puts up unread, as with "Cancel". It asks Acrobat whether the file counts as changed once it is open, which
+would mean that it was mended. It clicks on each mark, then gives it another colour and another place in memory alone. It never clicks on a page with a link, which would ask for the network.
+
+| Saved with | What Acrobat shows | Marks there |
+| --- | --- | --- |
+| Text, with an Arabic word in it | As here | It is part of the page |
+| A signature | As here | Part of the page |
+| Pen, arrow, rectangle, circle, note, stamp, picture | As here, and each in its list of comments | Each is chosen with a click, and can be moved and given another colour. Stamps and pictures keep their own |
+| A QR code | As here, a stamp in the list | Can be moved. Not clicked, since it has an address below it |
+| Highlight, line under, line through, a highlight with a note | As here, in the list | Each is chosen with a click and can have another colour |
+| Marks of other people, one changed and one removed | The changed one is changed, the removed one is gone, the other 14 are there, with their writers | All can be changed. Only the one on page 3 was clicked: page 1 has links, page 2 is turned |
+| A changed line | Not to be told from its neighbours | |
+| A changed line in a font of ours ("27 Żółw Road") | Close to its neighbours, all letters there | |
+| A PDF, a photo and an empty page added | 5 pages, the note and the fields of the added file work | The note can be changed |
+| A form | The answers are in the fields, also the Arabic one | |
+| A form, made permanent | No field is left, the answers are on the page | |
+| Cropped pages | Only what was kept | |
+| Saved for passing on, without hidden data | As here | |
+| Saved with a password | It asks for the password. None was typed, so its pages were not seen | |
+| A changed line, a text, an arrow and a deleted page in one file | As here | The arrow is chosen with a click, and can be moved and given another colour |
+
+- No file was mended, and none brought up a message but the one with a password.
+- Acrobat shows a note with its own sign and lets go of ours. It draws ticks and points in fields in its own way. Once they are permanent they look as the file has them.
+- It cannot move a highlight, a line under or a line through words, whoever made it: they belong to the words.
 
 ## Not on the public site
 

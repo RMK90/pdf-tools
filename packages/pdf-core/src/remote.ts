@@ -119,6 +119,7 @@ export function connectEngine(port: Port): RemoteEngine {
     };
   return {
     open: call('open'),
+    openLike: call('openLike'),
     openDamaged: call('openDamaged'),
     repair: call('repair'),
     compare: call('compare'),
@@ -137,6 +138,7 @@ export function connectEngine(port: Port): RemoteEngine {
     protect: call('protect'),
     unlock: call('unlock'),
     useFonts: call('useFonts'),
+    useLineFonts: call('useLineFonts'),
     measureText: call('measureText'),
     drawStamp: call('drawStamp'),
     stampPicture: call('stampPicture'),
@@ -148,6 +150,12 @@ export function connectEngine(port: Port): RemoteEngine {
     crop: call('crop'),
     turn: call('turn'),
     contentBoxes: call('contentBoxes'),
+    marksOn: call('marksOn'),
+    marksFrom: call('marksFrom'),
+    drawMarks: call('drawMarks'),
+    changeMarks: call('changeMarks'),
+    marksGone: call('marksGone'),
+    markTwins: call('markTwins'),
     textLines: call('textLines'),
     tryLine: call('tryLine'),
     drawLines: call('drawLines'),

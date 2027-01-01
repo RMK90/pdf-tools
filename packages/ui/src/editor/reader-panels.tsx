@@ -11,13 +11,13 @@ import type { Hits } from './find-all.ts';
 type Says = (name: string, values?: Readonly<Record<string, string | number>>) => string;
 
 interface PanelProps {
-  readonly name: 'search' | 'contents' | 'address';
+  readonly name: 'search' | 'contents' | 'address' | 'comments';
   readonly label: string;
   readonly onClose: () => void;
   readonly children: ComponentChildren;
 }
 
-function Panel({ name, label, onClose, children }: PanelProps) {
+export function Panel({ name, label, onClose, children }: PanelProps) {
   const { t } = useLanguage();
   return (
     <div

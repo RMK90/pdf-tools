@@ -1,18 +1,28 @@
 import { latin, type Edit } from '../redact/content.ts';
 import type { Layout, Piece } from './layout.ts';
 import type { Letters } from './letters.ts';
+import { widthInOurs, type OurFonts, type Stands } from './ours.ts';
 import { isBlank, type LineLetter, type PageLine } from './page-lines.ts';
 import { glyphsOf, type Content, type Glyph, type Show } from './walk.ts';
 import { showText, type Named, type Written } from './write.ts';
 
 type Laid = Extract<Layout<LineLetter>, { fits: true }>;
-type NewPiece = Extract<Piece<LineLetter>, { kind: 'new' }>;
+/** Where something new goes among the letters of the file. */
+type Place = Pick<Extract<Piece<LineLetter>, { kind: 'new' }>, 'beside' | 'side'>;
 
 /** A letter that the instruction gets, at its place along the line of the page. */
 interface Added {
   readonly code: number;
   readonly left: number;
   readonly width: number;
+  /** Another one than that of the instruction. */
+  readonly font?: Named;
+}
+
+/** For a line that is set in fonts of ours. */
+interface Ours {
+  readonly stands: Stands;
+  readonly fonts: OurFonts;
 }
 
 /** What becomes of the letters of one instruction. All others stay as they are. */
@@ -24,6 +34,9 @@ interface Work {
 }
 
 const keyOf = ({ token, nth }: Glyph) => `${String(token)} ${String(nth)}`;
+/** Behind a letter that was just placed. */
+const placeOf = ({ piece }: Laid['placed'][number]): Place =>
+  piece.kind === 'kept' ? { beside: piece.from, side: 'after' } : piece;
 /** Units of a page that nobody sees. */
 const NOTHING = 0.004;
 
@@ -34,12 +47,18 @@ const NOTHING = 0.004;
 export class Rewriting {
   readonly #works = new Map<Show, Work>();
 
-  add(line: PageLine, layout: Laid, letters: Letters): void {
+  add(line: PageLine, layout: Laid, letters: Letters, ours?: Ours): void {
     const layers = 1 + Math.max(...line.letters.map(({ twins }) => twins.length));
-    for (let layer = 0; layer < layers; layer++) this.#addLayer(line, layout, letters, layer);
+    for (let layer = 0; layer < layers; layer++) this.#addLayer(line, layout, letters, layer, ours);
   }
 
-  #addLayer(line: PageLine, layout: Laid, letters: Letters, layer: number): void {
+  #addLayer(
+    line: PageLine,
+    layout: Laid,
+    letters: Letters,
+    layer: number,
+    ours: Ours | undefined,
+  ): void {
     const own = (letter: LineLetter) => (layer === 0 ? letter : letter.twins[layer - 1]);
     const by = (letter: LineLetter) => (own(letter)?.left ?? 0) - letter.left;
     const kept = new Set<LineLetter>();
@@ -49,18 +68,32 @@ export class Rewriting {
       if (twin === undefined || Math.abs(left - letter.left) < NOTHING) return;
       this.#workOf(twin).moved.set(keyOf(twin.glyph), left - letter.left);
     };
-    const write = (
-      { beside, side }: Pick<NewPiece, 'beside' | 'side'>,
-      code: number,
-      left: number,
-    ) => {
+    const put = ({ beside, side }: Place, added: Added) => {
       const twin = own(beside);
       if (twin === undefined) return;
       const work = this.#workOf(twin);
       const list = side === 'after' ? work.after : work.before;
       const key = keyOf(twin.glyph);
-      const added = { code, left: left + by(beside), width: letters.widthOf(code, beside) };
-      list.set(key, [...(list.get(key) ?? []), added]);
+      list.set(key, [...(list.get(key) ?? []), { ...added, left: added.left + by(beside) }]);
+    };
+    const write = (place: Place, code: number, left: number) => {
+      put(place, { code, left, width: letters.widthOf(code, place.beside) });
+    };
+    /** Whether a font of ours stands in for the one of this place. */
+    const writeInOurs = (place: Place, text: string, left: number): boolean => {
+      const { beside } = place;
+      const near = ours?.stands.get(beside.glyph.show.font);
+      const twin = own(beside);
+      if (ours === undefined || near === undefined) return false;
+      if (twin === undefined) return true;
+      let pen = left;
+      for (const letter of text) {
+        const width = widthInOurs(near, letter, beside.glyph.show);
+        const font = ours.fonts.named(near, twin);
+        put(place, { code: ours.fonts.codeOf(near, letter), left: pen, width, font });
+        pen += width;
+      }
+      return true;
     };
 
     const isWritten = line.letters.some(isBlank) || line.words.length === 1;
@@ -71,11 +104,16 @@ export class Rewriting {
       const gap = gaps[nth];
       if (gap !== undefined && last !== undefined && placed.left >= gap.right - NOTHING) {
         nth++;
-        this.#addGap(line, gap, last, isWritten, { move, write });
+        const place = placeOf(last);
+        if (!(isWritten && writeInOurs(place, ' ', gap.left)))
+          this.#addGap(line, gap, last, isWritten, { move, write });
       }
       const { piece, left } = placed;
-      if (piece.kind === 'kept') move(piece.from, left);
-      else {
+      if (piece.kind === 'kept') {
+        // It goes as one of the file, and comes again as one of ours.
+        const place = { beside: piece.from, side: 'instead' } as const;
+        if (!writeInOurs(place, piece.from.letter ?? '', left)) move(piece.from, left);
+      } else if (!writeInOurs(piece, piece.letter, left)) {
         const found = letters.find(piece.letter, piece.beside);
         if (found !== undefined) write(piece, found.code, left);
       }
@@ -97,11 +135,7 @@ export class Rewriting {
       write,
     }: {
       readonly move: (letter: LineLetter, left: number) => void;
-      readonly write: (
-        place: Pick<NewPiece, 'beside' | 'side'>,
-        code: number,
-        left: number,
-      ) => void;
+      readonly write: (place: Place, code: number, left: number) => void;
     },
   ): void {
     if (gap.after !== undefined) {
@@ -114,11 +148,9 @@ export class Rewriting {
         move(blank, gap.left + (blank.left - from) * Math.min(share, 1));
       return;
     }
-    const beside = last.piece.kind === 'kept' ? last.piece.from : last.piece.beside;
-    const { blank } = beside.glyph.show.font;
-    if (!isWritten || blank === undefined) return;
-    const side = last.piece.kind === 'kept' ? 'after' : last.piece.side;
-    write({ beside, side }, blank, gap.left);
+    const place = placeOf(last);
+    const { blank } = place.beside.glyph.show.font;
+    if (isWritten && blank !== undefined) write(place, blank, gap.left);
   }
 
   #workOf({ glyph: { show } }: LineLetter): Work {
@@ -158,8 +190,8 @@ function written(show: Show, { gone, moved, before, after }: Work): string {
   const letters: Written[] = [];
   let end = 0;
   const add = (list: readonly Added[] | undefined) => {
-    for (const { code, left, width } of list ?? [])
-      letters.push({ code, at: (left - start) / unit, advance: width / unit, font: own });
+    for (const { code, left, width, font = own } of list ?? [])
+      letters.push({ code, at: (left - start) / unit, advance: width / unit, font });
   };
   for (const glyph of glyphsOf(show)) {
     const key = keyOf(glyph);

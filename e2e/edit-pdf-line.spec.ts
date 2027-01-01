@@ -1,119 +1,34 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Page } from '@playwright/test';
-import { createSays, createTranslator, isolate, type Locale } from '@pdf-tools/i18n';
-import type * as mupdf from 'mupdf';
-import { linePages, linesPdf } from '../fixtures/letters-invoices.ts';
-import {
-  chooseFiles,
-  fixtureFile,
-  openPages,
-  openTab,
-  openTool,
-  resultLink,
-  toolPages,
-} from './frame.ts';
+import { isolate } from '@pdf-tools/i18n';
+import { linePages } from '../fixtures/letters-invoices.ts';
+import { fixtureFile, openPages, openTab, resultLink, toolPages } from './frame.ts';
+import { paperPdf, paperText } from '../fixtures/paper.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { controls, download, dragPage, openPdf, press, pull, tool } from './pages-ui.ts';
+import { download, dragPage, openPdf, press, pull } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
+import {
+  change,
+  editor,
+  goTo,
+  isTouch,
+  letter,
+  open,
+  PHONE,
+  pressLine,
+  saved,
+  textOf,
+  type,
+  WIDE,
+  WORK,
+  type Editor,
+} from './line-ui.ts';
 
 /** Lines that are in the file already, see docs/tools/edit-pdf-line.md. */
 const ID = 'edit-pdf';
 const own = toolLocales.filter((locale) =>
   toolPages.some((one) => one.id === ID && one.locale === locale),
 );
-const WORK = { timeout: 30_000 };
-const WIDE = { width: 1280, height: 900 };
-const PHONE = { width: 390, height: 844 };
-
-function editor(frame: Frame, locale: Locale) {
-  const ui = controls(frame, locale, ID);
-  const t = createTranslator(locale);
-  const says = createSays(locale, ui.labels.says);
-  return {
-    ...ui,
-    frame,
-    says,
-    /** A line by what it says now. */
-    line: (text: string) =>
-      frame.getByRole('group', { name: says('lines') }).getByRole('button', {
-        name: text,
-        exact: true,
-      }),
-    field: frame.getByRole('textbox', { name: says('lineField') }),
-    marked: frame.locator('.line-marks > mark'),
-    pictures: frame.locator('[data-line-picture]'),
-    problem: frame.locator('.stage-box [role=alert]'),
-    note: frame.locator('.editor-note'),
-    done: frame.locator('[data-line-action=done]'),
-    keep: frame.locator('[data-line-action=keep]'),
-    typing: frame.getByRole('textbox', { name: t('text.typing') }),
-    placed: frame.locator('[data-placed]'),
-    layer: frame.locator('.placed-layer'),
-    stage: frame.locator('.stage-scroller'),
-    strip: frame.locator('.editor-strip'),
-    later: frame.locator('[data-page=later]'),
-    undo: frame.getByRole('button', { name: t('pages.undo'), exact: true }),
-    redo: frame.getByRole('button', { name: t('pages.redo'), exact: true }),
-  };
-}
-type Editor = ReturnType<typeof editor>;
-
-const letter = () => ({
-  name: 'letter.pdf',
-  mimeType: 'application/pdf',
-  buffer: Buffer.from(linesPdf()),
-});
-
-async function open(page: Page, locale: Locale = 'en', file = letter()) {
-  const frame = await openTool(page, tool(ID, locale));
-  const ui = editor(frame, locale);
-  await chooseFiles(frame, [file]);
-  await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
-  return { frame, ui };
-}
-
-const isTouch = (frame: Frame) => frame.evaluate(() => matchMedia('(pointer: coarse)').matches);
-/** With whatever the device has. A finger goes through the lines, so that it can select what is below. */
-async function pressLine(ui: Editor, text: string) {
-  const line = ui.line(text).first();
-  if (!(await isTouch(ui.frame))) {
-    // One that cannot be changed is there and says why, so it only calls itself disabled.
-    await line.click({ force: (await line.getAttribute('aria-disabled')) === 'true' });
-    return;
-  }
-  await line.scrollIntoViewIfNeeded();
-  const box = await line.boundingBox();
-  if (box === null) throw new Error('Not visible');
-  await ui.frame.page().touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-}
-/** Opens a line and types something else in its place. */
-async function type(ui: Editor, from: string, to: string) {
-  await pressLine(ui, from);
-  await expect(ui.field).toBeFocused();
-  await expect(ui.field).toHaveValue(from);
-  await ui.field.fill(to);
-}
-/** The same, until the page shows it. */
-async function change(ui: Editor, from: string, to: string) {
-  await type(ui, from, to);
-  await ui.field.press('Enter');
-  await expect(ui.field).toHaveCount(0);
-  await expect(ui.line(to)).toBeVisible();
-}
-
-async function goTo(frame: Frame, ui: Editor, page: number) {
-  for (let at = 0; at < page; at++) await press(ui.later);
-  await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible();
-}
-
-async function saved(page: Page, frame: Frame, ui: Editor) {
-  await press(ui.start);
-  await expect(resultLink(frame)).toBeVisible(WORK);
-  return openPdf((await download(page, resultLink(frame))).bytes);
-}
-const textOf = (pdf: mupdf.PDFDocument, page: number) =>
-  pdf.loadPage(page).toStructuredText('').asText();
-
 for (const locale of own) {
   test(`${locale}: lines of two pages are changed and saved, without any network activity @cross`, async ({
     page,
@@ -125,7 +40,9 @@ for (const locale of own) {
         ({ frame, ui } = await open(page, locale));
       },
       async operate() {
-        await expect(ui.note).toHaveText(ui.says('only'));
+        await expect(ui.note).toHaveText(
+          ui.says((await isTouch(frame)) ? 'lineHowTap' : 'lineHow'),
+        );
         await change(ui, '27 Mill Road', '84 Mill Road');
         await expect(ui.pictures).toHaveCount(1);
         await goTo(frame, ui, linePages.invoice);
@@ -167,11 +84,11 @@ for (const locale of own) {
       await page.setViewportSize(size);
       const { frame, ui } = await open(page, locale);
       const before = await ui.stage.boundingBox();
-      await type(ui, '27 Mill Road', '27 Mżll Road');
-      await expect(ui.problem).toContainText('ż');
+      await type(ui, '27 Mill Road', '27 M☎ll Road');
+      await expect(ui.problem).toContainText('☎');
       // On a wide screen the reason takes the place of the note, and the page stays where it is.
       if (size === WIDE) expect((await ui.stage.boundingBox())?.y).toBe(before?.y);
-      await expect(ui.marked).toHaveText(['ż']);
+      await expect(ui.marked).toHaveText(['☎']);
       await expect(ui.start).toBeDisabled();
       await expect(frame.locator('.start-says')).toHaveText(ui.says('lineUnfinished'));
       const { violations } = await new AxeBuilder({ page }).analyze();
@@ -333,6 +250,55 @@ test('says which lines cannot be changed, and why', async ({ page }) => {
   await ui.layer.click({ position: { x: 300, y: 500 } });
   await expect(ui.typing).toBeFocused();
   await expect(ui.problem).toHaveText('');
+});
+
+test('says in “Text” to press a line, and in every other tab where that is', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  const how = ui.says((await isTouch(frame)) ? 'lineHowTap' : 'lineHow');
+  await expect(ui.note).toHaveText(how);
+  for (const tab of ['pages', 'draw', 'sign']) {
+    await openTab(frame, tab);
+    await expect(ui.note).toHaveText(ui.says('only'));
+  }
+  // A click on a line places the tick, and changes no line.
+  await openTab(frame, 'text');
+  await expect(ui.note).toHaveText(how);
+  await press(ui.strip.locator('input[value=tick]'));
+  await expect(ui.note).toHaveText('');
+});
+
+test('a bold line is typed in bold letters', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  await goTo(frame, ui, linePages.invoice);
+  const weight = () => ui.field.evaluate((field) => getComputedStyle(field).fontWeight);
+  await pressLine(ui, 'Barton Garden Services');
+  await expect(ui.field).toBeFocused();
+  expect(await weight()).toBe('700');
+  await page.keyboard.press('Escape');
+  await pressLine(ui, '192.00');
+  await expect(ui.field).toHaveValue('192.00');
+  expect(await weight()).toBe('400');
+});
+
+test('a line that cannot be changed is selected and copied with its raised signs @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const file = { name: 'paper.pdf', mimeType: 'application/pdf', buffer: Buffer.from(paperPdf()) };
+  const { frame, ui } = await open(page, 'en', file);
+  await expect(frame.locator('.stage [data-word]').first()).toBeAttached();
+  const line = ui.frame.locator('.line[aria-disabled=true]').first();
+  await expect(line).toBeVisible();
+  const box = await line.boundingBox();
+  if (box === null) throw new Error('Not visible');
+  const y = box.y + box.height * 0.6;
+  // With a finger the device selects, which no browser on a computer has.
+  test.skip(await isTouch(frame), 'The mouse alone is asked here.');
+  await pull(page, { x: box.x + 1, y }, { x: box.x + box.width - 1, y });
+  expect(await copied(frame)).toBe(paperText.authors.join(', '));
+  await expect(ui.field).toHaveCount(0);
 });
 
 test('says before the change that a scan stays as it is, and what becomes of a signature', async ({
@@ -562,12 +528,22 @@ test('a line of an added page is changed with one of the file, and in a file of 
   expect(textOf(some, 0)).toContain('95 Mill Road');
 });
 
+test('a press on another line closes one with other words, and opens the other @cross', async ({
+  page,
+}) => {
+  const { ui } = await open(page);
+  await type(ui, '27 Mill Road', '84 Mill Road');
+  await expect(ui.start).toBeEnabled();
+  await type(ui, '12 March 2026', '16 March 2026');
+  await expect(ui.line('84 Mill Road')).toBeVisible();
+});
+
 test('some pages are saved only when the line that is open on them is finished', async ({
   page,
 }) => {
   await page.setViewportSize(WIDE);
   const { frame, ui } = await open(page);
-  await type(ui, '27 Mill Road', '27 Žilina Road');
+  await type(ui, '27 Mill Road', '27 ☎ Road');
   await expect(ui.problem).toBeVisible();
   await openPages(frame);
   await press(ui.button(ui.says('addSave')));

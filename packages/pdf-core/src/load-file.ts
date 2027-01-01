@@ -71,18 +71,20 @@ async function fetchOnce(
 }
 
 /**
- * Loads a file of the tool. One that does not arrive, breaks off or is not whole is asked for once more.
- * Fails as "not-loaded", which the tool says with a button to try again.
+ * Loads a file of the tool. One that does not arrive, breaks off or is not whole is asked for once more, unless
+ * nothing may be asked for any more by then. Fails as "not-loaded", which the tool says with a button to try again.
  */
 export async function fetchWhole(
   url: string,
   isWhole?: (bytes: Uint8Array<ArrayBuffer>) => boolean,
+  mayAskAgain: () => boolean = () => true,
 ): Promise<Blob> {
   try {
     return await fetchOnce(url, 'default', isWhole);
   } catch {
     await new Promise((resolve) => setTimeout(resolve, SECOND_TRY_AFTER));
   }
+  if (!mayAskAgain()) throw new EngineError('not-loaded');
   try {
     return await fetchOnce(url, 'reload', isWhole);
   } catch {

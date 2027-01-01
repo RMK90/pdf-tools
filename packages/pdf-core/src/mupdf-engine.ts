@@ -34,7 +34,9 @@ import { partsBySize } from './parts-by-size.ts';
 import { pageFrame, seenSize } from './page-frame.ts';
 import { lockOptions, preparedPassword, protectionOptions } from './protection.ts';
 import { annotatePages } from './annotate/index.ts';
+import type { FileMarks } from './annotate/in-file/marks.ts';
 import { drawStamp, stampPages, stampPicture } from './stamp/index.ts';
+import { mapLineFonts, type LineFontSet } from './text/line-font-set.ts';
 import { mapFonts } from './text/font-set.ts';
 import { loadFonts, type TextFonts } from './text/fonts.ts';
 import { namedLettersOf } from './text/letters.ts';
@@ -62,6 +64,7 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
   const lineReadings = new Map<DocumentId, PdfLines>();
   let lastId = 0;
   let fonts: TextFonts | undefined;
+  let lineFonts: LineFontSet<Uint8Array> | undefined;
   const textFonts = (): TextFonts => {
     if (fonts === undefined) throw new EngineError('engine-failure');
     return fonts;
@@ -101,10 +104,14 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
   const linesOf = (id: DocumentId): PdfLines => {
     const known = lineReadings.get(id);
     if (known !== undefined) return known;
-    const lines = new (part('PdfLines'))(mupdf, get(id));
+    const lines = new (part('PdfLines'))(mupdf, get(id), () => ({
+      ...(fonts === undefined ? {} : { text: fonts }),
+      ...(lineFonts === undefined ? {} : { lines: lineFonts }),
+    }));
     lineReadings.set(id, lines);
     return lines;
   };
+  const marksOf = (id: DocumentId): FileMarks => new (part('FileMarks'))(mupdf, get(id));
   const withLines =
     (id: DocumentId, lines: readonly LineChange[] = []) =>
     <Result>(page: number, work: () => Result): Result =>
@@ -146,14 +153,17 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
       }
     });
 
+  const open: Engine['open'] = (source, password) => {
+    const { pdf, neededPassword } = openChecked(source, password);
+    const id = add(pdf);
+    // Kept only when the file needed it, which is what the password rule asks.
+    sources.set(id, { source, password: neededPassword ? password : undefined });
+    return id;
+  };
+
   return {
-    open: (source, password) => {
-      const { pdf, neededPassword } = openChecked(source, password);
-      const id = add(pdf);
-      // Kept only when the file needed it, which is what the password rule asks.
-      sources.set(id, { source, password: neededPassword ? password : undefined });
-      return id;
-    },
+    open,
+    openLike: (source, like) => open(source, sources.get(like)?.password),
     openDamaged: (source, password) => {
       if (!wasPdf(source)) throw new EngineError('unsupported-file');
       const found = openDamaged(source, (from) => openChecked(from, password, true));
@@ -305,7 +315,11 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
         };
         return partsBySize(get(id).countPages(), maxBytes, sizeOf, onProgress);
       }),
-    renderPage: (id, index, scale) => guard(() => render(get(id), index, scale)),
+    renderPage: (id, index, scale, without = []) =>
+      guard(() => {
+        const draw = () => render(get(id), index, scale);
+        return without.length === 0 ? draw() : marksOf(id).without(index, without, draw);
+      }),
     renderThumbnail: (id, index, fit) => guard(() => thumbnail(get(id), index, fit)),
     renderPicture: (id, index, format) => guard(() => renderPicture(get(id), index, format)),
     newDocument: () => guard(() => add(new mupdf.PDFDocument())),
@@ -343,14 +357,14 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
       guard(() => {
         const input = inputOf(id);
         const { bytes, unchanged } = compressPdf(input, settings, onProgress);
-        const preview = previewOf(bytes, input.password, settings.preview);
+        const preview = previewOf(bytes, settings.password ?? input.password, settings.preview);
         return { file: blobOf(bytes, PDF_TYPE), unchanged, preview };
       }),
     compressToSize: (id, settings, onProgress) =>
       guard(() => {
         const input = inputOf(id);
         const { bytes, ...result } = compressToSize(input, settings, onProgress);
-        const preview = previewOf(bytes, input.password, settings.preview);
+        const preview = previewOf(bytes, settings.password ?? input.password, settings.preview);
         return { file: blobOf(bytes, PDF_TYPE), ...result, preview };
       }),
     // Both save a copy opened for it, so that the document in use keeps its own protection.
@@ -372,6 +386,11 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
       guard(() => {
         const read = (source: ByteSource) => source.read(0, source.size).slice();
         fonts = loadFonts(() => mapFonts(files, read));
+      });
+    },
+    useLineFonts: (files) => {
+      guard(() => {
+        lineFonts = mapLineFonts(files, (source) => source.read(0, source.size).slice());
       });
     },
     measureText: (text, style) =>
@@ -411,8 +430,23 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
         return id;
       });
     },
+    marksOn: (id, page) => guard(() => marksOf(id).on(page)),
+    marksFrom: (id, from, time) => guard(() => marksOf(id).from(from, time)),
+    drawMarks: (id, page, changes, scale) => guard(() => marksOf(id).draw(page, changes, scale)),
+    changeMarks: (id, changes) =>
+      changed(id, (copy) => {
+        new (part('FileMarks'))(mupdf, copy).change(changes);
+      }),
+    marksGone: (id, changes) => guard(() => marksOf(id).gone(changes)),
+    markTwins: (id, changes, traces) => guard(() => marksOf(id).twins(changes, traces)),
     textLines: (id, page) => guard(() => linesOf(id).linesOn(page)),
-    tryLine: (id, change, others) => guard(() => linesOf(id).tryLine(change, others)),
+    tryLine: (id, change, others) =>
+      guard(() => {
+        const answer = linesOf(id).tryLine(change, others);
+        return answer.outcome === 'missing' && lineFonts === undefined
+          ? { ...answer, isEarly: true }
+          : answer;
+      }),
     drawLines: (id, page, changes, scale) =>
       guard(() => linesOf(id).drawLines(page, changes, scale)),
     changeLines: (id, changes, onProgress) =>
@@ -421,9 +455,9 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
       }),
     lookAtLines: (id, finished, pages, drawn, onProgress) =>
       guard(() => {
-        const file = openPdf(finished, sources.get(id)?.password);
+        const file = openPdf(finished, sources.get(drawn?.finishedLike ?? id)?.password);
         try {
-          const copy = drawn && { document: get(drawn.document), isMoved: drawn.isMoved };
+          const copy = drawn && { ...drawn, document: get(drawn.document) };
           return part('lookAtLines')(mupdf, linesOf(id), file, pages, copy, onProgress);
         } finally {
           file.destroy();

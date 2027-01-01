@@ -165,6 +165,8 @@ export interface Order<Letter extends OldLetter> {
   readonly words: readonly (readonly Letter[])[];
   readonly to: string;
   readonly widthOf: (letter: string, beside: Letter) => number;
+  /** How wide a letter that stays is now, if it is drawn with another font than before. */
+  readonly widthOfKept?: (letter: Letter) => number;
   /** How wide a space is that the line gets anew. */
   readonly space: number;
   readonly alignment: Alignment;
@@ -195,6 +197,7 @@ function tryLayout<Letter extends OldLetter>({
   words,
   to,
   widthOf,
+  widthOfKept,
   space,
   alignment,
   room,
@@ -210,7 +213,7 @@ function tryLayout<Letter extends OldLetter>({
     piece.kind === 'gap' ? [piece.after === undefined ? space : gapAfter(piece.after)] : [],
   );
   const all = gaps.reduce((sum, gap) => sum + gap, 0);
-  const row = inRow(pieces, words, widthOf);
+  const row = inRow(pieces, words, widthOf, widthOfKept);
   const inks = row.width;
   const wanted = inks + all;
   const isEmpty = pieces.length === 0;
@@ -280,6 +283,7 @@ function inRow<Letter extends OldLetter>(
   pieces: readonly Piece<Letter>[],
   words: readonly (readonly Letter[])[],
   widthOf: Order<Letter>['widthOf'],
+  widthOfKept: Order<Letter>['widthOfKept'] = ({ left, right }) => right - left,
 ) {
   // Letters that stood side by side keep their distance, which can be less than their width.
   const next = new Map<Letter, Letter>();
@@ -290,7 +294,7 @@ function inRow<Letter extends OldLetter>(
     }
   const places: { left: number; width: number }[] = [];
   let [pen, width] = [0, 0];
-  let last: { readonly letter: Letter; readonly left: number } | undefined;
+  let last: { readonly letter: Letter; readonly left: number; readonly grown: number } | undefined;
   for (const piece of pieces) {
     if (piece.kind === 'gap') {
       places.push({ left: width, width: 0 });
@@ -299,13 +303,14 @@ function inRow<Letter extends OldLetter>(
       continue;
     }
     const own =
-      piece.kind === 'kept'
-        ? piece.from.right - piece.from.left
-        : widthOf(piece.letter, piece.beside);
+      piece.kind === 'kept' ? widthOfKept(piece.from) : widthOf(piece.letter, piece.beside);
     if (piece.kind === 'kept' && last !== undefined && next.get(last.letter) === piece.from)
-      pen = last.left + piece.from.left - last.letter.left;
+      pen = last.left + piece.from.left - last.letter.left + last.grown;
     places.push({ left: pen, width: own });
-    last = piece.kind === 'kept' ? { letter: piece.from, left: pen } : undefined;
+    last =
+      piece.kind === 'kept'
+        ? { letter: piece.from, left: pen, grown: own - (piece.from.right - piece.from.left) }
+        : undefined;
     pen += own;
     width = Math.max(width, pen);
   }

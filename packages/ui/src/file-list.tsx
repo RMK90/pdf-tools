@@ -19,6 +19,8 @@ interface Props {
   readonly onLook: (index: number) => void;
   /** The first and last number of each file, for the tool that numbers them. */
   readonly numbers?: readonly (readonly [first: string, last: string] | undefined)[];
+  /** How many pages the only file has now, in a tool that adds and deletes some. */
+  readonly pagesNow?: number | undefined;
   /** In place of the usual sentence about a code, for a tool that has a better one. */
   readonly errorOf?: ErrorOf | undefined;
 }
@@ -33,6 +35,7 @@ export function FileList({
   onUnlock,
   onLook,
   numbers,
+  pagesNow,
   errorOf,
 }: Props) {
   const { t } = useLanguage();
@@ -109,7 +112,7 @@ export function FileList({
               <p class="file-name">
                 <bdi data-name="">{file.name}</bdi>
               </p>
-              <Details entry={entry} errorOf={errorOf} />
+              <Details entry={entry} pagesNow={pagesNow} errorOf={errorOf} />
               {numbers?.[index] !== undefined && <Numbers of={numbers[index]} />}
             </div>
             <div class="file-actions">
@@ -159,9 +162,11 @@ function Numbers({ of: [first, last] }: { of: readonly [string, string] }) {
 /** Its size and its pages, or why it cannot be used. */
 export function Details({
   entry: { file, state },
+  pagesNow,
   errorOf,
 }: {
   entry: FileEntry;
+  pagesNow?: number | undefined;
   errorOf?: ErrorOf | undefined;
 }) {
   const { locale, t, parts } = useLanguage();
@@ -178,7 +183,7 @@ export function Details({
           <Parts
             of={
               state.pixels === undefined
-                ? parts('files.pages', { count: state.pages })
+                ? parts('files.pages', { count: pagesNow ?? state.pages })
                 : parts('picture.pixels', { size: formatPixels(state.pixels) })
             }
           />

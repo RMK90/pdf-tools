@@ -301,6 +301,23 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       );
       await expectSaved(annotated);
     },
+    /** The marks that the file has: every second one goes, and the others are moved, recoloured and given other words. */
+    async changeMarks() {
+      const { pages } = engine.marksFrom(id, 0, 2000);
+      const changes = pages.slice(0, 20).flatMap(({ page }) =>
+        engine.marksOn(id, page).map(({ id: mark, can }, at) =>
+          at % 2 === 0
+            ? { page, id: mark, isRemoved: true }
+            : {
+                ...{ page, id: mark },
+                ...(can.move && { by: [5, 5] as const }),
+                ...(can.recolour && { color: [0, 0.3, 0.8] as const }),
+                ...(can.note && { text: 'ملاحظة' }),
+              },
+        ),
+      );
+      await expectSaved(engine.changeMarks(id, changes));
+    },
     async addText() {
       const last = engine.pageCount(id) - 1;
       const text = { type: 'text', size: 12, direction: 'auto', align: 'start' } as const;

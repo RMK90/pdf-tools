@@ -114,6 +114,23 @@ function listAt<Key, Item>(lists: Map<Key, Item[]>, key: Key): Item[] {
 export const isBlank = ({ letter, glyph }: LineLetter): boolean =>
   letter === undefined ? !glyph.show.font.isDrawn(glyph.code) : letter.trim() === '';
 
+/** Some programs make bold letters of the usual ones: with an edge around each, or by drawing them twice. */
+const isBold = ({ glyph, twins }: LineLetter) =>
+  glyph.show.font.isBold || glyph.show.mode === 2 || twins.length > 0;
+
+/** What most of these letters are. */
+export function lookOfLetters(letters: readonly LineLetter[]): {
+  readonly isBold?: true;
+  readonly isItalic?: true;
+} {
+  const inks = letters.filter((one) => !isBlank(one));
+  const are = (is: (one: LineLetter) => boolean) => inks.filter(is).length * 2 > inks.length;
+  return {
+    ...(are(isBold) ? { isBold: true } : {}),
+    ...(are(({ glyph }) => glyph.show.font.isItalic) ? { isItalic: true } : {}),
+  };
+}
+
 /** Letters at one height, from the left, until a wide gap. */
 function rowsIn(letters: readonly LineLetter[]): LineLetter[][] {
   const heights: LineLetter[][] = [];

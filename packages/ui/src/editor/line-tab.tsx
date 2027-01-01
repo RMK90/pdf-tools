@@ -1,5 +1,5 @@
 import { isolate } from '@pdf-tools/i18n/words';
-import type { LineChange, LineTry, TextLine, TextLines } from '@pdf-tools/pdf-core';
+import type { LineChange, LinePreview, LineTry, TextLine, TextLines } from '@pdf-tools/pdf-core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ToolModel } from '../model.ts';
@@ -12,6 +12,7 @@ import { markedParts } from './line-marks.ts';
 import {
   answerLine,
   dropLine,
+  isSameLine,
   isUnfinished,
   leaveLine,
   openLine,
@@ -29,6 +30,8 @@ interface Setup {
   readonly onChange: (by: (before: LineState) => LineState) => void;
   /** Lines can be chosen now: the tab is open, and nothing else is to be put on the page. */
   readonly isOpen: boolean;
+  /** Its tab is open, whatever is to be put on the page. */
+  readonly isInView: boolean;
   /** Nothing else on the page is chosen any more. */
   readonly onOpen: () => void;
   /** A press on the page beside all lines, in points of the page as it is seen. */
@@ -42,6 +45,8 @@ interface LinesView {
   readonly under: (page: number) => ComponentChildren;
   /** What can be done with the words of this page. */
   readonly note: string;
+  /** The note says that the open line goes into another font. */
+  readonly isTold: boolean;
   readonly problem: string | undefined;
   /** For the line that is typed in. */
   readonly tools: ComponentChildren;
@@ -80,8 +85,8 @@ const nameOf = (page: number, line: number, text: string) =>
 
 /** The lines that are in the file already, as a part of the tab "Text" (docs/tools/edit-pdf-line.md). */
 export function useLines(setup: Setup): LinesView {
-  const { model, pages, state, onChange, isOpen, onOpen, onBeside, says } = setup;
-  const { locale } = useLanguage();
+  const { model, pages, state, onChange, isOpen, isInView, onOpen, onBeside, says } = setup;
+  const { locale, isTouch } = useLanguage();
   const { page, open } = state;
   const { reading, isComing } = useReading(model, pages, page, isOpen || open !== undefined);
   const drawn = useDrawn(model, state);
@@ -103,8 +108,15 @@ export function useLines(setup: Setup): LinesView {
     onOpen();
     if (open === undefined) onChange((before) => openLine(before, { ...line, page }));
     else if (isUnfinished(state)) field.current?.focus();
-    else next.current = line;
+    else {
+      next.current = line;
+      onChange(leaveLine);
+    }
   };
+  useEffect(() => {
+    // The one before has stayed open after all, to show that it goes into another font.
+    if (open?.isLeft === false) next.current = undefined;
+  }, [open?.isLeft]);
   useEffect(() => {
     const line = next.current;
     if (line === undefined || open !== undefined) return;
@@ -112,34 +124,46 @@ export function useLines(setup: Setup): LinesView {
     choose(line);
   });
 
+  const shape = seenPage(pages, page);
+  /** In points of the page as it is seen. */
+  const spotOn = (stage: Element, { clientX, clientY }: MouseEvent): Spot => {
+    const box = stage.getBoundingClientRect();
+    const points = (shape?.width ?? 0) / box.width;
+    return { x: (clientX - box.left) * points, y: (clientY - box.top) * points };
+  };
   /** The line whose field the last press has closed. That press does nothing else, unless it is on another line. */
   const ended = useRef<number>(undefined);
+  /** Where that press was. Closing the field can make the note above shorter, and the page moves below the finger. */
+  const pressedAt = useRef<Spot>(undefined);
   useEffect(() => {
-    const onPointerDown = () => {
+    const onPointerDown = (event: PointerEvent) => {
       ended.current = undefined;
+      const stage = event.target instanceof Element ? event.target.closest('.stage') : null;
+      pressedAt.current = stage === null ? undefined : spotOn(stage, event);
     };
     document.addEventListener('pointerdown', onPointerDown, { capture: true });
     return () => {
       document.removeEventListener('pointerdown', onPointerDown, { capture: true });
     };
-  }, []);
+  });
 
   const finish = (by: (before: LineState) => LineState) => {
     focused.current = open?.line;
     onChange(by);
   };
-  const shape = seenPage(pages, page);
   const own = pages.shapes[page];
   const lines = reading?.lines ?? [];
   const opened = open?.page === page ? lines.find(({ line }) => line === open.line) : undefined;
+  const told = opened === undefined ? undefined : open?.told;
+  const eitherOf = (letters: readonly string[]) =>
+    new Intl.ListFormat(locale, { type: 'disjunction' }).format(letters.map(isolate));
   const reasonOf = (answer: LineTry | undefined): string | undefined => {
     switch (answer?.outcome) {
       case 'missing':
-        return says('lineMissing', {
-          letters: new Intl.ListFormat(locale, { type: 'disjunction' }).format(
-            answer.letters.map(isolate),
-          ),
-        });
+        return [
+          says('lineMissing', { letters: eitherOf(answer.letters) }),
+          ...(answer.isEarly === true ? [says('ownFontEarly')] : []),
+        ].join(' ');
       case 'too-long':
         return says('lineLong');
       case 'unsure':
@@ -244,7 +268,16 @@ export function useLines(setup: Setup): LinesView {
             }}
             onBlur={() => {
               ended.current = opened.line;
-              onChange(leaveLine);
+              // A closed line gives the page new words. A finger that is on the old ones would press nothing.
+              setTimeout(() => {
+                onChange((before) =>
+                  before.open !== undefined &&
+                  isSameLine(before.open, { page, line: opened.line }) &&
+                  document.activeElement !== field.current
+                    ? leaveLine(before)
+                    : before,
+                );
+              });
             }}
             onDone={() => {
               finish(leaveLine);
@@ -269,10 +302,21 @@ export function useLines(setup: Setup): LinesView {
           ))}
       </>
     ),
-    note: [
-      says(reading?.isScan === true ? 'lineScan' : 'only'),
-      ...(reading?.isSigned === true ? [says('lineSigned')] : []),
-    ].join(' '),
+    isTold: told !== undefined,
+    note:
+      told === undefined
+        ? [
+            ...(reading?.isScan === true
+              ? [says('lineScan')]
+              : !isInView
+                ? [says('only')]
+                : // A tick or a date is to be placed, and a click on a line does that.
+                  isOpen
+                  ? [says(isTouch ? 'lineHowTap' : 'lineHow')]
+                  : []),
+            ...(reading?.isSigned === true ? [says('lineSigned')] : []),
+          ].join(' ')
+        : says('ownFontShown', { letters: eitherOf(told.letters) }),
     problem,
     tools: open !== undefined && (
       <>
@@ -305,22 +349,20 @@ export function useLines(setup: Setup): LinesView {
       const last = ended.current;
       ended.current = undefined;
       setRefused(undefined);
-      const line = lineAt(at);
+      const line = lineAt(last === undefined ? at : (pressedAt.current ?? at));
       if (line !== undefined && line.line !== last) choose(line);
+      else if (last === undefined && opened !== undefined && !isUnfinished(state))
+        finish(leaveLine);
       else if (last !== undefined) return;
       else if (isOpen && reading === undefined) setPressed({ ...at, page });
       else onBeside(at);
     },
     onClick: (event) => {
       const target = event.target as Element;
-      const box = target.closest('.stage')?.getBoundingClientRect();
+      const stage = target.closest('.stage');
       // The keyboard presses links too, at no place on the page.
-      if (box === undefined || !target.matches('.page-link') || event.detail === 0) return;
-      const points = (shape?.width ?? 0) / box.width;
-      const line = lineAt({
-        x: (event.clientX - box.left) * points,
-        y: (event.clientY - box.top) * points,
-      });
+      if (stage === null || !target.matches('.page-link') || event.detail === 0) return;
+      const line = lineAt(spotOn(stage, event));
       if (line === undefined) return;
       event.stopPropagation();
       choose(line);
@@ -433,6 +475,7 @@ function LineField({ open, line, field, own, page, turn, label, ...on }: FieldPr
   const isBad = isUnfinished({ open } as LineState);
   return (
     <LineBox {...{ line, own, page, turn, isBad }}>
+      {open.told !== undefined && <Preview {...open.told.preview} {...{ line, own }} />}
       <span aria-hidden="true" class="line-marks">
         {markedParts(open.text, open.answer).map(({ text, isMarked }, at) =>
           isMarked ? <mark key={at}>{text}</mark> : text,
@@ -465,6 +508,37 @@ function LineField({ open, line, field, own, page, turn, label, ...on }: FieldPr
   );
 }
 
+/** The line as the file will show it, in a font of ours: below the field, or above it at the end of the page. */
+function Preview({
+  png,
+  left,
+  width,
+  height,
+  line,
+  own,
+}: LinePreview & Pick<FieldProps, 'line' | 'own'>) {
+  const [url, setUrl] = useState<string>();
+  useLayoutEffect(() => {
+    const made = URL.createObjectURL(png);
+    setUrl(made);
+    return () => {
+      URL.revokeObjectURL(made);
+    };
+  }, [png]);
+  const upright = turnShape(own, line.turn);
+  const box = turnBox(inPoints(line.box, own), ((360 - line.turn) % 360) as Rotation, own);
+  const sized = (points: number) => `${String((points / upright.width) * 100)}cqi`;
+  return (
+    <img
+      class="line-preview"
+      data-side={box.y + box.height + 2 * height > upright.height ? 'above' : 'below'}
+      alt=""
+      src={url}
+      style={{ insetInlineStart: sized(left), inlineSize: sized(width), blockSize: sized(height) }}
+    />
+  );
+}
+
 interface BoxProps extends Pick<FieldProps, 'line' | 'own' | 'page' | 'turn'> {
   readonly isBad?: boolean;
   readonly children: ComponentChildren;
@@ -485,6 +559,8 @@ function LineBox({ line, own, page, turn, isBad, children }: BoxProps) {
           ...place,
           minInlineSize: inlineSize,
           fontSize: `${String((line.size / upright.width) * 100)}cqi`,
+          fontWeight: line.isBold === true ? 700 : 400,
+          fontStyle: line.isItalic === true ? 'italic' : 'normal',
         }}
       >
         {children}
@@ -537,7 +613,7 @@ function useReading(
 
 /** The same lines, with the number that their page has in its own file. */
 const linesAt = (lines: readonly LineChange[], page: number): readonly LineChange[] =>
-  lines.map(({ line, text }) => ({ page, line, text }));
+  lines.map((one) => ({ ...one, page }));
 
 /** Asks the engine about what is typed. It never waits for more than the answer to one text. */
 function useAnswers(model: ToolModel, state: LineState, onChange: Setup['onChange']): void {

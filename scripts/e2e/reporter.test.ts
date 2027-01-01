@@ -114,12 +114,10 @@ test('a failed test runs again once, alone, and passes as unsteady, which is wri
   expect({ status, ...stats }).toMatchObject({ status: 0, expected: 5, flaky: 1, unexpected: 0 });
   // So that the recordings of this green run are kept.
   expect(readFileSync(GITHUB_OUTPUT, 'utf8')).toBe('unsteady=true\n');
-  // After all others.
-  expect(readFileSync(path.join(folder, 'order.txt'), 'utf8').trim().split('\n')).toEqual([
-    'first 0',
-    ...['other', 'other', 'other', 'other'],
-    'first 1',
-  ]);
+  // After all others. Which of the two workers starts first is open.
+  const order = readFileSync(path.join(folder, 'order.txt'), 'utf8').trim().split('\n');
+  expect(order.at(-1)).toBe('first 1');
+  expect(order.slice(0, -1).sort()).toEqual(['first 0', 'other', 'other', 'other', 'other']);
   expect(output).toContain(`::warning title=${UNSTEADY_TITLE}::one | merge.spec.ts › fails once`);
   expect(readFileSync(path.join(folder, '.git/unsteady-tests.txt'), 'utf8')).toMatch(
     /^\d{4}-\d\d-\d\d one \| merge\.spec\.ts › fails once\n$/,

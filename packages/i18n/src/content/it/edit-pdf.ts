@@ -7,17 +7,17 @@ export const editPdf: LocalContent = {
       'Modifica un PDF online: aggiungi testo, firma, compila moduli e sposta, ruota o elimina pagine. Gratis, senza registrazione e senza caricare il file.',
     h1: 'Modificare un PDF',
     intro:
-      'Cambia o aggiungi testo in un PDF, aggiungi pagine, disegna, firma, compila moduli e riordina le pagine, poi salva tutto in un solo file.',
+      'Cambia o aggiungi testo in un PDF, aggiungi pagine, evidenzia parole, disegna, firma, compila moduli e riordina le pagine, poi salva tutto in un solo file.',
     howTo: [
       'Fai clic su pagina, riga o campo e scrivi, oppure disegna in “Disegno”.',
-      'Firma in “Firma”, e aggiungi, sposta, ruota o elimina pagine in “Pagine”.',
-      'Fai clic su Salva le modifiche e scarica.',
+      'Firma in “Firma”, e aggiungi, sposta, ruota, ritaglia o elimina pagine in “Pagine”.',
+      'Password o file più piccolo? Apri “Altre opzioni”. Fai clic su Salva le modifiche.',
     ],
     faq: [
       {
         question: 'Posso cambiare o nascondere parole già presenti nel PDF?',
         answer:
-          'Puoi cambiare una riga alla volta, ma non scansioni, immagini o testo arabo. Ciò che aggiungi non nasconde nulla: le parole sotto si possono ancora copiare. “Oscurare un PDF” le elimina per sempre.',
+          'Puoi cambiare una riga alla volta, ma non scansioni, immagini o testo arabo. Aggiungere e ritagliare non eliminano nulla: le parole restano nel file. “Oscurare un PDF” le elimina per sempre.',
       },
       {
         question: 'Che cosa succede a ciò che ho aggiunto se sposto la pagina?',
@@ -43,9 +43,9 @@ export const editPdf: LocalContent = {
     goodToKnow: [
       "Se aggiungi, sposti o elimini una pagina, o ne salvi solo alcune, si perdono gli allegati, il titolo, l'autore e i tag per gli screen reader.",
       'Link, segnalibri e campi funzionano ancora, anche quelli di un PDF aggiunto. Un campo con un nome già usato riceve un numero.',
-      'Se il PDF richiede una password, il nuovo file si apre con la stessa. Quella di un PDF aggiunto non resta. Le firme digitali perdono la validità.',
-      'Una riga cambiata accetta solo lettere del suo font, e quelle sotto non si spostano. I campi per la firma restano vuoti e i totali non vengono calcolati.',
-      'Fino a 500 testi e segni e 500 disegni per file, e 1000 caratteri per riquadro di testo o nota.',
+      "Il nuovo file conserva la password del PDF, se non ne imposti un'altra, ma non quella di un PDF aggiunto. Le firme digitali perdono la validità.",
+      'Una riga cambiata può usare un font simile se al suo manca una lettera. Quelle sotto non si spostano. I campi firma restano vuoti, i totali non calcolati.',
+      'Fino a 500 testi e segni, 500 disegni e 500 passaggi evidenziati per file, e 1000 caratteri per riquadro di testo o nota.',
     ],
   },
   name: 'Modificare PDF',
@@ -88,6 +88,37 @@ export const editPdf: LocalContent = {
         'Questo PDF non ha campi da compilare. Con “Testo” puoi scrivere ovunque sulla pagina.',
       formKeys: 'In un modulo, Tab passa al campo successivo e Spazio spunta una casella.',
       permanent: 'Rendi definitive le risposte',
+      finishCount: {
+        one: '{count} selezionata',
+        many: '{count} selezionate',
+        other: '{count} selezionate',
+      },
+      finishPassword: 'Imposta una password',
+      finishSize: 'Dimensione del file',
+      finishSame: "Lasciala com'è",
+      finishSmaller: 'Riduci il file',
+      finishSmallerHow: 'Le immagini restano nitide sullo schermo.',
+      finishEmailHow: 'Le immagini perdono solo i dettagli necessari.',
+      finishMegabytes: 'Altra dimensione in MB',
+      finishHidden: 'Rimuovi i dati nascosti',
+      finishHiddenHow: 'Come le proprietà, gli allegati e il testo che non si vede.',
+      finishCropped:
+        'Va via anche il testo che hai ritagliato, ma le immagini in quella parte restano.',
+      finishNotes: 'Conserva commenti e disegni',
+      finishNotesGo: 'Verrà rimosso anche ciò che hai disegnato ed evidenziato.',
+      finishNotesStay: 'Restano anche i commenti già presenti nel file, con i loro autori.',
+      finishLocked: 'Si apre solo con la tua nuova password (AES-256).',
+      finishNotSmaller: 'Non è stato possibile ridurlo.',
+      finishFits: "Ci sta in un'email di {limit}.",
+      finishTooLarge:
+        "Non ci sta in un'email di {limit}. Può avere al massimo {room}, e più piccolo di così non può diventare.",
+      finishScans:
+        'Le pagine scansionate ora hanno {dpi} pixel per pollice. I caratteri piccoli possono essere difficili da leggere.',
+      finishCleaned: 'I dati nascosti sono stati rimossi.',
+      finishNothing: "Non c'era nessuno dei dati nascosti che cerchiamo.",
+      // In “Text”, where the line above the page says what to do.
+      lineHow: 'Fai clic su una riga per cambiarne il testo.',
+      lineHowTap: 'Tocca una riga per cambiarne il testo.',
       // Lines that are in the file already.
       lines: 'Righe di questa pagina',
       lineKeys:
@@ -99,6 +130,10 @@ export const editPdf: LocalContent = {
       lineUnfinished: 'Prima completa la riga aperta, oppure tieni quella vecchia.',
       lineMissing:
         'Il font di questa riga non ha {letters}. Scrivilo in un altro modo o tieni la riga vecchia.',
+      ownFontShown:
+        'Il font di questa riga non ha {letters}. Tutta la riga passa a un font simile, come vedi accanto.',
+      ownFontEarly:
+        'I nostri font non erano ancora caricati quando hai aperto il file. Ricarica la pagina e forse funziona.',
       lineLong: 'La parte sottolineata non ci sta. Accorciala o tieni la riga vecchia.',
       lineFont:
         'Questa riga non si può cambiare, perché non è stato possibile controllare il risultato.',
@@ -165,6 +200,36 @@ export const editPdf: LocalContent = {
         'Questo indirizzo è troppo lungo per un codice QR che un telefono possa scansionare. Usane uno più corto.',
       drawTooMany:
         'Un file può avere fino a {count} disegni. Rimuovine uno per aggiungerne un altro.',
+      // Marks along words, and the comments of the file.
+      markBar: 'Parole selezionate',
+      markHighlight: 'Evidenzia',
+      markUnderline: 'Sottolinea',
+      markStrike: 'Barra',
+      markNote: 'Nota',
+      markCopy: 'Copia',
+      markNamed: '{kind}: {text}',
+      markDone: 'Le parole sono segnate.',
+      markTooMany:
+        'Un file può avere fino a {count} segni sulle parole. Rimuovine uno per aggiungerne un altro.',
+      markKeys:
+        'Per segnare le parole con la tastiera, selezionale con Maiusc e le frecce, poi premi Tab.',
+      comments: 'Commenti',
+      commentsNone: 'Questo PDF non ha commenti né segni.',
+      commentsSome: 'Sono elencati solo i primi {count}.',
+      commentReplies: 'Risposte',
+      commentHidden: 'Non visibile sulla pagina',
+      commentPage: 'Pagina {page}',
+      commentFixed: 'Qui puoi rimuoverlo, ma non modificarlo.',
+      commentNameGoes: 'Se modifichi questa nota, autore e data vengono rimossi.',
+      commentHighlight: 'Evidenziazione',
+      commentUnderline: 'Sottolineatura',
+      commentStrike: 'Testo barrato',
+      commentSquiggle: 'Sottolineatura ondulata',
+      commentShape: 'Forma',
+      commentText: 'Casella di testo',
+      commentCaret: 'Segno di inserimento',
+      commentFile: 'File allegato',
+      commentOther: 'Commento',
       readerView: 'Vista',
       readerSearch: 'Cerca',
       readerSearchFor: 'Cerca nel PDF',
@@ -203,6 +268,16 @@ export const editPdf: LocalContent = {
         'Spunta le pagine piccole o scrivi i loro numeri. Diventano un nuovo PDF, con tutto quello che hai aggiunto.',
       addSaveNow: 'Salva come nuovo PDF',
       addPick: 'Seleziona pagina {page}',
+      cropPages: 'Ritaglia',
+      cropHow: 'Trascina i bordi per scegliere cosa resta. Il resto viene nascosto, non eliminato.',
+      cropNone: 'Mostra tutta la pagina',
+      cropChosen: 'Usa su queste pagine',
+      cropDone: {
+        one: '{count} pagina ritagliata.',
+        many: '{count} di pagine ritagliate.',
+        other: '{count} pagine ritagliate.',
+      },
+      cropWhole: 'Si vede di nuovo tutta la pagina.',
     },
   },
   variants: {},
