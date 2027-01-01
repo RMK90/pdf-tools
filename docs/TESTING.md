@@ -220,8 +220,8 @@ What differs, and is therefore not covered by a corpus run:
 - at least one.
 
 With 24 processors and 17 GB free that is 6, and on GitHub 2. Six browsers together were measured at up to 6.2 GB; tests
-with large files take more. `E2E_WORKERS=3` sets the number by hand. On GitHub, Chromium runs in three parts and the phone
-profile in two, side by side, and the required check `e2e` passes only when all parts passed.
+with large files take more. `E2E_WORKERS=3` sets the number by hand. On GitHub, Chromium runs in three parts, WebKit and the phone
+profile in two each, side by side, and the required check `e2e` passes only when all parts passed.
 
 ## Ads
 
