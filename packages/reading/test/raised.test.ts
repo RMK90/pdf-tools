@@ -87,7 +87,9 @@ describe('small text that is no raised sign', () => {
 
   test('a label in spaced letters does not get in between the figures below it', () => {
     const spread = (text: string, left: number, baseline: number, size: number) =>
-      Array.from(text).flatMap((letter, nth) => at(letter, left + nth * 9, baseline, size, nth === 0));
+      Array.from(text).flatMap((letter, nth) =>
+        at(letter, left + nth * 9, baseline, size, nth === 0),
+      );
     const seen = read(spread('NUMBER', 105.2, 195.5, 7), spread('0000000', 100, 200, 10));
     expect(seen.replaceAll(/[ \t]/g, '')).toBe('NUMBER\n0000000');
   });

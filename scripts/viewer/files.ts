@@ -122,6 +122,8 @@ async function line(ui: Editor, from: string, to: string) {
   await ui.frame.getByRole('button', { name: from, exact: true }).first().click();
   const field = ui.frame.getByRole('textbox', { name: ui.says('lineField') });
   await field.fill(to);
+  // A line in another font is shown before it can be kept.
+  if (/[^\x20-\x7e]/.test(to)) await expect(ui.frame.locator('.line-preview')).toBeVisible();
   await field.press('Enter');
   await expect(field).toHaveCount(0);
 }
@@ -195,6 +197,8 @@ const parts: Record<
   marks: [pdfFile('report.pdf', 2), marked],
   'marks-of-the-file': [asPdf('marked.pdf', marksPdf()), remarked],
   line: [letter, (ui) => line(ui, '27 Mill Road', '84 Mill Road')],
+  // The font of the letter has no Polish letters, so this line goes into one of ours.
+  'line-own-font': [letter, (ui) => line(ui, '27 Mill Road', '27 Żółw Road')],
   pages: [pdfFile('report.pdf', 2), added],
   form: [
     fixtureFile('forms'),
