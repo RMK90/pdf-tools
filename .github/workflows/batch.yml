@@ -3,9 +3,10 @@ name: Batch
 run-name: Batch ${{ inputs.commit }}
 
 # Before the pull request of a batch: the browser tests that it calls for, once on Linux, in Chromium and the phone
-# profile. Linux has other letters than the computer where the work is done, and that made most first runs of pull
-# requests red (S45). Started by "pnpm check:batch", and by nothing else. It is no check of a pull request: it keeps
-# no passes, and since a pull request shows all checks of its last commit, no job here has the name of one in ci.yml.
+# profile. Linux has other letters than the computer where the work is done, and the check before a push leaves out the
+# phone: both made first runs of pull requests red in S45. Started by "pnpm check:batch", and by nothing else.
+# It is no check of a pull request: it keeps no passes, and since a pull request shows all checks of its last commit,
+# no job here has the name of one in ci.yml.
 on:
   workflow_dispatch:
     inputs:
