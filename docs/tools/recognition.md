@@ -75,6 +75,7 @@ A page on its head gives words too, all of them nonsense, and the engine is unsu
 
 - Pages are drawn, read and forgotten one by one, one for each reader. Memory does not grow with the file.
 - `poolSize` chooses how many readers there are: one on a phone, elsewhere half of the processors, at most six, fewer with little memory.
+- Every reader compiles the engine for itself. They shared one compiled engine until S46, and Safari's engine then lost the whole page now and then when a job was cancelled and started again: in 14 of 88 runs with six readers and the old ones still at work, and in none of 120 without sharing. `e2e/ocr.spec.ts` had been unsteady for that.
 - Cancelling ends every worker at once. A reader that fails, or does not get ready within two minutes, is `engine-failure`. No message of the engine is passed on.
 
 ### Pages full of noise

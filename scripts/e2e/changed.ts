@@ -5,8 +5,8 @@ import { chooseSpecs } from './choose.ts';
 import { chosenAs } from './chosen.ts';
 
 /**
- * The checks before a push, see docs/TESTING.md: the unit tests, and in Chromium the browser tests that
- * the change calls for. Those marked @cross always run with them. GitHub runs the other browsers.
+ * The checks before a push, see docs/TESTING.md: lint, types, the unit tests, and in Chromium the
+ * browser tests that the change calls for. Those marked @cross always run with them. GitHub runs the other browsers.
  *
  *   pnpm test:changed          since the branch left "main", with what is not committed yet
  *   pnpm test:changed --list   only says what would run
@@ -33,13 +33,18 @@ if (!process.argv.includes('--list')) {
   const tree = cleanTree();
   const { unit, browser } = reports();
   forgetResult();
+  /** Side by side. Nothing goes on, and nothing is pushed, when one of them fails. */
+  const all = async (commands: readonly string[]) => {
+    const results = await Promise.all(commands.map((command) => run(command, process.env, true)));
+    for (const [at, { code, output }] of results.entries()) {
+      if (code !== 0) fail(`${commands[at] ?? ''} failed:\n${output}`);
+      console.log(`ok  ${commands[at] ?? ''}`);
+    }
+  };
+  // First, since they are short, and GitHub asks for them too. In S45 a whole run was red for its lint job alone.
+  await all(['pnpm typecheck', 'pnpm lint']);
   const units = `pnpm exec vitest run --reporter=default --reporter=json --outputFile.json="${unit}"`;
-  const commands = [units, ...(needsBrowser ? ['pnpm build'] : [])];
-  const results = await Promise.all(commands.map((command) => run(command, process.env, true)));
-  for (const [at, { code, output }] of results.entries()) {
-    if (code !== 0) fail(`${commands[at] ?? ''} failed:\n${output}`);
-    console.log(`ok  ${commands[at] ?? ''}`);
-  }
+  await all([units, ...(needsBrowser ? ['pnpm build'] : [])]);
   if (needsBrowser) {
     // A pass counts for the files that were built, and only for these.
     const isSame = tree !== undefined && cleanTree() === tree;

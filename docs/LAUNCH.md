@@ -95,7 +95,8 @@ pnpm deploy:production --confirm=www.unseenkit.com
 ```
 
 Without the exact name it refuses and tells you what to type. It also refuses a commit for which CI is
-not green on its pull request, or that holds other files than were tested (D-124, D-145). With
+not green on its pull request, or that holds other files than were tested (D-124, D-145). And it refuses while a test of a public
+tool has failed and then passed and nobody has named its cause (`docs/TESTING.md`, "Every unsteady test gets its cause"). With
 `--browser-tests-from-ci` it takes the browser tests from there. It asks GitHub with `gh`, so log in once with `gh auth login`.
 Cloudflare creates the DNS records and the certificates by itself. That can take a few minutes, during which
 a browser may show a certificate error.

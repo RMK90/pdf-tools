@@ -3,7 +3,7 @@ import { appendFileSync } from 'node:fs';
 import path from 'node:path';
 import type { FullConfig, Reporter, Suite, TestCase } from '@playwright/test/reporter';
 import { isChosen, readChosen } from './chosen.ts';
-import { isNeverLeftOut, SENDS_NOTHING } from './never-left-out.ts';
+import { isFaultAtOnce, isNeverLeftOut } from './never-left-out.ts';
 import { contentsOf, keepPasses, keysFor, readPasses, treeHere } from './passes.ts';
 import { unsteadyHere } from './unsteady-here.ts';
 import { lineOf, UNSTEADY_TITLE } from './unsteady-list.ts';
@@ -13,6 +13,16 @@ function namesOf(test: TestCase) {
   // The root, the project and the file come first.
   const [, , , ...titles] = test.titlePath();
   return { file: path.basename(test.location.file), title: titles.join(' › ') };
+}
+
+/** Whether it is one of those that no run leaves out, and that never pass by a second try. */
+function isProof(test: TestCase): boolean {
+  const { file, title } = namesOf(test);
+  return isFaultAtOnce(
+    file,
+    title,
+    [test, ...test.results].flatMap((one) => one.annotations),
+  );
 }
 
 /**
@@ -34,7 +44,8 @@ interface Memory {
 
 /**
  * What this repository adds to Playwright, in every run of e2e/: the choice of tests (E2E_SPECS), the memory of
- * passes (E2E_PASSES, the file that holds it), and the names of tests that are unsteady.
+ * passes (E2E_PASSES, the file that holds it), the names of tests that are unsteady, and the verdict on those that may
+ * not be (never-left-out.ts).
  */
 export default class implements Reporter {
   private tests: readonly TestCase[] = [];
@@ -98,9 +109,10 @@ export default class implements Reporter {
     this.tests = suite.allTests();
   }
 
-  onEnd() {
+  onEnd(): Promise<{ status: 'failed' } | undefined> {
     this.keepPassed();
-    this.nameUnsteady();
+    const isRed = this.nameUnsteady();
+    return Promise.resolve(isRed ? { status: 'failed' } : undefined);
   }
 
   private keepPassed(): void {
@@ -113,13 +125,11 @@ export default class implements Reporter {
     }
     const hasPassed = (test: TestCase) => {
       const [first, ...more] = test.results;
-      const { file: spec, title } = namesOf(test);
       return (
         first?.status === 'passed' &&
         more.length === 0 &&
         test.expectedStatus === 'passed' &&
-        !isNeverLeftOut(spec, title) &&
-        ![...test.annotations, ...first.annotations].some(({ type }) => type === SENDS_NOTHING)
+        !isProof(test)
       );
     };
     // With --repeat-each a test is there several times, and one pass among them says nothing.
@@ -133,22 +143,39 @@ export default class implements Reporter {
     );
   }
 
-  private nameUnsteady(): void {
-    const unsteady = this.tests
-      .filter((test) => test.outcome() === 'flaky')
-      .map((test) => {
+  /** Whether one of them may not be unsteady, which makes the run red. */
+  private nameUnsteady(): boolean {
+    const unsteady = this.tests.filter((test) => test.outcome() === 'flaky');
+    if (unsteady.length === 0) return false;
+    const lines = (tests: readonly TestCase[]) =>
+      tests.map((test) => {
         const { file, title } = namesOf(test);
         const project = test.parent.project()?.name ?? '';
         return lineOf({ project, test: `${file} › ${title}` });
       });
-    if (unsteady.length === 0) return;
-    this.say(`Failed, and passed alone:\n${unsteady.join('\n')}`);
-    unsteadyHere.add(unsteady);
-    if (process.env.GITHUB_ACTIONS !== undefined) {
-      // One note for each job, since GitHub shows ten at most. %25 and %0A stand for the sign and a new line.
-      const text = unsteady.join('\n').replaceAll('%', '%25').replaceAll('\n', '%0A');
-      console.log(`::warning title=${UNSTEADY_TITLE}::${text}`);
-    }
+    const names = lines(unsteady);
+    this.say(`Failed, and passed alone:\n${names.join('\n')}`);
+    this.note('warning', UNSTEADY_TITLE, names);
+    unsteadyHere.add(names);
+    // The recordings of a green run are kept for them (.github/workflows/ci.yml).
+    const answers = process.env.GITHUB_OUTPUT ?? '';
+    if (answers !== '') appendFileSync(answers, 'unsteady=true\n');
+
+    const faults = lines(unsteady.filter(isProof));
+    if (faults.length === 0) return false;
+    this.say(
+      `No run leaves these out, and one failure of them is a fault, so this run is red:\n${faults.join('\n')}`,
+    );
+    this.note('error', 'Failed once', faults);
+    return true;
+  }
+
+  /** One for each job, since GitHub shows ten at most. */
+  private note(kind: 'warning' | 'error', title: string, lines: readonly string[]): void {
+    if (process.env.GITHUB_ACTIONS === undefined) return;
+    // %25 and %0A stand for the sign and a new line.
+    const text = lines.join('\n').replaceAll('%', '%25').replaceAll('\n', '%0A');
+    console.log(`::${kind} title=${title}::${text}`);
   }
 
   /** On the screen, and on GitHub on the page of the run. */

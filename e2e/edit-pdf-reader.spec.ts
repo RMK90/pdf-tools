@@ -837,6 +837,41 @@ test('the keys go through the file, and leave alone what fields and texts need @
   await expect(ui.frame.getByRole('searchbox')).toHaveValue('a page');
 });
 
+// Safari tells of scrolling later than others. Before S45 the last page then opened after the view had left it.
+test('the last key counts, also when the browser tells late that the view has moved', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const ui = await open(page);
+  await ui.view.focus();
+  await ui.view.evaluate((view) => {
+    view.addEventListener(
+      'scroll',
+      (event) => {
+        if (!event.isTrusted) return;
+        event.stopImmediatePropagation();
+        setTimeout(() => view.dispatchEvent(new Event('scroll')), 200);
+      },
+      { capture: true },
+    );
+    // Back to the first page as soon as the last one is named, which is before it opens.
+    const said = document.querySelector('.stage-pages [aria-live]');
+    if (said === null) throw new Error('No page is named');
+    const observer = new MutationObserver(() => {
+      if (said.textContent !== 'Page 4 of 4') return;
+      observer.disconnect();
+      view.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+      view.dataset['pressed'] = 'true';
+    });
+    observer.observe(said, { childList: true, characterData: true, subtree: true });
+  });
+  await page.keyboard.press('End');
+  await expect(ui.view).toHaveAttribute('data-pressed', 'true');
+  await expect(ui.at).toHaveText('Page 1 of 4');
+  await expect(ui.sheet(1)).toHaveClass(/\bstage\b/);
+  expect(await ui.view.evaluate(({ scrollTop }) => scrollTop)).toBe(0);
+});
+
 test('reading a file sends nothing @cross', async ({ page }) => {
   await page.setViewportSize(WIDE);
   let ui: Reader | undefined;

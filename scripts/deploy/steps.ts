@@ -3,6 +3,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { loadSiteConfig } from '@pdf-tools/config';
+import { publishedTools, tools } from '@pdf-tools/tools';
+import { readList, withoutCause } from '../e2e/unsteady-list.ts';
+import { lastReport, LIST, sightingsSince } from '../e2e/unsteady-seen.ts';
+import { isAboutPublic } from '../e2e/unsteady-tool.ts';
 import { waitUntilServed } from './answers.ts';
 import { checkBuild, readBuild } from './check-build.ts';
 import { ciProblem, skipsBrowserTests, testedCommit, type WorkflowRun } from './ci-state.ts';
@@ -134,6 +138,32 @@ export function checkStaging(): void {
     fail(`${problem} Run "pnpm deploy:staging" first. Nothing was uploaded.`);
   }
   console.log('The check of staging passed on GitHub for this version.');
+}
+
+/**
+ * Nothing goes public while a test of a public tool has failed and then passed, and nobody knows why (owner, S46).
+ * The causes are in the list on "main", which may be newer than the version that is published: to name one takes a pull
+ * request with that document alone. What was seen since the last report counts too.
+ */
+export async function checkUnsteady(): Promise<void> {
+  const shown = git('show', `origin/main:${LIST}`);
+  if (!shown.ok) fail(`There is no ${LIST} on "main". Nothing was uploaded.`);
+  const open = await (async () => {
+    try {
+      return withoutCause(readList(shown.output), await sightingsSince(lastReport()));
+    } catch (error) {
+      return fail(`The unsteady tests could not be read: ${String(error)}. Nothing was uploaded.`);
+    }
+  })();
+  const published = publishedTools(tools, 'production');
+  const names = open.filter((test) => isAboutPublic(test, tools, published));
+  if (names.length > 0) {
+    fail(
+      `These tests failed and then passed, and have no cause yet:\n${names.join('\n')}\nRun "pnpm test:unsteady S<NN>", write their causes into ${LIST} and merge it. Nothing was uploaded.`,
+    );
+  }
+  const others = open.length > 0 ? `, but for ${String(open.length)} of tools on staging` : '';
+  console.log(`Every unsteady test has a cause${others}.`);
 }
 
 /** The same checks as CI, on a development build. The browser tests may be those of CI (D-144). */

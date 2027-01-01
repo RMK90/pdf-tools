@@ -59,7 +59,7 @@ export async function loadFiles(languages: readonly RecogniserLanguage[]): Promi
     import.meta.env.DEV ? workerUrl : once(workerUrl, (file) => URL.createObjectURL(file)),
     once(
       coreUrl,
-      async (file) => WebAssembly.compile(await file.arrayBuffer()),
+      (file) => file,
       (bytes) => WebAssembly.validate(bytes),
     ),
     forNumbers && packed(forNumbers),

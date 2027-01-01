@@ -13,7 +13,8 @@ and what has passed with the same files is not run again.
 
 | When | What | Where |
 | --- | --- | --- |
-| Push | `pnpm push:checked`, which pushes only when nothing failed in `pnpm test:changed`: the unit tests, and in Chromium the browser tests that the change calls for, with everything marked `@cross` | This computer. Never the five browser projects |
+| Push | `pnpm push:checked`, which pushes only when nothing failed in `pnpm test:changed`: lint, types, the unit tests, and in Chromium the browser tests that the change calls for, with everything marked `@cross` | This computer. Never the five browser projects |
+| Before the pull request of a batch | `pnpm check:batch`: in Chromium and the phone profile the browser tests that the batch calls for, see "The way of a batch" | GitHub, `batch.yml` |
 | Pull request | Lint, types, unit tests, licences, the production dry run. Chromium and the phone profile in full, dark as listed, Firefox and WebKit what is marked `@cross`. Largest Contentful Paint. `pnpm bench --ci` only if `scripts/ci/speed.ts` says that the change can alter speed. Less for a change that needs less, see the next heading | GitHub |
 | After the merge | Nothing: `main` holds the files that were tested, and the deployment checks that | |
 | Deployment | Lint, types, unit tests, licences, budgets and the checks of the build, with `--browser-tests-from-ci` | This computer |
@@ -31,7 +32,7 @@ and what has passed with the same files is not run again.
   Chromium only, not on the phone profile: 116 addresses, and each language more adds 58. The weekly run has it everywhere.
 - **`@smoke`** marks what runs on the real sites after a deployment.
 - **`@policy`** marks a test that asks for a header or a policy, in a file that is not about them.
-- **A failed browser test on GitHub** has failed twice, the second time alone, so it is a fault: run and fix that file alone.
+- **A failed browser test on GitHub** has failed twice, the second time alone, or is one that no run leaves out, so it is a fault: run and fix that file alone.
   Then push: the tests that passed do not run again. If the machine was at fault, run only the failed jobs again:
   `gh run rerun <id> --failed`.
   If it is about places or sizes: the letters on GitHub are DejaVu Sans, which is much wider than what Windows
@@ -40,7 +41,7 @@ and what has passed with the same files is not run again.
 - **Benchmarks on this computer** only after a change of the engine, the workers, the grid of pages or the viewer.
 - **`pnpm push:checked`** (D-178) is the only way to push a branch with code. The counts come from the JSON reports of Vitest
   and Playwright, kept in `.git/push-check/` with the tree that was tested. No report, no test in it, or other files than
-  those tested: no push. A test that failed and then passed alone counts as passed, and is named. The hook before a push asks the same, so a plain `git push` of code is refused.
+  those tested: no push. A test that failed and then passed alone counts as passed, and is named, unless no run leaves it out. The hook before a push asks the same, so a plain `git push` of code is refused.
   Files of the kind "none" need no check.
 - **The pull request of a report** holds only files of the kind "none", so it starts no test. A document that tests read, such as
   `docs/KEYWORDS.md`, travels with the code that changes it. `pnpm push:checked` and the hook refuse any other push of a branch whose name ends in `-report`.
@@ -48,6 +49,25 @@ and what has passed with the same files is not run again.
   for the build and the tests moves every port. Set `E2E_WORKERS=2` as well, since all share the memory.
 - **`pnpm test:changed --list`** says what would run. A shared package, the tool
   frame or a file that no rule knows runs all of Chromium.
+
+### The way of a batch
+
+A batch is the joined work of several lanes, or of a session. In S45 four of eight full runs were red at first. Among the causes: the letters of Linux and the
+phone profile, which the check before a push does not show, and lanes that had met only at the end.
+
+1. The lanes of one tool have met on one branch all along, see "Lanes". The batch takes that branch and the others, and `main`.
+2. `pnpm push:checked` checks it here and pushes it. Since S46 this begins with lint and types, which GitHub asks for too: in S45 one whole run was red for its lint job alone.
+3. `pnpm check:batch` starts `batch.yml` for the pushed commit and waits. It refuses a branch that lacks something of `main`, and one whose commit on
+   GitHub is not the one here. It asks the same table as CI what the change calls for, and runs that in Chromium and the phone profile
+   in 18 parts, with lint beside them.
+4. Red: mend the test files it names, and begin at 2. Each run begins anew.
+5. Green: open the pull request.
+
+- **What passes there counts nowhere else.** It keeps no passes, and the pull request runs all of its own tests. A pull request shows every check of its last
+  commit, whoever started it, and branch protection asks for a name such as `lint`. So no job of `batch.yml` has the name of a job of `ci.yml`, and a test holds that.
+- It does not run Firefox, WebKit or dark. What they alone find is still found on the pull request.
+- GitHub can start it for a branch only since its file is on `main`, and it runs the file of the branch.
+- One pull request that is no batch, with a change that is small, can go without it.
 
 ### What a changed file needs
 
@@ -86,7 +106,7 @@ and for production too. The commit in the link to the source is the one thing th
 - **In doubt every test runs, and nothing is kept:** changes that are in no commit, files that changed during the run, a file `.env`, a memory
   that cannot be read, any error. A pass counts for seven days, since a browser or a system can change in ways that nobody lists.
 - **Here** it is `browser-passes.json` in the git folder of the worktree, and only `pnpm test:changed` uses it. Delete the file to begin again.
-- **On GitHub** each job has its own, in a cache of the pull request. GitHub gives such a cache to no other pull request. One from a
+- **On GitHub** each job has its own, in a cache of the pull request, by project and part. With another number of parts it begins anew. GitHub gives such a cache to no other pull request. One from a
   fork reads and writes none, because its author could put a false pass there. The first run of each pull request has no memory.
 - Each job takes its part of the tests by their names, so that no test falls between two jobs that remember different things.
 - The weekly run, `pnpm test:e2e` and a deployment have no memory. They run everything that they ran before.
@@ -100,9 +120,34 @@ A browser test that fails runs again once, alone, after all others (`scripts/e2e
 passes it is **unsteady**: the run stays green and names it, on the screen and as a warning on the page of the run. With ten failures no test runs
 a second time after that: something is broken for all of them.
 
-At the end of a session, `pnpm test:unsteady S45` reads these names from the runs on GitHub and on this computer since the report before, adds them to
-`docs/sessions/unsteady.json` and prints the table for the report, with how often. **A test that is named in two sessions is mended or
+**What no run leaves out never passes by a second try** (S46): the proofs that a tool sends nothing, the headers and policies, the golden files and `@smoke`.
+One failure there makes the run red, here and on GitHub, and `pnpm push:checked` counts it as failed. It still runs again, since it helps
+to know whether it fails each time. `isFaultAtOnce` in `scripts/e2e/never-left-out.ts` decides, also by the mark that `expectNoNetwork` leaves.
+
+`pnpm test:unsteady S46` reads these names from the runs on GitHub and on this computer since the report before, adds them to
+`docs/sessions/unsteady.json` and prints the table for the report, with how often. Run it before the last deployment of a session, and at its end. **A test that is named in two sessions is mended or
 written anew** before the session ends.
+
+**Every unsteady test gets its cause in the session that sees it** (S46). It is written into the list by hand, and the command says which have none:
+
+```json
+"cause": { "session": "S46", "of": "tool", "what": "What was wrong, in a sentence", "isMended": true }
+```
+
+- `of` is `test` or `tool`. Of the seven of S45, four were faults of a tool. A longer wait is no answer.
+- Seen again in a later session, or in a run that the list did not have when the cause was written, it has no cause any more: the command marks
+  that one with `afterCause`. Who looks and finds the same cause takes the mark away.
+- **How to look:** the recording of the first try is kept for seven days, also of a green run: `gh run download <id> -n playwright-report-<project><part>`.
+  Then the same test many times with load beside it (`E2E_WORKERS=4`, `--repeat-each=40 --retries=0`), and the code for what can come in another order.
+- **`pnpm deploy:production` refuses** while an unsteady test of a public tool has no cause. It reads the list on `main`, and the runs since the last report,
+  since nobody may have asked yet. A test belongs to the tool that its file is named after: `edit-pdf-reader.spec.ts` to `edit-pdf`. Only a tool or a page that waits on staging is left out. A file with any other
+  name counts (`scripts/e2e/unsteady-tool.ts`). To name a cause after the merge takes a pull request with that list alone, which runs no test. The version that
+  was checked on staging is still published by checking out its commit.
+
+### What the checks cost
+
+`node scripts/ci/waits.ts --since=<day>` prints the table for the report: the runs of each branch, which were red at first, their minutes, and the time from its
+first push to a green run of its pull request. For S45, from the first pull request on, with that of the report: 11 runs, 4 red, 215 minutes, and 187 minutes from the first push of the staging batch until it was green.
 
 ### No clock in unit tests
 
@@ -224,8 +269,38 @@ What differs, and is therefore not covered by a corpus run:
 - at least one.
 
 With 24 processors and 17 GB free that is 6, and on GitHub 2. Six browsers together were measured at up to 6.2 GB; tests
-with large files take more. `E2E_WORKERS=3` sets the number by hand. On GitHub, Chromium runs in three parts, WebKit and the phone
-profile in two each, side by side, and the required check `e2e` passes only when all parts passed.
+with large files take more. `E2E_WORKERS=3` sets the number by hand.
+
+**Parts on GitHub.** Chromium runs in five parts, the phone profile in four, WebKit, Firefox and dark in two each, side by side, and the required check `e2e` passes only
+when all parts passed. `scripts/ci/parts.test.ts` finds a part that is missing, whose tests would run nowhere.
+
+- In #160 the nine jobs before took 11 to 22 minutes, 141 minutes of tests together. Each job needs about a minute and a half before its first test: 50 to 75 seconds to
+  set up, and half a minute for the builds with ads and for production.
+- GitHub gives an account on the free plan [20 jobs at a time](https://docs.github.com/en/actions/reference/limits), public repositories included. Fifteen browser jobs and the seven others are 22: two wait
+  until the licences or the build are done, half a minute. Divided evenly, the longest is then about ten to eleven minutes. That is counted from #160 and not measured yet.
+- More parts would wait for each other. `batch.yml` can use 18, since nothing runs beside it.
+
+## Lanes
+
+Lanes are agents that work side by side on one computer, each in a worktree and on a branch of its own. What they share is in `scripts/lanes/`, with unit tests.
+`bash scripts/lanes/start.sh <folder> <worktrees> a b c` makes the folder of a session, outside of the repository, and puts the scripts there.
+
+| Script | What it is for |
+| --- | --- |
+| `run.sh <lane> <command>` | **The one way for a lane to run anything of the repository**, also a small `eslint` behind an edit. It goes to the worktree, sets ports of its own, and waits for a place: three for heavy work, four for light. It knows heavy work by its words. Say `--heavy` before a script of your own that builds or opens browsers |
+| `join.sh <lane> <branch>` | Lanes that change one tool meet on a branch, see below |
+| `quiet.sh <command>` | For the main session: waits for all places and works alone, such as for a benchmark |
+| `watch.ts <folder>` | For the main session, every few minutes: names commands that run without a place, and lanes that are silent |
+
+**Why one way** (S45): of 462 commands of lanes that built or tested something, 105 named the gate. The gate was a word that one had to remember. Most others
+were a quick `eslint`, `tsc` or `vitest` chained behind an edit, or wrappers that lanes had written themselves, of which only some took a place. A command that ran into the
+time limit of its tool left its browsers running without one. So nobody writes a wrapper, and what may take over a minute is started in the background.
+
+**Joining** (S46). Lanes that change one tool meet on one branch as soon as each has a part that works, and not at the end. `joins/<branch>` in the folder of the session
+names the lanes in its first line and the tests of the tool in the second. `join.sh` merges the branch into the lane, runs these tests there, and only when they are green moves the
+branch to that commit. One lane at a time, and the branch never goes back. In a conflict the lane that meets it solves it, and keeps what both meant.
+
+**A silent lane** is looked at: one that has neither committed nor written into `notes/<lane>.md` for 20 minutes. In S45 one stood still for 70.
 
 ## Ads
 

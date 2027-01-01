@@ -65,8 +65,10 @@ jobs:
         with:
           packages: ${{ matrix.packages || matrix.project }}
       - run: pnpm build
-      - run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.part || 1 }}/${{ matrix.parts || 1 }}
-      - if: failure()
+      - id: tests
+        run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.part || 1 }}/${{ matrix.parts || 1 }}
+      # Also of a green run in which a test was unsteady: its cause has to be found (docs/TESTING.md).
+      - if: ${{ failure() || (!cancelled() && steps.tests.outputs.unsteady == 'true') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report-${{ matrix.project }}${{ matrix.part }}
