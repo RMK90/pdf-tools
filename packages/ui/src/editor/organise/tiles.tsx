@@ -47,15 +47,22 @@ interface Props {
   /** Twice with a mouse, or Enter. */
   readonly onOpen?: ((page: number) => void) | undefined;
   /** Keys other than those that go from page to page. Says whether it was one. */
-  readonly onKey: (event: KeyboardEvent, page: number) => boolean;
+  readonly onKey: (
+    event: KeyboardEvent,
+    page: number,
+    grid: { readonly columns: number; readonly isRtl: boolean },
+  ) => boolean;
   /** With Shift and a key that goes to another page. */
-  readonly onExtend?: ((page: number) => void) | undefined;
+  readonly onExtend?: ((from: number, to: number) => void) | undefined;
   readonly withPage: (page: number) => readonly number[];
   readonly onPlace: (pages: readonly number[], gap: number) => void;
   readonly onCancel: () => void;
   /** After the last page, as large as one. */
   readonly tail?: ComponentChildren;
   readonly onFiles?: ((files: readonly File[], gap: number) => void) | undefined;
+  /** The right mouse button on a page, or the key for menus, at a place in the window. */
+  readonly onMenu?:
+    ((page: number, at: { readonly x: number; readonly y: number }) => void) | undefined;
 }
 
 /** Pictures asked for beyond the visible rows, so that they are ready when scrolled to. */
@@ -86,6 +93,7 @@ export function Tiles({
   onCancel,
   tail,
   onFiles,
+  onMenu,
 }: Props) {
   const { locale, t } = useLanguage();
   const isRtl = locales[locale].dir === 'rtl';
@@ -181,6 +189,17 @@ export function Tiles({
     reveal(at);
     // Only when it is asked for, and once the grid knows its size.
   }, [goal.turn, view.width > 0]);
+  // A page that goes to another place is put there as an element too, and loses the focus by that.
+  const hadFocus = document.activeElement?.closest<HTMLElement>('[data-page]');
+  const before =
+    hadFocus !== null && hadFocus !== undefined && box.current?.contains(hadFocus) === true
+      ? { page: Number(hadFocus.dataset['page']), at: Number(hadFocus.dataset['position']) }
+      : undefined;
+  useLayoutEffect(() => {
+    if (before === undefined || box.current?.contains(document.activeElement) === true) return;
+    const stays = items.some(({ page }) => page === before.page);
+    wantsFocus.current ??= stays ? before.page : items[Math.min(before.at, items.length - 1)]?.page;
+  }, [items]);
   useLayoutEffect(() => {
     const { current: page } = wantsFocus;
     if (page === undefined) return;
@@ -213,23 +232,25 @@ export function Tiles({
   const carried = new Set(drag.carried?.pages);
 
   const onKeyDown = (event: KeyboardEvent) => {
-    const page = items[focusedAt]?.page;
-    if (page === undefined || !(event.target as Element).matches('[data-page]')) return;
-    if (onKey(event, page)) {
+    // The page that the key was pressed on, however it got the focus.
+    const { page: number, position } = (event.target as HTMLElement).dataset;
+    if (number === undefined || position === undefined) return;
+    const [page, from] = [Number(number), Number(position)];
+    const { columns } = layout;
+    if (onKey(event, page, { columns, isRtl })) {
       event.preventDefault();
       event.stopPropagation();
       return;
     }
     if (event.altKey) return;
-    const { columns } = layout;
     const step = stepOf(event, {
-      ...{ columns, isRtl, at: focusedAt, count },
+      ...{ columns, isRtl, at: from, count },
       perView: Math.max(Math.floor(view.height / layout.row), 1) * columns,
     });
     if (step !== undefined) {
       event.preventDefault();
-      const to = goTo(focusedAt + step);
-      if (to !== undefined && event.shiftKey) onExtend?.(to);
+      const to = goTo(from + step);
+      if (to !== undefined && event.shiftKey) onExtend?.(page, to);
     } else if (event.key === 'Enter') {
       event.preventDefault();
       onOpen?.(page);
@@ -289,17 +310,32 @@ export function Tiles({
                 aria-current={chosen === undefined && isMarked ? 'page' : undefined}
                 tabIndex={position === focusedAt ? 0 : -1}
                 style={{ ...at(position), ...partedAt(position, gap, layout.columns, isRtl) }}
+                onFocus={() => {
+                  setFocus(page);
+                }}
                 onPointerDown={(event) => {
                   drag.onPointerDown(event, page);
                 }}
                 onContextMenu={(event) => {
-                  // Of a phone, whose finger is to pick the page up. A mouse gets the menu of the editor.
-                  if (drag.isHeld()) event.preventDefault();
+                  // A phone's own menu would come while a finger picks the page up.
+                  event.preventDefault();
+                  event.stopPropagation();
+                  if (drag.isHeld() || onMenu === undefined) return;
+                  setFocus(page);
+                  const { left, bottom } = event.currentTarget.getBoundingClientRect();
+                  // The key for menus has no place of its own.
+                  const isKey = event.button !== 2;
+                  onMenu(
+                    page,
+                    isKey
+                      ? { x: left + 8, y: bottom - 32 }
+                      : { x: event.clientX, y: event.clientY },
+                  );
                 }}
                 onClick={(event) => {
                   if (drag.endedDrag()) return;
                   setFocus(page);
-                  const { pointerType } = event as PointerEvent;
+                  const { pointerType } = event as unknown as PointerEvent;
                   onPress(page, {
                     isShift: event.shiftKey,
                     isMore: event.ctrlKey || event.metaKey,
@@ -348,17 +384,27 @@ export function Tiles({
   );
 }
 
-interface PictureProps {
+export interface PictureProps {
   readonly item: PageItem;
   readonly pages: PagesState;
   readonly room: { readonly width: number; readonly height: number };
   readonly url: string | undefined;
   readonly cover?: ComponentChildren;
   readonly isChosen?: boolean;
+  /** Lies over the page and does not turn with it. */
+  readonly children?: ComponentChildren;
 }
 
 /** A page as large as fits into its room, the way it is turned. */
-function Picture({ item, pages, room, url, cover, isChosen = false }: PictureProps) {
+export function Picture({
+  item,
+  pages,
+  room,
+  url,
+  cover,
+  isChosen = false,
+  children,
+}: PictureProps) {
   const { width, height } = pages.shapes[item.page] ?? { width: 1, height: Math.SQRT2 };
   const isOnSide = item.rotation % 180 !== 0;
   const scale = isOnSide
@@ -391,6 +437,7 @@ function Picture({ item, pages, room, url, cover, isChosen = false }: PicturePro
             <PartIcon name="check" />
           </span>
         )}
+        {children}
       </div>
     </div>
   );

@@ -45,7 +45,9 @@ const copyIn: {
   form: (state, copies, fields) => {
     const answers = fields.flatMap(({ key, page }) => {
       const [copy, value] = [copies.get(page), state.values[key]];
-      return copy === undefined || value === undefined ? [] : [[keyOnCopy(copy, key), value]];
+      return copy === undefined || value === undefined
+        ? []
+        : [[keyOnCopy(copy, key), value] as const];
     });
     return answers.length === 0
       ? state

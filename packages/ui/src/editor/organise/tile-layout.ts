@@ -58,8 +58,7 @@ const KINDS: Record<
 export function layoutOf(kind: TilesKind, width: number, ratio: number): TileLayout {
   const { tile, columns: fixed, gap, edge } = KINDS[kind];
   const room = Math.max(width - 2 * edge.across, 0);
-  const columns =
-    fixed ?? Math.max(1, Math.floor((room + gap.across) / (tile + gap.across)));
+  const columns = fixed ?? Math.max(1, Math.floor((room + gap.across) / (tile + gap.across)));
   const across = Math.floor((room - (columns - 1) * gap.across) / columns);
   const box = { width: Math.max(Math.min(tile, across), 1), height: 0 };
   box.height = Math.round(box.width * ratio);

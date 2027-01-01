@@ -140,7 +140,7 @@ export function useCropPanel({
 }
 
 /** Over what is cropped off a page, so that the page is seen as it will be. */
-function Cover({ kept: { x, y, width, height } }: { readonly kept: Box }) {
+export function Cover({ kept: { x, y, width, height } }: { readonly kept: Box }) {
   // It reaches over the edge of the page by a pixel, where the paper would shine through.
   const at = (share: number) => `calc(1px + ${String(share)} * (100% - 2px))`;
   const [left, top, right, bottom] = [at(x), at(y), at(x + width), at(y + height)];

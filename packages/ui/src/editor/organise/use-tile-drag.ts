@@ -109,7 +109,8 @@ export function useTileDrag(props: Props) {
     const touched = event.target as Element;
     const timer = isFinger
       ? setTimeout(() => {
-          navigator.vibrate?.(10);
+          // Safari has none.
+          if ('vibrate' in navigator) navigator.vibrate(10);
           carry(x, y);
         }, HOLD_TIME)
       : undefined;
