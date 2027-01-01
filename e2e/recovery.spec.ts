@@ -149,15 +149,21 @@ test('no page of a tool says in its file that something failed', async ({ reques
         ),
       );
     expect(failures.map(([key]) => key)).toContain('tool.notStarted');
-    for (const origin of [config.origins.shell, toolOrigin]) {
-      const answer = await request.get(new URL(pathname, origin).href);
-      expect(answer.status(), `${origin}${pathname}`).toBe(200);
-      const html = plainText(await answer.text());
-      // The right page, and not another one in its place.
-      expect(html).toContain(`lang="${locale}"`);
-      const said = failures.filter(([, part]) => html.includes(part)).map(([key]) => key);
-      expect(said, `${origin}${pathname}`).toEqual([]);
-    }
+    // With a sign of the right page, and not of another one in its place.
+    const places = [
+      [config.origins.shell, `<html lang="${locale}"`],
+      [toolOrigin, '<div id="tool"></div>'],
+    ] as const;
+    await Promise.all(
+      places.map(async ([origin, sign]) => {
+        const answer = await request.get(new URL(pathname, origin).href);
+        expect(answer.status(), `${origin}${pathname}`).toBe(200);
+        const html = plainText(await answer.text());
+        expect(html).toContain(sign);
+        const said = failures.filter(([, part]) => html.includes(part)).map(([key]) => key);
+        expect(said, `${origin}${pathname}`).toEqual([]);
+      }),
+    );
   };
   for (let first = 0; first < toolPages.length; first += 10)
     await Promise.all(toolPages.slice(first, first + 10).map(look));
