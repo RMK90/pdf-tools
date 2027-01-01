@@ -1,4 +1,5 @@
 import * as mupdf from 'mupdf';
+import { ownImage } from '../own-image.ts';
 import { targetSize, type ImageUse } from './images.ts';
 import { SCAN_FLOOR, type ImageStep } from './presets.ts';
 
@@ -23,7 +24,9 @@ export class DecodedImages {
       return kept;
     }
     // Decoded as stored: without its soft mask, and with its Decode array applied.
-    const pixmap = pdf.loadImage(pdf.newIndirect(object)).toPixmap();
+    const image = ownImage(pdf, pdf.newIndirect(object));
+    const pixmap = image.toPixmap();
+    image.destroy();
     const size = pixmap.getStride() * pixmap.getHeight();
     if (size > this.#limit) return pixmap;
     this.#kept.set(object, pixmap);
@@ -85,6 +88,8 @@ export function rewriteImages(
     const jpeg = pixmap.asJPEG(quality);
     pixmap.destroy();
     if (!decoded.has(source)) source.destroy();
+    // The engine keeps up to 256 MB of pictures that it has drawn, and none of them is drawn again.
+    mupdf.emptyStore();
     if (jpeg.length >= use.rawLength && !grayscale) continue;
 
     const object = pdf.newIndirect(use.object);
@@ -114,6 +119,8 @@ function drawn(source: mupdf.Pixmap, space: mupdf.ColorSpace, width: number, hei
     device.fillImage(image, [width, 0, 0, height, 0, 0], 1);
   } finally {
     device.close();
+    // It holds the pixels it drew on, which would stay until the browser tidies up.
+    device.destroy();
     image.destroy();
   }
   return pixmap;
@@ -122,7 +129,9 @@ function drawn(source: mupdf.Pixmap, space: mupdf.ColorSpace, width: number, hei
 /** A soft mask at the new size of its picture, compressed without loss when the file is saved. */
 function shrinkMask(pdf: mupdf.PDFDocument, number: number, width: number, height: number) {
   const object = pdf.newIndirect(number);
-  const source = pdf.loadImage(object).toPixmap();
+  const image = ownImage(pdf, object);
+  const source = image.toPixmap();
+  image.destroy();
   const grey = drawn(source, mupdf.ColorSpace.DeviceGray, width, height);
   source.destroy();
   const [stride, pixels] = [grey.getStride(), grey.getPixels()];

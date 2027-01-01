@@ -62,6 +62,7 @@ import { linesOfWord } from './word-lines.ts';
 /** What the suite needs from an engine. Fits the one in a worker and one that is called directly. */
 export interface SuiteEngine {
   readonly open: (file: Blob, password?: string) => Promise<DocumentId>;
+  readonly openLike: (file: Blob, like: DocumentId) => Promise<DocumentId>;
   readonly openDamaged: (file: Blob, password?: string) => Promise<DocumentId>;
   readonly repair: (id: DocumentId) => RepairedFile | Promise<RepairedFile>;
   readonly compare: (before: DocumentId, after: DocumentId) => Comparison | Promise<Comparison>;

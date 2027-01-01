@@ -10,14 +10,14 @@ export const editPdf: LocalContent = {
       'Mude ou adicione texto em um PDF, adicione páginas, destaque palavras, desenhe, assine, preencha formulários e organize as páginas, e salve tudo em um só arquivo.',
     howTo: [
       'Clique na página, em uma linha ou campo e digite, ou desenhe em “Desenho”.',
-      'Assine em “Assinatura”, e adicione, mova, gire ou exclua páginas em “Páginas”.',
-      'Clique em Salvar alterações e baixe.',
+      'Assine em “Assinatura”, e adicione, mova, gire, recorte ou exclua páginas em “Páginas”.',
+      'Se quiser, defina uma senha ou reduza o arquivo em “Mais opções”. Clique em Salvar alterações e baixe.',
     ],
     faq: [
       {
         question: 'Posso mudar ou esconder palavras que já estão no PDF?',
         answer:
-          'Você pode mudar uma linha por vez, mas não digitalizações, imagens ou texto em árabe. O que você adiciona não esconde nada: as palavras de baixo podem ser copiadas. “Tarjar um PDF” remove para sempre.',
+          'Você pode mudar uma linha por vez, mas não digitalizações, imagens ou texto em árabe. Adicionar e recortar não removem nada: as palavras continuam no arquivo. “Tarjar um PDF” remove para sempre.',
       },
       {
         question: 'O que acontece com o que adicionei se eu mover a página?',
@@ -43,7 +43,7 @@ export const editPdf: LocalContent = {
     goodToKnow: [
       'Ao adicionar, mover ou excluir uma página, ou salvar só algumas, perdem-se os anexos, o título, o autor e as tags para leitores de tela.',
       'Links, marcadores e campos continuam funcionando, também os de um PDF adicionado. Um campo com nome já usado ganha um número.',
-      'Se o PDF precisa de senha, o arquivo novo abre com a mesma. A de um PDF adicionado não é mantida. Assinaturas digitais deixam de ser válidas.',
+      'Se o PDF precisa de senha, o arquivo novo abre com a mesma, a menos que você defina outra. A de um PDF adicionado não é mantida. Assinaturas digitais deixam de ser válidas.',
       'Uma linha alterada só aceita letras da própria fonte, e as de baixo não se movem. Campos de assinatura ficam vazios, e os totais não são calculados.',
       'Até 500 textos e marcas, 500 desenhos e 500 trechos destacados por arquivo, e 1.000 caracteres por caixa de texto ou nota.',
     ],
@@ -90,6 +90,33 @@ export const editPdf: LocalContent = {
         'Este PDF não tem campos para preencher. Com “Texto” você pode digitar em qualquer lugar da página.',
       formKeys: 'Em um formulário, Tab vai para o próximo campo, e Espaço marca uma caixa.',
       permanent: 'Fixar as respostas',
+      finishCount: {
+        one: '{count} selecionada',
+        many: '{count} selecionadas',
+        other: '{count} selecionadas',
+      },
+      finishPassword: 'Colocar uma senha',
+      finishSize: 'Tamanho do arquivo',
+      finishSame: 'Deixar como está',
+      finishSmaller: 'Deixar menor',
+      finishSmallerHow: 'As imagens continuam nítidas na tela.',
+      finishEmailHow: 'As imagens perdem só os detalhes necessários.',
+      finishMegabytes: 'Outro tamanho em MB',
+      finishHidden: 'Remover os dados ocultos',
+      finishHiddenHow: 'Como propriedades, anexos e texto que não aparece.',
+      finishCropped: 'O texto que você recortou também sai, mas as imagens dessa parte ficam.',
+      finishNotes: 'Manter comentários e desenhos',
+      finishNotesGo: 'O que você desenhou e marcou também será removido.',
+      finishNotesStay: 'Os comentários que já estavam no arquivo também ficam, com seus autores.',
+      finishLocked: 'Só abre com a sua nova senha (AES-256).',
+      finishNotSmaller: 'Não foi possível deixar o arquivo menor.',
+      finishFits: 'Cabe em um e-mail de {limit}.',
+      finishTooLarge:
+        'Não cabe em um e-mail de {limit}. Pode ter no máximo {room}, e este é o menor tamanho possível.',
+      finishScans:
+        'As páginas digitalizadas agora têm {dpi} pixels por polegada. Letras pequenas podem ficar difíceis de ler.',
+      finishCleaned: 'Os dados ocultos foram removidos.',
+      finishNothing: 'Não havia nenhum dos dados ocultos que procuramos.',
       // In “Text”, where the line above the page says what to do.
       lineHow: 'Clique em uma linha para mudar o texto dela.',
       lineHowTap: 'Toque em uma linha para mudar o texto dela.',
@@ -237,6 +264,16 @@ export const editPdf: LocalContent = {
         'Marque as páginas pequenas ou digite os números delas. Elas viram um PDF novo, com tudo o que você adicionou.',
       addSaveNow: 'Salvar como PDF novo',
       addPick: 'Selecionar a página {page}',
+      cropPages: 'Recortar',
+      cropHow: 'Arraste as bordas para escolher o que fica. O resto fica oculto, não é removido.',
+      cropNone: 'Mostrar a página inteira',
+      cropChosen: 'Usar nestas páginas',
+      cropDone: {
+        one: '{count} página recortada.',
+        many: '{count} de páginas recortadas.',
+        other: '{count} páginas recortadas.',
+      },
+      cropWhole: 'A página inteira aparece de novo.',
     },
   },
   variants: {},

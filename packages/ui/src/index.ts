@@ -14,7 +14,7 @@ export type { EditorMode } from './editor-mode.ts';
 export { isRearranged, isTurned } from './unchanged.ts';
 export { turnShape } from './turned.ts';
 export type { ArchiveMode } from './archive-mode.ts';
-export { chosenThings } from './inspect-report.ts';
+export { chosenThings, stayingThings } from './inspect-report.ts';
 export type { ScanLanguageChoice, ScanLanguageState, ScanMode } from './scan-mode.ts';
 export type { ScanChoice, WordScanMode } from './word-scan-mode.ts';
 export type { PhotoWork } from './id-photo-plan.ts';

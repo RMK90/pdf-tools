@@ -1,7 +1,7 @@
 import { isolate } from '@pdf-tools/i18n/words';
 import type { PageGridSetup } from '@pdf-tools/tools';
 import type { ComponentChildren } from 'preact';
-import { useId, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { useIsBeside } from '../media.ts';
 import type { ToolModel } from '../model.ts';
 import { moveEdit, PageGrid, RangeField, TileActions } from '../page-grid.tsx';
@@ -9,6 +9,7 @@ import type { PageEdit, PagePlace, PagesState } from '../pages.ts';
 import type { StageView } from '../stage-view.ts';
 import { useLanguage } from '../text.tsx';
 import { AddPages, type Says } from './add-pages.tsx';
+import { useCropPanel, type CropProps } from './crop-panel.tsx';
 import { chosenOf, nonePages, rangeOf, togglePage, typePages } from './chosen-pages.ts';
 
 interface Props {
@@ -18,6 +19,14 @@ interface Props {
   /** The page that is open, by its number in the file from 0. */
   readonly page: number;
   readonly says: Says;
+  /** What stays of the pages. "isOpen" says whether this tab is open. */
+  readonly crop: CropProps & {
+    readonly isOpen: boolean;
+    /** The box is on the page now, or gone again. */
+    readonly onShow: (isShown: boolean) => void;
+  };
+  /** Tells people who cannot see it. */
+  readonly say: (text: string) => void;
   readonly onOpen: (page: number) => void;
   readonly onEdit: (edit: PageEdit) => void;
   /** Pages from elsewhere are there, by their numbers. */
@@ -27,7 +36,7 @@ interface Props {
 }
 
 /** What the buttons open below themselves, one at a time. */
-type Panel = 'add' | 'save';
+type Panel = 'add' | 'crop' | 'save';
 
 /** The pages: small ones to drag, and buttons for the one that is open. */
 export function usePagesTab({
@@ -36,6 +45,8 @@ export function usePagesTab({
   setup,
   page,
   says,
+  crop: { isOpen, onShow, ...crop },
+  say,
   onOpen,
   onEdit,
   onAdded,
@@ -76,6 +87,20 @@ export function usePagesTab({
   const range = rangeOf(chosen, pages.items);
   // A question that is open is always shown.
   const shown = adding?.locked === undefined ? panel : 'add';
+  const type = (text: string) => {
+    setChosen((before) => typePages(before, pages.items, text));
+  };
+  const isCropping = isOpen && shown === 'crop';
+  const wasCropping = useRef(false);
+  useEffect(() => {
+    if (isCropping !== wasCropping.current) onShow(isCropping);
+    wasCropping.current = isCropping;
+  }, [isCropping]);
+  const cropping = useCropPanel({
+    ...{ ...crop, pages, page, says, say, chosen },
+    isOpen: isCropping,
+    onChosen: type,
+  });
   const list = (
     <PageGrid
       pages={pages}
@@ -84,8 +109,8 @@ export function usePagesTab({
       name={isolate(model.state.files[0]?.file.name ?? '')}
       isAside
       strip={{
-        ...{ page, keys: says('keys'), moves, onOpen, nameOf },
-        ...(shown === 'save'
+        ...{ page, keys: says('keys'), moves, onOpen, nameOf, cover: cropping.cover },
+        ...(shown === 'save' || shown === 'crop'
           ? {
               choice: {
                 has: (one: number) => chosen.pages.has(one),
@@ -120,6 +145,9 @@ export function usePagesTab({
     column: isBeside && list,
     // The strip says what to do. What the text tab asks for would be wrong here.
     first: { step: 'first.reorder', isNeeded: false },
+    over: cropping.over,
+    still: cropping.still,
+    pulls: isCropping,
     problem: isRefused && isLast ? t('pages.keepOne') : undefined,
     options: (
       <>
@@ -143,6 +171,7 @@ export function usePagesTab({
         />
         <div class="page-tools">
           {toggle('add', 'addPages')}
+          {toggle('crop', 'cropPages')}
           {toggle('save', 'addSave')}
         </div>
         <div id={`${id}-panel`} class="page-panel-box" hidden={shown === undefined}>
@@ -158,15 +187,10 @@ export function usePagesTab({
               }}
             />
           )}
+          {cropping.panel}
           {shown === 'save' && (
             <div class="page-panel">
-              <RangeField
-                range={range}
-                count={pages.items.length}
-                onText={(text) => {
-                  setChosen((before) => typePages(before, pages.items, text));
-                }}
-              />
+              <RangeField range={range} count={pages.items.length} onText={type} />
               <button
                 type="button"
                 class="button"

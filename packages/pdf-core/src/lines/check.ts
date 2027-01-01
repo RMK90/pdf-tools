@@ -96,19 +96,22 @@ export function readsAlike(
   drawn: mupdf.PDFPage,
   finished: mupdf.PDFPage,
   line: PromisedLine,
+  /** Letters may be gone from the finished page since, but none may have come. */
+  mayLack = false,
 ): boolean {
   const [before, after] = [drawn, finished].map((page) =>
     lettersAt(seenLetters(mu, page), line),
   ) as [Standing[], Standing[]];
-  return (
-    before.length === after.length &&
-    before.every((one) =>
-      after.some(
+  const areAmong = (some: readonly Standing[], all: readonly Standing[]) =>
+    some.every((one) =>
+      all.some(
         ({ letter, along, height }) =>
           letter === one.letter && Math.hypot(along - one.along, height - one.height) < SAME_PLACE,
       ),
-    )
-  );
+    );
+  return mayLack
+    ? after.length <= before.length && areAmong(after, before)
+    : before.length === after.length && areAmong(before, after);
 }
 
 /** A pixel that differs by this much is not the same. */

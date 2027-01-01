@@ -216,6 +216,7 @@ export class PdfLines {
     finished: mupdf.PDFDocument,
     promised: readonly PromisedPage[],
     drawn?: mupdf.PDFDocument,
+    mayLack = false,
   ): boolean {
     return promised.every(({ page: at, from, changes }) => {
       const [first] = changes;
@@ -230,7 +231,7 @@ export class PdfLines {
           .every(
             (line) =>
               saysLine(this.#mu, page, line) ||
-              (copy !== undefined && readsAlike(this.#mu, copy, page, line)),
+              (copy !== undefined && readsAlike(this.#mu, copy, page, line, mayLack)),
           );
       } finally {
         page.destroy();

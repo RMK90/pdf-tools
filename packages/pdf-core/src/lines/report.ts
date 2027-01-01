@@ -65,6 +65,10 @@ export interface DrawnCopy {
   readonly document: DocumentId;
   /** Its pages stand in another order there, or are turned otherwise, so that pictures cannot be compared. */
   readonly isMoved: boolean;
+  /** Text that nobody saw was taken out of it since, also where a changed line stands. */
+  readonly mayLack?: boolean;
+  /** An open file with the password that the finished one has, if that is not the one the lines are from. */
+  readonly finishedLike?: DocumentId;
 }
 
 /** Where words that were taken out of a line still are. */

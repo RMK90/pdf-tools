@@ -125,7 +125,7 @@ export function Answer(props: AnswerProps) {
     if (report.type === 'repair') return t(`repair.title.${report.outcome}`);
     if (report.type === 'text') return t('text.title.none');
     if (report.type === 'redact') return t('redact.refused');
-    if (report.type === 'inspect') return t('inspect.refused');
+    if (report.type === 'inspect' || report.type === 'finish') return t('inspect.refused');
     // Without a file, whatever the reason. The sentence below says which.
     if (report.type === 'letters' || report.type === 'lines') return t('inspect.refused');
     if (report.type === 'word') return t('text.title.none');
@@ -151,7 +151,9 @@ export function Answer(props: AnswerProps) {
       {report.type === 'excel' && excel !== undefined && (
         <excel.Answer {...{ report, model, before, onRows }} />
       )}
-      {report.type === 'lines' && editor !== undefined && <editor.Report report={report} />}
+      {(report.type === 'lines' || report.type === 'finish') && editor !== undefined && (
+        <editor.Report report={report} onKeep={onKeep} />
+      )}
       {report.type === 'compare' && <CompareView report={report} model={model} />}
       {report.type === 'scan' && scan !== undefined && <scan.Answer {...{ report, onRestart }} />}
       {(report.type === 'archive' || report.type === 'unpacked') && archive !== undefined && (
@@ -371,6 +373,7 @@ function ResultWords({
     case 'inspect':
       return <InspectedReportView report={report} labels={labels.options} />;
     case 'lines':
+    case 'finish':
       return (
         <>
           <p class="hint">{size}</p>

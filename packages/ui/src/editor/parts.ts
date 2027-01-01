@@ -3,6 +3,7 @@ import { emptyForm, formInput, isFormChanged, undoForm, type FormState } from '.
 import type { HistoryEdit } from '../history-tools.tsx';
 import type { DrawnInput, StampInput, WorkInput } from '../model.ts';
 import { emptySigning, signingInput, undoSigning, type SignState } from '../sign-tool.tsx';
+import { cropsInput, noCrops, undoCrops, type CropPages } from './crop-state.ts';
 import { drawnInput, emptyDrawn, isSaved, undoDrawn, type DrawState } from './draw/drawn.ts';
 import {
   emptyLines,
@@ -38,7 +39,10 @@ export interface EditorPart<State extends PartState> {
   /** Its part of the save: lines of the file, answers of fields, things on pages, or what is drawn over them. "save.ts" of the tool frame has the order. */
   input(
     state: State,
-  ): Pick<WorkInput, 'stamps' | 'drawn' | 'formValues' | 'flattens' | 'lines' | 'fileMarks'>;
+  ): Pick<
+    WorkInput,
+    'stamps' | 'drawn' | 'formValues' | 'flattens' | 'lines' | 'fileMarks' | 'crops'
+  >;
 }
 
 /** Each part that keeps its state here. The pages are the state of the tool itself. */
@@ -52,6 +56,8 @@ export interface PartStates {
   /** Marks along words, and changed marks of the file. They have no tab. */
   readonly mark: MarkState;
   readonly form: FormState;
+  /** What stays of the pages. It is part of the tab "Pages". */
+  readonly crop: CropPages;
 }
 export type PartName = keyof PartStates;
 export type EditorParts = { readonly [Name in PartName]: EditorPart<PartStates[Name]> };
@@ -95,6 +101,12 @@ export const editorParts: EditorParts = {
     hasWork: isFormChanged,
     input: formInput,
   },
+  crop: {
+    begin: noCrops,
+    undo: undoCrops,
+    hasWork: ({ crops }) => crops.size > 0,
+    input: cropsInput,
+  },
 };
 
 export const partNames = Object.keys(editorParts) as readonly PartName[];
@@ -136,6 +148,7 @@ export function inputOf(states: PartStates, parts: AnyParts = editorParts): Work
     inputs.flatMap((one) => Object.entries(one.formValues ?? {})),
   );
   const lines = inputs.flatMap((one) => one.lines ?? []);
+  const crops = inputs.flatMap((one) => one.crops ?? []);
   const marks = inputs.flatMap((one) => one.fileMarks ?? []);
   const drawn = joinDrawn(inputs.flatMap((one) => one.drawn ?? []));
   return {
@@ -143,6 +156,7 @@ export function inputOf(states: PartStates, parts: AnyParts = editorParts): Work
     ...(drawn === undefined ? {} : { drawn }),
     ...(Object.keys(formValues).length === 0 ? {} : { formValues }),
     ...(lines.length === 0 ? {} : { lines }),
+    ...(crops.length === 0 ? {} : { crops }),
     ...(marks.length === 0 ? {} : { fileMarks: marks }),
     ...(inputs.some(({ flattens }) => flattens === true) ? { flattens: true } : {}),
   };

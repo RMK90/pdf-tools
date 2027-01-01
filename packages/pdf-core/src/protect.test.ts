@@ -128,3 +128,22 @@ test('the file that was opened can still be used after both', () => {
   engine.unlock(id);
   expect(engine.extractText(id, 0)).toContain('Secret page 1');
 });
+
+describe('openLike', () => {
+  test('opens what was made of a file with the password of that file, and keeps to it', async () => {
+    const { engine, id } = open('encrypted-aes-256');
+    const made = await bytesOf(engine.save(id, { protectLike: id }));
+    expect(seen(made).needsPassword).toBe(true);
+    const again = engine.openLike(bytesSource(made), id);
+    const next = await bytesOf(engine.save(again, { protectLike: again }));
+    expect(seen(next, fixture('encrypted-aes-256').password)).toMatchObject({
+      needsPassword: true,
+      opens: true,
+    });
+  });
+  test('a file without one needs none', async () => {
+    const { engine, id } = open('plain');
+    const again = engine.openLike(bytesSource(await bytesOf(engine.save(id))), id);
+    expect(engine.pageCount(again)).toBe(engine.pageCount(id));
+  });
+});
