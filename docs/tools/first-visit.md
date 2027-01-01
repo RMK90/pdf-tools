@@ -4,7 +4,7 @@ For criterion 11 of `SPECS.md` 11.2. Keep this table current in the same change 
 `e2e/first-visit.spec.ts`, `e2e/first-window.spec.ts`, `e2e/phone-pages.spec.ts`, `e2e/id-photo.spec.ts`,
 `e2e/inspect.spec.ts`, `e2e/pdf-to-word.spec.ts`, `e2e/pdf-to-excel.spec.ts`, `e2e/ocr.spec.ts`,
 `e2e/scan-to-word.spec.ts`, `e2e/scan-to-excel.spec.ts`, `e2e/zip.spec.ts`, `e2e/unzip.spec.ts`, `e2e/edit-pdf.spec.ts`, `e2e/edit-pdf-sign-pages.spec.ts`,
-`e2e/edit-pdf-form.spec.ts`, `e2e/edit-pdf-line.spec.ts`, `e2e/edit-pdf-draw.spec.ts`, `e2e/edit-pdf-add-pages.spec.ts`.
+`e2e/edit-pdf-form.spec.ts`, `e2e/edit-pdf-line.spec.ts`, `e2e/edit-pdf-draw.spec.ts`, `e2e/edit-pdf-add-pages.spec.ts`, `e2e/edit-pdf-finish.spec.ts`.
 
 Actions are counted after the file is chosen, down to and with the main button. Typing in one field is one action.
 Downloading is one more, in every tool.

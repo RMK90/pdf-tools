@@ -85,6 +85,7 @@ export function Finish({ handle, state, parts, onChange, words, says, isAsked }:
 
   const count = countOf(state);
   const keeps = keepsNotes(state, parts);
+  const isCropped = parts.crop.crops.size > 0;
   const { email, megabytes } = words.email.labels;
   const limits = words.email.fields.flatMap((field) =>
     field.name === 'email' && field.type === 'choice'
@@ -170,9 +171,9 @@ export function Finish({ handle, state, parts, onChange, words, says, isAsked }:
             />
             {state.email === 'other' && (
               <OptionsPanel
-                fields={words.email.fields.filter(({ name }) => name === 'megabytes')}
+                fields={megabytesField(words.email.fields)}
                 labels={{ megabytes: { label: says('finishMegabytes') } }}
-                values={{ megabytes: state.megabytes }}
+                values={{ email: state.email, megabytes: state.megabytes }}
                 onChange={(_, value) => {
                   onChange({ megabytes: Number(value) });
                 }}
@@ -193,7 +194,7 @@ export function Finish({ handle, state, parts, onChange, words, says, isAsked }:
           {says('finishHidden')}
         </label>
         <p id={`${id}-hidden`} class="hint choice-hint">
-          {says('finishHiddenHow')}
+          {says('finishHiddenHow')} {isCropped && says('finishCropped')}
         </p>
         {state.hidden && (
           <div class="finish-notes">
@@ -221,4 +222,13 @@ export function Finish({ handle, state, parts, onChange, words, says, isAsked }:
       </div>
     </div>
   );
+}
+
+/** Folded away in the tool it comes from. Here it was just asked for. */
+function megabytesField(fields: readonly OptionField[]): readonly OptionField[] {
+  return fields.flatMap((field) => {
+    if (field.name !== 'megabytes') return [];
+    const { isExtra: _, ...shown } = field;
+    return [shown];
+  });
 }

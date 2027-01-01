@@ -10,14 +10,14 @@ export const editPdf: LocalContent = {
       'Ändern Sie Text, fügen Sie Text und Seiten ein, zeichnen und unterschreiben Sie, füllen Sie Formulare aus und ordnen Sie die Seiten. Gespeichert wird alles in einer Datei.',
     howTo: [
       'Klicken Sie auf Seite oder Zeile und schreiben Sie, oder zeichnen Sie unter „Zeichnen“.',
-      'Unterschreiben Sie unter „Unterschrift“. Unter „Seiten“ können Sie Seiten einfügen, verschieben, drehen oder löschen.',
-      'Klicken Sie auf „Änderungen speichern“ und laden Sie das Ergebnis herunter.',
+      'Unterschreiben Sie unter „Unterschrift“. Unter „Seiten“ können Sie Seiten einfügen, verschieben, drehen, zuschneiden oder löschen.',
+      'Ein Passwort oder eine kleinere Datei wählen Sie unter „Weitere Optionen“. Klicken Sie auf „Änderungen speichern“ und laden Sie das Ergebnis herunter.',
     ],
     faq: [
       {
         question: 'Kann ich Wörter ändern oder verdecken, die schon in der PDF stehen?',
         answer:
-          'Ändern lässt sich eine Zeile nach der anderen, aber kein Scan, kein Bild und kein arabischer Text. Was Sie einfügen, verdeckt nichts: Die Wörter darunter lassen sich weiter kopieren. „PDF schwärzen“ entfernt sie endgültig.',
+          'Ändern lässt sich eine Zeile nach der anderen, aber kein Scan, kein Bild und kein arabischer Text. Einfügen und Zuschneiden löschen nichts: Die Wörter bleiben in der Datei. „PDF schwärzen“ entfernt sie endgültig.',
       },
       {
         question: 'Was passiert mit meinem Text, wenn ich die Seite verschiebe?',
@@ -43,7 +43,7 @@ export const editPdf: LocalContent = {
     goodToKnow: [
       'Wenn Sie Seiten einfügen, verschieben, löschen oder nur einige speichern, gehen Anhänge, Titel, Verfasser und die Tags für Screenreader verloren. Sonst bleiben sie erhalten.',
       'Links, Lesezeichen und Felder funktionieren weiter, auch die einer eingefügten PDF. Ein Feld, dessen Name schon vorkommt, bekommt eine Nummer dazu.',
-      'Ist die PDF mit einem Passwort geschützt, gilt es auch für die neue Datei, das einer eingefügten PDF nicht. Digitale Signaturen werden ungültig.',
+      'Ist die PDF mit einem Passwort geschützt, gilt es auch für die neue Datei, wenn Sie kein neues festlegen. Das einer eingefügten PDF gilt nicht. Digitale Signaturen werden ungültig.',
       'Eine geänderte Zeile nimmt nur Buchstaben an, die ihre Schrift enthält, und die Zeilen darunter rücken nicht nach. Unterschriftsfelder bleiben leer, Summen im Formular werden nicht berechnet.',
       'Höchstens 500 Texte und Zeichen und 500 Zeichnungen je Datei und 1.000 Zeichen je Textfeld oder Notiz.',
     ],
@@ -100,6 +100,7 @@ export const editPdf: LocalContent = {
       finishMegabytes: 'Andere Größe in MB',
       finishHidden: 'Versteckte Daten entfernen',
       finishHiddenHow: 'Zum Beispiel Eigenschaften, Anhänge und unsichtbaren Text.',
+      finishCropped: 'Auch abgeschnittener Text wird entfernt, Bilder dort bleiben aber erhalten.',
       finishNotes: 'Kommentare und Zeichnungen behalten',
       finishNotesGo: 'Auch was Sie gezeichnet und markiert haben, wird entfernt.',
       finishNotesStay:
@@ -227,6 +228,13 @@ export const editPdf: LocalContent = {
         'Haken Sie die kleinen Seiten an oder tippen Sie ihre Nummern ein. Daraus wird eine neue PDF, mit allem, was Sie darauf ergänzt haben.',
       addSaveNow: 'Als neue PDF speichern',
       addPick: 'Seite {page} auswählen',
+      cropPages: 'Zuschneiden',
+      cropHow:
+        'Ziehen Sie an den Kanten, um zu wählen, was bleibt. Der Rest wird ausgeblendet, nicht gelöscht.',
+      cropNone: 'Ganze Seite zeigen',
+      cropChosen: 'Auf diesen Seiten verwenden',
+      cropDone: { one: '{count} Seite zugeschnitten.', other: '{count} Seiten zugeschnitten.' },
+      cropWhole: 'Die ganze Seite ist wieder zu sehen.',
     },
   },
   variants: {},

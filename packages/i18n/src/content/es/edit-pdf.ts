@@ -10,14 +10,14 @@ export const editPdf: LocalContent = {
       'Cambia o añade texto en un PDF, añade páginas, dibuja, firma, rellena formularios y ordena las páginas, y guárdalo todo en un solo archivo.',
     howTo: [
       'Haz clic en la página o una línea y escribe, o dibuja en “Dibujar”.',
-      'Firma en “Firma”, y añade, mueve, gira o elimina páginas en “Páginas”.',
-      'Haz clic en Guardar cambios y descarga.',
+      'Firma en “Firma”, y añade, mueve, gira, recorta o elimina páginas en “Páginas”.',
+      'Si quieres, pon una contraseña o reduce el archivo en “Más opciones”. Haz clic en Guardar cambios y descarga.',
     ],
     faq: [
       {
         question: '¿Puedo cambiar u ocultar palabras que ya están en el PDF?',
         answer:
-          'Puedes cambiar línea por línea, pero no en escaneos, imágenes ni texto en árabe. Lo que añades no oculta nada: las palabras de debajo se pueden copiar. “Censurar un PDF” las elimina para siempre.',
+          'Puedes cambiar línea por línea, pero no en escaneos, imágenes ni texto en árabe. Añadir y recortar no eliminan nada: las palabras siguen en el archivo. “Censurar un PDF” las elimina para siempre.',
       },
       {
         question: '¿Qué pasa con lo que añadí si muevo la página?',
@@ -43,7 +43,7 @@ export const editPdf: LocalContent = {
     goodToKnow: [
       'Al añadir, mover o eliminar una página, o guardar solo algunas, se pierden los adjuntos, el título, el autor y las etiquetas para lectores de pantalla.',
       'Los enlaces, los marcadores y los campos siguen funcionando, también los de un PDF añadido. Un campo con un nombre ya usado recibe un número.',
-      'Si el PDF necesita contraseña, el archivo nuevo se abre con la misma. La de un PDF añadido no se conserva. Las firmas digitales dejan de ser válidas.',
+      'Si el PDF necesita contraseña, el archivo nuevo se abre con la misma, salvo que pongas otra. La de un PDF añadido no se conserva. Las firmas digitales dejan de ser válidas.',
       'Una línea cambiada solo admite letras de su fuente, y las de debajo no se mueven. Los campos de firma quedan vacíos y los totales no se calculan.',
       'Hasta 500 textos y marcas y 500 dibujos por archivo, y 1000 caracteres por cuadro de texto o nota.',
     ],
@@ -103,6 +103,8 @@ export const editPdf: LocalContent = {
       finishMegabytes: 'Otro tamaño en MB',
       finishHidden: 'Quitar los datos ocultos',
       finishHiddenHow: 'Como las propiedades, los archivos adjuntos y el texto que no se ve.',
+      finishCropped:
+        'También se elimina el texto que recortaste, pero las imágenes de esa parte se quedan.',
       finishNotes: 'Conservar comentarios y dibujos',
       finishNotesGo: 'También se quitará lo que has dibujado y marcado.',
       finishNotesStay:
@@ -229,6 +231,16 @@ export const editPdf: LocalContent = {
         'Marca las páginas pequeñas o escribe sus números. Forman un PDF nuevo, con todo lo que les has añadido.',
       addSaveNow: 'Guardar como PDF nuevo',
       addPick: 'Seleccionar la página {page}',
+      cropPages: 'Recortar',
+      cropHow: 'Arrastra los bordes para elegir lo que queda. El resto se oculta, no se elimina.',
+      cropNone: 'Mostrar toda la página',
+      cropChosen: 'Usar en estas páginas',
+      cropDone: {
+        one: '{count} página recortada.',
+        many: '{count} de páginas recortadas.',
+        other: '{count} páginas recortadas.',
+      },
+      cropWhole: 'Se vuelve a ver toda la página.',
     },
   },
   variants: {},

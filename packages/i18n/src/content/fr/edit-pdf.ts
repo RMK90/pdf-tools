@@ -10,14 +10,14 @@ export const editPdf: LocalContent = {
       'Modifiez ou ajoutez du texte dans un PDF, ajoutez des pages, dessinez, signez, remplissez un formulaire et réorganisez les pages, puis enregistrez le tout dans un seul fichier.',
     howTo: [
       'Cliquez sur la page ou une ligne et tapez, ou dessinez sous « Dessin ».',
-      'Signez sous « Signature ». Ajoutez, déplacez, pivotez ou supprimez des pages sous « Pages ».',
-      'Cliquez sur Enregistrer et téléchargez.',
+      'Signez sous « Signature ». Ajoutez, déplacez, pivotez, rognez ou supprimez des pages sous « Pages ».',
+      "Au besoin, définissez un mot de passe ou réduisez le fichier sous « Plus d'options ». Cliquez sur Enregistrer et téléchargez.",
     ],
     faq: [
       {
         question: 'Puis-je changer ou cacher des mots déjà présents dans le PDF ?',
         answer:
-          'Vous pouvez changer une ligne à la fois, sauf dans les scans, les images et le texte arabe. Vos ajouts ne cachent rien : les mots dessous peuvent être copiés. « Caviarder un PDF » les supprime définitivement.',
+          'Vous pouvez changer une ligne à la fois, sauf dans les scans, les images et le texte arabe. Ajouter et rogner ne suppriment rien : les mots restent dans le fichier. « Caviarder un PDF » les supprime définitivement.',
       },
       {
         question: "Que devient ce que j'ai ajouté si je déplace la page ?",
@@ -43,7 +43,7 @@ export const editPdf: LocalContent = {
     goodToKnow: [
       "Ajouter, déplacer ou supprimer une page, ou n'en enregistrer que certaines, fait perdre les pièces jointes, le titre, l'auteur et les balises pour lecteurs d'écran.",
       "Les liens, les signets et les champs fonctionnent encore, aussi ceux d'un PDF ajouté. Un champ dont le nom est déjà pris reçoit un numéro.",
-      "Le nouveau fichier garde le mot de passe du PDF d'origine, mais pas celui d'un PDF ajouté. Les signatures avec certificat ne sont plus valables.",
+      "Sans nouveau mot de passe, le fichier garde celui du PDF d'origine, mais pas celui d'un PDF ajouté. Les signatures avec certificat ne sont plus valables.",
       "Une ligne modifiée n'accepte que les lettres de sa police, sans décaler les suivantes. Les champs de signature restent vides et les totaux ne sont pas calculés.",
       "Jusqu'à 500 textes et signes et 500 dessins par fichier, et 1 000 caractères par zone de texte ou note.",
     ],
@@ -99,6 +99,8 @@ export const editPdf: LocalContent = {
       finishMegabytes: 'Autre taille en Mo',
       finishHidden: 'Supprimer les données cachées',
       finishHiddenHow: 'Comme les propriétés, les pièces jointes et le texte invisible.',
+      finishCropped:
+        'Le texte que vous avez rogné part aussi, mais les images de cette partie restent.',
       finishNotes: 'Garder les commentaires et les dessins',
       finishNotesGo: 'Ce que vous avez dessiné et annoté sera aussi supprimé.',
       finishNotesStay:
@@ -229,6 +231,17 @@ export const editPdf: LocalContent = {
         'Cochez les petites pages ou tapez leurs numéros. Elles forment un nouveau PDF, avec tout ce que vous y avez ajouté.',
       addSaveNow: 'Enregistrer en nouveau PDF',
       addPick: 'Sélectionner la page {page}',
+      cropPages: 'Rogner',
+      cropHow:
+        'Faites glisser les bords pour choisir ce qui reste. Le reste est masqué, pas supprimé.',
+      cropNone: 'Afficher toute la page',
+      cropChosen: 'Utiliser sur ces pages',
+      cropDone: {
+        one: '{count} page rognée.',
+        many: '{count} de pages rognées.',
+        other: '{count} pages rognées.',
+      },
+      cropWhole: 'Toute la page est de nouveau visible.',
     },
   },
   variants: {},

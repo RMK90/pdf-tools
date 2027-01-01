@@ -4,9 +4,10 @@ import { createSays, createTranslator, toolContent, type Locale } from '@pdf-too
 import * as mupdf from 'mupdf';
 import { PdfBuilder } from '../fixtures/builder.ts';
 import { manyHiddenPdf } from '../fixtures/hidden.ts';
+import { draw } from './draw.ts';
 import { chooseFiles, openTab, openTool, pdfFile, resultLink } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { controls, download, openPdf, press, tick, tool } from './pages-ui.ts';
+import { controls, download, openPdf, press, pull, tick, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
 /** What becomes of the finished file in the editor, and cropping its pages. See docs/tools/edit-pdf-finish.md. */
@@ -94,6 +95,13 @@ const boxOf = async (locator: Locator) => {
   if (box === null) throw new Error('Not visible');
   return box;
 };
+
+/** On a phone the options lie over the page until they are closed. */
+async function putAway(ui: Editor) {
+  const close = ui.frame.locator('.editor-strip [data-close]');
+  if ((await close.count()) > 0) await press(close);
+  await draw(ui.stage);
+}
 
 /** As another program sees it. */
 function opened(bytes: Uint8Array, password = '') {
@@ -219,17 +227,40 @@ test('the next save begins with the same options, and asks for the password agai
   expect(opened(bytes, 'another').opens).toBe(true);
 });
 
+test('some pages saved as a file of their own get the same, and the password is asked for there too', async ({
+  page,
+}) => {
+  const ui = await open(page);
+  await openMore(ui);
+  await tick(ui.option('password'));
+  await page.keyboard.press('Escape');
+  await openTab(ui.frame, 'pages');
+  await press(ui.frame.locator('[data-panel=save]'));
+  await ui.frame.locator('.page-ranges input').fill('2');
+  await press(ui.frame.locator('[data-action=save-pages]'));
+  await expect(ui.first).toBeFocused();
+  await setPassword(ui);
+  // On a phone the options lie over the pages, and have to go first.
+  await page.keyboard.press('Escape');
+  await openTab(ui.frame, 'pages');
+  await press(ui.frame.locator('[data-action=save-pages]'));
+  await expect(resultLink(ui.frame)).toBeVisible(WORK);
+  const { name, bytes } = await download(page, resultLink(ui.frame));
+  expect(name).toBe('report-page-2.pdf');
+  const { opens, pdf } = opened(bytes, PASSWORD);
+  expect(opens).toBe(true);
+  expect(pdf.countPages()).toBe(1);
+});
+
 test('what somebody has drawn stays when hidden data goes, unless they say otherwise', async ({
   page,
 }) => {
   const ui = await open(page, 'en', hiding());
   await openTab(ui.frame, 'draw');
   await tick(ui.frame.locator('.editor-strip input[value=box]'));
-  const layer = await boxOf(ui.frame.locator('.placed-layer'));
-  await page.mouse.move(layer.x + layer.width * 0.3, layer.y + layer.height * 0.5);
-  await page.mouse.down();
-  await page.mouse.move(layer.x + layer.width * 0.6, layer.y + layer.height * 0.6, { steps: 5 });
-  await page.mouse.up();
+  await putAway(ui);
+  const { x, y } = await boxOf(ui.frame.locator('.stage'));
+  await pull(page, { x: x + 60, y: y + 120 }, { x: x + 160, y: y + 180 });
   await expect(ui.frame.locator('[data-placed]')).toHaveCount(1);
   await openMore(ui);
   await tick(ui.option('hidden'));
@@ -276,4 +307,117 @@ test('without any of it a file is saved as before, and the result says nothing o
   const { bytes } = await save(page, ui);
   expect(opened(bytes).needsPassword).toBe(false);
   await expect(ui.frame.locator('.finish-done')).toHaveCount(0);
+});
+
+/** Pulls a handle of the box by shares of the page. */
+async function pullGrip(page: Page, ui: Editor, name: string, by: readonly [number, number]) {
+  await putAway(ui);
+  const [grip, paper] = [
+    await boxOf(ui.frame.locator(`.grip[data-grip="${name}"]`)),
+    await boxOf(ui.frame.locator('.stage')),
+  ];
+  const from = { x: grip.x + grip.width / 2, y: grip.y + grip.height / 2 };
+  await pull(page, from, { x: from.x + by[0] * paper.width, y: from.y + by[1] * paper.height });
+  await openTab(ui.frame, 'pages');
+}
+const sizeOf = (bytes: Uint8Array) => {
+  const pdf = openPdf(bytes);
+  return Array.from({ length: pdf.countPages() }, (_, at) => {
+    const [x0, y0, x1, y1] = pdf.loadPage(at).getBounds();
+    return [x1 - x0, y1 - y0] as const;
+  });
+};
+async function openCrop(ui: Editor) {
+  await openTab(ui.frame, 'pages');
+  await press(ui.frame.locator('[data-panel=crop]'));
+  // All of its edges are in view.
+  await expect(ui.frame.locator('.box-kept')).toBeVisible();
+  await expect
+    .poll(async () => {
+      const [paper, view] = [await boxOf(ui.frame.locator('.stage')), await boxOf(ui.stage)];
+      return paper.height <= view.height && paper.y >= view.y;
+    })
+    .toBe(true);
+}
+
+for (const locale of toolLocales) {
+  test(`${locale}: a page is cropped at its handles, then others like it, with one undo, without any network activity @cross`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    let ui = editor(page.mainFrame(), locale);
+    await expectNoNetwork(page, {
+      async load() {
+        ui = await open(page, locale);
+      },
+      async operate() {
+        await openCrop(ui);
+        await expect(ui.frame.locator('.grip')).toHaveCount(8);
+        await expect(ui.start).toBeDisabled();
+        await pullGrip(page, ui, 'left', [0.25, 0]);
+        await expect(ui.start).toBeEnabled();
+        await press(ui.frame.locator('[data-action=crop-all]'));
+        // The other pages are shown as they will be, and so are all small ones.
+        await expect(ui.frame.locator('.page-cell [data-cropped]')).toHaveCount(3);
+        await page.keyboard.press('Control+z');
+        await expect(ui.frame.locator('.page-cell [data-cropped]')).toHaveCount(1);
+        await ui.frame.locator('.page-ranges input').fill('3');
+        await press(ui.frame.locator('[data-action=crop-chosen]'));
+        await expect(ui.frame.locator('.page-cell [data-cropped]')).toHaveCount(2);
+        // Folded away, the open page is shown as it will be too.
+        await press(ui.frame.locator('[data-panel=crop]'));
+        await expect(ui.frame.locator('.stage [data-cropped]')).toBeVisible();
+        await press(ui.start);
+        await expect(resultLink(ui.frame)).toBeVisible(WORK);
+      },
+    });
+    const { bytes } = await download(page, resultLink(ui.frame));
+    const [first, second, third] = sizeOf(bytes);
+    expect(Math.abs((first?.[0] ?? 0) / (second?.[0] ?? 1) - 0.75)).toBeLessThan(0.02);
+    expect(first?.[1]).toBeCloseTo(second?.[1] ?? 0, 0);
+    expect(third).toEqual(first);
+  });
+}
+
+test('on a phone, a finger pulls a handle, and a page that was cropped can be shown whole again', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const ui = await open(page);
+  await openCrop(ui);
+  await expect(ui.start).toBeInViewport({ ratio: 1 });
+  await pullGrip(page, ui, 'right', [-0.3, 0]);
+  const none = ui.frame.locator('[data-action=crop-none]');
+  await expect(none).toHaveAttribute('aria-disabled', 'false');
+  await press(none);
+  await expect(none).toHaveAttribute('aria-disabled', 'true');
+  await expect(ui.start).toBeDisabled();
+});
+
+test('with the keyboard, each press is one step, and a turned page keeps its crop', async ({
+  page,
+}) => {
+  const ui = await open(page);
+  await openCrop(ui);
+  const box = ui.frame.locator('.box-kept');
+  await box.focus();
+  for (let at = 0; at < 3; at++) await page.keyboard.press('Shift+ArrowUp');
+  const shares = async () => {
+    const [kept, paper] = [await boxOf(box), await boxOf(ui.frame.locator('.stage'))];
+    return [kept.width / paper.width, kept.height / paper.height];
+  };
+  const [, three = 0] = await shares();
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await shares())[1]).toBeGreaterThan(three + 0.005);
+  await page.keyboard.press('Control+Shift+z');
+  await expect.poll(async () => (await shares())[1]).toBeCloseTo(three, 2);
+  // On a phone the button is among the options, which the box had put away.
+  await openTab(ui.frame, 'pages');
+  await press(ui.button(ui.t('pages.rotateRight')));
+  await expect.poll(async () => (await shares())[0]).toBeCloseTo(three, 2);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+  const { bytes } = await save(page, ui);
+  const [first, second] = sizeOf(bytes);
+  expect((first?.[0] ?? 0) / (second?.[1] ?? 1)).toBeCloseTo(three, 2);
 });

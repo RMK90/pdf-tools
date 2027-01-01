@@ -177,8 +177,24 @@ export function editorMode(
     };
     const sign = useSigning({ ...common, ...part('sign') });
     const draw = useDrawing({ ...common, ...part('draw'), says });
+    /** All edges of a page are in view while it is cropped. Afterwards it is as large as it was. */
+    const sizeBefore = useRef<Size | undefined>(undefined);
+    const onShow = (isShown: boolean) => {
+      if (isShown) {
+        sizeBefore.current = size;
+        view.current?.fit('page');
+      } else if (sizeBefore.current !== undefined) setSize(sizeBefore.current);
+    };
     const { column, ...pagesView } = usePagesTab({
-      ...{ model, pages, setup, page, says },
+      ...{
+        model,
+        pages,
+        setup,
+        page,
+        says,
+        crop: { ...part('crop'), isOpen: tab === 'pages', onShow },
+        say: setSaid,
+      },
       onSave: (only) => {
         // As with the main button. The words above the page say what is wrong with the line.
         if (
