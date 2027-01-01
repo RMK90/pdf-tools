@@ -190,6 +190,8 @@ export const forms: Readonly<Record<string, MadeForm>> = {
   'order-rows': { pages: [order(1, 'R', 'By rows')] },
   'order-columns': { pages: [order(1, 'C', 'By columns')] },
   'order-entries': { pages: [order(1, 'W', 'By entries')] },
+  // The page speaks of tags, which these files have not.
+  'order-tags': { pages: [order(1, 'S', 'By tags, without tags')] },
   'order-rows-rtl': { pages: [order(1, 'R', 'By rows, right to left')], rtl: true },
 };
 

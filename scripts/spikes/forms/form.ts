@@ -50,8 +50,8 @@ export interface FormPage {
   readonly fields: readonly Field[];
   /** In which order the entries of the page stand. That of the fields without it. */
   readonly order?: readonly string[];
-  /** The entry Tabs: R for rows, C for columns, W for the order of the entries. */
-  readonly tabs?: 'R' | 'C' | 'W';
+  /** The entry Tabs: R for rows, C for columns, W for the order of the entries, S for that of the tags. */
+  readonly tabs?: 'R' | 'C' | 'W' | 'S';
 }
 
 const bit = (at: number) => 1 << (at - 1);
