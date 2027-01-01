@@ -476,6 +476,16 @@ test('a line of an added page is changed with one of the file, and in a file of 
   expect(textOf(some, 0)).toContain('95 Mill Road');
 });
 
+test('a press on another line closes one with other words, and opens the other @cross', async ({
+  page,
+}) => {
+  const { ui } = await open(page);
+  await type(ui, '27 Mill Road', '84 Mill Road');
+  await expect(ui.start).toBeEnabled();
+  await type(ui, '12 March 2026', '16 March 2026');
+  await expect(ui.line('84 Mill Road')).toBeVisible();
+});
+
 test('some pages are saved only when the line that is open on them is finished', async ({
   page,
 }) => {

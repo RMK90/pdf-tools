@@ -12,6 +12,7 @@ import { markedParts } from './line-marks.ts';
 import {
   answerLine,
   dropLine,
+  isSameLine,
   isUnfinished,
   leaveLine,
   openLine,
@@ -111,8 +112,10 @@ export function useLines(setup: Setup): LinesView {
     }
   };
   useEffect(() => {
-    // The one before has stayed open, to show that it goes into another font.
-    if (open?.answer !== undefined && !open.isLeft) next.current = undefined;
+    // The one before has stayed open after all, to show that it goes into another font.
+    if (open?.isLeft === false) next.current = undefined;
+  }, [open?.isLeft]);
+  useEffect(() => {
     const line = next.current;
     if (line === undefined || open !== undefined) return;
     next.current = undefined;
@@ -262,7 +265,16 @@ export function useLines(setup: Setup): LinesView {
             }}
             onBlur={() => {
               ended.current = opened.line;
-              onChange(leaveLine);
+              // A closed line gives the page new words. A finger that is on the old ones would press nothing.
+              setTimeout(() => {
+                onChange((before) =>
+                  before.open !== undefined &&
+                  isSameLine(before.open, { page, line: opened.line }) &&
+                  document.activeElement !== field.current
+                    ? leaveLine(before)
+                    : before,
+                );
+              });
             }}
             onDone={() => {
               finish(leaveLine);
