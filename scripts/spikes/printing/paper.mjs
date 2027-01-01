@@ -184,9 +184,9 @@ function read(bytes) {
     const [, , wide, high] = page.getBounds();
     pages.push(`  ${text || '(empty)'} [${wide.toFixed(0)} x ${high.toFixed(0)}]`);
   }
-  const isRight = pages.every((line, at) => line.includes(`FRAMESHEET${String(at + 1)} [`));
+  const wrong = pages.findIndex((line, at) => !line.includes(` FRAMESHEET${String(at + 1)} [`));
   return pages.length > 5
-    ? `  ${String(pages.length)} sheets, ${isRight ? 'each' : 'NOT each'} with its own word alone`
+    ? `  ${String(pages.length)} sheets, ${wrong < 0 ? 'each with its own word alone' : `wrong from sheet ${String(wrong + 1)}: ${pages[wrong] ?? ''}`}`
     : pages.join('\n');
 }
 

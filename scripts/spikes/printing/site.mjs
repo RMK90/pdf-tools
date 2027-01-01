@@ -16,7 +16,9 @@ export const SANDBOXES = {
 
 /** A page of paper with a word on it that a reader of the printed file can look for. */
 const sheets = (count) =>
-  Array.from({ length: count }, (_, at) => `<section>FRAMESHEET${String(at + 1)}</section>`).join('');
+  Array.from({ length: count }, (_, at) => `<section>FRAMESHEET${String(at + 1)}</section>`).join(
+    '',
+  );
 
 const TYPES = { css: 'text/css', html: 'text/html; charset=utf-8', pdf: 'application/pdf' };
 
@@ -43,7 +45,10 @@ async function serve(files, headers) {
  * header or a sandbox of the site. "nests" lets the page of the tool hold frames, which our policy
  * forbids, and "pdf" is a file that the tool origin serves as /file.pdf.
  */
-export async function site(sandbox, { nests = false, toolStyle = '', shellStyle = '', pdf, count = 3 } = {}) {
+export async function site(
+  sandbox,
+  { nests = false, toolStyle = '', shellStyle = '', pdf, count = 3 } = {},
+) {
   const origins = { shell: '', tool: '' };
   const tool = await serve(
     () => ({

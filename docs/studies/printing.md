@@ -49,7 +49,7 @@ Against it: a guard less, for good. And the browsers have wanted to take `alert`
 
 | Way | Works? | Why, or why not |
 | --- | --- | --- |
-| **The page around it prints** | **Yes, in Chrome and Firefox** | Rules for paper hide everything but the frame and make it as high as its sheets. Three sheets came out as three, each with its own word alone. The page needs the number of sheets, not the document |
+| **The page around it prints** | **Yes, in Chrome and Firefox** | Rules for paper hide everything but the frame and make it as high as its sheets. Three sheets came out as three, each with its own word alone. Of 300 all came out right in Chrome, in Firefox the first 255, and the rest stayed empty. The page needs the number of sheets, not the document |
 | Ctrl+P today | Yes, but useless | The heading, the frame with its buttons and the texts below come out. The rule above would mend this, too |
 | A new window with the finished PDF | Needs `allow-popups` and `allow-popups-to-escape-sandbox` | With the first alone the window has our sandbox: Chrome opened none for a PDF, and nothing can be printed in it. Both together **open a way out**: a script in the frame can open any address with words of the document in it, and no policy of ours forbids that. Worse than `allow-modals` |
 | The PDF in a frame inside of ours | Not in Chrome | Chrome shows no PDF in any sandbox, also not with `allow-modals`. Firefox shows it. Our policy forbids such a frame as well |
@@ -58,7 +58,7 @@ Against it: a guard less, for good. And the browsers have wanted to take `alert`
 
 ## What printing would take, by either way
 
-- The sheets have to be made: each page drawn by the engine as a picture, or as shapes. At 200 dots to the inch a page of A4 is about 4 million pixels. 200 pages need a limit, or work in parts.
+- The sheets have to be made: each page drawn by the engine as a picture, or as shapes. At 200 dots to the inch a page of A4 is about 4 million pixels. A long file needs a limit, or work in parts, for Firefox as well (255 sheets).
 - Paper: one size for the whole print in this trial. Pages lying and standing in one file need a rule.
 - The sheets of the print leave the tab for the print system of the computer. That is what the person asks for, but one line should say so when a printer is in a network.
 
