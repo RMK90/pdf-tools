@@ -129,6 +129,7 @@ export function editorMode(
     const lines = useLines({
       ...{ model, pages, says, ...part('line') },
       isOpen: tab === 'text' && text.adds === 'text',
+      isInView: tab === 'text',
       onOpen: () => {
         setSelected(undefined);
       },
@@ -285,7 +286,7 @@ export function editorMode(
                   {options}
                   {isBeside && itemTools}
                 </EditorBar>
-                <p class="hint editor-note">{lines.note}</p>
+                {lines.note !== '' && <p class="hint editor-note">{lines.note}</p>}
                 <div role="alert">{problem !== undefined && <p class="problem">{problem}</p>}</div>
               </>
             }

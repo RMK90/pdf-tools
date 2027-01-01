@@ -436,6 +436,23 @@ test.describe('text', () => {
     await expect(ui.typing).toHaveCount(0);
   });
 
+  test('is selected also by who pulls before the engine has read it @cross', async ({ page }) => {
+    await page.setViewportSize(WIDE);
+    const frame = await openTool(page, tool(ID));
+    const ui = reader(frame, 'en');
+    test.skip(await hasFinger(ui), 'With a finger the device selects.');
+    await chooseFiles(frame, [book]);
+    // The page is there before its words are.
+    await expect(ui.sheet(1)).toBeVisible(WORK);
+    const sheet = await boxOf(ui.sheet(1));
+    const [left, right] = [sheet.x + 4, sheet.x + sheet.width - 4];
+    await pull(page, { x: left, y: sheet.y + 4 }, { x: right, y: sheet.y + sheet.height - 4 });
+    await expect
+      .poll(() => ui.frame.evaluate(() => getSelection()?.toString() ?? ''), WORK)
+      .toContain('Reading');
+    expect(await copied(ui)).toBe(readerText.english.join('\n'));
+  });
+
   test('in Arabic is copied in the order in which it is read, over lines and pages @cross', async ({
     page,
   }) => {

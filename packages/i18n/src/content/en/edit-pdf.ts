@@ -89,6 +89,9 @@ export const editPdf: LocalContent = {
       formNone: 'This PDF has no fields to fill in. With “Text” you can type anywhere on the page.',
       formKeys: 'In a form, Tab goes to the next field and Space ticks a box.',
       permanent: 'Make answers permanent',
+      // In “Text”, where the line above the page says what to do.
+      lineHow: 'Click a line to change its text.',
+      lineHowTap: 'Tap a line to change its text.',
       // Lines that are in the file already.
       lines: 'Lines on this page',
       lineKeys:

@@ -29,6 +29,8 @@ interface Setup {
   readonly onChange: (by: (before: LineState) => LineState) => void;
   /** Lines can be chosen now: the tab is open, and nothing else is to be put on the page. */
   readonly isOpen: boolean;
+  /** Its tab is open, whatever is to be put on the page. */
+  readonly isInView: boolean;
   /** Nothing else on the page is chosen any more. */
   readonly onOpen: () => void;
   /** A press on the page beside all lines, in points of the page as it is seen. */
@@ -80,8 +82,8 @@ const nameOf = (page: number, line: number, text: string) =>
 
 /** The lines that are in the file already, as a part of the tab "Text" (docs/tools/edit-pdf-line.md). */
 export function useLines(setup: Setup): LinesView {
-  const { model, pages, state, onChange, isOpen, onOpen, onBeside, says } = setup;
-  const { locale } = useLanguage();
+  const { model, pages, state, onChange, isOpen, isInView, onOpen, onBeside, says } = setup;
+  const { locale, isTouch } = useLanguage();
   const { page, open } = state;
   const { reading, isComing } = useReading(model, pages, page, isOpen || open !== undefined);
   const drawn = useDrawn(model, state);
@@ -270,7 +272,14 @@ export function useLines(setup: Setup): LinesView {
       </>
     ),
     note: [
-      says(reading?.isScan === true ? 'lineScan' : 'only'),
+      ...(reading?.isScan === true
+        ? [says('lineScan')]
+        : !isInView
+          ? [says('only')]
+          : // A tick or a date is to be placed, and a click on a line does that.
+            isOpen
+            ? [says(isTouch ? 'lineHowTap' : 'lineHow')]
+            : []),
       ...(reading?.isSigned === true ? [says('lineSigned')] : []),
     ].join(' '),
     problem,
@@ -485,6 +494,8 @@ function LineBox({ line, own, page, turn, isBad, children }: BoxProps) {
           ...place,
           minInlineSize: inlineSize,
           fontSize: `${String((line.size / upright.width) * 100)}cqi`,
+          fontWeight: line.isBold === true ? 700 : 400,
+          fontStyle: line.isItalic === true ? 'italic' : 'normal',
         }}
       >
         {children}
