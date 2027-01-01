@@ -218,6 +218,8 @@ export function PagesView({
     else if (was === undefined || (isNew && !isFollowed)) {
       scrollTo(topOf(sheet, to?.page === page ? to : { page, share: 0 }) ?? 0);
     } else if (was.sheet !== sheet) {
+      // Another page was about to open, because it is in view. It still is.
+      const opensNext = held.current === undefined && seen.most !== page;
       const isCut = element.scrollTop >= element.scrollHeight - element.clientHeight - 1;
       const top = isCut ? Math.max(lastTop.current, element.scrollTop) : element.scrollTop;
       if (zoomed !== undefined) {
@@ -228,6 +230,10 @@ export function PagesView({
           element.scrollLeft = start + zoomed.across * place.width - zoomed.at.x;
         }
       } else scrollTo(topAfter(was.sheet, sheet, top, room.height, page) ?? 0);
+      if (opensNext) {
+        held.current = undefined;
+        look(element.scrollTop);
+      }
     } else if (isFollowed) look();
     const pressed = press.current;
     if (isFollowed && pressed?.waits === true) {

@@ -18,7 +18,7 @@ Code: `packages/ui/src/editor/` (`pages-view.tsx`, `sheet.ts`, `page-text.tsx`, 
 **One page is open** (`state.page`). `things`, `over` and `onBlank` of a tab are about that one.
 
 - The page that fills most of the view opens by itself, 100 ms after the scrolling stopped. Not while something on the open page has the focus
-  or is chosen, and is in view.
+  or is chosen, and is in view. Also when the view gets another height in between, because a choice shows other words above it.
 - A press on another page opens that page, and then gets handed on to what lies there. So a field or a text on it takes one press, not two. A finger opens a page
   with its click, since its press may be the start of scrolling.
 - Going to a page (small pages, arrows, undo, a link) puts it at the top. It stays open for as long as the view stands there.

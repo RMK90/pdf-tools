@@ -13,7 +13,8 @@ interface Props {
   readonly page: PageShape;
   /** Something is about to be drawn, so nothing is chosen any more. */
   readonly onBegin: () => void;
-  readonly onStroke: (points: readonly Spot[]) => void;
+  /** With how many points of the page a pixel of the screen shows. */
+  readonly onStroke: (points: readonly Spot[], pixel: number) => void;
   readonly onShape: (shape: NewDrawing) => void;
 }
 
@@ -57,7 +58,8 @@ export function DrawLayer({ tool, style, page, onBegin, onStroke, onShape }: Pro
     const [drawn, shape] = [points.current, shapeNow()];
     stop();
     if (tool === 'pen') {
-      if (drawn.length > 0) onStroke(drawn);
+      const width = layer.current?.getBoundingClientRect().width ?? 0;
+      if (drawn.length > 0) onStroke(drawn, width === 0 ? 1 : page.width / width);
     } else if (shape !== undefined) onShape(shape);
   };
 
