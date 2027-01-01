@@ -167,10 +167,10 @@ async function added(ui: Editor) {
 async function cropped(ui: Editor) {
   await ui.open('pages');
   await press(ui.frame.locator('[data-panel=crop]'));
-  const grip = ui.frame.locator('.grip').first();
-  await expect(grip).toBeVisible();
-  await grip.focus();
-  for (let step = 0; step < 6; step++) await ui.page.keyboard.press('Shift+ArrowRight');
+  const box = ui.frame.locator('.box-kept');
+  await expect(box).toBeVisible();
+  await box.focus();
+  for (let step = 0; step < 6; step++) await ui.page.keyboard.press('Shift+ArrowUp');
   await press(ui.frame.locator('[data-action=crop-all]'));
 }
 /** What can be done with the finished file. With a password the other viewer asks for it, so that is a file of its own. */
