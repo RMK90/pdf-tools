@@ -23,7 +23,9 @@ for (const locale of ['en-US', 'en-GB']) {
     await page.keyboard.press('Tab');
     await page.mouse.click(60, 1000);
     await page.waitForTimeout(700);
-    console.log(`${locale} ${name}: typed ${text}, input of type ${String(before)}, when open ${String(open)}, shows ${await field.inputValue()}`);
+    console.log(
+      `${locale} ${name}: typed ${text}, input of type ${String(before)}, when open ${String(open)}, shows ${await field.inputValue()}`,
+    );
   }
   await browser.close();
 }

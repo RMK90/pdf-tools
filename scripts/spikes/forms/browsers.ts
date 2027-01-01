@@ -19,6 +19,8 @@ const VIEWERS = {
 } as const;
 /** About as fast as a person types, so that nothing is blamed on a viewer that nobody would meet in life. */
 const KEYS = { delay: 90 };
+/** Runs in the page, where bytes cannot come out as they are. */
+const AS_TEXT = `(bytes) => Array.from(bytes, (byte) => String.fromCharCode(byte)).join('')`;
 let viewer: { readonly left: number; readonly top: number; readonly scale: number } =
   VIEWERS[channel as keyof typeof VIEWERS];
 const out = path.join(folder, channel);
@@ -64,7 +66,11 @@ try {
     };
     if (name.startsWith('kinds')) await fillKinds(page, name, boxOf, click);
     else if (name === 'sums') {
-      for (const [at, [quantity, price]] of [['2', '10.50'], ['1', '99.99'], ['3', '0.1']].entries()) {
+      for (const [at, [quantity, price]] of [
+        ['2', '10.50'],
+        ['1', '99.99'],
+        ['3', '0.1'],
+      ].entries()) {
         await click(boxOf(`quantity${String(at + 1)}`));
         await page.keyboard.type(quantity ?? '', KEYS);
         await click(boxOf(`price${String(at + 1)}`));
@@ -126,7 +132,11 @@ async function fillKinds(
   await type('amount', answers.amount);
   await type('pin', answers.pin);
   await click(boxOf('agree'));
-  await click(forms[name]?.pages[0]?.fields.flatMap((field) => (field.kind === 'radio' ? field.boxes : []))[1] ?? [0, 0, 0, 0]);
+  await click(
+    forms[name]?.pages[0]?.fields.flatMap((field) =>
+      field.kind === 'radio' ? field.boxes : [],
+    )[1] ?? [0, 0, 0, 0],
+  );
   // The second of the list, with the keys: what a drop-down list looks like is different everywhere.
   await click(boxOf('country'));
   await page.keyboard.press('ArrowDown');
@@ -148,24 +158,16 @@ async function save(page: Page, file: string): Promise<Buffer> {
     return after;
   }
   if (channel === 'firefox') {
-    const text = await page.evaluate(async () => {
-      interface Viewer {
-        pdfDocument: { saveDocument: () => Promise<Uint8Array> };
-      }
-      const { pdfDocument } = (window as unknown as { PDFViewerApplication: Viewer }).PDFViewerApplication;
-      return Array.from(await pdfDocument.saveDocument(), (byte) => String.fromCharCode(byte)).join('');
-    });
+    const text = await page.evaluate<string>(
+      `PDFViewerApplication.pdfDocument.saveDocument().then(${AS_TEXT})`,
+    );
     return Buffer.from(text, 'latin1');
   }
   const frame = page.frames().find((one) => one.url().startsWith('chrome-extension://'));
   if (frame === undefined) throw new Error('no viewer');
-  const text = await frame.evaluate(async () => {
-    interface Viewer {
-      currentController: { save: (kind: string) => Promise<{ dataToSave: ArrayBuffer }> };
-    }
-    const shown = document.querySelector('pdf-viewer') as unknown as Viewer;
-    const { dataToSave } = await shown.currentController.save('EDITED');
-    return Array.from(new Uint8Array(dataToSave), (byte) => String.fromCharCode(byte)).join('');
-  });
+  const text = await frame.evaluate<string>(
+    `document.querySelector('pdf-viewer').currentController.save('EDITED')
+      .then(({ dataToSave }) => (${AS_TEXT})(new Uint8Array(dataToSave)))`,
+  );
   return Buffer.from(text, 'latin1');
 }

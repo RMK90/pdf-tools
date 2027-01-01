@@ -2,7 +2,7 @@
 
 S46, 1 January 2027. A study. There is no page and no tool. `fill-form` fills in a form that somebody else made. The question: can we let people make one, what does it have to be made of so that others can fill it in, and can the fields of a printed form be found without placing each by hand? It is phase 6 of `docs/EDITOR_PLAN.md`, and step 6 of `docs/studies/builder.md`.
 
-**Answer:** yes, in the browser and without a new library. The engine has no call that makes a field, so we write the entries ourselves, in about 270 lines for twelve kinds. Chrome, Edge, Firefox and Acrobat took answers in nearly all of them, and sums and dates came out right in all four. Three things shape the work. **Arabic answers are kept right everywhere, but most readers draw them badly**, and we cannot mend that from inside the form. **Sums are small scripts:** Safari's engine has no code that would run them, our own tool does not either, and `inspect` takes them out. **Fields can be found:** plain rules found 77% of 380 places on eleven public forms they had never seen, with 28 wrong ones, so it is a suggestion to look through and never a finished form. **Begin with placing fields by hand** in the tab "Form" of the editor, without sums. But first mend `fill-form`: the trial found three faults in it, and one of them writes a code word in plain letters.
+**Answer:** yes, in the browser and without a new library. The engine has no call that makes a field, so we write the entries ourselves, in about 270 lines for twelve kinds. Chrome, Edge, Firefox and Acrobat took answers in nearly all of them, and sums came out right in all four. Three things shape the work. **Arabic answers are kept right everywhere, but not drawn right everywhere:** Chrome sets the letters apart, and the file that Firefox saves has no drawing of them. We found no way to mend that from inside the form. **Sums are small scripts:** Safari's engine has no code that would run them, our own tool does not either, and `inspect` takes them out. **Fields can be found:** plain rules found 77% of 380 places on eleven public forms they had never seen, with 28 wrong ones, so it is a suggestion to look through and never a finished form. **Begin with placing fields by hand** in the tab "Form" of the editor, without sums. But first mend `fill-form`: the trial found three faults in it, and one of them writes a code word in plain letters.
 
 ## Faults in our own tool, found on the way
 
@@ -10,7 +10,7 @@ These are in `fill-form` as it is public today. Nothing was changed: a study cha
 
 | Fault | What we saw | Where |
 | --- | --- | --- |
-| **A code word is saved in plain letters** | The screen shows dots. The saved page shows "geheim" for everyone to read. Chrome, Edge and Acrobat draw stars or dots | `Appearances.write` in `packages/pdf-core/src/forms/index.ts` makes stars, sees that the engine can write them, and then lets the engine draw the value instead |
+| **A code word is saved in plain letters** | The screen shows dots. The saved page shows "geheim" for everyone to read, in Chrome too. Chrome, Edge and Acrobat draw stars or dots | `Appearances.write` in `packages/pdf-core/src/forms/index.ts` makes stars, sees that the engine can write them, and then lets the engine draw the value instead |
 | **A chosen entry of a drop-down is not drawn** | We chose "Germany". The file holds it, and the field is drawn empty. In the form of our own fixtures the field has no drawing at all, after the first and after the second save. With Arabic entries it is right, since we draw those ourselves | The same place: `widget.update()` draws nothing when the engine has not seen a change |
 | **Frame and background go** | After an Arabic answer, and after any choice in a list, the field is bare text on the page | `writeAppearance` in `forms/appearance.ts` draws only the text, not what `MK` and `BS` say |
 
@@ -44,7 +44,7 @@ Read on 1 January 2027, public pages only, through a service that reads a page a
 
 | | Kinds of fields | Finds fields | Account | Paid, or limited | Where the file goes |
 | --- | --- | --- | --- | --- | --- |
-| Acrobat [1][2] | All, with sums, checks and scripts | Yes: "automatically recognizes static form fields" | Not said | "Create, fill, sign, and send forms" is in all three plans: $14.99, $19.99 and $24.99 a month, bound for a year. Without the year $24.99, $29.99 and $34.99 | Not asked |
+| Acrobat [1][2] | No list on these pages. Sums, checks of an answer and scripts are named | Yes: "automatically recognizes static form fields" | Not said | "Create, fill, sign, and send forms" is in all three plans: $14.99, $19.99 and $24.99 a month, bound for a year. Without the year $24.99, $29.99 and $34.99 | Not asked |
 | Sejda [3][4] | Text, several lines, one of several, boxes, drop-down, signature | Not said | None: "no signup" | 3 tasks an hour, 200 pages or 50 MB. Elsewhere on the same page 20 pages. $5 a week, $63 a year | Uploaded, "deleted after 2 hours" |
 | PDF24 [5] | The same, lists and buttons | Not said | "No registration required" | Free, with ads | Edited in the browser, but "our server creates the finished PDF". Deleted after one hour |
 | iLovePDF [6][7] | Text, boxes, one of several, lists, drop-down, signature | **Yes, with AI, and only in Premium** | Not said | Premium is $7 a month, or $48 a year | Uploaded, deleted after 2 hours |
@@ -88,6 +88,7 @@ Chrome 159.0.8154.113, Edge 159.0.4402.78, both as installed, with new profiles.
 | Required | No mark | No mark | Red edge | Red edge | Red edge |
 
 - **The answer itself was never damaged.** In all saved files the Arabic value is the one that was typed. What differs is the drawing beside it. A reader that draws anew shows it right, one that trusts the drawing does not.
+- **An Arabic form filled in with our tool looks right in Chrome.** Chrome keeps the drawing that it finds until somebody changes the field. The file that Firefox had saved it draws anew, with the letters apart, and the list with wrong signs.
 - **Firefox puts its own date picker into a date field** (`dates-in-firefox.ts`): on a click the field becomes the browser's. Our script typed 05/03/1990 as day and month into "dd/mm/yyyy" and got 3 May, since the picker takes the month first. It did so with the browser set to American and to British English. Somebody who types without looking gets a wrong date, and the form cannot prevent it.
 - **Edge:** Microsoft's own page says "JavaScript forms aren't supported" [14]. The version here did run them, our own line for the tax included.
 - Once Acrobat showed a window, "Preparing document for reading", and the keys of that run went astray. The run was repeated and came out as below. It also offered a translation and a summary by its AI assistant. Neither was touched. In the English form the code word stayed empty in Acrobat, and in the Arabic one it did not. We do not know why.

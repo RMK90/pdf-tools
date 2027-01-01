@@ -69,14 +69,25 @@ const ARABIC: Words = {
 /** One field of every kind, in the order in which people read them. */
 function kinds({ title, rtl, names, sizes, countries, languages, clear }: Words): FormPage {
   const WIDE = 300;
-  const place = (at: number, width: number = WIDE, height = 24): Box => [rtl ? 420 - width : 175, row(at), width, height];
+  const place = (at: number, width: number = WIDE, height = 24): Box => [
+    rtl ? 420 - width : 175,
+    row(at),
+    width,
+    height,
+  ];
   const nameOf = (id: string) => ({ id, name: names[id] ?? id, help: names[id] ?? id });
   const align = rtl ? ('right' as const) : ('left' as const);
   const beside = (at: number): Box => [rtl ? 420 - 16 - at * 90 : 175 + at * 90, row(9), 16, 16];
   const fields: Field[] = [
     { ...nameOf('name'), kind: 'text', box: place(0), align, required: true },
     { ...nameOf('own'), kind: 'text', box: place(1), align, font: 'arabic' },
-    { ...nameOf('address'), kind: 'text', box: [place(2)[0], row(2), WIDE, 60], align, lines: true },
+    {
+      ...nameOf('address'),
+      kind: 'text',
+      box: [place(2)[0], row(2), WIDE, 60],
+      align,
+      lines: true,
+    },
     { ...nameOf('postcode'), kind: 'text', box: place(4, 120), cells: 6 },
     {
       ...nameOf('birth'),
@@ -96,10 +107,29 @@ function kinds({ title, rtl, names, sizes, countries, languages, clear }: Words)
     },
     { ...nameOf('pin'), kind: 'text', box: place(7, 120), secret: true },
     { ...nameOf('agree'), kind: 'tick', box: place(8, 16, 16) },
-    { ...nameOf('size'), kind: 'radio', box: beside(0), options: ['S', 'M', 'L'], boxes: [0, 1, 2].map(beside) },
+    {
+      ...nameOf('size'),
+      kind: 'radio',
+      box: beside(0),
+      options: ['S', 'M', 'L'],
+      boxes: [0, 1, 2].map(beside),
+    },
     { ...nameOf('country'), kind: 'choice', box: place(10), options: countries },
-    { ...nameOf('languages'), kind: 'choice', box: [place(11)[0], row(11), WIDE, 56], options: languages, list: true },
-    { ...nameOf('reference'), kind: 'text', box: place(13, 120), align, value: 'F-2027-17', readOnly: true },
+    {
+      ...nameOf('languages'),
+      kind: 'choice',
+      box: [place(11)[0], row(11), WIDE, 56],
+      options: languages,
+      list: true,
+    },
+    {
+      ...nameOf('reference'),
+      kind: 'text',
+      box: place(13, 120),
+      align,
+      value: 'F-2027-17',
+      readOnly: true,
+    },
     { ...nameOf('signature'), kind: 'signature', box: [place(14)[0], row(14), WIDE, 40] },
     { ...nameOf('clear'), kind: 'button', box: place(15.5, 120), caption: clear },
   ];
@@ -114,18 +144,33 @@ function kinds({ title, rtl, names, sizes, countries, languages, clear }: Words)
     fromRight: rtl,
   }));
   return {
-    words: [{ text: title, at: [rtl ? 540 : 50, 40], size: 18, fromRight: rtl }, ...labels, ...sizeNames],
+    words: [
+      { text: title, at: [rtl ? 540 : 50, 40], size: 18, fromRight: rtl },
+      ...labels,
+      ...sizeNames,
+    ],
     fields,
   };
 }
 
 /** Three lines of an order with their sums: the calls that every program writes, and one line of our own. */
 function sums(): FormPage {
-  const list = (names: readonly string[]) => `new Array(${names.map((name) => `"${name}"`).join(', ')})`;
+  const list = (names: readonly string[]) =>
+    `new Array(${names.map((name) => `"${name}"`).join(', ')})`;
   const money = 'AFNumber_Format(2, 0, 0, 0, "", true);';
   const keys = 'AFNumber_Keystroke(2, 0, 0, 0, "", true);';
   const cell = (id: string, x: number, y: number, more: Partial<Field> = {}): Field =>
-    ({ id, name: id, help: id, kind: 'text', box: [x, y, 90, 22], align: 'right', format: money, keys, ...more }) as Field;
+    ({
+      id,
+      name: id,
+      help: id,
+      kind: 'text',
+      box: [x, y, 90, 22],
+      align: 'right',
+      format: money,
+      keys,
+      ...more,
+    }) as Field;
   const lines = [1, 2, 3];
   const fields = [
     ...lines.flatMap((at) => [
@@ -134,14 +179,20 @@ function sums(): FormPage {
       cell(`line${String(at)}`, 370, 100 + at * 32, {
         readOnly: true,
         sum: `AFSimple_Calculate("PRD", ${list([`quantity${String(at)}`, `price${String(at)}`])});`,
-      } as Partial<Field>),
+      }),
     ]),
-    cell('net', 370, 240, { readOnly: true, sum: `AFSimple_Calculate("SUM", ${list(['line1', 'line2', 'line3'])});` } as Partial<Field>),
+    cell('net', 370, 240, {
+      readOnly: true,
+      sum: `AFSimple_Calculate("SUM", ${list(['line1', 'line2', 'line3'])});`,
+    }),
     cell('tax', 370, 272, {
       readOnly: true,
       sum: 'event.value = Math.round(Number(this.getField("net").value) * 15) / 100;',
-    } as Partial<Field>),
-    cell('total', 370, 304, { readOnly: true, sum: `AFSimple_Calculate("SUM", ${list(['net', 'tax'])});` } as Partial<Field>),
+    }),
+    cell('total', 370, 304, {
+      readOnly: true,
+      sum: `AFSimple_Calculate("SUM", ${list(['net', 'tax'])});`,
+    }),
   ];
   return {
     words: [
@@ -196,7 +247,9 @@ export const typedDates: Readonly<Record<string, string>> = {
  */
 function order(page: number, tabs: FormPage['tabs'], note: string): FormPage {
   const places = [0, 1, 2].flatMap((down) => [0, 1].map((across) => ({ down, across })));
-  const ids = places.map(({ down, across }) => `p${String(page)}-r${String(down + 1)}c${String(across + 1)}`);
+  const ids = places.map(
+    ({ down, across }) => `p${String(page)}-r${String(down + 1)}c${String(across + 1)}`,
+  );
   return {
     words: [{ text: note, at: [50, 40], size: 14 }],
     fields: places.map(({ down, across }, at) => ({

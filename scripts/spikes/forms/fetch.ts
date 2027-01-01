@@ -21,7 +21,10 @@ await mkdir(folder, { recursive: true });
 async function fetchOne(address: string, target: string): Promise<string> {
   if (await stat(target).catch(() => undefined)) return '';
   const answer = await fetch(address, {
-    headers: { 'user-agent': 'Mozilla/5.0 (compatible; pdf-sample-fetch)', accept: 'application/pdf' },
+    headers: {
+      'user-agent': 'Mozilla/5.0 (compatible; pdf-sample-fetch)',
+      accept: 'application/pdf',
+    },
     signal: AbortSignal.timeout(40_000),
   });
   if (!answer.ok) return `HTTP ${String(answer.status)}`;
@@ -45,10 +48,15 @@ async function facts(target: string): Promise<string> {
     let letters = 0;
     for (let at = 0; at < Math.min(pages, 3); at++) {
       const page = document.loadPage(at);
-      letters += page.toStructuredText().asText().replace(/\s/g, '').length;
+      letters += page.toStructuredText('').asText().replace(/\s/g, '').length;
       page.destroy();
     }
-    const kind = count > 0 ? `${String(count)} FIELDS` : !form.isDictionary() || form.get('XFA').isNull() ? 'no fields' : 'XFA';
+    const kind =
+      count > 0
+        ? `${String(count)} FIELDS`
+        : !form.isDictionary() || form.get('XFA').isNull()
+          ? 'no fields'
+          : 'XFA';
     return `${kind.padEnd(12)} ${String(pages).padStart(3)} pages  ${String(Math.round(bytes.length / 1024)).padStart(6)} KB  ${String(letters).padStart(6)} letters`;
   } finally {
     document.destroy();
@@ -58,10 +66,15 @@ async function facts(target: string): Promise<string> {
 await Promise.all(
   addresses.map(async (address) => {
     const { hostname, pathname, search } = new URL(address);
-    const name = `${hostname}${decodeURIComponent(pathname)}${search}`.replace(/[^a-z0-9]+/gi, '-').slice(-80);
+    const name = `${hostname}${decodeURIComponent(pathname)}${search}`
+      .replace(/[^a-z0-9]+/gi, '-')
+      .slice(-80);
     const target = path.join(folder, `${name}.pdf`);
-    const failed = await fetchOne(address, target).catch((error: unknown) => String(error).slice(0, 80));
-    const said = failed === '' ? await facts(target).catch((error: unknown) => String(error)) : failed;
+    const failed = await fetchOne(address, target).catch((error: unknown) =>
+      String(error).slice(0, 80),
+    );
+    const said =
+      failed === '' ? await facts(target).catch((error: unknown) => String(error)) : failed;
     console.log(`${said}  ${name}`);
   }),
 );

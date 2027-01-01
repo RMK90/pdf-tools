@@ -22,7 +22,9 @@ export function answersOf(path: string): Map<string, Answer> {
           : value.isName()
             ? value.asName()
             : value.isArray()
-              ? Array.from({ length: value.length }, (_, one) => value.get(one).asString()).join(' + ')
+              ? Array.from({ length: value.length }, (_, one) => value.get(one).asString()).join(
+                  ' + ',
+                )
               : '';
         const look = object.get('AP', 'N');
         const text = look.isStream() ? textIn(document, look) : undefined;
@@ -42,7 +44,7 @@ function textIn(document: mupdf.PDFDocument, look: mupdf.PDFObject): string {
   const box = look.get('BBox');
   const side = (at: number) => (box.get(at).isNumber() ? box.get(at).asNumber() : 0);
   const size: mupdf.Rect = [side(0), side(1), side(2), side(3)];
-  const page = document.addPage(size, 0, { XObject: { L: look } } as never, '/L Do');
+  const page = document.addPage(size, 0, { XObject: { L: look } }, '/L Do');
   document.insertPage(-1, page);
   const at = document.countPages() - 1;
   const loaded = document.loadPage(at);
@@ -58,6 +60,8 @@ if (process.argv[1]?.endsWith('read.ts')) {
   for (const path of process.argv.slice(2)) {
     console.log(path.replace(/^.*[\\/]/, ''));
     for (const [name, { value, shown }] of answersOf(path))
-      console.log(`  ${name}: ${JSON.stringify(value)}${shown === undefined ? '  (no drawing)' : `  shows ${JSON.stringify(shown)}`}`);
+      console.log(
+        `  ${name}: ${JSON.stringify(value)}${shown === undefined ? '  (no drawing)' : `  shows ${JSON.stringify(shown)}`}`,
+      );
   }
 }

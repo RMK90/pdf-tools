@@ -39,14 +39,23 @@ export type Field = Common &
         readonly sum?: string;
       }
     | { readonly kind: 'tick'; readonly value?: boolean }
-    | { readonly kind: 'radio'; readonly options: readonly string[]; readonly boxes: readonly Box[] }
+    | {
+        readonly kind: 'radio';
+        readonly options: readonly string[];
+        readonly boxes: readonly Box[];
+      }
     | { readonly kind: 'choice'; readonly options: readonly string[]; readonly list?: boolean }
     | { readonly kind: 'button'; readonly caption: string }
     | { readonly kind: 'signature' }
   );
 
 export interface FormPage {
-  readonly words: readonly { readonly text: string; readonly at: readonly [x: number, y: number]; readonly size?: number; readonly fromRight?: boolean }[];
+  readonly words: readonly {
+    readonly text: string;
+    readonly at: readonly [x: number, y: number];
+    readonly size?: number;
+    readonly fromRight?: boolean;
+  }[];
   readonly fields: readonly Field[];
   /** In which order the entries of the page stand. That of the fields without it. */
   readonly order?: readonly string[];
@@ -87,7 +96,9 @@ export function formFile(
         return `q 1 0 0 1 ${number(left)} ${number(A4[1] - y - shaped.height)} cm ${sheet.draw(shaped, size)} Q`;
       });
       for (const field of page.fields) places.set(field.id, write(field));
-      const entries = (page.order ?? page.fields.map(({ id }) => id)).flatMap((id) => places.get(id) ?? []);
+      const entries = (page.order ?? page.fields.map(({ id }) => id)).flatMap(
+        (id) => places.get(id) ?? [],
+      );
       return { content: content.join('\n'), entries, tabs: page.tabs };
     });
 
@@ -142,7 +153,9 @@ export function formFile(
             ...(field.sum === undefined ? {} : { C: script(field.sum) }),
           };
           const own =
-            (field.lines ? bit(13) : 0) | (field.secret ? bit(14) : 0) | (field.cells ? bit(25) : 0);
+            (field.lines ? bit(13) : 0) |
+            (field.secret ? bit(14) : 0) |
+            (field.cells ? bit(25) : 0);
           const object = widget(field.box, {
             ...about,
             ...look(field.box, { text: field.value, cells: field.cells, align: field.align }),
@@ -159,13 +172,29 @@ export function formFile(
         }
         case 'tick':
           return add(
-            widget(field.box, { ...about, FT: 'Btn', Ff: flags, V: 'Off', AS: 'Off', AP: { N: looks(field.box, 'Yes', CROSS) } }),
+            widget(field.box, {
+              ...about,
+              FT: 'Btn',
+              Ff: flags,
+              V: 'Off',
+              AS: 'Off',
+              AP: { N: looks(field.box, 'Yes', CROSS) },
+            }),
           );
         case 'radio': {
           // One button of a group is always chosen once somebody chose one.
-          const group = document.addObject({ ...about, FT: 'Btn', Ff: flags | bit(16) | bit(15), V: 'Off' });
+          const group = document.addObject({
+            ...about,
+            FT: 'Btn',
+            Ff: flags | bit(16) | bit(15),
+            V: 'Off',
+          });
           const kids = field.boxes.map((box, at) =>
-            widget(box, { Parent: group, AS: 'Off', AP: { N: looks(box, field.options[at] ?? '', DOT) } }),
+            widget(box, {
+              Parent: group,
+              AS: 'Off',
+              AP: { N: looks(box, field.options[at] ?? '', DOT) },
+            }),
           );
           group.put('Kids', kids);
           all.push(group);
@@ -175,7 +204,10 @@ export function formFile(
           return add(
             widget(field.box, {
               ...about,
-              ...look(field.box, { text: field.list ? field.options.join('\n') : undefined, lines: field.list }),
+              ...look(field.box, {
+                text: field.list ? field.options.join('\n') : undefined,
+                lines: field.list,
+              }),
               FT: 'Ch',
               Ff: flags | (field.list ? bit(22) : bit(18)),
               DA: document.newString('/Helv 11 Tf 0 g'),
@@ -221,10 +253,13 @@ export function formFile(
       const frame = `q ${String(grey)} g 0.35 G 1 w 0.5 0.5 ${String(width - 1)} ${String(height - 1)} re B ${between.join(' ')} Q`;
       const shaped = shapeText(fonts, text, { size: 11, direction: 'auto', align: 'start' });
       const isRight = align === 'right' || (align === 'left' && directionOf(text) === 'rtl');
-      const x = align === 'centre' ? (width - shaped.width) / 2 : isRight ? width - 3 - shaped.width : 3;
+      const x =
+        align === 'centre' ? (width - shaped.width) / 2 : isRight ? width - 3 - shaped.width : 3;
       const y = lines ? height - shaped.height : (height - shaped.height) / 2;
       const words =
-        text === '' ? '' : `/Tx BMC q 1 0 0 1 ${number(x)} ${number(y)} cm ${sheet.draw(shaped, 11)} Q EMC`;
+        text === ''
+          ? ''
+          : `/Tx BMC q 1 0 0 1 ${number(x)} ${number(y)} cm ${sheet.draw(shaped, 11)} Q EMC`;
       const drawing = document.addStream(`${frame}\n${words}`, {
         Type: 'XObject',
         Subtype: 'Form',
@@ -235,9 +270,17 @@ export function formFile(
     }
 
     function looks([, , width, height]: Box, option: string, mark: (size: number) => string) {
-      const frame = mark === DOT ? circle(width / 2, width / 2 - 0.5) : `0.5 0.5 ${String(width - 1)} ${String(height - 1)} re`;
+      const frame =
+        mark === DOT
+          ? circle(width / 2, width / 2 - 0.5)
+          : `0.5 0.5 ${String(width - 1)} ${String(height - 1)} re`;
       const drawing = (content: string) =>
-        document.addStream(content, { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, width, height], Resources: {} });
+        document.addStream(content, {
+          Type: 'XObject',
+          Subtype: 'Form',
+          BBox: [0, 0, width, height],
+          Resources: {},
+        });
       const empty = `q 1 g 0.35 G 1 w ${frame} B Q`;
       return { [option]: drawing(`${empty}\n${mark(width)}`), Off: drawing(empty) };
     }

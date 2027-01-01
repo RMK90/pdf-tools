@@ -38,14 +38,20 @@ function show(title: string, bytes: Uint8Array, names: readonly string[]): void 
       drawn === undefined
         ? 'no drawing at all'
         : [...drawn.matchAll(/\(([^)]*)\) Tj/g)].map(([, word]) => word).join(' ');
-    console.log(`${title}: ${widget.getName()} is ${widget.getObject().get('V').toString()}, and shows "${words}"`);
+    console.log(
+      `${title}: ${widget.getName()} is ${widget.getObject().get('V').toString()}, and shows "${words}"`,
+    );
   }
 }
 
 // The form of the fixtures is saved twice, as somebody does who corrects an answer.
-const once = await fill(fixture('forms').make(), ({ name }) => (name === 'country' ? 'Oman' : undefined));
+const once = await fill(fixture('forms').make(), ({ name }) =>
+  name === 'country' ? 'Oman' : undefined,
+);
 show('first time', once, ['country']);
-show('second time', await fill(once, ({ name }) => (name === 'country' ? 'Qatar' : undefined)), ['country']);
+show('second time', await fill(once, ({ name }) => (name === 'country' ? 'Qatar' : undefined)), [
+  'country',
+]);
 const own = process.argv[2];
 if (own !== undefined)
   show(

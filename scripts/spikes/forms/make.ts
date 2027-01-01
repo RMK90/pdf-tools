@@ -13,7 +13,9 @@ for (const [name, { pages, rtl = false }] of Object.entries(forms)) {
   const file = formFile(pages, fonts, { rtl });
   writeFileSync(path.join(folder, `${name}.pdf`), file);
   writeFileSync(path.join(folder, `${name}.png`), pictureOf(file, 0));
-  console.log(`${name}: ${String(pages[0]?.fields.length)} fields, ${String(Math.round(file.length / 1024))} KB`);
+  console.log(
+    `${name}: ${String(pages[0]?.fields.length)} fields, ${String(Math.round(file.length / 1024))} KB`,
+  );
 }
 
 /** What in-acrobat.ps1 types and reads back. Set through Acrobat's own interface for scripts, not with keys. */
@@ -31,7 +33,12 @@ const typed = (name: string) => {
         ['pin', answers.pin],
         ['agree', 'Yes'],
         ['size', 'M'],
-        ['country', words.flatMap((field) => (field.id === 'country' && field.kind === 'choice' ? field.options : []))[1] ?? ''],
+        [
+          'country',
+          words.flatMap((field) =>
+            field.id === 'country' && field.kind === 'choice' ? field.options : [],
+          )[1] ?? '',
+        ],
       ]
     : name === 'sums'
       ? [
