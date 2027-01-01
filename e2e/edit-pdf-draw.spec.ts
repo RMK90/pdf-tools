@@ -248,7 +248,7 @@ for (const locale of ['en', 'ar'] as const) {
     await page.setViewportSize(PHONE);
     const frame = await openTool(page, tool(ID, locale));
     const ui = editor(frame, locale);
-    await chooseFiles(frame, [fixtureFile('text-latin')]);
+    await chooseFiles(frame, [pdfFile('report.pdf', 2)]);
     await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
     await press(frame.locator('[data-tab=draw]'));
     // The pen is chosen, so nothing lies over the page before the first line.

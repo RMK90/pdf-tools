@@ -4,7 +4,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium, expect, type Frame, type Page } from '@playwright/test';
 import { createSays } from '@pdf-tools/i18n';
-import { chooseFiles, fixtureFile, openTab, openTool, resultLink } from '../../e2e/frame.ts';
+import { chooseFiles, fixtureFile, openTab, openTool, pdfFile, resultLink } from '../../e2e/frame.ts';
 import { controls, download, press, pull, tool } from '../../e2e/pages-ui.ts';
 import { config } from '../../e2e/site.ts';
 import { linePages, linesPdf } from '../../fixtures/letters-invoices.ts';
@@ -121,11 +121,11 @@ const parts: Record<
   string,
   readonly [ReturnType<typeof fixtureFile>, (ui: Editor) => Promise<void>]
 > = {
-  text: [fixtureFile('text-latin'), (ui) => typed(ui, 'Typed on the page, مرحبا too')],
-  sign: [fixtureFile('text-latin'), signed],
-  draw: [fixtureFile('text-latin'), drawn],
+  text: [pdfFile('report.pdf', 2), (ui) => typed(ui, 'Typed on the page, مرحبا too')],
+  sign: [pdfFile('report.pdf', 2), signed],
+  draw: [pdfFile('report.pdf', 2), drawn],
   line: [letter, (ui) => line(ui, '27 Mill Road', '84 Mill Road')],
-  pages: [fixtureFile('text-latin'), added],
+  pages: [pdfFile('report.pdf', 2), added],
   form: [
     fixtureFile('forms'),
     async (ui) => {
