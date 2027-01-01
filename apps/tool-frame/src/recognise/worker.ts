@@ -37,6 +37,7 @@ async function answer(data: ReaderStart | ReaderRequest) {
 async function load({ core, languages, numbers, language }: ReaderStart) {
   const quiet = () => undefined;
   let last = 0;
+  const wasm = await WebAssembly.compile(await core.arrayBuffer());
   const [compiled, ...data] = await Promise.all([
     start({
       print: quiet,
@@ -47,8 +48,8 @@ async function load({ core, languages, numbers, language }: ReaderStart) {
         self.postMessage({ type: 'alive' });
       },
       instantiateWasm: (imports, done) => {
-        void WebAssembly.instantiate(core, imports).then((instance) => {
-          done(instance, core);
+        void WebAssembly.instantiate(wasm, imports).then((instance) => {
+          done(instance, wasm);
         });
         return {};
       },

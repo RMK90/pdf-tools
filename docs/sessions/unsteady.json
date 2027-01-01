@@ -61,7 +61,13 @@
           "project": "dark",
           "where": "https://github.com/RMK90/pdf-tools/actions/runs/53051856985"
         }
-      ]
+      ],
+      "cause": {
+        "session": "S46",
+        "of": "test",
+        "what": "It pressed Ctrl+C in the moment in which it began to listen for the copy, so the key came first",
+        "isMended": true
+      }
     },
     {
       "test": "edit-pdf-reader.spec.ts › the keys go through the file, and leave alone what fields and texts need @cross",
@@ -71,7 +77,13 @@
           "project": "webkit",
           "where": "https://github.com/RMK90/pdf-tools/actions/runs/53051856985"
         }
-      ]
+      ],
+      "cause": {
+        "session": "S46",
+        "of": "tool",
+        "what": "Safari tells of scrolling late: a page that was about to open still opened after Home had left it, and the view went back to it",
+        "isMended": true
+      }
     },
     {
       "test": "ocr.spec.ts › cancelling before a page is read gives the file back, to start again @cross",
@@ -81,7 +93,13 @@
           "project": "webkit",
           "where": "https://github.com/RMK90/pdf-tools/actions/runs/53065478542"
         }
-      ]
+      ],
+      "cause": {
+        "session": "S46",
+        "of": "tool",
+        "what": "In Safari's engine the whole page crashed now and then when a job was cancelled and started again, since the readers shared one compiled engine",
+        "isMended": true
+      }
     },
     {
       "test": "scan-to-word.spec.ts › a file waits for a language that is still on its way, and for a second try",
