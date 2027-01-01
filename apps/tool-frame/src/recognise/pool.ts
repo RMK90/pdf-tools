@@ -3,9 +3,33 @@ import type { PageToRead } from './read-page.ts';
 
 /** Something that reads one page at a time, away from the page of the browser. */
 export interface Reader {
-  readonly read: (page: PageToRead) => Promise<RecognisedPage>;
+  /**
+   * "mostTime" is asked again and again, in milliseconds. A page that needs more is given up with
+   * "PageTakesTooLong", and the reader is gone with it.
+   */
+  readonly read: (page: PageToRead, mostTime?: () => number) => Promise<RecognisedPage>;
   /** Frees it at once. What it was reading fails. */
   readonly end: () => void;
+}
+
+/** Only this page is lost. A new reader can go on with the others. */
+export class PageTakesTooLong extends Error {
+  override readonly name = 'PageTakesTooLong';
+}
+
+const MINUTE = 60_000;
+/** A page with much on it takes some times as long as the others of its file, and never so many. */
+const TIMES_THE_OTHERS = 30;
+
+/**
+ * How long a page may take, from how long others took on this device. It is the last resort: pages that would
+ * take for ever are known before by their specks ("read-page.ts"), and waiting is better than to give up one
+ * that would have been read.
+ */
+export function mostTime(took: readonly number[]): number {
+  const middle = took.toSorted((a, b) => a - b)[Math.floor(took.length / 2)];
+  if (middle === undefined) return 10 * MINUTE;
+  return Math.min(10 * MINUTE, Math.max(2 * MINUTE, TIMES_THE_OTHERS * middle));
 }
 
 export interface Device {
@@ -37,15 +61,22 @@ export interface PoolJob {
 }
 
 /**
- * Reads pages, as many at a time as there are readers. When it is cancelled or one of them fails, all
- * readers are freed before anything else happens.
+ * Reads pages, as many at a time as there are readers. A page that takes too long comes back with nothing but
+ * that, and a new reader takes the place of the one that was lost with it. When the work is cancelled or a
+ * reader fails, all are freed before anything else happens.
  */
 export async function readPages(job: PoolJob): Promise<RecognisedPage[]> {
   const { pages, draw, start, size, signal, onPage } = job;
   signal?.throwIfAborted();
   const left = pages.values();
   const read: RecognisedPage[] = [];
-  const readers = Array.from({ length: Math.min(size, pages.length) }, start);
+  const took: number[] = [];
+  const readers = new Set<Reader>();
+  const started = () => {
+    const reader = start();
+    readers.add(reader);
+    return reader;
+  };
   const stopped = Promise.withResolvers<never>();
   const stop = () => {
     stopped.reject(signal?.reason as Error);
@@ -54,19 +85,35 @@ export async function readPages(job: PoolJob): Promise<RecognisedPage[]> {
 
   let goesOn = true;
   const isOver = () => !goesOn;
-  const work = async (reader: Reader) => {
+  const work = async (first: Reader) => {
+    let reader: Reader | undefined = first;
     // All of them take from the same list.
     for (const number of left) {
       const drawn = await draw(number);
       if (isOver()) return;
-      const page = await reader.read(drawn);
+      reader ??= started();
+      const began = performance.now();
+      let page: RecognisedPage;
+      try {
+        page = await reader.read(drawn, () => mostTime(took));
+        took.push(performance.now() - began);
+      } catch (error) {
+        if (!(error instanceof PageTakesTooLong)) throw error;
+        reader.end();
+        readers.delete(reader);
+        reader = undefined;
+        page = givenUp(drawn);
+      }
       read.push(page);
       if (isOver()) return;
       onPage?.(read.length, pages.length, page);
     }
   };
   try {
-    await Promise.race([stopped.promise, Promise.all(readers.map(work))]);
+    await Promise.race([
+      stopped.promise,
+      Promise.all(Array.from({ length: Math.min(size, pages.length) }, started).map(work)),
+    ]);
   } finally {
     goesOn = false;
     signal?.removeEventListener('abort', stop);
@@ -74,3 +121,12 @@ export async function readPages(job: PoolJob): Promise<RecognisedPage[]> {
   }
   return read.sort((a, b) => a.page - b.page);
 }
+
+const givenUp = ({ page, size: [width, height] }: PageToRead): RecognisedPage => ({
+  ...{ page, width, height },
+  slant: 0,
+  direction: 'ltr',
+  lines: [],
+  unread: 1,
+  nothing: 'given-up',
+});

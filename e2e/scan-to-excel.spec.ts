@@ -10,7 +10,7 @@ import {
 } from '@pdf-tools/i18n';
 import { readXlsx } from '@pdf-tools/pdf-core';
 import { excelPages, excelPdf } from '../fixtures/excel.ts';
-import { tablePdf, tables, type ScannedTable } from '../fixtures/scans.ts';
+import { speckledPdf, tablePdf, tables, type ScannedTable } from '../fixtures/scans.ts';
 import { download, openTool, resultLink } from './frame.ts';
 import { expectNoNetwork, isInjectedLocally } from './no-network.ts';
 import { press } from './pages-ui.ts';
@@ -151,12 +151,16 @@ test('only the scans of a mixed file are read, and each table gets its sheet', a
   const { frame, ui } = await open(page);
   await loaded(frame);
   const text = new Blob([excelPdf({ isArabic: false })]);
-  await ui.file.setInputFiles([await scanFile([text, tablePdf(tableIn('en'))], 'mixed.pdf')]);
+  const parts = [text, tablePdf(tableIn('en')), speckledPdf()];
+  await ui.file.setInputFiles([await scanFile(parts, 'mixed.pdf')]);
   await expect(ui.looked).toBeVisible(READ);
   await press(ui.start);
   await expect(ui.done).toBeFocused(READ);
   // The seven pages of the first file, and this one.
   await expect(ui.row('read')).toContainText(ui.on(2, `${String(excelPages.scan + 1)}, 8`));
+  // The last page is full of specks, and named once.
+  await expect(ui.row('givenUp')).toContainText(ui.on(1, '9'));
+  await expect(ui.row('unread')).toHaveCount(0);
   const sheets = await sheetsIn(page, frame);
   expect(heldBy(sheets.at(-1))).toEqual(expect.arrayContaining(figuresOf(tableIn('en'))));
 });

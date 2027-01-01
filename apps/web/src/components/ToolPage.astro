@@ -7,6 +7,7 @@ import {
   LINK,
 } from '@pdf-tools/i18n';
 import type { Page } from '@pdf-tools/tools';
+import 'virtual:failure-words.css';
 import Base from '../layouts/Base.astro';
 import { adDistance, showsAd } from '../lib/ads.ts';
 import AdColumn from './AdColumn.astro';
@@ -195,23 +196,23 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
         {/*
         Covers the empty tool when it has not started in time. "tool-frame.ts" shows it and hides it.
         If that script was lost itself, the styles show it, and the button loads the page again.
+        Nothing of it stands here, since a crawler would read it, see "failure-words.ts".
       */}
         <form
           data-recovery
           class="flex flex-col items-center justify-center gap-4 bg-(--color-surface) p-4 text-center [grid-area:1/1]"
         >
-          <p role="status">{t('tool.notStarted')}</p>
-          <button class="min-h-(--size-control) rounded-(--radius-button) bg-(--color-accent) px-6 py-2 font-semibold text-(--color-on-accent) hover:bg-(--color-accent-strong)">
-            {t('tool.retry')}
-          </button>
+          <p role="status"></p>
+          <button class="min-h-(--size-control) rounded-(--radius-button) bg-(--color-accent) px-6 py-2 font-semibold text-(--color-on-accent) hover:bg-(--color-accent-strong)"></button>
         </form>
       </section>
       <AdSlot name="tool-beside" locale={locale} />
     </div>
     <div role="status" data-part="damaged">
       {repairPage && (
+        /* The link alone. "tool-frame.ts" puts the sentence around it when a file is damaged. */
         <p data-damaged hidden class="row mt-4 px-5 py-4">
-          <LinkedText text={t('tool.tryRepair', { page: LINK })} to={repairPage} />
+          <LinkedText text={LINK} to={repairPage} />
         </p>
       )}
     </div>

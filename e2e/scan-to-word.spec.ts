@@ -9,7 +9,7 @@ import {
   type Locale,
 } from '@pdf-tools/i18n';
 import { readPagesOf } from '@pdf-tools/pdf-core';
-import { reportPdf, reports } from '../fixtures/scans.ts';
+import { reportPdf, reports, speckledPdf } from '../fixtures/scans.ts';
 import { wordPdf } from '../fixtures/word.ts';
 import { chooseFiles, download, fixtureFile, openTool, pdfFile, resultLink } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
@@ -250,11 +250,16 @@ test('only the scans of a mixed file are read, and the result names them', async
   const { frame, ui } = await open(page);
   await loaded(frame);
   const text = new Blob([wordPdf({ isArabic: false })]);
-  await ui.file.setInputFiles([await scanFile([text, scan('english')], 'mixed.pdf')]);
+  const parts = [text, scan('english'), speckledPdf()];
+  await ui.file.setInputFiles([await scanFile(parts, 'mixed.pdf')]);
   await expect(ui.looked).toBeVisible(READ);
   await press(ui.start);
   await expect(ui.done).toBeFocused(READ);
   await expect(ui.row('read')).toContainText('7');
+  // The last page is full of specks, and named once.
+  await expect(ui.row('givenUp')).toContainText('8');
+  await expect(ui.row('unread')).toHaveCount(0);
+  await expect(ui.row('scans')).toHaveCount(0);
   await expect(ui.row('forms')).toBeVisible();
   const lines = linesIn(await download(page, frame));
   expect(lines[0]).toBe('What the library did');

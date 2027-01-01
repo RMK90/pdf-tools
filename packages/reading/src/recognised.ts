@@ -42,8 +42,11 @@ export interface RecognisedPage {
   readonly drawnLines?: readonly Box[];
 }
 
-/** The page lies on its head or its side, or its letters are not those of the language that was asked for. */
-export type NothingRead = 'turned' | 'other-letters';
+/**
+ * The page lies on its head or its side, its letters are not those of the language that was asked for, or it
+ * was given up, since reading it would have held up all the others.
+ */
+export type NothingRead = 'turned' | 'other-letters' | 'given-up';
 
 export interface RecognisedLine {
   readonly direction: Direction;
@@ -69,6 +72,10 @@ export const UNREAD_LIMIT = 0.25;
 
 /** From 0 to 1, of all words of a page together. Nine of ten pages have more, also poor ones. */
 const SURE_PAGE = 0.6;
+
+/** Whether nobody read the page to its end. It holds nothing then, and is not called hard to read. */
+export const isGivenUp = ({ nothing }: Pick<RecognisedPage, 'nothing'>): boolean =>
+  nothing === 'given-up';
 
 /** Whether people have to be told that a page was read badly, as far as that can be told. */
 export function isHardToRead({ unread, lines }: Pick<RecognisedPage, 'unread' | 'lines'>): boolean {

@@ -170,9 +170,14 @@ export class Tesseract {
 
   /**
    * Straightens the page and reads it. "slant" is how far the print leans, clockwise in degrees. All
-   * places are on the page turned back by it, around its middle.
+   * places are on the page turned back by it, around its middle. On a noisy page no single words are looked
+   * for: the engine would take each speck for one, and not come to an end.
    */
-  read(picture: Grey, dpi: number): { readonly slant: number; readonly lines: RawLine[] } {
+  read(
+    picture: Grey,
+    dpi: number,
+    { isNoisy = false }: { readonly isNoisy?: boolean } = {},
+  ): { readonly slant: number; readonly lines: RawLine[] } {
     const api = this.#api;
     return this.#shown(api, picture, dpi, () => {
       api.FindLines();
@@ -200,15 +205,22 @@ export class Tesseract {
         api.FindLines();
         pieces = this.#found(api);
       }
-      const lines = this.#readAs(api, pieces, showAs);
+      const lines = this.#readAs(api, pieces, showAs, isNoisy);
       api.SetVariable('tessedit_pageseg_mode', AUTOMATIC);
       return { slant, lines: scale === 1 ? lines : lines.map((line) => scaled(line, 1 / scale)) };
     });
   }
 
   /** Reads the page that is shown, as one column if it is one. */
-  #readAs(api: TesseractApi, { lines, blocks }: Pieces, showAs: (mode: string) => void): RawLine[] {
+  #readAs(
+    api: TesseractApi,
+    { lines, blocks }: Pieces,
+    showAs: (mode: string) => void,
+    isNoisy: boolean,
+  ): RawLine[] {
     const [read, all] = this.#asColumns(api, { lines, blocks }, showAs);
+    // What was left out stands below or above a line, so without one there is nothing to look for.
+    if (isNoisy || all.length === 0) return [...read];
     showAs(SCATTERED);
     api.FindLines();
     return [

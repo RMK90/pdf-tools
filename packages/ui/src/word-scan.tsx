@@ -56,7 +56,7 @@ export function wordScanMode(setup: Setup): WordScanMode {
     noWords: says('noWords'),
     compared: says('compared'),
     rowsOf: (report) =>
-      (['read', 'unread', 'notReached', 'withoutWords'] as const).map((name) => ({
+      (['read', 'unread', 'notReached', 'givenUp', 'withoutWords'] as const).map((name) => ({
         name,
         text: says(name),
         pages: report[name],

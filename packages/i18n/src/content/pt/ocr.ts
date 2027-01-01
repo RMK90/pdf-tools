@@ -107,6 +107,10 @@ export const ocr: LocalContent = {
         'A página {pages} não foi lida, porque você parou.',
         'As páginas {pages} não foram lidas, porque você parou.',
       ),
+      givenUp: plural(
+        'Ler a página {pages} levaria tempo demais, por isso ela ficou como estava. Uma digitalização mais limpa pode ajudar.',
+        'Ler as páginas {pages} levaria tempo demais, por isso elas ficaram como estavam. Uma digitalização mais limpa pode ajudar.',
+      ),
       check: 'Confira o texto antes de usá-lo, principalmente nomes e números.',
       save: 'Salvar como TXT',
       hasTextTitle: 'Este arquivo já tem texto',

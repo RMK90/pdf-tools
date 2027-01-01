@@ -5,8 +5,20 @@ import * as mupdf from 'mupdf';
  * its own table of codes and letters. Programs that copy text guess at the order of mixed lines, each
  * in its own way (docs/spikes/S10-text.md). This does not guess, so it shows what was written.
  */
-export function writtenLines(page: mupdf.Page): string[] {
-  const lines: string[] = [];
+export const writtenLines = (page: mupdf.Page): string[] =>
+  linesOf(page).map((line) => line.map(({ letter }) => letter).join(''));
+
+/** The same lines as they are seen, from the left to the right. Only for pages that are not turned. */
+export const shownLines = (page: mupdf.Page): string[] =>
+  linesOf(page).map((line) =>
+    line
+      .toSorted((a, b) => a.x - b.x)
+      .map(({ letter }) => letter)
+      .join(''),
+  );
+
+function linesOf(page: mupdf.Page): { readonly letter: string; readonly x: number }[][] {
+  const lines: { readonly letter: string; readonly x: number }[][] = [];
   let last: readonly [x: number, y: number] | undefined;
   const device = new mupdf.Device({
     fillText(text, toPage) {
@@ -18,10 +30,10 @@ export function writtenLines(page: mupdf.Page): string[] {
           const [across, along] = [x - (last?.[0] ?? x), y - (last?.[1] ?? y)];
           const isNew = Math.abs(across * b - along * a) / size > size * 0.8;
           if (last === undefined || isNew) {
-            lines.push('');
+            lines.push([]);
             last = [x, y];
           }
-          if (unicode > 0) lines.push((lines.pop() ?? '') + lettersOf(unicode));
+          if (unicode > 0) lines.at(-1)?.push({ letter: lettersOf(unicode), x });
         },
       });
     },

@@ -218,7 +218,7 @@ function ReadText({ says, text, textName }: ScanText & { readonly says: Says }) 
 
 function PagesSaid({ says, report }: { readonly says: Says; readonly report: ScanPages }) {
   // What people have to act on comes first.
-  return (['unread', 'notReached', 'withoutWords', 'hadText'] as const).map((name) => {
+  return (['unread', 'notReached', 'givenUp', 'withoutWords', 'hadText'] as const).map((name) => {
     const pages = report[name];
     if (pages.length === 0) return null;
     return (

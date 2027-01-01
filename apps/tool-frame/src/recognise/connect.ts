@@ -1,7 +1,7 @@
 import { EngineError } from '@pdf-tools/pdf-core';
 import type { RecognisedPage } from '@pdf-tools/reading';
 import type { ReaderAnswer, ReaderRequest, ReaderStart } from './messages.ts';
-import type { Reader } from './pool.ts';
+import { PageTakesTooLong, type Reader } from './pool.ts';
 
 /** The part of Worker that is needed here. */
 export interface WorkerPort {
@@ -25,22 +25,34 @@ export function connectReader(
   readonly ready: Promise<void>;
 } {
   const ready = Promise.withResolvers<undefined>();
-  let page: PromiseWithResolvers<RecognisedPage> | undefined;
-  let failure: EngineError | undefined;
+  let page:
+    (PromiseWithResolvers<RecognisedPage> & { readonly mostTime: () => number }) | undefined;
+  let failure: Error | undefined;
+  let isReady = false;
   let silent = 0;
+  /** Looks since the page was begun. */
+  let looks = 0;
 
-  const fail = () => {
+  const end = (error: Error) => {
     if (failure !== undefined) return;
-    failure = new EngineError('engine-failure');
+    failure = error;
     clearInterval(timer);
     worker.terminate();
     ready.reject(failure);
     page?.reject(failure);
   };
+  const fail = () => {
+    end(new EngineError('engine-failure'));
+  };
   // A browser that needs its memory can end a worker without a word. Looks are counted, and not the time,
   // since a phone that was put away stops both this page and the worker.
   const timer = setInterval(() => {
-    if (++silent >= LOOKS) fail();
+    silent++;
+    looks++;
+    const isLost = silent >= LOOKS;
+    if (!isReady || page === undefined) {
+      if (isLost) fail();
+    } else if (isLost || looks * LOOK_EVERY > page.mostTime()) end(new PageTakesTooLong());
   }, LOOK_EVERY);
   /** Only while something is expected of the worker. */
   const rest = () => {
@@ -56,6 +68,8 @@ export function connectReader(
     silent = 0;
     if (data.type === 'failed') fail();
     else if (data.type === 'ready') {
+      isReady = true;
+      looks = 0;
       if (page === undefined) rest();
       ready.resolve(undefined);
     } else if (data.type === 'page') {
@@ -68,10 +82,11 @@ export function connectReader(
 
   return {
     ready: ready.promise,
-    read(request) {
+    read(request, mostTime = () => Infinity) {
       if (failure !== undefined) return Promise.reject(failure);
-      page = Promise.withResolvers();
+      page = { ...Promise.withResolvers<RecognisedPage>(), mostTime };
       silent = 0;
+      looks = 0;
       worker.postMessage(request, [request.drawn.pixels.buffer]);
       return page.promise;
     },

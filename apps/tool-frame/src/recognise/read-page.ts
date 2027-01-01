@@ -11,6 +11,7 @@ import { withoutScraps } from './scraps.ts';
 import { withNumbersReadAgain } from './numbers.ts';
 import { withOneKind } from './one-kind.ts';
 import { recognisedPage, typedText } from './page.ts';
+import { piecesOf } from './pieces.ts';
 import { darkened, dpiOf, evenLight, greyOf, type Drawn, type Grey } from './picture.ts';
 import { withoutStrays } from './strays.ts';
 import type { RawLine, RawWord, Tesseract } from './tesseract.ts';
@@ -28,6 +29,20 @@ export interface PageToRead {
 /** Of pale print the engine leaves out words here and there, so it is read again far sooner. */
 const PALE_LIMIT = 0.06;
 
+/**
+ * So many pieces of ink no clean page has: 16,000 at most on 637 pages, and mostly under 7,000. Among more, the
+ * engine makes words of the specks, and the time it takes for them grows without an end.
+ */
+const NOISY = 60_000;
+/** Among so many nothing is read, and the engine may need an hour to find that out. Up to 134,000 it read a page. */
+const MOST_PIECES = 250_000;
+
+/** One of the two pictures of a page, and how many pieces of ink it has. */
+interface Shown {
+  readonly picture: Grey;
+  readonly pieces: number;
+}
+
 interface Attempt {
   readonly slant: number;
   readonly lines: readonly RawLine[];
@@ -40,7 +55,7 @@ interface Attempt {
 /**
  * Reads one page as it was drawn. Every page is straightened. Where much print was left out, it is read
  * once more with even light, and the attempt that left out less counts. The numbers of Arabic lines are
- * read a second time (docs/tools/recognition.md). The lines of its tables are looked for only by whoever gives
+ * read a second time (docs/tools/recognition.md). What is too full of noise is not given to the engine. The lines of its tables are looked for only by whoever gives
  * the function for it (docs/tools/scan-to-excel.md).
  */
 export function readPage(
@@ -55,8 +70,11 @@ export function readPage(
   const light = evenLight(grey, dpi);
   const dark = darkened(light, dpi);
   const even = dark ?? light;
-  const attempt = (picture: Grey): Attempt => {
-    const { slant, lines: all } = engine.read(picture, dpi);
+  const shown = (picture: Grey): Shown => ({ picture, pieces: piecesOf(picture) });
+  const attempt = ({ picture, pieces }: Shown): Attempt => {
+    if (pieces > MOST_PIECES)
+      return { slant: 0, lines: [], unread: 1, boxes: [], nothing: 'given-up' };
+    const { slant, lines: all } = engine.read(picture, dpi, { isNoisy: pieces > NOISY });
     const { isText, nothing } = judged(engine, all, { picture, dpi, slant }, language);
     const lines = isText ? all.filter(runsAcross) : [];
     const boxes = lines
@@ -70,9 +88,19 @@ export function readPage(
       ...(nothing && { nothing }),
     };
   };
-  const first = attempt(grey);
-  const second = first.unread > (dark ? PALE_LIMIT : UNREAD_LIMIT) ? attempt(even) : first;
-  const best = second.unread < first.unread ? second : first;
+  const own = shown(grey);
+  // Where the page is noisy, the cleaner picture comes first. Mostly the other one is not needed then.
+  const cleaner = own.pieces > NOISY ? shown(even) : own;
+  const isCleaner = cleaner.pieces < own.pieces;
+  const first = attempt(isCleaner ? cleaner : own);
+  const second =
+    first.unread > (dark ? PALE_LIMIT : UNREAD_LIMIT)
+      ? attempt(isCleaner ? own : shown(even))
+      : first;
+  const better = second.unread < first.unread ? second : first;
+  const isGivenUp =
+    better.lines.length === 0 && [first, second].some(({ nothing }) => nothing === 'given-up');
+  const best: Attempt = isGivenUp ? { ...better, nothing: 'given-up' } : better;
   const isTurned =
     best.unread === 1 && best.nothing === undefined && isOnItsSide(engine, even, dpi);
   const nothing = isTurned ? 'turned' : best.nothing;

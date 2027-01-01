@@ -13,7 +13,8 @@ tests beside the code, the `add-text-*` golden cases with `packages/golden/test/
   chosen text, opens it again. An empty box is not kept.
 - The date is ordinary text. Marks are lines, not letters, so they are not found as text.
 - Every paragraph takes its direction from its first word. Arabic grows to the left of the place that
-  was clicked, Latin to the right. Lines break at the edge of the page.
+  was clicked, Latin to the right. Lines break at the edge of the page. Numbers in Arabic stand as the browser shows
+  them: `stamps.md`, "The order of a line".
 - Size 6 to 72 points, four colours that can be read on white, three alignments.
 - Bold is for a whole box, not for single words, and also for the date. The button "Bold", or Ctrl+B or Cmd+B while
   typing. A new box takes the last choice, as with size and colour. Marks have no bold. There is no italic.

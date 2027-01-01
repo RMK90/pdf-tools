@@ -117,6 +117,8 @@ export const pdfToWord: LocalContent = {
       read: 'Read from images. Check all names and numbers.',
       unread: 'Hard to read. Much of the text may be missing.',
       notReached: 'Not read because you stopped. They stay images.',
+      givenUp:
+        'Skipped because they would take too long to read. They stay images. A cleaner scan may help.',
       withoutWords: 'No words were found here. The images stay as they are.',
       compared:
         'The text of the Word file was compared with your PDF and with what was read from its images.',

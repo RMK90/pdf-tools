@@ -108,6 +108,11 @@ export const ocr: LocalContent = {
         one: 'Seite {pages} wurde nicht gelesen, weil Sie angehalten haben.',
         other: 'Die Seiten {pages} wurden nicht gelesen, weil Sie angehalten haben.',
       },
+      givenUp: {
+        one: 'Seite {pages} zu lesen würde zu lange dauern. Sie wurde ausgelassen. Ein Scan mit weniger Flecken kann helfen.',
+        other:
+          'Die Seiten {pages} zu lesen würde zu lange dauern. Sie wurden ausgelassen. Ein Scan mit weniger Flecken kann helfen.',
+      },
       check: 'Prüfen Sie den Text, bevor Sie sich darauf verlassen, vor allem Namen und Zahlen.',
       save: 'Als TXT speichern',
       hasTextTitle: 'Diese Datei hat schon Text',

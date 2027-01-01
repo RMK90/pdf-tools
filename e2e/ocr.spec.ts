@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { fixture } from '../fixtures/index.ts';
 import { collect, generatePdf } from '../fixtures/pdf.ts';
+import { speckledPdf } from '../fixtures/scans.ts';
 import { download, resultLink } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { openPdf, press } from './pages-ui.ts';
@@ -213,6 +214,53 @@ test('pages that have text stay as they are, and their text comes along', async 
   await expect(ui.pages('added')).toHaveText(ui.says('added', { count: 1 }));
   await expect(ui.text).toContainText('minutes');
   await expect(ui.text).toContainText('public library');
+});
+
+for (const [locale, size] of [
+  ['en', WIDE],
+  ['ar', PHONE],
+] as const)
+  test(`${locale}: a page full of specks is named and stays as it is, and the others are read, ${String(size.width)} @cross`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    const [kind, word] = sampleOf(locale);
+    const file = await scanFile([scan(kind), speckledPdf(), scan(kind)]);
+    let bytes: Buffer = Buffer.from([]);
+    let frame = page.mainFrame();
+    let ui = controls(frame, locale);
+    await expectNoNetwork(page, {
+      async load() {
+        const engine = page.waitForResponse(/\/mupdf-wasm[^/]*\.wasm$/, READ);
+        ({ frame, ui } = await open(page, locale));
+        await loaded(frame);
+        await (await engine).finished();
+      },
+      async operate() {
+        await ui.file.setInputFiles([file]);
+        await expect(ui.done).toBeFocused(READ);
+        bytes = await download(page, frame);
+      },
+    });
+    await expect(ui.pages('added')).toHaveText(ui.says('added', { count: 2 }));
+    await expect(ui.pages('givenUp')).toBeVisible();
+    await expect(ui.pages('givenUp')).toContainText('2');
+    // It is named once.
+    await expect(ui.pages('unread')).toHaveCount(0);
+    await expect(ui.pages('withoutWords')).toHaveCount(0);
+    expect(await violations(page)).toEqual([]);
+    expect(textOf(bytes, 0)).toContain(word);
+    expect(textOf(bytes, 1).trim()).toBe('');
+    expect(textOf(bytes, 2)).toContain(word);
+  });
+
+test('a file with nothing but such a page says why there is no copy', async ({ page }) => {
+  const { ui, frame } = await open(page, 'en');
+  await loaded(frame);
+  await ui.file.setInputFiles([await scanFile([speckledPdf()])]);
+  await expect(ui.answer).toContainText(ui.says('noWords'), READ);
+  await expect(ui.pages('givenUp')).toBeVisible();
+  await expect(resultLink(frame)).toHaveCount(0);
 });
 
 test('a file with text on every page has nothing to read, and says so', async ({ page }) => {

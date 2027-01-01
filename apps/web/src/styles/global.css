@@ -29,7 +29,8 @@
 /*
  * The message for a tool that did not start. Hidden, it is not read out either, and it keeps its
  * place, so that nothing moves. The script of the page sets data-frame. Without that script, the
- * message comes by itself after the same time as START_LIMIT in "tool-frame.ts".
+ * message comes by itself after the same time as START_LIMIT in "tool-frame.ts", with the words that
+ * "failure-words.ts" makes styles of.
  */
 @layer components {
   [data-recovery] {
