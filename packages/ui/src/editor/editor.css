@@ -780,13 +780,17 @@
   }
 }
 
-/* On the narrowest phone all buttons of the row above the page are narrower, and a long number of pages breaks it. */
+/* On the narrowest phone the buttons of the row above the page give way to the number of the page, in one line. */
 @media (width < 22.5rem) {
-  [data-editor] .stage-pages {
-    flex-wrap: wrap;
+  [data-editor] .stage-pages > :is(.icon-button, .view-menu) {
+    flex: 0 1 2.25rem;
+    min-inline-size: 1.5rem;
   }
   [data-editor] .stage-pages .icon-button {
-    inline-size: 1.9rem;
+    padding: 0;
+  }
+  [data-editor] .stage-pages > .view-menu > .icon-button {
+    inline-size: 100%;
   }
 }
 

@@ -450,3 +450,27 @@ test('with the keyboard, each press is one step, and a turned page keeps its cro
   const [first, second] = sizeOf(bytes);
   expect((first?.[0] ?? 0) / (second?.[1] ?? 1)).toBeCloseTo(three, 2);
 });
+
+for (const locale of ['en', 'ar'] as const) {
+  test(`${locale}: on the narrowest phone, what stands above the page is one line, also with many pages`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    const frame = await openTool(page, tool(ID, locale));
+    await chooseFiles(frame, [pdfFile('report.pdf', 120)]);
+    await expect(frame.locator('.stage').first()).toHaveAttribute('data-drawn', 'true', WORK);
+    const row = await boxOf(frame.locator('.stage-pages'));
+    const buttons = await frame.locator('.stage-pages .icon-button').all();
+    expect(buttons).toHaveLength(7);
+    const boxes = [await boxOf(frame.locator('.stage-at-short'))];
+    for (const button of buttons) boxes.push(await boxOf(button));
+    boxes.sort((a, b) => a.x - b.x);
+    for (const [at, { x, y, width, height }] of boxes.entries()) {
+      // Wide enough for a finger, inside of the row, and not over the one beside it.
+      expect(width).toBeGreaterThanOrEqual(24);
+      expect(x).toBeGreaterThanOrEqual(row.x - 0.5);
+      expect(x + width).toBeLessThanOrEqual((boxes[at + 1]?.x ?? row.x + row.width) + 0.5);
+      expect(Math.abs(y + height / 2 - row.y - row.height / 2)).toBeLessThan(2);
+    }
+  });
+}
