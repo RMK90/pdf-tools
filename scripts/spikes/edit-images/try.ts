@@ -2,7 +2,7 @@ import { fork } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as mupdf from 'mupdf';
-import { joined, type Area, type Six } from '../../../packages/pdf-core/src/redact/shapes.ts';
+import { areaIn, joined, type Area, type Six } from '../../../packages/pdf-core/src/redact/shapes.ts';
 import { itemsOf } from '../../../packages/pdf-core/src/redact/walk.ts';
 import { bytesOfFile, listed, type Listed } from '../edit-text/files.ts';
 import { moved, removed, replaced, unitOf, write } from './change.ts';
@@ -48,6 +48,9 @@ export interface Trial {
   /** A limit or a mask outside of the picture's own part would cut or hide it at its new place. */
   readonly held: 'limit' | 'mask' | undefined;
   readonly outside: number;
+  /** Where it was and where it is now, in points. */
+  readonly from: Area;
+  readonly to: Area;
   /** Pixels at the new place that differ from the page without the picture. */
   readonly seen: number;
   readonly inside: number;
@@ -316,8 +319,9 @@ async function tryFile({ file, counted }: Job): Promise<Trial[]> {
         ...{ file: file.name, set: file.set, page: at + 1, way, pieces: pieces.length },
         where: own[0]?.where ?? '',
         otherPages: sharing.length,
-        held: isChange ? heldBy(pieces, area, newArea) : undefined,
+        held: isChange ? heldBy(pieces, area, onPage) : undefined,
         ...{ outside, inside, seen, changedPages },
+        ...{ from: area, to: newArea },
         isTextSame: first.text === second.text,
         lookedAt: others.length,
         isGoneThere:
@@ -389,17 +393,18 @@ function chosenChange(
   };
 }
 
-/** A limit that left the old place alone and cuts the new one. */
-function heldBy(pieces: readonly Drawn[], from: Area, to: Area): Trial['held'] {
-  const isCut = ({ clip }: { clip: Area | undefined }, area: Area) =>
-    clip !== undefined &&
-    (['0', '1', '2', '3'] as const).some((side) => {
-      const at = Number(side);
-      return at < 2 ? (clip[at] ?? 0) > (area[at] ?? 0) + 1 : (clip[at] ?? 0) < (area[at] ?? 0) - 1;
-    });
-  for (const unit of pieces.map(unitOf)) {
-    if (unit.hasMaskAround) return 'mask';
-    if (isCut(unit, to) && !isCut(unit, from)) return 'limit';
+/**
+ * A limit that stays where it is and cuts off some of what was seen before. It may have cut something off at
+ * the old place already, so what counts is the part that was seen, not the whole picture.
+ */
+function heldBy(pieces: readonly Drawn[], from: Area, onPage: Six): Trial['held'] {
+  for (const { clip, hasMaskAround } of pieces.map(unitOf)) {
+    if (hasMaskAround) return 'mask';
+    if (clip === undefined) continue;
+    const now = areaIn(met(from, clip), onPage);
+    const isCut =
+      now[0] < clip[0] - 1 || now[1] < clip[1] - 1 || now[2] > clip[2] + 1 || now[3] > clip[3] + 1;
+    if (isCut) return 'limit';
   }
   return undefined;
 }

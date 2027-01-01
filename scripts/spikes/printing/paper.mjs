@@ -185,8 +185,10 @@ function read(bytes) {
     pages.push(`  ${text || '(empty)'} [${wide.toFixed(0)} x ${high.toFixed(0)}]`);
   }
   const wrong = pages.findIndex((line, at) => !line.includes(` FRAMESHEET${String(at + 1)} [`));
+  const empty = pages.filter((line) => line.includes('(empty)')).length;
+  const right = pages.filter((line, at) => line.includes(` FRAMESHEET${String(at + 1)} [`)).length;
   return pages.length > 5
-    ? `  ${String(pages.length)} sheets, ${wrong < 0 ? 'each with its own word alone' : `wrong from sheet ${String(wrong + 1)}: ${pages[wrong] ?? ''}`}`
+    ? `  ${String(pages.length)} sheets, ${wrong < 0 ? 'each with its own word alone' : `wrong from sheet ${String(wrong + 1)}: ${pages[wrong] ?? ''}; right ${String(right)}, empty ${String(empty)}, the last one ${pages.at(-1) ?? ''}`}`
     : pages.join('\n');
 }
 
