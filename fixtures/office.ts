@@ -61,14 +61,14 @@ const USUAL: Pair = [fontFiles.latin, fontFiles.latinBold];
 choose(USUAL);
 
 /** One line in a font that the file names and does not hold, as many simple programs write it. */
-export function namedFontPdf(text: string): Uint8Array {
+export function namedFontPdf(text: string): Uint8Array<ArrayBuffer> {
   const document = new mupdf.PDFDocument();
   const [fonts, resources] = [document.newDictionary(), document.newDictionary()];
   fonts.put('F', document.addSimpleFont(new mupdf.Font('Helvetica')));
   resources.put('Font', fonts);
   const content = `BT /F 12 Tf 50 100 Td (${text}) Tj ET`;
   document.insertPage(-1, document.addPage([0, 0, 300, 200], 0, resources, content));
-  return document.saveToBuffer('').asUint8Array().slice();
+  return new Uint8Array(document.saveToBuffer('').asUint8Array());
 }
 
 const packaged = (name: string): Pair => {

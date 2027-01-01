@@ -128,14 +128,19 @@ export class PdfLines {
         : { outcome: 'unsure' };
     if (own.outcome !== 'missing' || own.letters.length === 0) return own;
     const inOurs = this.#ready({ ...change, inOurs: true }, ready);
-    if ('outcome' in inOurs) return inOurs;
+    if ('outcome' in inOurs) {
+      if (inOurs.outcome !== 'missing') return inOurs;
+      // Of what was typed, only what stands in the way. Ours can also lack a sign that the file has.
+      const letters = own.letters.filter((letter) => inOurs.letters.includes(letter));
+      return letters.length > 0 ? { outcome: 'missing', letters } : own;
+    }
     let preview: LinePreview | undefined;
     const isRight = this.#isRight(change.page, [...ready, inOurs], (drawn) => {
       preview = this.#previewOf(drawn, inOurs);
     });
     return isRight && preview !== undefined
       ? { outcome: 'fits', ours: { letters: own.letters, preview } }
-      : { outcome: 'unsure' };
+      : own;
   }
 
   /**

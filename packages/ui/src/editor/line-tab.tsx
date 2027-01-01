@@ -119,23 +119,33 @@ export function useLines(setup: Setup): LinesView {
     choose(line);
   });
 
+  const shape = seenPage(pages, page);
+  /** In points of the page as it is seen. */
+  const spotOn = (stage: Element, { clientX, clientY }: MouseEvent): Spot => {
+    const box = stage.getBoundingClientRect();
+    const points = (shape?.width ?? 0) / box.width;
+    return { x: (clientX - box.left) * points, y: (clientY - box.top) * points };
+  };
   /** The line whose field the last press has closed. That press does nothing else, unless it is on another line. */
   const ended = useRef<number>(undefined);
+  /** Where that press was. Closing the field can make the note above shorter, and the page moves below the finger. */
+  const pressedAt = useRef<Spot>(undefined);
   useEffect(() => {
-    const onPointerDown = () => {
+    const onPointerDown = (event: PointerEvent) => {
       ended.current = undefined;
+      const stage = event.target instanceof Element ? event.target.closest('.stage') : null;
+      pressedAt.current = stage === null ? undefined : spotOn(stage, event);
     };
     document.addEventListener('pointerdown', onPointerDown, { capture: true });
     return () => {
       document.removeEventListener('pointerdown', onPointerDown, { capture: true });
     };
-  }, []);
+  });
 
   const finish = (by: (before: LineState) => LineState) => {
     focused.current = open?.line;
     onChange(by);
   };
-  const shape = seenPage(pages, page);
   const own = pages.shapes[page];
   const lines = reading?.lines ?? [];
   const opened = open?.page === page ? lines.find(({ line }) => line === open.line) : undefined;
@@ -317,7 +327,7 @@ export function useLines(setup: Setup): LinesView {
       const last = ended.current;
       ended.current = undefined;
       setRefused(undefined);
-      const line = lineAt(at);
+      const line = lineAt(last === undefined ? at : (pressedAt.current ?? at));
       if (line !== undefined && line.line !== last) choose(line);
       else if (last === undefined && opened !== undefined && !isUnfinished(state))
         finish(leaveLine);
@@ -327,14 +337,10 @@ export function useLines(setup: Setup): LinesView {
     },
     onClick: (event) => {
       const target = event.target as Element;
-      const box = target.closest('.stage')?.getBoundingClientRect();
+      const stage = target.closest('.stage');
       // The keyboard presses links too, at no place on the page.
-      if (box === undefined || !target.matches('.page-link') || event.detail === 0) return;
-      const points = (shape?.width ?? 0) / box.width;
-      const line = lineAt({
-        x: (event.clientX - box.left) * points,
-        y: (event.clientY - box.top) * points,
-      });
+      if (stage === null || !target.matches('.page-link') || event.detail === 0) return;
+      const line = lineAt(spotOn(stage, event));
       if (line === undefined) return;
       event.stopPropagation();
       choose(line);

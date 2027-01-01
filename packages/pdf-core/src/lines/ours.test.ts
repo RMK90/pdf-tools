@@ -4,7 +4,13 @@ import * as mupdf from 'mupdf';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { lineFonts } from '../../../../scripts/fonts/line-fonts.ts';
 import { linePages, linesPdf } from '../../../../fixtures/letters-invoices.ts';
-import { inFonts, namedFontPdf, officeFonts, officePdf, widthOf } from '../../../../fixtures/office.ts';
+import {
+  inFonts,
+  namedFontPdf,
+  officeFonts,
+  officePdf,
+  widthOf,
+} from '../../../../fixtures/office.ts';
 import { fontFiles, lineFontFiles } from '../text/font-files.ts';
 import { mapLineFonts } from '../text/line-font-set.ts';
 import type { OwnFontFiles } from './own-fonts.ts';
@@ -109,6 +115,10 @@ describe.each(['word', 'writer'] as const)('a letter that the font lacks, style 
     expect(textOn(after, 0)).toContain(to);
     expect(textOn(after, 0)).not.toContain(from);
     expect(fontsOf(after, 0, to)).toEqual(['NotoSans-Regular']);
+  });
+
+  it('names only the letter that ours lacks as well', () => {
+    expect(tried(file, from, 'Dear Ms Żak ☎')).toEqual({ outcome: 'missing', letters: ['☎'] });
   });
 
   it('keeps the font of the file when its letters are enough', () => {

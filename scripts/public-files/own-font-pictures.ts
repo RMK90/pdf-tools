@@ -29,9 +29,19 @@ const made = [
   ['Verdana', 'verdana', 'verdanab', 'invoice-pt', 'Bolo de maçã'],
 ] as const;
 const real = [
-  ['www-federalreserve-gov-monetarypolicy', 'offering rate of 5.3 percent', 'rate of 5.3', 'rate of 8.3'],
+  [
+    'www-federalreserve-gov-monetarypolicy',
+    'offering rate of 5.3 percent',
+    'rate of 5.3',
+    'rate of 8.3',
+  ],
   ['www-irs-gov-pub-irs-pdf-f8822-pdf', '6a Your old address', '6a Your', '9a Your'],
-  ['www-uscis-gov-sites-default-files', 'alternative procedure authorized', 'alternative', 'Authorized'],
+  [
+    'www-uscis-gov-sites-default-files-document-forms-i-9-pdf',
+    'alternative procedure authorized',
+    'alternative',
+    'Authorized',
+  ],
   ['fr-insee-2024', 'En juillet 2024, les prix', '2024', '5024'],
 ] as const;
 
@@ -65,7 +75,13 @@ function pictureOf(bytes: Uint8Array, page: number, [x, y]: readonly [number, nu
 
 const rows: string[] = [];
 const escaped = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
-function add(what: string, bytes: Uint8Array, page: number, begins: string, to: (now: string) => string) {
+function add(
+  what: string,
+  bytes: Uint8Array,
+  page: number,
+  begins: string,
+  to: (now: string) => string,
+) {
   const document = opened(bytes);
   const lines = new PdfLines(mupdf, document, () => own);
   const line = lines.linesOn(page).lines.find(({ text }) => text.startsWith(begins));
@@ -93,8 +109,9 @@ function add(what: string, bytes: Uint8Array, page: number, begins: string, to: 
 for (const [name, usual, bold, file, begins] of made)
   inFonts([`${WINDOWS}/${usual}.ttf`, `${WINDOWS}/${bold}.ttf`], () => {
     const one = officeTexts.find((text) => text.name === file);
-    const [, to] = one?.changes.find(([from]) => from === begins) ?? [];
-    if (one === undefined || to === undefined) throw new Error(`${file} has no change of "${begins}"`);
+    const [, to] = one?.changes.findLast(([from]) => from === begins) ?? [];
+    if (one === undefined || to === undefined)
+      throw new Error(`${file} has no change of "${begins}"`);
     add(`${file} in ${name}`, one.make('word'), 0, begins, () => to);
   });
 for (const [name, begins, from, to] of real) {
@@ -103,14 +120,17 @@ for (const [name, begins, from, to] of real) {
   const bytes = bytesOfFile(file);
   const document = opened(bytes);
   const lines = new PdfLines(mupdf, document);
-  const page = Array.from({ length: Math.min(8, document.countPages()) }, (_, at) => at).find((at) =>
-    lines.linesOn(at).lines.some(({ text }) => text.startsWith(begins)),
+  const page = Array.from({ length: Math.min(8, document.countPages()) }, (_, at) => at).find(
+    (at) => lines.linesOn(at).lines.some(({ text }) => text.startsWith(begins)),
   );
   if (page === undefined) throw new Error(`${name} has no line "${begins}"`);
-  add(`${file.name}, page ${String(page + 1)}`, bytes, page, begins, (now) => now.replace(from, to));
+  add(`${file.name}, page ${String(page + 1)}`, bytes, page, begins, (now) =>
+    now.replace(from, to),
+  );
 }
 
-const pictures = near === undefined ? [] : readdirSync(near).filter((name) => name.endsWith('.png'));
+const pictures =
+  near === undefined ? [] : readdirSync(near).filter((name) => name.endsWith('.png'));
 for (const name of pictures) copyFileSync(path.join(near ?? '', name), path.join(out, name));
 writeFileSync(
   path.join(out, 'index.html'),
