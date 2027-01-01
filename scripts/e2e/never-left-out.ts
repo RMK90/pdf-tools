@@ -11,3 +11,14 @@ export const SENDS_NOTHING = 'sends nothing';
 /** "@policy" marks a test that asks for a header or a policy, in a file that is not named above. */
 export const isNeverLeftOut = (file: string, title: string): boolean =>
   files.includes(file) || /@(policy|smoke)\b/.test(title);
+
+/**
+ * Whether one failure of a test is a fault, although it passed alone afterwards (owner, S46). True for all that no
+ * run leaves out: of a proof that now and then fails nobody knows what it proves. The marks are those of the test and of
+ * each of its tries, since a try can end before "expectNoNetwork" has left its own.
+ */
+export const isFaultAtOnce = (
+  file: string,
+  title: string,
+  marks: readonly { readonly type: string }[],
+): boolean => isNeverLeftOut(file, title) || marks.some(({ type }) => type === SENDS_NOTHING);

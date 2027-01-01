@@ -11,6 +11,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { browserCounts } from '../git/push-check.ts';
 import { FAILED_TESTS } from './failed-tests.ts';
 import { UNSTEADY_TITLE } from './unsteady-list.ts';
 
@@ -114,6 +115,37 @@ test('a failed test runs again once, alone, and passes as unsteady, which is wri
   expect(readFileSync(path.join(folder, '.git/unsteady-tests.txt'), 'utf8')).toMatch(
     /^\d{4}-\d\d-\d\d one \| merge\.spec\.ts › fails once\n$/,
   );
+});
+
+test('what no run leaves out does not pass by a second try, and the run is red', () => {
+  const once = `if (test.info().retry === 0) throw new Error('no');`;
+  const file = (...tests: string[]) =>
+    [`import { test } from '@playwright/test';`, ...tests].join('\n');
+  const proof = `test.info().annotations.push({ type: 'sends nothing' });`;
+  const names = ['merge.spec.ts › a proof', 'merge.spec.ts › around it › a header @policy'];
+  write(
+    'e2e/merge.spec.ts',
+    file(
+      // The mark comes while the test runs, here only at the second try.
+      `test('a proof', () => { ${once} ${proof} });`,
+      `test.describe('around it', () => { test('a header @policy', () => { ${once} }); });`,
+      `test('another', () => { ${once} });`,
+    ),
+  );
+  const { status, stats, output } = run({ GITHUB_ACTIONS: 'true' });
+  expect({ status, ...stats }).toMatchObject({ status: 1, flaky: 3, unexpected: 0 });
+  expect(output).toContain(
+    `::error title=Failed once::${names.map((one) => `one | ${one}`).join('%0A')}`,
+  );
+  // They are named for the list as well, since they need a cause like the others.
+  expect(output).toMatch(
+    new RegExp(`::warning title=${UNSTEADY_TITLE}::.*a proof.*@policy.*another`),
+  );
+  // The check before a push reads the counts, and finds the same.
+  const report = readFileSync(path.join(folder, 'result.json'), 'utf8');
+  expect(browserCounts(report)).toEqual({ passed: 2, failed: 2, skipped: 0, unsteady: 1 });
+  write('e2e/merge.spec.ts', file(`test('another', () => { ${once} });`));
+  expect(run().status).toBe(0);
 });
 
 test('a test that fails twice is a fault, and many faults do not run again one by one', () => {

@@ -2,7 +2,8 @@ import { expect, test } from 'vitest';
 import { browserCounts, pushProblem, unitCounts, type CheckResult } from './push-check.ts';
 
 const unit = { numPassedTests: 5, numFailedTests: 0, numFailedTestSuites: 0, success: true };
-const browser = { stats: { expected: 7, unexpected: 0, flaky: 0, skipped: 2 }, errors: [] };
+const stats = { expected: 7, unexpected: 0, flaky: 0, skipped: 2 };
+const browser = { stats, errors: [], suites: [] };
 
 test('counts what passed and what failed, from the result of the unit tests', () => {
   expect(unitCounts(JSON.stringify(unit))).toEqual({ passed: 5, failed: 0 });
@@ -27,7 +28,14 @@ test('counts the browser tests, and errors outside of a test', () => {
 });
 
 test('a test that failed and then passed alone is no failure, and is named', () => {
-  const report = { ...browser, stats: { ...browser.stats, flaky: 1 } };
+  const flaky = { status: 'flaky', annotations: [], results: [{ annotations: [] }] };
+  const specs = [{ title: 'a hint', file: 'merge.spec.ts', tests: [flaky] }];
+  const report = {
+    ...browser,
+    stats: { ...browser.stats, flaky: 1 },
+    suites: [{ title: 'merge.spec.ts', specs }],
+  };
+  // What no run leaves out: reporter.test.ts, with a real report.
   expect(browserCounts(JSON.stringify(report))).toMatchObject({
     passed: 8,
     failed: 0,
@@ -42,6 +50,11 @@ test.each(['', '{', '{}', '{"stats":{}}', 'null'])(
     expect(() => browserCounts(text)).toThrow();
   },
 );
+
+test('unsteady tests that the report counts and does not name are an error', () => {
+  const report = { ...browser, stats: { ...browser.stats, flaky: 1 } };
+  expect(() => browserCounts(JSON.stringify(report))).toThrow(/does not name/);
+});
 
 test('a run without a single test is no success', () => {
   expect(() => unitCounts(JSON.stringify({ ...unit, numPassedTests: 0 }))).toThrow();
