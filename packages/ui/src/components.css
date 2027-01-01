@@ -1824,8 +1824,13 @@ html:has(.files-sheet[open]) {
 .sign-pad-box,
 .sign-image {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   min-inline-size: 0;
+}
+/* Each system gives this field a width of its own. */
+.sign-image > input[type='file'] {
+  max-inline-size: 100%;
 }
 .sign-ways {
   display: flex;
