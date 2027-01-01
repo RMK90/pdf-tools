@@ -75,9 +75,9 @@ Fifteen files, at least one from each part of the editor, opened read-only. Noth
 | Full runs on GitHub for pull requests | 7 | 8 | 4 |
 | Of these, red at first | 1 | 4 | 0 |
 | Repeated for one test alone | 0 | 2 | 0 |
-| Minutes that GitHub's checks took | about 142 | about 213 | 85 |
+| Minutes that GitHub's checks took | about 142 | about 213 | 100 |
 
-The 85 minutes hold three runs on Linux before the pull requests, 30 minutes together. One of them was red: it found a fault before the pull request was opened.
+The 100 minutes hold three runs on Linux before the pull requests, 30 minutes together. One of them was red: it found a fault before the pull request was opened.
 
 | From the first push to a green run | Minutes |
 | --- | --- |
@@ -87,7 +87,7 @@ The 85 minutes hold three runs on Linux before the pull requests, 30 minutes tog
 | What the weekly run found, [#167](https://github.com/RMK90/pdf-tools/pull/167) | 14 |
 
 - **The checks before a push were red three times on this computer,** and nothing was pushed then: a recorded page in batch 1, two faults of tests in batch 2, and one test in #167 that I had changed and not run first. These times are not in the table.
-- [#168](https://github.com/RMK90/pdf-tools/pull/168) changed one test. It ran a part of the browser tests in 15 minutes, and is not counted as a full run above.
+- [#168](https://github.com/RMK90/pdf-tools/pull/168) changed one test. It ran a part of the browser tests, and is not counted as a full run above, but it took 15 minutes, as long as one.
 - **No check was made weaker.**
 - The new guard did its work on the first evening: it held batch 1 back until the cause of an unsteady test was named.
 
