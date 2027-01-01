@@ -3,6 +3,7 @@ import type { FirstStepProps } from './first-step.tsx';
 import type { ToolModel } from './model.ts';
 import type { PagesState } from './pages.ts';
 import type { PlacedProps } from './placed-items.tsx';
+import type { Surroundings } from './placement.ts';
 
 /** What a part of a tool needs to work on the page that is open, in its own tool or in the editor. */
 export interface StageSetup {
@@ -17,6 +18,10 @@ export interface StageSetup {
   readonly onSelect: (key: number | undefined) => void;
   /** Where a page stands now, from 0. */
   readonly positionOf: (page: number) => number;
+  /** What can be chosen has been, so the options no longer need to lie over the page of a phone. */
+  readonly onChosen?: () => void;
+  /** What other parts have put on the open page, which something new must not lie over. */
+  readonly surroundings?: () => Surroundings;
   /** Tells people who cannot see it. */
   readonly say: (text: string) => void;
 }
@@ -27,6 +32,11 @@ export interface StageSetup {
  */
 export interface StageView {
   readonly options: ComponentChildren;
+  /**
+   * What is chosen there, in a few words. With it, the options are one line on a phone as long as nobody asks for
+   * them, and work begins on the page at once.
+   */
+  readonly chosen?: string;
   /** What lies on the open page and can be moved there. Keys come from `newKey`. */
   readonly things?: Pick<
     PlacedProps,

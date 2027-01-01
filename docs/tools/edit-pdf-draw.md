@@ -63,7 +63,13 @@ The saved page was looked at in the viewers of Chrome and Edge (S45). Both show 
 - The mouse draws on a page that is not open with the first press, which opens it. A finger scrolls there, and a tap opens the page.
 - The corner that resizes listens to `mousedown` too, which does nothing. Chrome gives the press of a finger to the nearest thing that is made for
   clicks. Without it that was the button beside the corner, and the thing was moved.
-- On a phone the first stroke puts the options away. To scroll the open page with one finger, choose "Select".
+- On a phone the options are one line under the bar that names the tool, its colour and its line: the pen is chosen from the start, so the page is free before the first
+  stroke. A tap on the line opens them, and a tap on a tool that draws closes them again. An image, a stamp and a code still need a press of their own in
+  the options, which stay open for it. The arrow keys go through the tools without closing anything.
+  The line stands there also while they are open, or the page would move under the first stroke.
+- A browser adds the press of a mouse to every tap, a moment later. The buttons for a new note have come up below the page by then, and near the lower edge
+  the press met them instead of the page: the note lost the keyboard. So a tap that draws gets no such press (`draw-layer.tsx`).
+- The first stroke puts open options away too. To scroll the open page with one finger, choose "Select".
 - Choosing a drawing from another tab opens this one with "Select", so that the next press does not draw.
 - The pen needs a pointer. All else has "Add to the middle of the page" for the keyboard, then the arrows, plus, minus and Delete.
 - To give a line another direction, draw it again. Its corner changes only how long it is.

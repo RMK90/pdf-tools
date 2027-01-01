@@ -87,6 +87,9 @@ export const editPdf: LocalContent = {
       formNone: 'لا توجد حقول في هذا الملف. استخدم «نص» لتكتب في أي مكان على الصفحة.',
       formKeys: 'في النموذج، ينقلك Tab إلى الحقل التالي، ويضع مفتاح المسافة علامة في المربع.',
       permanent: 'اجعل الإجابات نهائية',
+      // In “Text”, where the line above the page says what to do.
+      lineHow: 'انقر سطرًا لتغيير نصه.',
+      lineHowTap: 'اضغط على سطر لتغيير نصه.',
       // Lines that are in the file already.
       lines: 'أسطر هذه الصفحة',
       lineKeys:

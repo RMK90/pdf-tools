@@ -87,8 +87,17 @@ Things of every tab are always on the page. Choosing one opens its tab.
 - From 48 rem in the frame the small pages stand in a column before the page, which scrolls by itself. The main button is in the line of the file
   from 64 rem, and below the page under that.
 - The pad for a signature stands in the strip, with its buttons beside it. On a phone it has the whole width of the options.
+- **What is put there without a place of its own** (a stamp, a code, an image, a signature, and all that a button adds, for the keyboard too) goes to the free place
+  nearest to the middle of what is in view, and never over anything that a tab has put there (`freePlace` in `placement.ts`). Frames and lines are left alone
+  as long as there is other room. On a full page it goes beside what was put there last, never exactly over it. Words of the page do not count: a page of text has no free
+  place. A part of its own learns from `surroundings` in `stage-view.ts` what the others have put there, and `sign`, `add-text` and `redact` use the same code.
+- The line under the two arrows says what a click does: with "Text" open, to click a line, and in every other tab, where lines are changed. It keeps
+  the height of the longer sentence, or the page would move under a press that opens another tab.
+- The line of the file says how many pages there are now, also after some were added or deleted.
+- On a phone the page is counted as "3/12" between the two arrows. Screen readers hear "Page 3 of 12" everywhere.
 - On a phone the bar and the main button stay in view. A tab opens its options from below, over the page and above
   the main button. They go when something on the page gets the focus, with the button to close them, and with Escape.
+  A tab that says what is `chosen` in it, as "Draw" does, opens with one line under the bar instead. A tap on that line opens the options.
 - Under a small page stands its present number. A page that somebody moved has a dot. Where it stood is in its name for screen
   readers, and under the mouse.
 

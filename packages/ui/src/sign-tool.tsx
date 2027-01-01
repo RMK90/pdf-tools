@@ -12,6 +12,7 @@ import type { PagesState } from './pages.ts';
 import { ItemTools, PlacedItems, StillItems } from './placed-items.tsx';
 import { PicturePicker } from './picture-picker.tsx';
 import { firstPlace, newKey, scaleBox, type Box } from './placement.ts';
+import { seenPart } from './seen-part.ts';
 import type { StageSetup, StageView } from './stage-view.ts';
 import { useLanguage } from './text.tsx';
 import {
@@ -147,6 +148,7 @@ export function useSigning({
   isOpen,
   positionOf,
   say: setSaid,
+  surroundings,
   state,
   onChange,
 }: SigningSetup): SigningView {
@@ -167,11 +169,18 @@ export function useSigning({
   const put = ({ id: madeId, size, kind }: Made, from = document.activeElement) => {
     if (shape === undefined) return;
     const key = newKey();
+    const view = seenPart(root.current, shape);
     onChange((current) => {
-      const others = current.placed
+      const own = current.placed
         .filter((one) => one.page === page)
         .map((one) => seenBox(one, one.box, shape).box);
-      const box = firstPlace(size, shape, others, kind === 'date');
+      const { taken = [], around } = surroundings?.() ?? {};
+      const box = firstPlace(
+        size,
+        shape,
+        { taken: [...own, ...taken], around, view },
+        kind === 'date',
+      );
       const one = { key, made: madeId, page, box, ...placedOn(shape) };
       return changePlaced(current, [...current.placed, one]);
     });

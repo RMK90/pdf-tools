@@ -10,6 +10,7 @@ Code: `packages/pdf-core/src/stamp/`, `packages/pdf-core/src/forms/`, `packages/
 - `PageStage` shows one page, large, with buttons for the page and the size. `PlacedItems` lies on top:
   things are dragged by mouse or finger, resized at the corner, and moved with the arrow keys (Shift for
   larger steps), plus, minus and Delete. The buttons below the page do the same.
+- A new signature or date goes to the free place nearest to the middle of what is in view, and beside the last one on a full page (`placement.ts`).
 - Places are in points from the top left corner of the page as it is seen, turned pages included. The
   stage does not mirror in Arabic, because a place on paper is the same in every language.
 - The tool fills the window as `workspace.md` says, so the page around it learns nothing about the file.

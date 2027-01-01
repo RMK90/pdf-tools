@@ -5,6 +5,7 @@ import { rowsOf } from './layout/spaces.ts';
 import { isMostlyRtl, isRtlLine, type Row } from './lines.ts';
 import { inReadingOrder, isInNumber, withBracketsMeant, type OrderedPart } from './order.ts';
 import { withInitials } from './initials.ts';
+import { withNotesApart, withRaised } from './raised.ts';
 import { asArabic, evidenceIn, isArabic } from './script.ts';
 
 export type { Box, Letter } from './letter.ts';
@@ -94,7 +95,9 @@ function linesOf(letters: readonly Letter[]): TextLine[] {
     else same.push(letter);
   }
   return [...turns].flatMap(([turn, own]) => {
-    const rows = rowsOf(withInitials(clustersOf(own)));
+    const rows = rowsOf(withRaised(withInitials(clustersOf(own)))).map((parts) =>
+      parts.map(withNotesApart),
+    );
     const isRtl = isMostlyRtl(rows);
     const lines = partsInOrder(rows, isRtl);
     const parts = withBracketsMeant(lines.flat());

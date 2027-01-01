@@ -1,6 +1,7 @@
 import { textOf } from '@pdf-tools/reading';
 import * as mupdf from 'mupdf';
 import { describe, expect, it } from 'vitest';
+import { PdfBuilder } from '../../../../fixtures/builder.ts';
 import { linePages, linesPdf } from '../../../../fixtures/letters-invoices.ts';
 import { officePdf, widthOf, type OfficePage } from '../../../../fixtures/office.ts';
 import { bytesSource, createMupdfEngine } from '../node.ts';
@@ -245,6 +246,23 @@ describe('the finished file', () => {
     const { lines, changes } = changed(linesPdf(), wish);
     expect(lines.isAsPromised(opened(linesPdf()), [{ page: 0, from: 0, changes }])).toBe(false);
   });
+});
+
+it('says which lines are bold, for the field in which they are typed', () => {
+  const { lines } = new PdfLines(mupdf, opened(linesPdf())).linesOn(linePages.invoice);
+  const bold = lines.filter((line) => line.isBold === true).map(({ text }) => text);
+  expect(bold).toContain('Barton Garden Services');
+  expect(bold).not.toContain('192.00');
+  expect(lines.every((line) => line.isItalic === undefined)).toBe(true);
+  const thick = (operators: string) => {
+    const pdf = new PdfBuilder();
+    pdf.addPage({ content: `BT /F 12 Tf 50 700 Td ${operators} ET` });
+    return new PdfLines(mupdf, opened(pdf.build())).linesOn(0).lines[0];
+  };
+  expect(thick('(Plain words) Tj')?.isBold).toBeUndefined();
+  // The usual letters, with an edge around each or drawn twice.
+  expect(thick('2 Tr (Thick words) Tj')?.isBold).toBe(true);
+  expect(thick('(Two words) Tj 0.3 0 Td (Two words) Tj')?.isBold).toBe(true);
 });
 
 describe('what a page says while its lines are changed', () => {
