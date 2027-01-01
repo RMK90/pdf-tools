@@ -82,6 +82,7 @@ async function load(more: Partial<EngineParts> | undefined): Promise<EngineCalls
   return {
     ...engine,
     open: (file, password) => engine.open(blobSource(file), password),
+    openLike: (file, like) => engine.openLike(blobSource(file), like),
     readText: (id, onProgress) => readText(engine, id, onProgress),
     openDamaged: (file, password) => engine.openDamaged(blobSource(file), password),
     addPicture: (id, picture, layout) => {

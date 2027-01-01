@@ -10,6 +10,7 @@ and `turned-pages.test.ts` beside the code, `e2e/edit-pdf.spec.ts`, `e2e/edit-pd
 - One file. Lines that are in the file already get other words (`edit-pdf-line.md`). Text, a tick, a cross, a dot or a date on any page, as in `add-text.md`. A signature that is drawn, typed or an
   image, as in `sign` (`signing.md`). Drawings, notes, images, stamps and QR codes (`edit-pdf-draw.md`). Marks along words, and the marks that a file has (`edit-pdf-marks.md`). Pages moved, turned and deleted (`pages.md`). Fields of a form, as in `fill-form` (`signing.md`).
 - Pages of other files, images and empty pages can be added, and some pages saved as a file: `edit-pdf-add-pages.md`.
+- Pages can be cropped, and the finished file can get a password, be made smaller, or lose its hidden data: `edit-pdf-finish.md`.
 - The signature lives in the state of the open tool alone, as in `sign`. It is gone with the file.
 - What was added belongs to its page and goes with it when the page moves. "Page 2 of 8" above the page, and its two
   arrows, follow the new order.
@@ -60,7 +61,7 @@ What it adds, in this order. The types ask for most of it.
    click beside all things, and only the open tab gets it. `pulls` says that pulling over a page is its own, so that no words are selected. `tools` are the buttons for the chosen thing. `still` shows what it has on a page
    that is not the open one, as a picture that nobody can press (`edit-pdf-reader.md`, "The pages").
 3. **Its place in the bar:** its name in `TABS` and `LABELS`, its view in `views` (`index.tsx`), its words in `says`.
-4. **Its part of the save:** `input` gives `lines`, `stamps`, `drawn`, or `formValues` and `flattens`. The order is in `apps/tool-frame/src/editor/save.ts`.
+4. **Its part of the save:** `input` gives `lines`, `stamps`, `drawn`, `crops`, or `formValues` and `flattens`. The order is in `apps/tool-frame/src/editor/save.ts`.
 
 Things of every tab are always on the page. Choosing one opens its tab.
 
@@ -110,11 +111,13 @@ Things of every tab are always on the page. Choosing one opens its tab.
 3. What lies on the pages. Every page still has its place.
 4. Marks that the file has: changed or removed, before new ones change their places in the list of a page (`edit-pdf-marks.md`).
 5. What is drawn over the pages, and marks along words, as annotations.
-6. If pages were turned and none has moved or gone, `turn` of the engine sets that.
-7. If a page has moved, was added or deleted, or only some are saved, a new document is made of the pages of that copy, turned as they are.
-8. If lines or marks of the file were changed, the finished file is opened again and looked at. If they are not as they should be, there is no file, only the reason.
+6. What stays of cropped pages. After all that is put on them, whose places count from the corner as it was, and before they are turned (`edit-pdf-finish.md`).
+7. If pages were turned and none has moved or gone, `turn` of the engine sets that.
+8. If a page has moved, was added or deleted, or only some are saved, a new document is made of the pages of that copy, turned as they are.
+9. What was chosen under "More options": `edit-pdf-finish.md`, "The order".
+10. If lines or marks of the file were changed, the finished file is opened again and looked at, after the ninth step. If they are not as they should be, there is no file, only the reason.
 
-The first of them that is needed makes a copy of the file, and the others up to the sixth go on in that copy.
+The first of them that is needed makes a copy of the file, and the others up to the seventh go on in that copy.
 What lies on a deleted page is not written into any copy, and a test looks for it, and for the page, in the saved bytes.
 
 - **Fields and answers go with their page** when it moves, and can still be filled in there. Those of a deleted page go with it, and a field that

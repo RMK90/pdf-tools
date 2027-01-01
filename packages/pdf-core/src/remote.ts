@@ -119,6 +119,7 @@ export function connectEngine(port: Port): RemoteEngine {
     };
   return {
     open: call('open'),
+    openLike: call('openLike'),
     openDamaged: call('openDamaged'),
     repair: call('repair'),
     compare: call('compare'),

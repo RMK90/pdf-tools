@@ -12,6 +12,8 @@ export interface CompressSettings {
   readonly grayscale?: boolean;
   /** Removes the document properties and the XMP metadata. */
   readonly stripMetadata?: boolean;
+  /** A new one for the result, in place of what the file has. */
+  readonly password?: string;
   /** Longest side, in pixels, of a picture of the first page of the result. None when left out. */
   readonly preview?: number;
 }
@@ -20,6 +22,8 @@ export interface SizeSettings {
   readonly target: number;
   readonly grayscale?: boolean;
   readonly stripMetadata?: boolean;
+  /** A new one for the result, which is then locked when it is measured. */
+  readonly password?: string;
   /** The person agreed that pages may become pictures, losing their text and links. */
   readonly rasterise?: boolean;
   /** Scans of whole pages stop at SCAN_FLOOR, however small the target. */

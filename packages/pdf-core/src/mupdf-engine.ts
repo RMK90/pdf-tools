@@ -153,14 +153,17 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
       }
     });
 
+  const open: Engine['open'] = (source, password) => {
+    const { pdf, neededPassword } = openChecked(source, password);
+    const id = add(pdf);
+    // Kept only when the file needed it, which is what the password rule asks.
+    sources.set(id, { source, password: neededPassword ? password : undefined });
+    return id;
+  };
+
   return {
-    open: (source, password) => {
-      const { pdf, neededPassword } = openChecked(source, password);
-      const id = add(pdf);
-      // Kept only when the file needed it, which is what the password rule asks.
-      sources.set(id, { source, password: neededPassword ? password : undefined });
-      return id;
-    },
+    open,
+    openLike: (source, like) => open(source, sources.get(like)?.password),
     openDamaged: (source, password) => {
       if (!wasPdf(source)) throw new EngineError('unsupported-file');
       const found = openDamaged(source, (from) => openChecked(from, password, true));
@@ -354,14 +357,14 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
       guard(() => {
         const input = inputOf(id);
         const { bytes, unchanged } = compressPdf(input, settings, onProgress);
-        const preview = previewOf(bytes, input.password, settings.preview);
+        const preview = previewOf(bytes, settings.password ?? input.password, settings.preview);
         return { file: blobOf(bytes, PDF_TYPE), unchanged, preview };
       }),
     compressToSize: (id, settings, onProgress) =>
       guard(() => {
         const input = inputOf(id);
         const { bytes, ...result } = compressToSize(input, settings, onProgress);
-        const preview = previewOf(bytes, input.password, settings.preview);
+        const preview = previewOf(bytes, settings.password ?? input.password, settings.preview);
         return { file: blobOf(bytes, PDF_TYPE), ...result, preview };
       }),
     // Both save a copy opened for it, so that the document in use keeps its own protection.
@@ -452,9 +455,9 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
       }),
     lookAtLines: (id, finished, pages, drawn, onProgress) =>
       guard(() => {
-        const file = openPdf(finished, sources.get(id)?.password);
+        const file = openPdf(finished, sources.get(drawn?.finishedLike ?? id)?.password);
         try {
-          const copy = drawn && { document: get(drawn.document), isMoved: drawn.isMoved };
+          const copy = drawn && { ...drawn, document: get(drawn.document) };
           return part('lookAtLines')(mupdf, linesOf(id), file, pages, copy, onProgress);
         } finally {
           file.destroy();

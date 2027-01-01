@@ -69,6 +69,7 @@ const expected: Readonly<Record<string, Finding['thing'] | undefined>> = {
   'text-invisible': 'hidden-text',
   'text-under-other-text': 'covered-text',
   'text-in-cropped-part': 'hidden-text',
+  'text-in-cropped-part-alone': 'hidden-text',
   'private-notes': 'private-notes',
   'attachment-as-comment': 'attachments',
   'layer-in-drawing': 'hidden-layers',

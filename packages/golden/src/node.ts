@@ -42,6 +42,7 @@ export function nodeEngine(): SuiteEngine {
       engine.annotate(id, await Promise.all(contents.map(localContent)), annotations),
     lookAtLines: async (id, finished, pages, drawn) =>
       engine.lookAtLines(id, await source(finished), pages, drawn),
+    openLike: async (file, like) => engine.openLike(await source(file), like),
     openDamaged: async (file, password) => engine.openDamaged(await source(file), password),
     open: async (file, password) => engine.open(await source(file), password),
   };

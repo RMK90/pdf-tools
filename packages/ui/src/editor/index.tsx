@@ -1,8 +1,9 @@
 import { createSays, type Locale, type ToolLabels } from '@pdf-tools/i18n/words';
 import type { PageGridSetup } from '@pdf-tools/tools';
-import { Fragment } from 'preact';
+import { createRef, Fragment } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { EditorMode, EditorProps } from '../editor-mode.ts';
+import type { WorkInput } from '../model.ts';
 import { HistoryIcons, useUndoKeys, type HistoryEdit } from '../history-tools.tsx';
 import { useIsBeside } from '../media.ts';
 import type { PageEdit } from '../pages.ts';
@@ -20,6 +21,9 @@ import { useDrawing } from './draw/draw-tab.tsx';
 import { PageText } from './page-text.tsx';
 import { PagesView, type PagesHandle } from './pages-view.tsx';
 import { useFormTab } from './form-tab.tsx';
+import { Finish, type FinishHandle, type FinishWords } from './finish.tsx';
+import { FinishReport } from './finish-report.tsx';
+import { countOf, finishInput } from './finish-state.ts';
 import { LinesReport } from './line-report.tsx';
 import { useLines } from './line-tab.tsx';
 import { hasChangedLines, isUnfinished } from './line-state.ts';
@@ -31,7 +35,16 @@ import { editorParts, hasWork, inputOf, type PartName, type PartStates } from '.
 import { useReader } from './reader.tsx';
 import { useSelecting } from './selecting.ts';
 import type { Size } from './sheet.ts';
-import { beginWith, changePart, openPage, pagesChanged, step, turnOf, type Turn } from './steps.ts';
+import {
+  beginWith,
+  changePart,
+  openPage,
+  pagesChanged,
+  step,
+  turnOf,
+  type EditorState,
+  type Turn,
+} from './steps.ts';
 
 /** In the order of the bar. */
 const TABS = ['text', 'sign', 'draw', 'pages', 'form'] as const satisfies readonly Turn[];
@@ -56,8 +69,13 @@ export function editorMode(
   locale: Locale,
   { says: own }: ToolLabels,
   setup: PageGridSetup,
+  words: FinishWords,
 ): EditorMode {
   const says = createSays(locale, own);
+  /** The place where a new password is typed, while there is one. */
+  const finish = createRef<FinishHandle>();
+  /** A password was wanted while there was none, such as for another try after the fields were gone. */
+  let isAsked = false;
 
   function Tool({ model, pages, form, state, onState, onSave }: EditorProps) {
     const { t } = useLanguage();
@@ -172,8 +190,24 @@ export function editorMode(
     };
     const sign = useSigning({ ...common, ...part('sign') });
     const draw = useDrawing({ ...common, ...part('draw'), says });
+    /** All edges of a page are in view while it is cropped. Afterwards it is as large as it was. */
+    const sizeBefore = useRef<Size | undefined>(undefined);
+    const onShow = (isShown: boolean) => {
+      if (isShown) {
+        sizeBefore.current = size;
+        view.current?.fit('page');
+      } else if (sizeBefore.current !== undefined) setSize(sizeBefore.current);
+    };
     const { column, ...pagesView } = usePagesTab({
-      ...{ model, pages, setup, page, says },
+      ...{
+        model,
+        pages,
+        setup,
+        page,
+        says,
+        crop: { ...part('crop'), isOpen: tab === 'pages', onShow },
+        say: setSaid,
+      },
       onSave: (only) => {
         // As with the main button. The words above the page say what is wrong with the line.
         if (
@@ -441,19 +475,58 @@ export function editorMode(
     );
   }
 
+  /** Undefined without a usable password, if one is to be set. */
+  function input({ parts, finish: chosen }: EditorState): WorkInput | undefined {
+    const wish = finishInput(chosen, parts);
+    const work = { ...inputOf(parts), ...(wish && { finish: wish }) };
+    if (!chosen.isLocked) return work;
+    isAsked = finish.current === null;
+    const newPassword = finish.current?.take();
+    return newPassword === undefined ? undefined : { ...work, newPassword };
+  }
+
   return {
     begin: beginWith(editorParts),
     Tool,
     AtSave,
-    Report: ({ report }) => <LinesReport {...{ report, locale, says }} />,
-    input: ({ parts }) => inputOf(parts),
-    problem: ({ parts }, pages, adding) =>
+    Finish: ({ state, onState }) => {
+      const wasAsked = useRef(isAsked);
+      isAsked = false;
+      return (
+        <Finish
+          handle={finish}
+          state={state.finish}
+          parts={state.parts}
+          onChange={(change) => {
+            onState((now) => ({ ...now, finish: { ...now.finish, ...change } }));
+          }}
+          {...{ words, says }}
+          isAsked={wasAsked.current}
+        />
+      );
+    },
+    Report: ({ report, onKeep }) =>
+      report.type === 'finish' ? (
+        <FinishReport {...{ report, locale, says, onKeep }} kinds={words.kinds} />
+      ) : (
+        <LinesReport {...{ report, locale, says }} />
+      ),
+    input,
+    keeping: (state, kinds) => ({
+      ...state,
+      finish: { ...state.finish, kept: [...new Set([...state.finish.kept, ...kinds])] },
+    }),
+    problem: ({ parts, finish: chosen }, pages, adding) =>
       adding?.locked !== undefined
         ? says('addLocked')
         : isUnfinished(parts.line) &&
             pages?.items.some((item) => item.page === parts.line.open?.page) === true
           ? says('lineUnfinished')
-          : hasWork(parts) || pages === undefined || isRearranged(pages) || isTurned(pages)
+          : hasWork(parts) ||
+              countOf(chosen) > 0 ||
+              pages === undefined ||
+              isRearranged(pages) ||
+              isTurned(pages)
             ? undefined
             : says('needsOne'),
   };
