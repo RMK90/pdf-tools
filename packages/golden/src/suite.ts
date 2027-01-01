@@ -43,6 +43,7 @@ import type {
   TextLayer,
   TextState,
   LineChange,
+  LineTry,
   LooksAtLines,
   DrawnCopy,
   PromisedPage,
@@ -168,6 +169,11 @@ export interface SuiteEngine {
   ) => DocumentId | Promise<DocumentId>;
   readonly flatten: (id: DocumentId, settings: FlattenSettings) => DocumentId | Promise<DocumentId>;
   readonly textLines: (id: DocumentId, page: number) => TextLines | Promise<TextLines>;
+  readonly tryLine: (
+    id: DocumentId,
+    change: LineChange,
+    others: readonly LineChange[],
+  ) => LineTry | Promise<LineTry>;
   readonly changeLines: (
     id: DocumentId,
     changes: readonly LineChange[],
@@ -567,7 +573,10 @@ async function resultOf(
       for (const { page, from, to, inOurs = false } of operation.changes) {
         const found = (await engine.textLines(first, page)).lines.find(({ text }) => text === from);
         if (found === undefined) throw new Error('The case names a line that is not there');
-        changes.push({ page, line: found.line, text: to, inOurs });
+        const change = { page, line: found.line, text: to };
+        const answer = inOurs ? await engine.tryLine(first, change, []) : undefined;
+        const fonts = answer?.outcome === 'fits' ? answer.ours?.fonts : undefined;
+        changes.push({ ...change, ...(fonts && { inOurs: fonts }) });
       }
       const changed = await engine.changeLines(first, changes);
       const finished = await engine.save(changed, { protectLike: first });

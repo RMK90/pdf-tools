@@ -335,10 +335,11 @@ const editorLine = (toOther: (text: string) => string): ToolCase => {
       const [first] = engine.textLines(id, 0).lines;
       if (first === undefined) throw new Error('No line');
       const text = toOther(first.text);
-      const change = { page: 0, line: first.line, text, inOurs: isInOurs };
-      const answer = engine.tryLine(id, change, []);
+      const typed = { page: 0, line: first.line, text };
+      const answer = engine.tryLine(id, typed, []);
       if (answer.outcome !== 'fits' || (answer.ours !== undefined) !== isInOurs)
         throw new Error(answer.outcome);
+      const change = { ...typed, ...(answer.ours && { inOurs: answer.ours.fonts }) };
       engine.drawLines(id, 0, [change], 2);
       const copy = engine.changeLines(id, [change]);
       const order = Array.from({ length: engine.pageCount(id) }, (_, page) => page);

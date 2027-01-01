@@ -88,10 +88,12 @@ describe('the answer of the engine', () => {
 });
 
 describe('a line that goes into another font', () => {
-  const ours = { letters: ['ż'], preview: { png: new Blob(), left: -2, width: 90, height: 18 } };
+  const preview = { png: new Blob(), left: -2, width: 90, height: 18 };
+  const fonts = [{ name: 'One', size: 1, stretch: 1 }];
+  const ours = { letters: ['ż'], preview, fonts };
   const other: LineTry = { outcome: 'fits', ours };
   const text = '27 Mżll Road';
-  const inOurs = { lines: [{ ...at(street), text, inOurs: true }] };
+  const inOurs = { lines: [{ ...at(street), text, inOurs: fonts }] };
 
   it('says so in the change, once it was shown', () => {
     const state = typed(emptyLines, street, text, other);
@@ -126,6 +128,34 @@ describe('a line that goes into another font', () => {
     expect(again.open?.answer).toBeUndefined();
     const after = answerLine(leaveLine(again), { ...street, text }, other);
     expect(after).toMatchObject({ open: undefined, past: state.past, changes: state.changes });
+  });
+});
+
+describe('an engine that started anew and shows another font', () => {
+  const inFont = (name: string): LineTry => ({
+    outcome: 'fits',
+    ours: {
+      letters: ['ż'],
+      preview: { png: new Blob(), left: -2, width: 90, height: 18 },
+      fonts: [{ name, size: 1, stretch: 1 }],
+    },
+  });
+  const text = '27 Mżll Road';
+  const kept = changed(emptyLines, street, text);
+  const one = leaveLine(typed(emptyLines, street, text, inFont('One')));
+
+  it('has the line stay open until that was shown as well', () => {
+    const again = leaveLine(openLine(one, street));
+    expect(again.open?.inOurs).toEqual(one.changes[0]?.inOurs);
+    const shown = answerLine(again, { ...street, text }, inFont('Other'));
+    expect(shown.open).toMatchObject({ isLeft: false, inOurs: [{ name: 'Other' }] });
+    // The same words in another font are a change as well.
+    expect(leaveLine(shown).changes).toMatchObject([{ text, inOurs: [{ name: 'Other' }] }]);
+    expect(leaveLine(shown).past).toHaveLength(2);
+  });
+  it('leaves a line that was kept in its font', () => {
+    expect(one.changes).toMatchObject([{ text, inOurs: [{ name: 'One' }] }]);
+    expect(kept.changes[0]?.inOurs).toBeUndefined();
   });
 });
 

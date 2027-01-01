@@ -91,7 +91,7 @@ function add(
   if (answer.outcome !== 'fits' || answer.ours === undefined)
     throw new Error(`${what}: ${answer.outcome}, not in ours`);
   const copy = opened(bytes);
-  lines.change(copy, [{ ...change, inOurs: true }]);
+  lines.change(copy, [{ ...change, inOurs: answer.ours.fonts }]);
   const after = copy.saveToBuffer('garbage').asUint8Array().slice();
   const [x0, y0, x1, y1] = document.loadPage(page).getBounds();
   const place = [line.box.x * (x1 - x0), line.box.y * (y1 - y0)] as const;
