@@ -56,6 +56,13 @@ export interface DrawnInput {
   readonly annotations: readonly PageAnnotation[];
 }
 
+/** A page that shows only a share of itself, as the page is in its file. */
+export interface PageCropInput {
+  /** By its number, from 0. */
+  readonly page: number;
+  readonly share: Box;
+}
+
 /** What people entered besides the options. Goes to the work, and is not part of the state. */
 export interface WorkInput {
   readonly newPassword?: string;
@@ -66,8 +73,12 @@ export interface WorkInput {
   readonly flattens?: boolean;
   /** Of the editor: lines of the file that say something else. */
   readonly lines?: readonly LineChange[];
+  /** Of the editor: what stays of its pages. */
+  readonly crops?: readonly PageCropInput[];
   /** Of the editor: the only pages of the new file, by their numbers. */
   readonly only?: readonly number[];
+  /** Of the editor: what becomes of the finished file before it is handed over. */
+  readonly finish?: FinishInput;
   readonly properties?: DocumentProperties;
   /** The part of a picture that stays, in its pixels. */
   readonly crop?: Box;
@@ -85,6 +96,17 @@ export interface WorkInput {
   readonly archive?: ArchiveInput;
   /** For stamps made of a picture. */
   readonly picture?: PicturePixels;
+}
+
+/** What was chosen under "More options" of the editor. A new password comes apart from it. */
+export interface FinishInput {
+  readonly size: 'same' | 'smaller' | 'email';
+  /** As in the tool that makes a ZIP: "mb25", or "other" with a number. */
+  readonly email: string;
+  readonly megabytes: number;
+  /** Leaves out what the pages do not show, but for these kinds. */
+  readonly hidden: boolean;
+  readonly keep: readonly Thing[];
 }
 
 /** What people entered in the tools with ZIP files. */
@@ -209,6 +231,7 @@ export type JobState =
         | RedactedReport
         | InspectedReport
         | ChangedLines
+        | FinishedFile
         | RepairedLetters
         | MadeWord
         | MadeExcel
@@ -234,6 +257,7 @@ export type AnswerReport =
   | RefusedReport
   | RefusedCopy
   | RefusedLines
+  | RefusedFinish
   | RefusedLetters
   | ScanAnswer
   | NoWord
@@ -476,6 +500,32 @@ export interface ChangedLines {
 export interface RefusedLines {
   readonly type: 'lines';
   readonly outcome: 'refused';
+}
+
+/** What became of a finished file before it was handed over, and only what did. */
+export interface FinishedFile {
+  readonly type: 'finish';
+  readonly outcome: 'done';
+  /** It opens with the new password alone. */
+  readonly isLocked: boolean;
+  readonly size?: {
+    /** In bytes, without the work at its size, and with it. */
+    readonly before: number;
+    readonly after: number;
+    /** To fit in one email: its limit, what fits in it, and whether the file does. */
+    readonly email?: { readonly limit: number; readonly room: number; readonly fits: boolean };
+    /** Scans of whole pages have so few pixels per inch now that small print can be hard to read. */
+    readonly scanDpi?: number;
+  };
+  /** What was taken out of what pages do not show, and what of it is still there. */
+  readonly hidden?: Omit<InspectedReport, 'type' | 'outcome'>;
+  /** What there is to say of the work before that. */
+  readonly work?: ChangedLines;
+}
+
+/** Hidden data that cannot be left out without a change of the pages, so nobody gets a file. */
+export interface RefusedFinish extends Omit<RefusedCopy, 'type'> {
+  readonly type: 'finish';
 }
 
 /** How many letters a copy names anew, in numbers. */

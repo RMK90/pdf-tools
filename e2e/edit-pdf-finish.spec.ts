@@ -1,0 +1,279 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
+import { createSays, createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
+import * as mupdf from 'mupdf';
+import { PdfBuilder } from '../fixtures/builder.ts';
+import { manyHiddenPdf } from '../fixtures/hidden.ts';
+import { chooseFiles, openTab, openTool, pdfFile, resultLink } from './frame.ts';
+import { expectNoNetwork } from './no-network.ts';
+import { controls, download, openPdf, press, tick, tool } from './pages-ui.ts';
+import { toolLocales } from './site.ts';
+
+/** What becomes of the finished file in the editor, and cropping its pages. See docs/tools/edit-pdf-finish.md. */
+const ID = 'edit-pdf';
+const WORK = { timeout: 30_000 };
+const SIZES = [
+  { width: 1280, height: 900 },
+  { width: 390, height: 844 },
+];
+const PASSWORD = 'a new one, "quoted"';
+const NOTE = 'Ask about the price first';
+
+const made = (name: string, bytes: Uint8Array) => ({
+  ...{ name, mimeType: 'application/pdf' },
+  buffer: Buffer.from(bytes),
+});
+const hiding = () => made('offer.pdf', manyHiddenPdf());
+
+function editor(frame: Frame, locale: Locale) {
+  const ui = controls(frame, locale, ID);
+  const t = createTranslator(locale);
+  const option = (name: string) => frame.locator(`[data-option="${name}"]`);
+  const size = (name: string) => frame.locator(`.finish-panel input[value="${name}"]`);
+  return {
+    ...ui,
+    says: createSays(locale, ui.labels.says),
+    kind: (name: string) => toolContent['inspect']?.labels[locale]?.options[name]?.label ?? '',
+    frame,
+    more: frame.locator('[data-action=finish]'),
+    panel: frame.locator('.finish-panel'),
+    ...{ option, size },
+    first: frame.getByLabel(t('newPassword.label'), { exact: true }),
+    again: frame.getByLabel(t('newPassword.again'), { exact: true }),
+    note: frame.locator('.new-password [aria-live]'),
+    stage: frame.locator('.stage-scroller'),
+    done: frame.locator('.finish-done > li'),
+    count: frame.locator('.finish-count'),
+    removed: frame.locator('[data-removed]'),
+    stays: frame.locator('[data-stays]'),
+  };
+}
+type Editor = ReturnType<typeof editor>;
+
+/** One page, and a megabyte that no work on pictures makes smaller. */
+function incompressible(): Uint8Array {
+  const pdf = new PdfBuilder();
+  const contents = pdf.add('', Buffer.from('BT /F 14 Tf 60 700 Td (Plans) Tj ET'));
+  const noise = new Uint8Array(1_000_000);
+  for (let at = 0, value = 7; at < noise.length; at++) {
+    value = (value * 48_271) % 2_147_483_647;
+    noise[at] = value >> 8;
+  }
+  pdf.setPages([
+    pdf.add(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents ${contents} /Resources << /Font << /F ${pdf.font} >> >> >>`,
+    ),
+  ]);
+  const file = pdf.add('/Type /EmbeddedFile', Buffer.from(noise));
+  const named = pdf.add(`<< /Type /Filespec /F (plan.bin) /EF << /F ${file} >> >>`);
+  pdf.catalogue.push(`/Names << /EmbeddedFiles << /Names [(plan.bin) ${named}] >> >>`);
+  return pdf.build();
+}
+
+async function open(page: Page, locale: Locale = 'en', file = pdfFile('report.pdf', 3)) {
+  const frame = await openTool(page, tool(ID, locale));
+  const ui = editor(frame, locale);
+  await chooseFiles(frame, [file]);
+  await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
+  return ui;
+}
+const openMore = async (ui: Editor) => {
+  await press(ui.more);
+  await expect(ui.panel).toBeVisible();
+};
+async function setPassword(ui: Editor, password = PASSWORD) {
+  for (const field of [ui.first, ui.again]) await field.fill(password);
+}
+async function save(page: Page, ui: Editor) {
+  await press(ui.start);
+  await expect(resultLink(ui.frame)).toBeVisible(WORK);
+  return download(page, resultLink(ui.frame));
+}
+const boxOf = async (locator: Locator) => {
+  const box = await locator.boundingBox();
+  if (box === null) throw new Error('Not visible');
+  return box;
+};
+
+/** As another program sees it. */
+function opened(bytes: Uint8Array, password = '') {
+  const pdf = mupdf.Document.openDocument(new Uint8Array(bytes), 'application/pdf').asPDF();
+  if (pdf === null) throw new Error('Not a PDF');
+  const needsPassword = pdf.needsPassword();
+  return { needsPassword, opens: !needsPassword || pdf.authenticatePassword(password) > 0, pdf };
+}
+const rawOf = (pdf: mupdf.PDFDocument) => pdf.saveToBuffer('decompress,encrypt=none').asString();
+
+for (const locale of toolLocales) {
+  test(`${locale}: a password, a smaller file and no hidden data in one save, without any network activity @cross`, async ({
+    page,
+  }) => {
+    let ui = editor(page.mainFrame(), locale);
+    await expectNoNetwork(page, {
+      async load() {
+        ui = await open(page, locale, hiding());
+      },
+      async operate() {
+        await openMore(ui);
+        await tick(ui.option('password'));
+        await setPassword(ui);
+        await tick(ui.size('smaller'));
+        await tick(ui.option('hidden'));
+        await expect(ui.count).toHaveText('3');
+        await press(ui.start);
+        await expect(resultLink(ui.frame)).toBeVisible(WORK);
+      },
+    });
+    await expect(ui.done).toHaveCount(3);
+    await expect(ui.done.first()).toHaveText(ui.says('finishLocked'));
+    await expect(ui.done.last()).toHaveText(ui.says('finishCleaned'));
+    await expect(ui.removed).toContainText(ui.kind('comments'));
+    await expect(ui.stays).toContainText(ui.kind('web-links'));
+    const { name, bytes } = await download(page, resultLink(ui.frame));
+    expect(name).toBe('offer-edited.pdf');
+    expect(opened(bytes)).toMatchObject({ needsPassword: true, opens: false });
+    const { opens, pdf } = opened(bytes, PASSWORD);
+    expect(opens).toBe(true);
+    expect(rawOf(pdf)).not.toContain(NOTE);
+  });
+
+  for (const size of SIZES) {
+    test(`${locale}, ${String(size.width)}: a first visit finds more options below the button, and uses one`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      const ui = await open(page, locale, hiding());
+      // One button as before, and nothing to decide.
+      await expect(ui.panel).toBeHidden();
+      await expect(ui.start).toBeDisabled();
+      await expect(ui.more).toBeInViewport({ ratio: 1 });
+      await openMore(ui);
+      await expect(ui.panel).toBeInViewport({ ratio: 1 });
+      await expect(ui.start).toBeInViewport({ ratio: 1 });
+      await tick(ui.option('password'));
+      await tick(ui.size('email'));
+      await tick(ui.option('hidden'));
+      // It never covers the button, however much it holds.
+      const [panel, button] = [await boxOf(ui.panel), await boxOf(ui.start)];
+      expect(
+        panel.y >= button.y + button.height ||
+          panel.y + panel.height <= button.y ||
+          panel.x >= button.x + button.width ||
+          panel.x + panel.width <= button.x,
+      ).toBe(true);
+      expect(await ui.panel.evaluate((one) => one.scrollWidth <= one.clientWidth)).toBe(true);
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([]);
+      await ui.option('password').uncheck();
+      await tick(ui.size('same'));
+      await expect(ui.start).toBeEnabled();
+      const { bytes } = await save(page, ui);
+      // Only what was done is said.
+      await expect(ui.done).toHaveText([ui.says('finishCleaned')]);
+      expect(rawOf(openPdf(bytes))).not.toContain(NOTE);
+    });
+  }
+}
+
+test('a password that was typed stays while the options are folded away, and says there what is wrong', async ({
+  page,
+}) => {
+  const ui = await open(page);
+  await openMore(ui);
+  await tick(ui.option('password'));
+  await press(ui.start);
+  await expect(ui.note).toHaveText(ui.t('newPassword.empty'));
+  await expect(ui.first).toBeFocused();
+  await ui.first.fill('secret');
+  await ui.again.fill('Secret');
+  await page.keyboard.press('Escape');
+  await expect(ui.panel).toBeHidden();
+  await expect(ui.more).toBeFocused();
+  await press(ui.start);
+  await expect(ui.panel).toBeVisible();
+  await expect(ui.note).toHaveText(ui.t('newPassword.different'));
+  await expect(ui.again).toBeFocused();
+  await ui.again.fill('secret');
+  const { bytes } = await save(page, ui);
+  expect(opened(bytes, 'secret')).toMatchObject({ needsPassword: true, opens: true });
+});
+
+test('the next save begins with the same options, and asks for the password again', async ({
+  page,
+}) => {
+  const ui = await open(page);
+  await openMore(ui);
+  await tick(ui.option('password'));
+  await setPassword(ui);
+  await tick(ui.size('smaller'));
+  await save(page, ui);
+  await press(ui.change);
+  await expect(ui.count).toHaveText('2');
+  await expect(ui.panel).toBeHidden();
+  await press(ui.start);
+  await expect(ui.first).toBeFocused();
+  await expect(ui.first).toHaveValue('');
+  await expect(ui.size('smaller')).toBeChecked();
+  await setPassword(ui, 'another');
+  const { bytes } = await save(page, ui);
+  expect(opened(bytes, 'another').opens).toBe(true);
+});
+
+test('what somebody has drawn stays when hidden data goes, unless they say otherwise', async ({
+  page,
+}) => {
+  const ui = await open(page, 'en', hiding());
+  await openTab(ui.frame, 'draw');
+  await tick(ui.frame.locator('.editor-strip input[value=box]'));
+  const layer = await boxOf(ui.frame.locator('.placed-layer'));
+  await page.mouse.move(layer.x + layer.width * 0.3, layer.y + layer.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(layer.x + layer.width * 0.6, layer.y + layer.height * 0.6, { steps: 5 });
+  await page.mouse.up();
+  await expect(ui.frame.locator('[data-placed]')).toHaveCount(1);
+  await openMore(ui);
+  await tick(ui.option('hidden'));
+  await expect(ui.option('notes')).toBeChecked();
+  await expect(ui.panel).toContainText(ui.says('finishNotesStay'));
+  const kinds = (bytes: Uint8Array) =>
+    openPdf(bytes)
+      .loadPage(0)
+      .getAnnotations()
+      .map((one) => one.getType())
+      .sort();
+  const { bytes } = await save(page, ui);
+  expect(kinds(bytes)).toEqual(['Square', 'Text']);
+  await expect(ui.stays).toContainText(ui.kind('comments'));
+
+  await press(ui.change);
+  await openMore(ui);
+  await ui.option('notes').uncheck();
+  await expect(ui.panel).toContainText(ui.says('finishNotesGo'));
+  expect(kinds((await save(page, ui)).bytes)).toEqual([]);
+});
+
+test('a file that cannot fit in one email is the smallest there is, and says so', async ({
+  page,
+}) => {
+  const ui = await open(page, 'en', made('plans.pdf', incompressible()));
+  await openMore(ui);
+  await tick(ui.size('email'));
+  await tick(ui.size('other'));
+  const number = ui.panel.locator('.number input');
+  await number.fill('1');
+  await number.blur();
+  await save(page, ui);
+  await expect(ui.done).toHaveCount(1);
+  await expect(ui.done).toContainText('1 MB');
+});
+
+test('without any of it a file is saved as before, and the result says nothing of it', async ({
+  page,
+}) => {
+  const ui = await open(page);
+  await openTab(ui.frame, 'pages');
+  await press(ui.button(ui.t('pages.rotateRight')));
+  const { bytes } = await save(page, ui);
+  expect(opened(bytes).needsPassword).toBe(false);
+  await expect(ui.frame.locator('.finish-done')).toHaveCount(0);
+});

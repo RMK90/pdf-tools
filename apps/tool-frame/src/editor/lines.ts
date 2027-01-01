@@ -7,10 +7,9 @@ import {
   type PromisedPage,
   type RemoteEngine,
 } from '@pdf-tools/pdf-core';
-import type { AnswerReport, JobState } from '@pdf-tools/ui';
+import type { AnswerReport, ChangedLines } from '@pdf-tools/ui';
 import type { Output, Task } from '../workspace.ts';
-
-type Report = NonNullable<Extract<JobState, { type: 'done' }>['report']>;
+import { FinishRefused, type Finished as LastWork } from './finish.ts';
 
 /** The file does not show its lines as they were promised. */
 class LinesRefused extends Error {}
@@ -58,7 +57,7 @@ export async function lookAtLines(
   engine: RemoteEngine,
   { blob, isMoved, looks }: Finished,
   onProgress: (look: number, share: number) => void,
-): Promise<Report> {
+): Promise<ChangedLines> {
   const left: LooksAtLines['left'][] = [];
   for (const [nth, { opened, drawn, changes, places }] of looks.entries()) {
     const own = await engine.lookAtLines(
@@ -84,6 +83,32 @@ export async function lookAtLines(
   };
 }
 
+/**
+ * The same of the file that is handed over, when more was done after that. Its pages stand where they stood, and
+ * pictures on them may have become smaller, so that letters are compared and not what is drawn.
+ */
+export async function lookAtLinesAgain(
+  engine: RemoteEngine,
+  {
+    edited,
+    like,
+    looks,
+  }: Pick<Finished, 'looks'> & { readonly edited: Blob; readonly like: DocumentId },
+  { blob, opened: finishedLike, lacksText: mayLack }: LastWork,
+): Promise<void> {
+  const document = await engine.openLike(edited, like);
+  try {
+    for (const { opened, changes, places } of looks) {
+      const pages = promisedPages(changes, places).map((one) => ({ ...one, from: one.page }));
+      const drawn = { document, isMoved: true, mayLack, finishedLike };
+      const { isAsPromised } = await engine.lookAtLines(opened, blob, pages, drawn);
+      if (!isAsPromised) throw new LinesRefused();
+    }
+  } finally {
+    await engine.close(document);
+  }
+}
+
 /** Every page with a changed line, and the pages before and after it in its file. */
 function promisedPages(changes: readonly LineChange[], places: Look['places']): PromisedPage[] {
   const byPage = Map.groupBy(changes, ({ page }) => page);
@@ -98,6 +123,7 @@ export async function orRefusal(work: Promise<Output>): Promise<Output> {
   try {
     return await work;
   } catch (error) {
+    if (error instanceof FinishRefused) return { report: error.report };
     if (!(error instanceof LinesRefused)) throw error;
     const report: AnswerReport = { type: 'lines', outcome: 'refused' };
     return { report };

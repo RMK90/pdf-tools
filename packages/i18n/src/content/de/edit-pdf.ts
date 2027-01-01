@@ -90,6 +90,29 @@ export const editPdf: LocalContent = {
       formKeys:
         'Im Formular führt Tab zum nächsten Feld, und die Leertaste kreuzt ein Kästchen an.',
       permanent: 'Antworten fest einfügen',
+      finishCount: { one: '{count} ausgewählt', other: '{count} ausgewählt' },
+      finishPassword: 'Passwort festlegen',
+      finishSize: 'Dateigröße',
+      finishSame: 'So lassen, wie sie ist',
+      finishSmaller: 'Datei verkleinern',
+      finishSmallerHow: 'Bilder bleiben am Bildschirm scharf.',
+      finishEmailHow: 'Bilder verlieren nur so viele Details wie nötig.',
+      finishMegabytes: 'Andere Größe in MB',
+      finishHidden: 'Versteckte Daten entfernen',
+      finishHiddenHow: 'Zum Beispiel Eigenschaften, Anhänge und unsichtbaren Text.',
+      finishNotes: 'Kommentare und Zeichnungen behalten',
+      finishNotesGo: 'Auch was Sie gezeichnet und markiert haben, wird entfernt.',
+      finishNotesStay:
+        'Auch Kommentare, die schon in der Datei waren, bleiben mit ihren Verfassern erhalten.',
+      finishLocked: 'Sie lässt sich nur mit Ihrem neuen Passwort öffnen (AES-256).',
+      finishNotSmaller: 'Sie ließ sich nicht verkleinern.',
+      finishFits: 'Sie passt in eine E-Mail mit {limit}.',
+      finishTooLarge:
+        'Sie passt nicht in eine E-Mail mit {limit}. Erlaubt sind höchstens {room}, und kleiner geht es nicht.',
+      finishScans:
+        'Gescannte Seiten haben jetzt {dpi} Pixel pro Zoll. Kleine Schrift kann schwer lesbar sein.',
+      finishCleaned: 'Versteckte Daten wurden entfernt.',
+      finishNothing: 'Von den versteckten Daten, nach denen wir suchen, war nichts vorhanden.',
       // Lines that are in the file already.
       lines: 'Zeilen dieser Seite',
       lineKeys:

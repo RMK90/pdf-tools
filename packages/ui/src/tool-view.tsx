@@ -243,6 +243,20 @@ function ToolView({
     setOptions(kept);
     void model.start(kept, inspectInput(inspection, kept));
   };
+  /** The same in the editor, whose pages and choices are still there. */
+  const keepInEditor = (kinds: readonly Thing[]) => {
+    const kept = edited && editor?.keeping(edited, kinds);
+    if (kept === undefined || editor === undefined) return;
+    setEdited(kept);
+    const input = editor.input(kept);
+    // A password has to be typed again.
+    if (input === undefined) model.edit();
+    else
+      void model.start(
+        options,
+        only.current === undefined ? input : { ...input, only: only.current },
+      );
+  };
   /** Undefined when something is still missing, which the interface then says. */
   const inputOf = (): WorkInput | undefined => {
     if (archive !== undefined) {
@@ -722,10 +736,12 @@ function ToolView({
             void model.start(options, { archive: decision });
           }}
           onKeep={
-            job.report.type === 'inspect' &&
-            mayKeep(state.inspection, options, job.report.kinds ?? [])
-              ? startKeeping
-              : undefined
+            job.report.type === 'finish' && (job.report.kinds ?? []).length > 0
+              ? keepInEditor
+              : job.report.type === 'inspect' &&
+                  mayKeep(state.inspection, options, job.report.kinds ?? [])
+                ? startKeeping
+                : undefined
           }
           onChange={() => {
             model.edit();
@@ -806,6 +822,17 @@ function ToolView({
               edited !== undefined && (
                 <editor.AtSave
                   form={state.form}
+                  state={edited}
+                  onState={(by) => {
+                    setEdited((now) => now && by(now));
+                  }}
+                />
+              )
+            }
+            more={
+              editor !== undefined &&
+              edited !== undefined && (
+                <editor.Finish
                   state={edited}
                   onState={(by) => {
                     setEdited((now) => now && by(now));
@@ -919,6 +946,8 @@ interface StartProps {
   readonly canUnlock: boolean;
   /** Something to choose directly before it starts. */
   readonly choice: ComponentChildren;
+  /** What most people leave alone, folded away after the button. */
+  readonly more: ComponentChildren;
   readonly onStart: () => void;
   /** On a phone: what will be made, in one line above the button. */
   readonly files: ComponentChildren;
@@ -936,6 +965,7 @@ function Start({
   missing: missingSays,
   canUnlock,
   choice,
+  more,
   onStart,
   files: filesLine,
 }: StartProps) {
@@ -983,6 +1013,7 @@ function Start({
       >
         {text}
       </button>
+      {more}
       {/* Always one line, so that the button does not move when it changes. */}
       <p class="hint start-says">{says()}</p>
     </div>

@@ -90,6 +90,32 @@ export const editPdf: LocalContent = {
         'Este PDF não tem campos para preencher. Com “Texto” você pode digitar em qualquer lugar da página.',
       formKeys: 'Em um formulário, Tab vai para o próximo campo, e Espaço marca uma caixa.',
       permanent: 'Fixar as respostas',
+      finishCount: {
+        one: '{count} selecionada',
+        many: '{count} selecionadas',
+        other: '{count} selecionadas',
+      },
+      finishPassword: 'Colocar uma senha',
+      finishSize: 'Tamanho do arquivo',
+      finishSame: 'Deixar como está',
+      finishSmaller: 'Deixar menor',
+      finishSmallerHow: 'As imagens continuam nítidas na tela.',
+      finishEmailHow: 'As imagens perdem só os detalhes necessários.',
+      finishMegabytes: 'Outro tamanho em MB',
+      finishHidden: 'Remover os dados ocultos',
+      finishHiddenHow: 'Como propriedades, anexos e texto que não aparece.',
+      finishNotes: 'Manter comentários e desenhos',
+      finishNotesGo: 'O que você desenhou e marcou também será removido.',
+      finishNotesStay: 'Os comentários que já estavam no arquivo também ficam, com seus autores.',
+      finishLocked: 'Só abre com a sua nova senha (AES-256).',
+      finishNotSmaller: 'Não foi possível deixar o arquivo menor.',
+      finishFits: 'Cabe em um e-mail de {limit}.',
+      finishTooLarge:
+        'Não cabe em um e-mail de {limit}. Pode ter no máximo {room}, e este é o menor tamanho possível.',
+      finishScans:
+        'As páginas digitalizadas agora têm {dpi} pixels por polegada. Letras pequenas podem ficar difíceis de ler.',
+      finishCleaned: 'Os dados ocultos foram removidos.',
+      finishNothing: 'Não havia nenhum dos dados ocultos que procuramos.',
       // Lines that are in the file already.
       lines: 'Linhas desta página',
       lineKeys:
