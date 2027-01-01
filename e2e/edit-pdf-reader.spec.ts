@@ -446,7 +446,8 @@ test.describe('text', () => {
     await expect(ui.sheet(1)).toBeVisible(WORK);
     const sheet = await boxOf(ui.sheet(1));
     const [left, right] = [sheet.x + 4, sheet.x + sheet.width - 4];
-    await pull(page, { x: left, y: sheet.y + 4 }, { x: right, y: sheet.y + sheet.height - 4 });
+    // Below all its words, and still in the view: beyond its edge the pages would go on.
+    await pull(page, { x: left, y: sheet.y + 4 }, { x: right, y: sheet.y + 400 });
     await expect
       .poll(() => ui.frame.evaluate(() => getSelection()?.toString() ?? ''), WORK)
       .toContain('Reading');
