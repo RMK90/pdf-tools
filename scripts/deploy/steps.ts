@@ -10,7 +10,7 @@ import { isAboutPublic } from '../e2e/unsteady-tool.ts';
 import { waitUntilServed } from './answers.ts';
 import { checkBuild, readBuild } from './check-build.ts';
 import { ciProblem, skipsBrowserTests, testedCommit, type WorkflowRun } from './ci-state.ts';
-import { checkOnGitHub, checkRuns, stagingProblem, type LiveSite } from './github-check.ts';
+import { checkOnGitHub, checkRuns, refFor, stagingProblem, type LiveSite } from './github-check.ts';
 import { KEPT_DAYS, keepPreviousFiles, type KeptFile } from './kept-files.ts';
 import { liveRevision } from './live-revision.ts';
 import { addNewFiles } from './new-files.ts';
@@ -256,7 +256,7 @@ export const liveCommit = (targets: Targets): Promise<string> =>
   liveRevision(targets.shell.origin, {});
 
 /** The branch whose workflow GitHub runs. */
-export const refOnGitHub = (): string => git('rev-parse', '--abbrev-ref', 'HEAD').output;
+export const refOnGitHub = (): string => refFor(git('rev-parse', '--abbrev-ref', 'HEAD').output);
 
 /** The version that a site has now, built again from its commit, in a folder of its own. */
 export interface LiveBuild {
