@@ -1,9 +1,0 @@
-{
-  "name": "forms-spike",
-  "private": true,
-  "type": "module",
-  "description": "A second reader for docs/studies/forms.md. Never part of the site.",
-  "dependencies": {
-    "pdfjs-dist": "6.5.438"
-  }
-}

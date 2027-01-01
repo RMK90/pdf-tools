@@ -157,6 +157,39 @@ function sums(): FormPage {
   };
 }
 
+/** One date in five fields that differ in the format they ask for. */
+function dates(): FormPage {
+  const formats = ['dd/mm/yyyy', 'mm/dd/yyyy', 'dd.mm.yyyy', 'yyyy-mm-dd', 'd mmm yyyy'];
+  return {
+    words: [
+      { text: 'Dates', at: [50, 40], size: 18 },
+      ...formats.map((text, at) => ({ text, at: [50, 92 + at * 42] as const })),
+      { text: 'the same, without a script', at: [50, 92 + 5 * 42] },
+    ],
+    fields: [
+      ...formats.map((format): Field => ({
+        id: format,
+        name: format,
+        kind: 'text',
+        box: [220, 90 + formats.indexOf(format) * 42, 150, 24],
+        format: `AFDate_FormatEx("${format}");`,
+        keys: `AFDate_KeystrokeEx("${format}");`,
+      })),
+      { id: 'plain', name: 'plain', kind: 'text', box: [220, 90 + 5 * 42, 150, 24] },
+    ],
+  };
+}
+
+/** The fifth of March 1990, as each field asks for it. */
+export const typedDates: Readonly<Record<string, string>> = {
+  'dd/mm/yyyy': '05/03/1990',
+  'mm/dd/yyyy': '03/05/1990',
+  'dd.mm.yyyy': '05.03.1990',
+  'yyyy-mm-dd': '1990-03-05',
+  'd mmm yyyy': '5 Mar 1990',
+  plain: '05/03/1990',
+};
+
 /**
  * Two columns of three. The entries stand in an order that nobody would read, so the order of the Tab key says
  * whether a reader takes that of the entries or that of the page.
@@ -186,6 +219,7 @@ export const forms: Readonly<Record<string, MadeForm>> = {
   'kinds-en': { pages: [kinds(ENGLISH)] },
   'kinds-ar': { pages: [kinds(ARABIC)], rtl: true },
   sums: { pages: [sums()] },
+  dates: { pages: [dates()] },
   'order-none': { pages: [order(1, undefined, 'No order named')] },
   'order-rows': { pages: [order(1, 'R', 'By rows')] },
   'order-columns': { pages: [order(1, 'C', 'By columns')] },
