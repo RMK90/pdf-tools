@@ -1,5 +1,5 @@
 import type { Locale } from '@pdf-tools/i18n/words';
-import type { RecognisedPage } from '@pdf-tools/reading';
+import type { RecognisedLine, RecognisedPage } from '@pdf-tools/reading';
 
 type LatinLocale = Exclude<Locale, 'ar'>;
 
@@ -58,6 +58,36 @@ let known: ReadonlyMap<LatinLocale, Forms> | undefined;
 const has = (forms: Forms, word: string) =>
   forms.has(word) || (veiled(word) !== word && forms.has(veiled(word)));
 
+function formsFor(chosen: readonly string[]) {
+  known ??= new Map(
+    (Object.keys(common) as LatinLocale[]).map((language) => [language, formsOf(common[language])]),
+  );
+  const all = [...known];
+  return {
+    own: all.flatMap(([language, forms]) => (chosen.includes(language) ? [forms] : [])),
+    others: all.filter(([language]) => !chosen.includes(language)),
+  };
+}
+
+const wordsOf = (line: RecognisedLine): string[] =>
+  line.words.flatMap(({ text }) => text.toLowerCase().match(/\p{L}[\p{L}\p{M}]*/gu) ?? []);
+
+/** What speaks for each language that was not chosen, and what against it. The likeliest first. */
+function counted(
+  words: readonly string[],
+  own: readonly Forms[],
+  languages: readonly (readonly [LatinLocale, Forms])[],
+) {
+  const isOwn = (word: string) => own.some((forms) => has(forms, word));
+  return languages
+    .map(([language, forms]) => {
+      const theirs = words.filter((word) => has(forms, word) && !isOwn(word));
+      const ours = words.filter((word) => isOwn(word) && !has(forms, word));
+      return { language, theirs: theirs.length, kinds: new Set(theirs).size, ours: ours.length };
+    })
+    .sort((a, b) => b.theirs - a.theirs);
+}
+
 /** So many different words of the other language that none of the chosen ones has. */
 const LEAST = 4;
 /** How many times as many as there are that only the chosen ones have, or that speak for a third language. */
@@ -79,30 +109,12 @@ export function betterLanguage(
 ): Locale | 'other' | undefined {
   const others = pages.filter(({ nothing }) => nothing === 'other-letters').length;
   if (others * 2 > pages.length) return 'other';
-  known ??= new Map(
-    (Object.keys(common) as LatinLocale[]).map((language) => [language, formsOf(common[language])]),
-  );
-  const own = [...known]
-    .filter(([language]) => chosen.includes(language))
-    .map(([, forms]) => forms);
-  const words = pages.flatMap(({ lines }) =>
-    lines.flatMap((line) =>
-      line.words.flatMap(({ text }) => text.toLowerCase().match(/\p{L}[\p{L}\p{M}]*/gu) ?? []),
-    ),
-  );
+  const { own, others: languages } = formsFor(chosen);
+  const words = pages.flatMap(({ lines }) => lines.flatMap(wordsOf));
   // With Arabic alone, no word of its own can speak against another language. Its letters do.
   const latin = words.filter((word) => /\p{Script=Latin}/u.test(word)).length;
   if (own.length === 0 && latin < words.length * LATIN) return undefined;
-  const isOwn = (word: string) => own.some((forms) => has(forms, word));
-  const counted = [...known]
-    .filter(([language]) => !chosen.includes(language))
-    .map(([language, forms]) => {
-      const theirs = words.filter((word) => has(forms, word) && !isOwn(word));
-      const ours = words.filter((word) => isOwn(word) && !has(forms, word));
-      return { language, theirs: theirs.length, kinds: new Set(theirs).size, ours: ours.length };
-    })
-    .sort((a, b) => b.theirs - a.theirs);
-  const [best, next] = counted;
+  const [best, next] = counted(words, own, languages);
   if (best === undefined) return undefined;
   const fits =
     best.kinds >= LEAST &&
@@ -110,4 +122,54 @@ export function betterLanguage(
     best.theirs >= words.length * SHARE &&
     best.theirs >= (next?.theirs ?? 0) * CLEARLY;
   return fits ? best.language : undefined;
+}
+
+/** Of a part of a page, which has fewer words, more is asked. */
+const PART = { lines: 3, kinds: 5, share: 0.25 } as const;
+
+/**
+ * A second language on one of these pages, as in a German table below an English one: lines in a row that speak
+ * for it, while the page as a whole does not. Ask "betterLanguage" first.
+ */
+export function languageOfPart(
+  pages: readonly RecognisedPage[],
+  chosen: readonly string[],
+): Locale | undefined {
+  const { own, others } = formsFor(chosen);
+  // With Arabic alone there is nothing that could speak against it.
+  if (own.length === 0) return undefined;
+  for (const { lines } of pages) {
+    const all = lines.map(wordsOf);
+    for (const language of others) {
+      const words = likeliestPart(all, own, language);
+      if (words.length < PART.lines) continue;
+      const [best, next] = counted(words.flat(), own, others);
+      if (
+        best?.language === language[0] &&
+        best.kinds >= PART.kinds &&
+        best.theirs >= best.ours * MORE &&
+        best.theirs >= words.flat().length * PART.share &&
+        best.theirs >= (next?.theirs ?? 0) * CLEARLY
+      )
+        return best.language;
+    }
+  }
+  return undefined;
+}
+
+/** The lines in a row that speak most for a language. */
+function likeliestPart(
+  lines: readonly (readonly string[])[],
+  own: readonly Forms[],
+  language: readonly [LatinLocale, Forms],
+): readonly (readonly string[])[] {
+  let [from, sum, most] = [0, 0, 0];
+  let part: readonly [number, number] = [0, 0];
+  for (const [at, words] of lines.entries()) {
+    const [said] = counted(words, own, [language]);
+    if (sum <= 0) [from, sum] = [at, 0];
+    sum += (said?.theirs ?? 0) - (said?.ours ?? 0) * MORE;
+    if (sum > most) [most, part] = [sum, [from, at + 1]];
+  }
+  return lines.slice(...part);
 }

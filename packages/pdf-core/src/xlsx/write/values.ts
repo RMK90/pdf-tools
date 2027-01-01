@@ -1,3 +1,5 @@
+import { monthOf } from './months.ts';
+
 /**
  * Which cells of a table are numbers and dates, and which only look like it. What one cell leaves open,
  * such as "1,234", the others of its column decide, or else those of its table, or else those of the whole
@@ -57,6 +59,7 @@ export function valuesIn(cells: readonly CellText[], file?: Decimal): (CellValue
     const { column, row } = shape.cell;
     const said = evidence.get(column);
     if (said === undefined) return undefined;
+    if (shape.kind === 'named-date') return shape.value;
     if (shape.kind === 'date') return dateOf(shape, said.own.day ?? table.day);
     const isLoss = losses.has(column) && !errors.has(row) && shape.reading.is === 'clear';
     return numberOf(shape, said, codes.get(column), isLoss);
@@ -108,7 +111,7 @@ function mayHaveNote({ text, isEven }: CellText): boolean {
   );
 }
 
-type Shape = NumberShape | DateShape;
+type Shape = NumberShape | DateShape | NamedDateShape;
 
 interface NumberShape {
   readonly kind: 'number';
@@ -165,7 +168,7 @@ function plain(text: string): string | undefined {
 function shapeOf(cell: CellText): Shape | undefined {
   const text = plain(cell.text);
   if (text === undefined) return undefined;
-  const date = dateShape(cell, text);
+  const date = dateShape(cell, text) ?? namedDate(cell, text);
   if (date !== undefined) return date;
   const found = NUMBER.exec(text)?.groups;
   if (found === undefined) return undefined;
@@ -669,6 +672,34 @@ function hundredth(whole: string, decimals: string): string {
   return joined(left === '' ? '0' : left, right.replace(/0+$/, '') === '' ? '' : right);
 }
 
+interface NamedDateShape {
+  readonly kind: 'named-date';
+  readonly cell: CellText;
+  readonly value: CellValue;
+}
+
+const NAMED = [
+  /^(?<day>\d{1,2})(?<one>\.? ?|-)(?<name>\p{L}{3,10})(?<two>\.? ?|-)(?<year>\d{4})$/u,
+  /^(?<name>\p{L}{3,10})(?<one>\.? )(?<day>\d{1,2})(?<two>, ?| )(?<year>\d{4})$/u,
+];
+
+/** "15 Jan 2026": with the name of its month a date leaves nothing open. */
+function namedDate(cell: CellText, text: string): NamedDateShape | undefined {
+  for (const pattern of NAMED) {
+    const { day = '', one = '', name = '', two = '', year = '' } = pattern.exec(text)?.groups ?? {};
+    const month = monthOf(name);
+    if (month === undefined) continue;
+    const value = daysUntil(Number(year), month.number, Number(day));
+    if (value === undefined) return undefined;
+    const [days, called] = ['d'.repeat(day.length), month.isShort ? 'mmm' : 'mmmm'];
+    const [first, second] = text.startsWith(day) ? [days, called] : [called, days];
+    const between = (sign: string) => (sign === '' ? '' : `"${sign}"`);
+    const format = `[$-${month.language}]${first}${between(one)}${second}${between(two)}yyyy`;
+    return { kind: 'named-date', cell, value: { value, format } };
+  }
+  return undefined;
+}
+
 interface DateShape {
   readonly kind: 'date';
   readonly cell: CellText;
@@ -700,6 +731,14 @@ function dayIn(dates: readonly DateShape[]): Evidence['day'] {
 /** The format counts 1900 as a year with 29 February. From March on its days are right. */
 const FIRST_DAY = 61;
 
+/** A day as the format counts it. Undefined if there is no such day, or if the format counts it wrong. */
+function daysUntil(year: number, month: number, date: number): string | undefined {
+  const found = new Date(Date.UTC(year, month - 1, date));
+  if (found.getUTCMonth() !== month - 1 || found.getUTCDate() !== date) return undefined;
+  const count = Math.round((found.getTime() - Date.UTC(1899, 11, 30)) / 86_400_000);
+  return count < FIRST_DAY ? undefined : String(count);
+}
+
 function dateOf(
   { parts, sign, yearIsFirst }: DateShape,
   day: Evidence['day'],
@@ -709,12 +748,10 @@ function dateOf(
   const names = yearIsFirst ? 'ymd' : day === 'first' ? 'dmy' : 'mdy';
   const numberOf = (name: string) => Number(parts[names.indexOf(name)]);
   const [year, month, date] = ['y', 'm', 'd'].map(numberOf) as [number, number, number];
-  const found = new Date(Date.UTC(year, month - 1, date));
-  if (found.getUTCMonth() !== month - 1 || found.getUTCDate() !== date) return undefined;
-  const count = Math.round((found.getTime() - Date.UTC(1899, 11, 30)) / 86_400_000);
-  if (count < FIRST_DAY) return undefined;
+  const value = daysUntil(year, month, date);
+  if (value === undefined) return undefined;
   return {
-    value: String(count),
+    value,
     format: parts.map(({ length }, at) => (names[at] ?? '').repeat(length)).join(`"${sign}"`),
   };
 }

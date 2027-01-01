@@ -17,7 +17,7 @@ export function withFiguresOfColumns(page: RecognisedPage): RecognisedPage {
           .flatMap((one) => (one.words.length === cell.words.length ? [one.words[nth]] : []))
           .flatMap((one) => (one === undefined ? [] : [one.text]));
       const below = nearest(cell, cells);
-      const beside = cells.filter((one) => one.line === cell.line && one !== cell);
+      const beside = cells.filter((one) => one !== cell && isInRow(one, cell));
       if (
         isCodeAmong(text, word.text, others(below)) ||
         isCodeAmong(text, word.text, others(beside))
@@ -26,6 +26,7 @@ export function withFiguresOfColumns(page: RecognisedPage): RecognisedPage {
       else if (cell.words.length === 1 && isNumberAmong(text, word.text, others(below)))
         changed.set(word, text);
     }
+  for (const [word, text] of firstOfSeries(page)) changed.set(word, text);
   if (changed.size === 0) return page;
   const lines = page.lines.map((line) => ({
     ...line,
@@ -54,9 +55,52 @@ function asFigures(text: string): string | undefined {
   return letters !== '' && code !== text ? code : undefined;
 }
 
+/** Cells of a row can be lines of their own, as the recogniser gives them. */
+const ROW = 0.5;
+const isInRow = (one: Level, other: Level) =>
+  Math.abs(one.baseline - other.baseline) < Math.min(one.height, other.height) * ROW;
+
+interface Level {
+  readonly height: number;
+  readonly baseline: number;
+}
+
+/**
+ * "Qf Q2 Q3" begins with Q1, whatever the 1 was taken for, and also where the cells stand so close that
+ * they look like one: nothing else goes on with 2 and 3.
+ */
+function firstOfSeries({ lines }: RecognisedPage): [RecognisedWord, string][] {
+  const words = lines.flatMap((line) =>
+    line.words.map((word) => ({
+      word,
+      baseline: line.baseline,
+      height: word.box[3] - word.box[1],
+    })),
+  );
+  return words
+    .filter(({ word }) => /^\p{L}2$/u.test(word.text))
+    .flatMap((second): [RecognisedWord, string][] => {
+      const row = words
+        .filter((one) => isInRow(one, second))
+        .toSorted((one, other) => one.word.box[0] - other.word.box[0])
+        .map(({ word }) => word);
+      const at = row.indexOf(second.word);
+      const letter = second.word.text.slice(0, -1);
+      if (row.some(({ text }) => text === `${letter}1`)) return [];
+      // From the right to the left on an Arabic page.
+      for (const step of [1, -1]) {
+        const first = row[at - step];
+        if (first === undefined || row[at + step]?.text !== `${letter}3`) continue;
+        const signs = Array.from(first.text);
+        if (signs.length === 2 && signs[0] === letter && !/\d/.test(signs[1] ?? ''))
+          return [[first, `${letter}1`]];
+      }
+      return [];
+    });
+}
+
 interface Cell {
   readonly words: readonly RecognisedWord[];
-  readonly line: RecognisedLine;
   readonly left: number;
   readonly right: number;
   readonly height: number;
@@ -79,7 +123,7 @@ function cellsOf(line: RecognisedLine): Cell[] {
   return parts
     .filter(({ length }) => length <= FEW)
     .map((own) => ({
-      ...{ words: own, line, height, baseline: line.baseline },
+      ...{ words: own, height, baseline: line.baseline },
       left: own[0]?.box[0] ?? 0,
       right: own.at(-1)?.box[2] ?? 0,
     }));
@@ -100,7 +144,7 @@ function nearest(cell: Cell, all: readonly Cell[]): Cell[] {
     ].some((off) => Math.abs(off) < cell.height * ALIGNED);
   const away = (one: Cell) => Math.abs(one.baseline - cell.baseline);
   return all
-    .filter((one) => one.line !== cell.line && away(one) < cell.height * ROWS * 2 && isBelow(one))
+    .filter((one) => !isInRow(one, cell) && away(one) < cell.height * ROWS * 2 && isBelow(one))
     .toSorted((one, other) => away(one) - away(other))
     .slice(0, ASKED);
 }

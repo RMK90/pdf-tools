@@ -108,8 +108,9 @@ export async function checkXlsx(
     if (grid !== undefined && own !== undefined)
       own.cells += Math.max(0, grid.size - (found.get(of) ?? 0));
   }
-  const differs = [...pages].flatMap(([page, { cells, sheets: own, isWhole }]) => {
+  const differs = [...pages].flatMap(([page, { cells, sheets, isWhole }]) => {
     const { text, pieces } = seen(page);
+    const own = sheets.map((sheet) => withMonthsOf(text, sheet));
     const tally = new Tally().add(text, -1);
     const all = own.flatMap((sheet) => [...sheet.cells.values()]);
     for (const cell of all) tally.add(shown(cell));
@@ -172,6 +173,43 @@ const shown = (cell: ReadCell): string =>
     : cell.kind === 'number'
       ? shownNumber(cell.value, cell.format)
       : '';
+
+/**
+ * The dates with the name of a month as this page has them: a program shows "January" or "Jan" in its own
+ * way. A name that is not on the page, between the same day and year, stays as it is shown, and so counts.
+ */
+function withMonthsOf(page: string, sheet: ReadSheet): ReadSheet {
+  const texts = [...sheet.cells.values()]
+    .map((cell) => (cell.kind === 'text' ? bare(cell.text) : ''))
+    .join('\n');
+  const cells = [...sheet.cells].map(([place, cell]): [string, ReadCell] => {
+    if (cell.kind !== 'number' || !cell.format.includes('mmm')) return [place, cell];
+    const own = shown(cell);
+    const name = /\p{L}+/u.exec(own)?.[0] ?? '';
+    const [first = '', second = ''] = own.match(/\d+/g) ?? [];
+    const apart = '[^\\p{L}\\p{Nd}]*';
+    const there = [
+      `${first}${apart}(\\p{L}+)${apart}${second}`,
+      `(\\p{L}+)${apart}${first}${apart}${second}`,
+    ]
+      .flatMap((how) => [...page.matchAll(new RegExp(how, 'gu'))])
+      .flatMap(([all, letters = '']) => {
+        const month = endingsOf(letters).find((one) => isSameMonth(own, one));
+        return month === undefined ? [] : [{ month, date: bare(all.slice(all.indexOf(month))) }];
+      });
+    // A page can have the date twice, in capitals in its heading: that one is in a cell with text.
+    const found = there.find(({ date }) => !texts.includes(date)) ?? there[0];
+    return [place, { kind: 'text', text: own.replace(name, found?.month ?? name) }];
+  });
+  return { ...sheet, cells: new Map(cells) };
+}
+
+/** The letters of a page have no spaces between them, so a month can hang on the word before it. */
+const SHORTEST_MONTH = 3;
+const endingsOf = (letters: string): string[] =>
+  Array.from({ length: Math.max(0, letters.length - SHORTEST_MONTH + 1) }, (_, at) =>
+    letters.slice(at),
+  );
 
 /** A sheet, or its part, as the check of tables takes it. */
 function tableIn({ cells, merged }: ReadSheet): ReadTable {
@@ -240,7 +278,20 @@ function says(cell: ReadCell, text: string): boolean {
     // The signs in a date are no minus.
     (/[ymd]/.test(cell.format) ||
       cell.value.startsWith('-') === (isLess && /[1-9]/.test(cell.value))) &&
-    own.includes('%') === /[%٪]/.test(text)
+    own.includes('%') === /[%٪]/.test(text) &&
+    (!cell.format.includes('mmm') || isSameMonth(own, text))
+  );
+}
+
+/** The name of a month as it is shown, and as the page has it: often a short form, or another name for it. */
+function isSameMonth(shown: string, text: string): boolean {
+  const [own = '', named = ''] = [shown, text].map(
+    (one) => /\p{L}+/u.exec(one.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase())?.[0] ?? '',
+  );
+  const bones = (name: string) => name.replace(/[aeiou]/g, '');
+  const others: Readonly<Record<string, string>> = { janner: 'januar', setiembre: 'septiembre' };
+  return (
+    named !== '' && (own.startsWith(named) || bones(own) === bones(named) || others[named] === own)
   );
 }
 
@@ -260,7 +311,10 @@ const isOnPage = (cell: Extract<ReadCell, { kind: 'number' }>, numbers: string):
   // In an Arabic line, 30-12-2026 is seen as 2026-12-30.
   const isDate = /[ymd]/.test(cell.format);
   return (
-    stands(wanted, numbers) || (isDate && stands(wanted.split('_').reverse().join('_'), numbers))
+    stands(wanted, numbers) ||
+    (isDate && stands(wanted.split('_').reverse().join('_'), numbers)) ||
+    // Letters stand between them: the name of the month.
+    (cell.format.includes('mmm') && stands(wanted.replace('_', '#'), numbers))
   );
 };
 

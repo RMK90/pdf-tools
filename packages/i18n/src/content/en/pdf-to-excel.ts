@@ -212,6 +212,8 @@ export const pdfToExcel: LocalContent = {
         noWords: "No words were found in the images, so there's nothing to convert.",
         betterLanguage:
           'These pages look like {language}. Add it as the second language, then choose the file again.',
+        partLanguage:
+          'Part of these pages looks like {language}. Add it as the second language, then choose the file again.',
         otherLanguage:
           'These pages may be in another language. Add it as the second language, then choose the file again.',
       },
