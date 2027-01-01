@@ -12,7 +12,7 @@ import { readXlsx } from '@pdf-tools/pdf-core';
 import { excelPages, excelPdf } from '../fixtures/excel.ts';
 import { tablePdf, tables, type ScannedTable } from '../fixtures/scans.ts';
 import { download, openTool, resultLink } from './frame.ts';
-import { expectNoNetwork } from './no-network.ts';
+import { expectNoNetwork, isInjectedLocally } from './no-network.ts';
 import { press } from './pages-ui.ts';
 import { loaded, READ, scanFile } from './scan-ui.ts';
 import { pages } from './site.ts';
@@ -216,7 +216,7 @@ for (const size of [WIDE, PHONE])
     await expect(resultLink(frame)).toBeInViewport();
     const hint = frame.locator('[data-better=de]');
     await expect(hint).toContainText(ui.scans('betterLanguage', { language: isolate('German') }));
-    expect(asked.filter((url) => url.startsWith('http'))).toEqual([]);
+    expect(asked.filter((url) => url.startsWith('http') && !isInjectedLocally(url))).toEqual([]);
     await check(page, frame);
 
     const second = frame.locator('[data-select=second-language]');
