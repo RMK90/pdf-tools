@@ -483,14 +483,16 @@ test('what is found and copied are the new words of a line, and no longer the ol
   expect(mark.y + mark.height).toBeLessThan(line.y + line.height + 1);
   await press(frame.locator('[data-reader=close]'));
 
+  // After a change the words of the page are read again. Until they are there, nothing can be selected.
+  const words = frame.locator('.stage .page-words');
+  await expect(words).toContainText('84 Mill Road');
   await selectLine(page, ui, '84 Mill Road');
   expect(await copied(frame)).toBe('84 Mill Road');
   await press(ui.undo);
   await expect(ui.line('27 Mill Road')).toBeVisible();
-  await expect(async () => {
-    await selectLine(page, ui, '27 Mill Road');
-    expect(await copied(frame)).toBe('27 Mill Road');
-  }).toPass();
+  await expect(words).toContainText('27 Mill Road');
+  await selectLine(page, ui, '27 Mill Road');
+  expect(await copied(frame)).toBe('27 Mill Road');
 });
 
 test('a line on the next page opens with the first press, and stays to be seen on every page', async ({
