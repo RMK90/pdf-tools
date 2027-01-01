@@ -12,10 +12,11 @@ import {
   pdfFile,
   resultLink,
 } from '../../e2e/frame.ts';
-import { controls, download, press, pull, tool } from '../../e2e/pages-ui.ts';
+import { controls, download, press, pull, tick, tool } from '../../e2e/pages-ui.ts';
 import { config } from '../../e2e/site.ts';
 import { linePages, linesPdf } from '../../fixtures/letters-invoices.ts';
 import { marksPdf } from '../../fixtures/marks.ts';
+import { manyHiddenPdf } from '../../fixtures/hidden.ts';
 import { photoJpeg } from '../../fixtures/pictures.ts';
 
 /**
@@ -161,6 +162,27 @@ async function added(ui: Editor) {
   await expect(ui.cells).toHaveCount(5);
 }
 
+async function cropped(ui: Editor) {
+  await ui.open('pages');
+  await press(ui.frame.locator('[data-panel=crop]'));
+  const grip = ui.frame.locator('.grip').first();
+  await expect(grip).toBeVisible();
+  await grip.focus();
+  for (let step = 0; step < 6; step++) await ui.page.keyboard.press('Shift+ArrowRight');
+  await press(ui.frame.locator('[data-action=crop-all]'));
+}
+/** What can be done with the finished file. With a password the other viewer asks for it, so that is a file of its own. */
+async function finished(ui: Editor, hasPassword: boolean) {
+  await typed(ui, 'Typed on the page');
+  await press(ui.frame.locator('[data-action=finish]'));
+  await tick(ui.frame.locator('.finish-panel input[value=smaller]'));
+  await tick(ui.frame.locator('[data-option=hidden]'));
+  if (!hasPassword) return;
+  await tick(ui.frame.locator('[data-option=password]'));
+  for (const field of await ui.frame.locator('.new-password input').all())
+    if ((await field.getAttribute('type')) !== 'checkbox') await field.fill('made for a test');
+}
+
 /** A file, and what is done with it. */
 const parts: Record<
   string,
@@ -187,6 +209,9 @@ const parts: Record<
       await ui.frame.locator('[data-option=permanent]').check();
     },
   ],
+  cropped: [pdfFile('report.pdf', 3), cropped],
+  finished: [asPdf('offer.pdf', manyHiddenPdf()), (ui) => finished(ui, false)],
+  password: [asPdf('offer.pdf', manyHiddenPdf()), (ui) => finished(ui, true)],
   all: [
     letter,
     async (ui) => {
