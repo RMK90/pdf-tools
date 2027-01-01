@@ -13,6 +13,7 @@ const book = () => ({
   ...{ name: 'book.pdf', mimeType: 'application/pdf' },
   buffer: Buffer.from(readerPdf()),
 });
+const book200 = () => pdfFile('long.pdf', 200);
 function sideOf(ui: Organiser) {
   const panel = ui.frame.locator('.side-panel');
   const tiles = panel.locator('.tile');
@@ -65,6 +66,39 @@ test('a small page is carried to another place @cross', async ({ page }) => {
   await expect(side.panel.locator('.tile-gap')).toHaveAttribute('data-gap', '3');
   await page.mouse.up();
   await expect.poll(side.order).toEqual([1, 2, 0, 3]);
+});
+
+test('Delete takes the small page with the focus, not the open one, and undo keeps the focus @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const ui = await openEditor(page, 'en', pdfFile('report.pdf', 5));
+  const side = sideOf(ui);
+  await expect(side.current).toHaveAttribute('data-page', '0');
+  // As a screen reader does it, without an arrow key or a click.
+  await side.tile(3).focus();
+  await page.keyboard.press('Delete');
+  await expect.poll(side.order).toEqual([0, 1, 3, 4]);
+  const fourth = side.panel.locator('.tile[data-page="3"]');
+  await expect(fourth).toBeFocused();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(side.order).toEqual([0, 1, 2, 3, 4]);
+  await expect(fourth).toBeFocused();
+  await page.keyboard.press('Delete');
+  await expect.poll(side.order).toEqual([0, 1, 2, 4]);
+});
+
+test('the open page is in view in a long file, wherever people go @cross', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const ui = await openEditor(page, 'en', book200());
+  const side = sideOf(ui);
+  expect(await side.tiles.count()).toBeLessThan(30);
+  await side.tile(1).focus();
+  await page.keyboard.press('End');
+  await expect(side.tile(200)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(side.current).toHaveAttribute('data-position', '199');
+  await expect(side.current).toBeInViewport();
 });
 
 test('the contents lead to their places, and a file without any has no such tab @cross', async ({
