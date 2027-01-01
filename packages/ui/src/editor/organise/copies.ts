@@ -67,11 +67,7 @@ const copyIn: {
  * Puts what lies on pages on their copies too. It is no step of any part: undo takes the copies away with all that is on
  * them, and redo brings both back. So the step of the pages is the only one (docs/tools/edit-pdf-pages.md).
  */
-export function copyOnto(
-  before: EditorState,
-  copies: Copies,
-  fields: Fields = [],
-): EditorState {
+export function copyOnto(before: EditorState, copies: Copies, fields: Fields = []): EditorState {
   // A line that is still typed in counts as it stands.
   const state = changePart(before, 'line', leaveLine);
   const copied = <Name extends PartName>(name: Name): Pick<PartStates, Name> =>

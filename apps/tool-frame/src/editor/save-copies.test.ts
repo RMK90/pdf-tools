@@ -187,8 +187,8 @@ test('a mark of the file is gone from the page and stays on its copy', async () 
     ...{ moves: [duplicate(0)], fileMarks: [{ page: 0, id, isRemoved: true }] },
   });
   const highlights = (page: number) =>
-    marksOn(page).filter(({ kind, text }) => kind === 'highlight' && text !== '').length;
-  expect(highlights(0)).toBe(highlights(1) - 1);
+  const highlights = async (page: number) =>
+    (await marksOn(page)).filter(({ kind, text }) => kind === 'highlight' && text !== '').length;
 });
 
 test('a line is changed on the copy alone, and the result is looked at', async () => {

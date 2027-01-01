@@ -544,7 +544,10 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
   };
 }
 
-function withCopy<Result>(input: Pick<Input, 'open'>, work: (copy: mupdf.PDFDocument) => Result): Result {
+function withCopy<Result>(
+  input: Pick<Input, 'open'>,
+  work: (copy: mupdf.PDFDocument) => Result,
+): Result {
   const copy = input.open();
   try {
     return work(copy);

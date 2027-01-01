@@ -153,7 +153,8 @@ async function sourcesOf(
       : opened;
     const answers = {
       ...answersOf(input.formValues, key),
-      ...(isOwn && (await answersOnCopies(engine, document, input.formValues, { key, numbers, copies }))),
+      ...(isOwn &&
+        (await answersOnCopies(engine, document, input.formValues, { key, numbers, copies }))),
     };
     sources.push({
       ...{ id: document, isOwn, numbers },

@@ -48,8 +48,7 @@ test('it is one step, and going back further and forth again loses nothing', () 
 test('marks, changed marks of the file, cropping and answers go with it', () => {
   const box = { x: 0, y: 0, width: 0.5, height: 1 };
   const mark = { id: 3, text: 'Old' } as Parameters<typeof removeMark>[2] extends
-    | { mark: infer Mark }
-    | undefined
+    { mark: infer Mark } | undefined
     ? Mark
     : never;
   let state = changePart(empty, 'mark', (marks) =>
@@ -58,9 +57,7 @@ test('marks, changed marks of the file, cropping and answers go with it', () => 
       { page: 1, areas: [], words: 'more words' },
     ]),
   );
-  state = changePart(state, 'mark', (marks) =>
-    removeMark(marks, fileKey(0, 3), { page: 0, mark }),
-  );
+  state = changePart(state, 'mark', (marks) => removeMark(marks, fileKey(0, 3), { page: 0, mark }));
   state = changePart(state, 'crop', (crop) => cropTo(crop, [{ page: 0, rotation: 0 }], box));
   state = changePart(state, 'form', (form) => ({
     ...form,

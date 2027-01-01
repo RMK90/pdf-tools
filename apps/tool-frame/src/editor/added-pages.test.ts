@@ -125,7 +125,8 @@ describe('pages of other files', () => {
 });
 
 describe('copies of pages', () => {
-  const keys = () => state.form?.fields.map(({ key, page }) => [key.replace(/added \d+:/, 'added '), page]);
+  const keys = () =>
+    state.form?.fields.map(({ key, page }) => [key.replace(/added \d+:/, 'added '), page]);
 
   test('keep the file of their page open, and have its fields once more', async () => {
     await added.add([pdf('two.pdf')], { page: 2, side: 'after' });
