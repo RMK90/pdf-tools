@@ -130,6 +130,27 @@ the title and author, and the tags for screen readers go, as in `reorder`. The p
 rule (D-043) follows the file that was opened. In memory there are up to three documents for a moment, and two more for each added file
 that is written on.
 
+## In another viewer
+
+What each part saves was opened in Acrobat Pro 26.3 on 2027-01-01 (S46, the owner's leave goes beyond D-205, which is about Word). To repeat it, on a computer that has Acrobat and while it is closed:
+
+```
+pnpm build
+node scripts/viewer/files.ts --out=<folder>
+powershell -File scripts/viewer/open-in-viewer.ps1 -Folder <folder>
+```
+
+The first script works in the editor itself, as a visitor does, and saves one file for each part. The second opens copies with the read-only mark, writes `seen/said.json` and takes
+a picture of each page. It saves nothing, changes no setting, and closes what Acrobat puts up unread, as with "Cancel". It asks Acrobat whether the file counts as changed once it is open, which
+would mean that it was mended. It clicks on each mark, then gives it another colour and another place in memory alone. It never clicks on a page with a link, which would ask for the network.
+
+VIEWER-TABLE
+
+- No file was mended, and none brought up a message.
+- Acrobat shows a note with its own sign and lets go of ours. It draws ticks and points in fields in its own way. Once they are permanent they look as the file has them.
+- It cannot move a highlight, a line under or a line through words, whoever made it: they belong to the words.
+- Marks have neither a name nor a date. Once somebody changes one there, Acrobat writes the time.
+
 ## Not on the public site
 
 `check-build.ts` refuses a public build with the page, the icon or a sentence of a tool that waits on staging. That goes for

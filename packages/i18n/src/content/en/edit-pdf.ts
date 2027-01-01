@@ -44,7 +44,7 @@ export const editPdf: LocalContent = {
       'Attachments, title, author and screen reader tags are lost when you add, move or delete a page, or save only some. Other changes keep them.',
       "Links, bookmarks and form fields still work, also in added PDFs, and go with a deleted page. A field name that's already used gets a number.",
       "The new file keeps the PDF's password unless you set another. An added PDF's password isn't kept. Digital signatures are no longer valid.",
-      "A changed line gets a similar font if its own lacks a letter. Lines below it don't move. Signature fields stay empty, and form totals aren't calculated.",
+      "A changed line may get a similar font if its own lacks a letter. Lines below it don't move. Signature fields stay empty, and form totals aren't calculated.",
       'Up to 500 texts and marks, 500 drawings and 500 highlighted passages per file, and 1,000 characters per text box or note.',
     ],
   },
