@@ -107,11 +107,12 @@
 }
 /* Beside the choice for a form there is no room left for the sentence, so it stands below. */
 @media (width >= 64rem) and (width < 96rem) {
-  [data-fills]:has(> [data-editor]) > .start:has(> .finish):has(> .at-save) {
+  .tool[data-fills]:has(> [data-editor]) > .start:has(> .finish):has(> .at-save) {
     flex-wrap: wrap;
+    row-gap: var(--space-1);
     max-inline-size: 36rem;
   }
-  [data-fills]:has(> [data-editor]) > .start:has(> .finish):has(> .at-save) > .start-says {
+  .tool[data-fills]:has(> [data-editor]) > .start:has(> .finish):has(> .at-save) > .start-says {
     order: 1;
     flex: 1 0 100%;
     text-align: end;

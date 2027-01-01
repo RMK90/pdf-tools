@@ -34,7 +34,7 @@ function editor(frame: Frame, locale: Locale) {
   return {
     ...ui,
     says: createSays(locale, ui.labels.says),
-    kind: (name: string) => toolContent['inspect']?.labels[locale]?.options[name]?.label ?? '',
+    kind: (name: string) => toolContent['inspect']?.labels[locale].options[name]?.label ?? '',
     frame,
     more: frame.locator('[data-action=finish]'),
     panel: frame.locator('.finish-panel'),

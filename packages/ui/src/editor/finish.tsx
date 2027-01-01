@@ -11,7 +11,7 @@ import {
 } from 'preact/hooks';
 import { Chips } from '../chips.tsx';
 import { NewPassword, type NewPasswordHandle } from '../new-password.tsx';
-import { OptionsPanel } from '../options-panel.tsx';
+import { NumberInput } from '../number-input.tsx';
 import { useLanguage } from '../text.tsx';
 import { countOf, hasMarks, keepsNotes, type FinishState } from './finish-state.ts';
 import type { PartStates } from './parts.ts';
@@ -87,6 +87,7 @@ export function Finish({ handle, state, parts, onChange, words, says, isAsked }:
   const keeps = keepsNotes(state, parts);
   const isCropped = parts.crop.crops.size > 0;
   const { email, megabytes } = words.email.labels;
+  const size = words.email.fields.find(({ name }) => name === 'megabytes');
   const limits = words.email.fields.flatMap((field) =>
     field.name === 'email' && field.type === 'choice'
       ? field.choices.filter((choice) => choice !== 'off')
@@ -169,13 +170,15 @@ export function Finish({ handle, state, parts, onChange, words, says, isAsked }:
                 onChange({ email: chosen });
               }}
             />
-            {state.email === 'other' && (
-              <OptionsPanel
-                fields={megabytesField(words.email.fields)}
-                labels={{ megabytes: { label: says('finishMegabytes') } }}
-                values={{ email: state.email, megabytes: state.megabytes }}
-                onChange={(_, value) => {
-                  onChange({ megabytes: Number(value) });
+            {state.email === 'other' && size?.type === 'number' && (
+              <NumberInput
+                label={says('finishMegabytes')}
+                value={state.megabytes}
+                {...{ min: size.min, max: size.max, isInteger: size.isInteger }}
+                isInline
+                whenEmpty={size.default}
+                onChange={(value) => {
+                  onChange({ megabytes: value });
                 }}
               />
             )}
@@ -222,13 +225,4 @@ export function Finish({ handle, state, parts, onChange, words, says, isAsked }:
       </div>
     </div>
   );
-}
-
-/** Folded away in the tool it comes from. Here it was just asked for. */
-function megabytesField(fields: readonly OptionField[]): readonly OptionField[] {
-  return fields.flatMap((field) => {
-    if (field.name !== 'megabytes') return [];
-    const { isExtra: _, ...shown } = field;
-    return [shown];
-  });
 }
