@@ -34,6 +34,7 @@ import { partsBySize } from './parts-by-size.ts';
 import { pageFrame, seenSize } from './page-frame.ts';
 import { lockOptions, preparedPassword, protectionOptions } from './protection.ts';
 import { annotatePages } from './annotate/index.ts';
+import type { FileMarks } from './annotate/in-file/marks.ts';
 import { drawStamp, stampPages, stampPicture } from './stamp/index.ts';
 import { mapLineFonts, type LineFontSet } from './text/line-font-set.ts';
 import { mapFonts } from './text/font-set.ts';
@@ -110,6 +111,7 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
     lineReadings.set(id, lines);
     return lines;
   };
+  const marksOf = (id: DocumentId): FileMarks => new (part('FileMarks'))(mupdf, get(id));
   const withLines =
     (id: DocumentId, lines: readonly LineChange[] = []) =>
     <Result>(page: number, work: () => Result): Result =>
@@ -310,7 +312,11 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
         };
         return partsBySize(get(id).countPages(), maxBytes, sizeOf, onProgress);
       }),
-    renderPage: (id, index, scale) => guard(() => render(get(id), index, scale)),
+    renderPage: (id, index, scale, without = []) =>
+      guard(() => {
+        const draw = () => render(get(id), index, scale);
+        return without.length === 0 ? draw() : marksOf(id).without(index, without, draw);
+      }),
     renderThumbnail: (id, index, fit) => guard(() => thumbnail(get(id), index, fit)),
     renderPicture: (id, index, format) => guard(() => renderPicture(get(id), index, format)),
     newDocument: () => guard(() => add(new mupdf.PDFDocument())),
@@ -421,6 +427,15 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
         return id;
       });
     },
+    marksOn: (id, page) => guard(() => marksOf(id).on(page)),
+    marksFrom: (id, from, time) => guard(() => marksOf(id).from(from, time)),
+    drawMarks: (id, page, changes, scale) => guard(() => marksOf(id).draw(page, changes, scale)),
+    changeMarks: (id, changes) =>
+      changed(id, (copy) => {
+        new (part('FileMarks'))(mupdf, copy).change(changes);
+      }),
+    marksGone: (id, changes) => guard(() => marksOf(id).gone(changes)),
+    markTwins: (id, changes, traces) => guard(() => marksOf(id).twins(changes, traces)),
     textLines: (id, page) => guard(() => linesOf(id).linesOn(page)),
     tryLine: (id, change, others) =>
       guard(() => {

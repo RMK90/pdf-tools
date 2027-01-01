@@ -177,8 +177,8 @@ So with a font that is near one of ours, no change is refused for a letter any m
 
 ## Memory and time
 
-`node scripts/bench/tool-memory.ts edit-pdf-line <empty folder>`: 738 MB of the engine for 200 MB, with a line and a moved page, beside 729 for `edit-pdf`. Trying and
-drawing a line makes no copy. Time: `pnpm bench:tools edit-pdf-line` for the save, and `node scripts/bench/type-lines.ts` for the answers
+`node scripts/bench/tool-memory.ts edit-pdf-line <empty folder>`: 738 MB of the engine for 200 MB, with a line and a moved page, beside 729 for `edit-pdf`. With a
+line that goes into a font of ours, `edit-pdf-own-font`, 736. Trying and drawing a line makes no copy. Time: `pnpm bench:tools edit-pdf-line edit-pdf-own-font` for the save, and `node scripts/bench/type-lines.ts` for the answers
 while somebody types. The page never waits for them, since they come from the worker.
 
 Measured on 2027-01-01:

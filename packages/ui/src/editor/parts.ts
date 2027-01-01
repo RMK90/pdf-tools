@@ -1,7 +1,7 @@
 import type { FormValues } from '@pdf-tools/pdf-core';
 import { emptyForm, formInput, isFormChanged, undoForm, type FormState } from '../form-state.ts';
 import type { HistoryEdit } from '../history-tools.tsx';
-import type { StampInput, WorkInput } from '../model.ts';
+import type { DrawnInput, StampInput, WorkInput } from '../model.ts';
 import { emptySigning, signingInput, undoSigning, type SignState } from '../sign-tool.tsx';
 import { drawnInput, emptyDrawn, isSaved, undoDrawn, type DrawState } from './draw/drawn.ts';
 import {
@@ -11,6 +11,7 @@ import {
   undoLines,
   type LineState,
 } from './line-state.ts';
+import { emptyMarks, hasMarks, marksInput, undoMarks, type MarkState } from './marks/marked.ts';
 import { emptyText, textInput, undoText, type TextState } from '../text-items.ts';
 
 /**
@@ -35,7 +36,9 @@ export interface EditorPart<State extends PartState> {
   /** Whether it has something to save. */
   hasWork(state: State): boolean;
   /** Its part of the save: lines of the file, answers of fields, things on pages, or what is drawn over them. "save.ts" of the tool frame has the order. */
-  input(state: State): Pick<WorkInput, 'stamps' | 'drawn' | 'formValues' | 'flattens' | 'lines'>;
+  input(
+    state: State,
+  ): Pick<WorkInput, 'stamps' | 'drawn' | 'formValues' | 'flattens' | 'lines' | 'fileMarks'>;
 }
 
 /** Each part that keeps its state here. The pages are the state of the tool itself. */
@@ -46,6 +49,8 @@ export interface PartStates {
   /** Holds the signatures themselves, and goes with the file (docs/tools/signing.md). */
   readonly sign: SignState;
   readonly draw: DrawState;
+  /** Marks along words, and changed marks of the file. They have no tab. */
+  readonly mark: MarkState;
   readonly form: FormState;
 }
 export type PartName = keyof PartStates;
@@ -71,6 +76,12 @@ export const editorParts: EditorParts = {
     undo: undoSigning,
     hasWork: ({ placed }) => placed.length > 0,
     input: (state) => ({ stamps: signingInput(state) }),
+  },
+  mark: {
+    begin: emptyMarks,
+    undo: undoMarks,
+    hasWork: hasMarks,
+    input: marksInput,
   },
   draw: {
     begin: emptyDrawn,
@@ -100,6 +111,24 @@ export function joinStamps(all: readonly StampInput[]): StampInput {
   return { contents, places };
 }
 
+/** The same of what is drawn over the pages. What lies along words lies below the drawings. */
+export function joinDrawn(all: readonly DrawnInput[]): DrawnInput | undefined {
+  const drawn = all.filter(({ annotations }) => annotations.length > 0);
+  if (drawn.length === 0) return undefined;
+  const contents: DrawnInput['contents'][number][] = [];
+  const annotations: DrawnInput['annotations'][number][] = [];
+  for (const one of drawn) {
+    const first = contents.length;
+    contents.push(...one.contents);
+    annotations.push(
+      ...one.annotations.map((own) =>
+        own.kind === 'stamp' ? { ...own, content: own.content + first } : own,
+      ),
+    );
+  }
+  return { contents, annotations };
+}
+
 /** What all parts together give to the save. */
 export function inputOf(states: PartStates, parts: AnyParts = editorParts): WorkInput {
   const inputs = partNames.map((name) => parts[name].input(states[name]));
@@ -107,13 +136,14 @@ export function inputOf(states: PartStates, parts: AnyParts = editorParts): Work
     inputs.flatMap((one) => Object.entries(one.formValues ?? {})),
   );
   const lines = inputs.flatMap((one) => one.lines ?? []);
-  // Only one part draws over the pages.
-  const drawn = inputs.find((one) => (one.drawn?.annotations.length ?? 0) > 0)?.drawn;
+  const marks = inputs.flatMap((one) => one.fileMarks ?? []);
+  const drawn = joinDrawn(inputs.flatMap((one) => one.drawn ?? []));
   return {
     stamps: joinStamps(inputs.flatMap(({ stamps }) => stamps ?? [])),
     ...(drawn === undefined ? {} : { drawn }),
     ...(Object.keys(formValues).length === 0 ? {} : { formValues }),
     ...(lines.length === 0 ? {} : { lines }),
+    ...(marks.length === 0 ? {} : { fileMarks: marks }),
     ...(inputs.some(({ flattens }) => flattens === true) ? { flattens: true } : {}),
   };
 }

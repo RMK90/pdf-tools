@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { StampInput } from '../model.ts';
-import { joinStamps } from './parts.ts';
+import { joinDrawn, joinStamps } from './parts.ts';
 
 const stamps = (...colours: readonly number[]): StampInput => ({
   contents: colours.map((red) => ({
@@ -17,4 +17,18 @@ test('what several parts put on the pages is written in one go, each place with 
     [1, 1],
     [2, 0],
   ]);
+});
+
+test('so are marks along words and drawings, which have the contents', () => {
+  const stamp = { page: 0, kind: 'stamp', at: [0, 0], size: [1, 1], name: 'Image' } as const;
+  const words = { page: 0, kind: 'highlight', fill: 'yellow', areas: [] } as const;
+  const picture = { type: 'strokes', size: [1, 1], color: [0, 0, 0], strokes: [] } as const;
+  const joined = joinDrawn([
+    { contents: [], annotations: [words] },
+    { contents: [picture], annotations: [{ ...stamp, content: 0 }] },
+    { contents: [picture], annotations: [{ ...stamp, content: 0 }] },
+  ]);
+  expect(joined?.contents).toHaveLength(2);
+  expect(joined?.annotations).toEqual([words, { ...stamp, content: 0 }, { ...stamp, content: 1 }]);
+  expect(joinDrawn([{ contents: [], annotations: [] }])).toBeUndefined();
 });

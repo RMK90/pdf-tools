@@ -16,6 +16,9 @@ import type {
   DocumentProperties,
   PageCrop,
   PageTurn,
+  FileMarkChange,
+  FileMarkKind,
+  FileMarkOnPage,
   FileText,
   FlattenSettings,
   FontSet,
@@ -148,6 +151,14 @@ export interface SuiteEngine {
     contents: readonly RemoteContent[],
     annotations: readonly PageAnnotation[],
   ) => DocumentId | Promise<DocumentId>;
+  readonly marksOn: (
+    id: DocumentId,
+    page: number,
+  ) => readonly FileMarkOnPage[] | Promise<readonly FileMarkOnPage[]>;
+  readonly changeMarks: (
+    id: DocumentId,
+    changes: readonly FileMarkChange[],
+  ) => DocumentId | Promise<DocumentId>;
   readonly formFields: (id: DocumentId) => FormInfo | Promise<FormInfo>;
   readonly fillForm: (
     id: DocumentId,
@@ -238,6 +249,11 @@ export type Operation =
       readonly type: 'annotate';
       readonly contents: readonly Exclude<RemoteContent, { type: 'picture' }>[];
       readonly annotations: readonly PageAnnotation[];
+    }
+  /** The first mark of a kind on its page. */
+  | {
+      readonly type: 'change-marks';
+      readonly changes: readonly (Omit<FileMarkChange, 'id'> & { readonly kind: FileMarkKind })[];
     }
   /** Values by the name of the field. */
   | { readonly type: 'fill-form'; readonly values: FormValues; readonly flatten: boolean }
@@ -419,6 +435,7 @@ export async function runOperation(
     [
       'stamp',
       'annotate',
+      'change-marks',
       'fill-form',
       'flatten',
       'crop',
@@ -524,6 +541,16 @@ async function resultOf(
       return engine.stamp(first, operation.contents, operation.places);
     case 'annotate':
       return engine.annotate(first, operation.contents, operation.annotations);
+    case 'change-marks': {
+      const changes: FileMarkChange[] = [];
+      for (const { kind, ...change } of operation.changes) {
+        const marks = await engine.marksOn(first, change.page);
+        const mark = marks.find((one) => one.kind === kind);
+        if (mark === undefined) throw new Error(`No mark ${kind}`);
+        changes.push({ ...change, id: mark.id });
+      }
+      return engine.changeMarks(first, changes);
+    }
     case 'fill-form': {
       const { fields } = await engine.formFields(first);
       const byKey = fields.flatMap(({ key, name }) => {

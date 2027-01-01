@@ -10,7 +10,8 @@ export interface Chip<Value extends string> {
 interface Props<Value extends string> {
   readonly label: string | undefined;
   readonly chips: readonly Chip<Value>[];
-  readonly value: Value;
+  /** None is chosen, where it is something else. */
+  readonly value: Value | undefined;
   readonly onChange: (value: Value) => void;
 }
 

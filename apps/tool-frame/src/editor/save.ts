@@ -13,6 +13,7 @@ import { pageSuffix } from '../split-plan.ts';
 import type { NamedBlob, Task } from '../workspace.ts';
 import { answersOf } from './added-fields.ts';
 import { changeLines, linesOf, lookAtLines } from './lines.ts';
+import { lookAtMarks } from './marks.ts';
 
 const SUFFIX = '-edited.pdf';
 
@@ -50,6 +51,11 @@ const steps: readonly Step[] = [
     isNeeded: ({ input }) => (input.stamps?.places.length ?? 0) > 0,
     run: (engine, source, { input }, onProgress) =>
       engine.stamp(source, input.stamps?.contents ?? [], input.stamps?.places ?? [], onProgress),
+  },
+  // The marks that the file has. Before new ones come, which would change their places in the list of a page.
+  {
+    isNeeded: ({ input }) => (input.fileMarks?.length ?? 0) > 0,
+    run: (engine, source, { input }) => engine.changeMarks(source, input.fileMarks ?? []),
   },
   // What is drawn over them, which stays something of its own that other programs can change.
   {
@@ -102,6 +108,7 @@ function sourcesOf(task: Task, kept: readonly PageItem[]): readonly Source[] {
         ...task,
         input: {
           lines: thoseIn(task.input.lines ?? [], source, numbers),
+          fileMarks: thoseIn(task.input.fileMarks ?? [], source, numbers),
           stamps: stampsIn(task.input.stamps, source, numbers),
           drawn: drawnIn(task.input.drawn, source, numbers),
           formValues: answersOf(task.input.formValues, key),
@@ -199,9 +206,13 @@ export async function saveEdited(
         if (before !== opened && before !== after) await engine.close(before);
       }
     }
-    /** The finished file, once the lines in it were looked at. */
+    /** The finished file, once the marks and the lines in it were looked at. */
     const finished = async (suffix: string, blob: Blob): Promise<NamedBlob> => {
       const file = { name: resultName(name, suffix), blob };
+      const withMarks = sources.map(({ id: opened, task: { input } }) => ({
+        ...{ id: opened, changes: input.fileMarks ?? [], drawn: input.drawn },
+      }));
+      await lookAtMarks(engine, withMarks, blob, id);
       if (withLines.length === 0) return file;
       const looks = withLines.map(({ id: opened, first, count: own, task: { input } }) => ({
         ...{ opened, drawn: written.get(first) ?? opened, changes: input.lines ?? [] },

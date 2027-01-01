@@ -246,15 +246,21 @@ function between({ items }: PagesState, first: number, last: number): number[] {
   return items.slice(from + 1, to).map(({ page }) => page);
 }
 
-/** The selected words of all pages in reading order. Undefined if none of a page is selected. */
-export function selectedText(
+/** What is selected of a page: from a letter of its text up to another, or all of it. */
+export interface SelectedPart {
+  readonly page: number;
+  readonly range?: readonly [from: number, to: number];
+}
+
+/** The pages with selected words, in their present order. Undefined if none of a page is selected. */
+export function selectedParts(
   root: HTMLElement | null,
   { pages, reads }: Pick<Setup, 'pages' | 'reads'>,
-): string | undefined {
+): readonly SelectedPart[] | undefined {
   const selection = getSelection();
   if (root === null || selection === null || selection.isCollapsed) return undefined;
   const range = selection.getRangeAt(0);
-  const parts = new Map<number, string>();
+  const parts = new Map<number, readonly [number, number]>();
   for (const sheet of root.querySelectorAll<HTMLElement>('.stage-page')) {
     if (!range.intersectsNode(sheet)) continue;
     const page = Number(sheet.dataset['number']);
@@ -271,13 +277,27 @@ export function selectedText(
       from ??= word.from + first;
       to = word.from + last;
     }
-    if (from !== undefined) parts.set(page, read.written.slice(from, to));
+    if (from !== undefined) parts.set(page, [from, to]);
   }
   const at = [...parts.keys()].map((page) => pages.items.findIndex((item) => item.page === page));
   if (at.length === 0) return undefined;
-  return pages.items
-    .slice(Math.min(...at), Math.max(...at) + 1)
-    .flatMap(({ page }) => parts.get(page) ?? reads.held(page) ?? [])
+  return pages.items.slice(Math.min(...at), Math.max(...at) + 1).map(({ page }) => {
+    const own = parts.get(page);
+    return own === undefined ? { page } : { page, range: own };
+  });
+}
+
+/** The selected words of all pages in reading order. Undefined if none of a page is selected. */
+export function selectedText(
+  root: HTMLElement | null,
+  { pages, reads }: Pick<Setup, 'pages' | 'reads'>,
+): string | undefined {
+  return selectedParts(root, { pages, reads })
+    ?.flatMap(({ page, range }) =>
+      range === undefined
+        ? (reads.held(page) ?? [])
+        : (reads.get(page)?.written.slice(...range) ?? []),
+    )
     .filter((text) => text !== '')
     .join('\n');
 }
