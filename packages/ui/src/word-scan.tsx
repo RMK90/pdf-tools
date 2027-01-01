@@ -1,5 +1,5 @@
 import { createSays, type Locale, type ToolLabels } from '@pdf-tools/i18n/words';
-import { useEffect, useId, useState } from 'preact/hooks';
+import { useId, useLayoutEffect, useState } from 'preact/hooks';
 import type { ScanLanguageChoice } from './scan-mode.ts';
 import { scanMode } from './scan.tsx';
 import type { ScanChoice, WordScanMode } from './word-scan-mode.ts';
@@ -79,11 +79,8 @@ export function wordScanMode(setup: Setup): WordScanMode {
 
 function useChoice(choice: ScanChoice): boolean {
   const [isOn, setIsOn] = useState(choice.isOn);
-  useEffect(() => {
-    // It may have changed before anybody listened.
-    setIsOn(choice.isOn);
-    return choice.subscribe(setIsOn);
-  }, [choice]);
+  // Before anybody can click it, or the box is drawn without its tick once more.
+  useLayoutEffect(() => choice.subscribe(setIsOn), [choice]);
   return isOn;
 }
 

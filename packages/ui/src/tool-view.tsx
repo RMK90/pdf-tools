@@ -9,7 +9,7 @@ import {
 import type { DocumentProperties, FormValues, PicturePixels, Thing } from '@pdf-tools/pdf-core';
 import type { FrameTool, PageGridSetup, ToolRunner } from '@pdf-tools/tools';
 import { render, type ComponentChildren } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useMemo, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ArchiveMode } from './archive-mode.ts';
 import { FileList } from './file-list.tsx';
 import { FilePicker } from './file-picker.tsx';
@@ -164,7 +164,8 @@ function ToolView({
     [chosen, suggested],
   );
   const [readsScans, setReadsScans] = useState(wordScan?.choice.isOn === true);
-  useEffect(() => wordScan?.choice.subscribe(setReadsScans), [wordScan]);
+  // Before anybody can click it: what is clicked while nobody listens would be lost.
+  useLayoutEffect(() => wordScan?.choice.subscribe(setReadsScans), [wordScan]);
   // Always the same function, so that listeners on the page are set up once.
   const [addFiles] = useState(() => (files: readonly File[]) => {
     model.add(files);
