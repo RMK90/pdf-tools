@@ -70,7 +70,8 @@ try {
         await click(boxOf(`price${String(at + 1)}`));
         await page.keyboard.type(price ?? '', KEYS);
       }
-      await page.keyboard.press('Tab');
+      // Beside the fields: the Tab key does not leave the last one in Firefox, and then it is not counted yet.
+      await click([60, 600, 20, 20]);
     } else if (name === 'dates') {
       for (const [id, text] of Object.entries(typedDates)) {
         await click(boxOf(id));
