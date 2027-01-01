@@ -242,6 +242,11 @@ export const harderCases: readonly HiddenCase[] = [
     name: 'text-in-cropped-part',
     make: paged({ content: words(HIDDEN, 60, 30), entries: '/CropBox [0 100 595 842]' }),
   },
+  {
+    // Of a page that shows nothing at all, the engine keeps no list of what is drawn.
+    name: 'text-in-cropped-part-alone',
+    make: paged({ content: secret, entries: '/CropBox [0 0 595 400]' }),
+  },
   { name: 'comment-in-content', make: paged({ content: `% ${HIDDEN}\n` }) },
   {
     name: 'label-for-copying',
