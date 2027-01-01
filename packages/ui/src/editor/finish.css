@@ -105,6 +105,17 @@
     flex: none;
   }
 }
+/* On the narrowest phone long names of the two buttons take two lines, and nothing of them is cut off. */
+@media (width < 22.5rem) {
+  [data-fills]:has(> [data-editor]) > .start:has(> .finish) {
+    grid-template-columns: minmax(min-content, 1fr) auto;
+  }
+  [data-fills]:has(> [data-editor]) > .start:has(> .finish) .button {
+    padding-inline: var(--space-2);
+    line-height: 1.2;
+    white-space: normal;
+  }
+}
 /*
  * Beside the choice for a form there is no room left for the sentence. So it stands below, between this row and the
  * tabs, and takes nothing from the height of the page.

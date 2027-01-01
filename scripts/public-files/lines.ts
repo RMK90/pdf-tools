@@ -107,17 +107,19 @@ function outcomeOf(
   if (tried.outcome === 'unsure') return { outcome: 'unsure', note: '' };
   const copy = opened(bytes);
   try {
-    const inOurs = tried.ours !== undefined;
-    lines.change(copy, [{ ...change, inOurs }]);
+    const inOurs = tried.ours?.fonts;
+    const kept = { ...change, ...(inOurs && { inOurs }) };
+    lines.change(copy, [kept]);
     // As the tool does with the finished file.
     const after = opened(copy.saveToBuffer('garbage').asUint8Array().slice());
     const { page } = change;
-    const isAsPromised = lines.isAsPromised(after, [
-      { page, from: page, changes: [{ ...change, inOurs }] },
-    ]);
+    const isAsPromised = lines.isAsPromised(after, [{ page, from: page, changes: [kept] }]);
     after.destroy();
     if (!isAsPromised) return { outcome: 'not as promised', note: 'in the file' };
-    return { outcome: inOurs ? 'in ours' : 'fits', note: tried.ours?.letters.join('') ?? '' };
+    return {
+      outcome: inOurs !== undefined ? 'in ours' : 'fits',
+      note: tried.ours?.letters.join('') ?? '',
+    };
   } catch (error) {
     if (!(error instanceof EngineError)) throw error;
     return { outcome: 'not as promised', note: '' };

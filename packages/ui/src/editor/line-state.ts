@@ -1,4 +1,4 @@
-import type { LineChange, LineTry } from '@pdf-tools/pdf-core';
+import type { LineChange, LineFonts, LineTry } from '@pdf-tools/pdf-core';
 import type { WorkInput } from '../model.ts';
 import type { PartState } from './parts.ts';
 
@@ -8,14 +8,15 @@ export interface ChangedLine extends LineChange {
   readonly before: string;
 }
 
-/** The line that somebody types in. There is one at a time. */
+/**
+ * The line that somebody types in. There is one at a time. "inOurs" are the fonts of ours that were shown, for
+ * this text or the one before.
+ */
 export interface OpenLine extends ChangedLine {
   /** What the engine says of the present text. Undefined until it has. */
   readonly answer?: LineTry;
   /** The line goes into a font of ours, and this was shown. It stays while the next letter is looked at. */
   readonly told?: Told;
-  /** Whoever types knows of the other font, from this time or from the one before. */
-  readonly isTold: boolean;
   /** Somebody has gone on to something else. It closes by itself as soon as its text fits. */
   readonly isLeft: boolean;
 }
@@ -52,11 +53,18 @@ export const isSameLine = (
   other: Pick<LineChange, 'page' | 'line'>,
 ): boolean => one.page === other.page && one.line === other.line;
 
-/** What a line says now, on a page of the file. */
-export const textOfLine = (
-  { changes }: LineState,
-  line: { readonly page: number; readonly line: number; readonly text: string },
-): string => changes.find((one) => isSameLine(one, line))?.text ?? line.text;
+const inFonts = (inOurs: LineFonts | undefined) => (inOurs === undefined ? {} : { inOurs });
+const isSameFonts = (one: LineFonts | undefined, other: LineFonts | undefined) =>
+  JSON.stringify(one) === JSON.stringify(other);
+
+type Line = Pick<LineChange, 'page' | 'line' | 'text'>;
+
+/** A line as it is now, on a page of the file. */
+export const changeOf = ({ changes }: LineState, line: Line): LineChange =>
+  changes.find((one) => isSameLine(one, line)) ?? line;
+
+/** What it says now. */
+export const textOfLine = (state: LineState, line: Line): string => changeOf(state, line).text;
 
 /** Somebody wants to type in a line, whose text in the file is "text". */
 export function openLine(
@@ -64,12 +72,12 @@ export function openLine(
   line: { readonly page: number; readonly line: number; readonly text: string },
 ): LineState {
   const { page, line: number, text: before } = line;
-  const isTold = state.changes.find((one) => isSameLine(one, line))?.inOurs === true;
+  const inOurs = state.changes.find((one) => isSameLine(one, line))?.inOurs;
   const open: OpenLine = {
-    ...{ page, line: number, before, isLeft: false, isTold },
+    ...{ page, line: number, before, isLeft: false },
     text: textOfLine(state, line),
     // One in a font of ours is looked at again, so that it is shown as it will be.
-    ...(isTold ? {} : { answer: { outcome: 'fits' } }),
+    ...(inOurs === undefined ? { answer: { outcome: 'fits' } } : { inOurs }),
   };
   return { ...state, open };
 }
@@ -81,9 +89,9 @@ export const resumeLine = (state: LineState): LineState =>
 export function typeInLine(state: LineState, text: string): LineState {
   const { open } = state;
   if (open === undefined || open.text === text) return state;
-  const { page, line, before, isTold, told } = open;
-  const shown = told === undefined ? {} : { told };
-  return { ...state, open: { page, line, before, text, isLeft: false, isTold, ...shown } };
+  const { page, line, before, inOurs, told } = open;
+  const shown = { ...inFonts(inOurs), ...(told === undefined ? {} : { told }) };
+  return { ...state, open: { page, line, before, text, isLeft: false, ...shown } };
 }
 
 /**
@@ -95,11 +103,15 @@ export function answerLine(state: LineState, change: LineChange, answer: LineTry
   if (open === undefined || !isSameLine(open, change) || open.text !== change.text) return state;
   const { page, line, text, before } = open;
   const told = answer.outcome === 'fits' ? answer.ours : undefined;
-  const isLeft = open.isLeft && (told === undefined || open.isTold);
-  const isTold = told !== undefined;
+  const isLeft =
+    open.isLeft &&
+    (told === undefined || (open.inOurs !== undefined && isSameFonts(told.fonts, open.inOurs)));
   const known = {
     ...state,
-    open: { page, line, text, before, answer, isLeft, isTold, ...(isTold ? { told } : {}) },
+    open: {
+      ...{ page, line, text, before, answer, isLeft },
+      ...(told === undefined ? {} : { told, inOurs: told.fonts }),
+    },
   };
   return isLeft ? closed(known) : known;
 }
@@ -130,14 +142,12 @@ function closed(state: LineState): LineState {
 
 function withLine(
   changes: readonly ChangedLine[],
-  { page, line, text, before, isTold }: OpenLine,
+  { page, line, text, before, inOurs }: OpenLine,
 ): readonly ChangedLine[] {
   const old = changes.find((one) => isSameLine(one, { page, line }));
-  if ((old?.text ?? before) === text) return changes;
+  if ((old?.text ?? before) === text && isSameFonts(old?.inOurs, inOurs)) return changes;
   const others = changes.filter((one) => one !== old);
-  return text === before
-    ? others
-    : [...others, { page, line, text, before, ...(isTold ? { inOurs: true } : {}) }];
+  return text === before ? others : [...others, { page, line, text, before, ...inFonts(inOurs) }];
 }
 
 export function undoLines(state: LineState, way: 'undo' | 'redo'): LineState {
@@ -169,7 +179,7 @@ export const hasChangedLines = (state: LineState): boolean => present(state).len
 export const linesInput = (state: LineState): Pick<WorkInput, 'lines'> => {
   const lines = present(state).map(({ page, line, text, inOurs }) => ({
     ...{ page, line, text },
-    ...(inOurs === true ? { inOurs } : {}),
+    ...inFonts(inOurs),
   }));
   return lines.length === 0 ? {} : { lines };
 };

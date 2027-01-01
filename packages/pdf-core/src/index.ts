@@ -125,6 +125,7 @@ export {
 export type { ArabicExample, ArabicReport, RepairedArabic } from './repair-arabic/report.ts';
 export type {
   LineChange,
+  LineFonts,
   LinePicture,
   LineRefusal,
   LinePreview,

@@ -11,6 +11,7 @@ import { seenPage, turnBox, turnShape, type TurnedPage } from '../turned.ts';
 import { markedParts } from './line-marks.ts';
 import {
   answerLine,
+  changeOf,
   dropLine,
   isSameLine,
   isUnfinished,
@@ -80,8 +81,9 @@ const KEYS: Readonly<Record<string, (at: number, count: number) => number>> = {
   Home: () => 0,
   End: (_, count) => count - 1,
 };
-const nameOf = (page: number, line: number, text: string) =>
-  `${String(page)} ${String(line)} ${text}`;
+/** A picture of a line, by all that it shows. */
+const nameOf = (page: number, { line, text, inOurs = [] }: Omit<LineChange, 'page'>) =>
+  JSON.stringify([page, line, text, inOurs]);
 
 /** The lines that are in the file already, as a part of the tab "Text" (docs/tools/edit-pdf-line.md). */
 export function useLines(setup: Setup): LinesView {
@@ -174,7 +176,7 @@ export function useLines(setup: Setup): LinesView {
     }
   };
   const boxNow = (line: TextLine) =>
-    drawn.get(nameOf(page, line.line, textOfLine(state, { ...line, page })))?.box ?? line.box;
+    drawn.get(nameOf(page, changeOf(state, { ...line, page })))?.box ?? line.box;
   const lineAt = (at: Spot) =>
     isOpen && shape !== undefined && own !== undefined
       ? lines.find((one) => isIn(boxOnPage(boxNow(one), own, shape), at))
@@ -201,8 +203,9 @@ export function useLines(setup: Setup): LinesView {
   const picturesOf = (of: number) =>
     state.changes
       .filter((one) => one.page === of && !(open?.page === of && open.line === one.line))
-      .flatMap(({ line, text }) => {
-        const picture = drawn.get(nameOf(of, line, text));
+      .flatMap((one) => {
+        const { line } = one;
+        const picture = drawn.get(nameOf(of, one));
         return picture === undefined
           ? []
           : [
@@ -217,10 +220,11 @@ export function useLines(setup: Setup): LinesView {
             ];
       });
   /** As it was typed, until the engine has drawn it. */
-  const waiting = state.changes.flatMap(({ page: at, line: number, text }) => {
-    const line = lines.find((one) => one.line === number);
-    const isShown = at === page && number !== opened?.line && !drawn.has(nameOf(at, number, text));
-    return isShown && line !== undefined ? [{ line, text }] : [];
+  const waiting = state.changes.flatMap((change) => {
+    const line = lines.find((one) => one.line === change.line);
+    const isShown =
+      change.page === page && change.line !== opened?.line && !drawn.has(nameOf(page, change));
+    return isShown && line !== undefined ? [{ line, text: change.text }] : [];
   });
   const turnOf = (line: TextLine) => ((line.turn + (shape?.by ?? 0)) % 360) as Rotation;
   const turnedPage = (of: number, children: ComponentChildren) => {
@@ -254,7 +258,7 @@ export function useLines(setup: Setup): LinesView {
         )}
         {open !== undefined && opened !== undefined && (
           <LineField
-            key={nameOf(page, opened.line, '')}
+            key={`${String(page)} ${String(opened.line)}`}
             {...{ open, field, own }}
             line={opened}
             turn={turnOf(opened)}
@@ -623,12 +627,12 @@ function useAnswers(model: ToolModel, state: LineState, onChange: Setup['onChang
   useEffect(() => {
     if (open === undefined || open.answer !== undefined || isAsking.current) return;
     isAsking.current = true;
-    const { page, line, text } = open;
-    const change = { page, line, text };
+    const { page, line, text, inOurs } = open;
+    const change = { page, line, text, ...(inOurs && { inOurs }) };
     const others = changes.filter((one) => one.page === page);
     void model
       .ask(page, (engine, id, at) =>
-        engine.tryLine(id, { page: at, line, text }, linesAt(others, at)),
+        engine.tryLine(id, { ...change, page: at }, linesAt(others, at)),
       )
       .then((answer = { outcome: 'unsure' }) => {
         isAsking.current = false;
@@ -654,15 +658,15 @@ function useDrawn(model: ToolModel, { page, changes }: LineState): ReadonlyMap<s
   useEffect(() => {
     const draw = async (at: number) => {
       const own = changes.filter((one) => one.page === at);
-      if (own.every(({ line, text }) => drawn.has(nameOf(at, line, text)))) return;
+      if (own.every((one) => drawn.has(nameOf(at, one)))) return;
       const pictures = await model.ask(at, (engine, id, number) =>
         engine.drawLines(id, number, linesAt(own, number), SCALE),
       );
       if (!isShown.current) return;
       for (const { line, box, png } of pictures ?? []) {
-        const text = own.find((one) => one.line === line)?.text;
-        if (text === undefined) continue;
-        const name = nameOf(at, line, text);
+        const change = own.find((one) => one.line === line);
+        if (change === undefined) continue;
+        const name = nameOf(at, change);
         const old = drawn.get(name);
         if (old !== undefined) URL.revokeObjectURL(old.url);
         drawn.set(name, { url: URL.createObjectURL(png), box });

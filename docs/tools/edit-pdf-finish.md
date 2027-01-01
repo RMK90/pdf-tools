@@ -74,3 +74,7 @@ Memory of the engine for a file of 200 MB with 400 pictures, where 760 MB is the
 
 So nothing is refused for its size. That took a change of the engine of `compress`, which had needed 1,175 MB and had run out of memory for the email:
 `compress.md`, "Memory".
+
+In Chromium a file that is in memory, as the edited one is, could be read for 2 GB in one piece of work and no further, so that
+"Fit in one email" failed for 100 MB. `packages/pdf-core/src/blob-source.ts` says why, and keeps its pieces. The same ended "Compress" for a
+merged file of 380 MB that went on to it without a download. Files that a visitor chooses are on disk and have no such limit.

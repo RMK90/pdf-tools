@@ -29,6 +29,8 @@ import { alignmentOf, spaceOf, gapsOf, type Alignment } from './paragraph.ts';
 import { plainText } from './plain.ts';
 import type {
   LineChange,
+  LineFont,
+  LineFonts,
   LinePicture,
   LinePreview,
   LineTry,
@@ -65,8 +67,11 @@ interface Ready {
   readonly text: string;
   /** Where the font of the file lacks a letter. */
   readonly stands?: Stands;
+  readonly fonts?: LineFonts;
 }
 type Refused = Exclude<LineTry, { outcome: 'fits' }>;
+/** Which font of ours stands for one of the file, the "nth" of its line. */
+type Choose = (font: PageFont, nth: number, letters: Letters) => Near | undefined;
 
 /** Shares of the size: how high and how low the letters of a line reach, and how far beside it. */
 const [HIGH, LOW, WIDE] = [1.1, 0.62, 0.35];
@@ -118,17 +123,23 @@ export class PdfLines {
     };
   }
 
-  /** "others" are the changes of the page so far. */
+  /** "others" are the changes of the page so far. A font of ours is chosen if the change names none. */
   tryLine(change: LineChange, others: readonly LineChange[] = []): LineTry {
     const before = others.filter(({ line }) => line !== change.line);
     const ready = this.#readyAll(change.page, before);
-    const own = this.#ready({ ...change, inOurs: false }, ready);
+    const { inOurs: known, ...plain } = change;
+    const own = this.#ready(plain, ready);
     if (!('outcome' in own))
       return this.#isRight(change.page, [...ready, own])
         ? { outcome: 'fits' }
         : { outcome: 'unsure' };
     if (own.outcome !== 'missing' || own.letters.length === 0) return own;
-    const inOurs = this.#ready({ ...change, inOurs: true }, ready);
+    const choose: Choose | undefined =
+      known === undefined
+        ? (font, _, letters) => this.#nearTo(font, letters)
+        : this.#shownIn(change);
+    if (choose === undefined) return own;
+    const inOurs = this.#ready(plain, ready, choose);
     if ('outcome' in inOurs) {
       if (inOurs.outcome !== 'missing') return inOurs;
       // Of what was typed, only what stands in the way. Ours can also lack a sign that the file has.
@@ -139,8 +150,8 @@ export class PdfLines {
     const isRight = this.#isRight(change.page, [...ready, inOurs], (drawn) => {
       preview = this.#previewOf(drawn, inOurs);
     });
-    return isRight && preview !== undefined
-      ? { outcome: 'fits', ours: { letters: own.letters, preview } }
+    return isRight && preview !== undefined && inOurs.fonts !== undefined
+      ? { outcome: 'fits', ours: { letters: own.letters, preview, fonts: inOurs.fonts } }
       : own;
   }
 
@@ -228,7 +239,7 @@ export class PdfLines {
     const pages = Map.groupBy(changes, ({ page }) => page);
     // Before the first page is written, so that each font is in the file once.
     const inOurs = [...pages].flatMap(([at, own]) =>
-      own.some((one) => one.inOurs === true) ? this.#readyAll(at, own).flatMap(inOursOf) : [],
+      own.some((one) => one.inOurs !== undefined) ? this.#readyAll(at, own).flatMap(inOursOf) : [],
     );
     const fonts = new OurFonts(this.#mu, copy, inOurs);
     let done = 0;
@@ -318,7 +329,12 @@ export class PdfLines {
     return ready;
   }
 
-  #ready(change: LineChange, others: readonly Ready[]): Ready | Refused {
+  /** "choose" says which font of ours stands for one of the file. Otherwise the change does, or none. */
+  #ready(
+    change: LineChange,
+    others: readonly Ready[],
+    choose = this.#shownIn(change),
+  ): Ready | Refused {
     const known = this.#know(change.page);
     const line = known.lines[change.line];
     if (line === undefined || line.why !== undefined) return { outcome: 'missing', letters: [] };
@@ -337,9 +353,9 @@ export class PdfLines {
       })
       .join('');
     if (missing.size > 0)
-      return change.inOurs === true
-        ? this.#readyInOurs(change, line, words, others)
-        : { outcome: 'missing', letters: [...missing] };
+      return choose === undefined
+        ? { outcome: 'missing', letters: [...missing] }
+        : this.#readyInOurs(change, line, words, others, choose);
     const layout = this.#layoutOf(change, line, words, text, others, {
       widthOf: (letter, beside) => {
         const found = letters.find(letter, beside);
@@ -357,13 +373,15 @@ export class PdfLines {
     line: PageLine,
     words: readonly (readonly LineLetter[])[],
     others: readonly Ready[],
+    choose: Choose,
   ): Ready | Refused {
     const { letters } = this.#know(change.page);
     const text = plainText(change.text);
-    const fonts = new Set(words.flat().map(({ glyph }) => glyph.show.font));
+    const inFile = [...new Set(words.flat().map(({ glyph }) => glyph.show.font))];
+    const chosen = inFile.map((font, nth) => choose(font, nth, letters));
     const stands = new Map(
-      [...fonts].flatMap((font) => {
-        const near = this.#nearTo(font, letters);
+      inFile.flatMap((font, nth) => {
+        const near = chosen[nth];
         return near === undefined ? [] : [[font, near] as const];
       }),
     );
@@ -396,7 +414,7 @@ export class PdfLines {
       },
     });
     return layout.fits
-      ? { change, line, layout, text, stands }
+      ? { change, line, layout, text, stands, fonts: chosen.map(namedOf) }
       : { outcome: 'too-long', fitting: layout.fitting };
   }
 
@@ -416,6 +434,17 @@ export class PdfLines {
       alignment: this.#alignmentOf(known, line),
       room: this.#roomOf(known, page, line, others),
     });
+  }
+
+  /** The very fonts that somebody has seen. None if one of them is not there, and never one that is like it. */
+  #shownIn({ inOurs }: LineChange): Choose | undefined {
+    if (inOurs === undefined) return undefined;
+    const all = ownFonts(this.#mu, this.#files());
+    const shown = inOurs.map((font) => {
+      const own = font && all.find(({ title }) => title === font.name);
+      return font && own && { own, size: font.size, stretch: font.stretch };
+    });
+    return shown.includes(undefined) ? undefined : (_, nth) => shown[nth] ?? undefined;
   }
 
   #nearTo(font: PageFont, letters: Letters): Near | undefined {
@@ -614,6 +643,9 @@ export class PdfLines {
     return isFull;
   }
 }
+
+const namedOf = (near: Near | undefined): LineFont | null =>
+  near === undefined ? null : { name: near.own.title, size: near.size, stretch: near.stretch };
 
 /** What has to be in the fonts of ours for a line. */
 const inOursOf = ({ layout, stands }: Ready): InOurs[] =>

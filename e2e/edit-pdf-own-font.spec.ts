@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { isolate, type Locale } from '@pdf-tools/i18n';
+import { isolate } from '@pdf-tools/i18n';
+import type * as mupdf from 'mupdf';
 import { linePages, linesPdf } from '../fixtures/letters-invoices.ts';
 import { inFonts, officeFonts } from '../fixtures/office.ts';
 import { chooseFiles, openTool, resultLink, toolPages } from './frame.ts';
@@ -38,6 +39,15 @@ async function told(ui: Editor, letters = 'Ż') {
   await expect(ui.note).toContainText(letters);
   await expect(previewOf(ui)).toBeVisible();
   await expect(ui.problem).toHaveText('');
+}
+/** The names of the fonts in which a line stands. */
+function fontsOf(pdf: mupdf.PDFDocument, page: number, text: string): string[] {
+  const { blocks } = JSON.parse(pdf.loadPage(page).toStructuredText('preserve-spans').asJSON()) as {
+    blocks: { lines?: { text: string; font: { name: string } }[] }[];
+  };
+  const spans = blocks.flatMap(({ lines = [] }) => lines);
+  const own = spans.filter((one) => text.includes(one.text.trim()));
+  return [...new Set(own.map(({ font }) => font.name.replace(/^[A-Z]{6}\+/, '')))];
 }
 const isDrawn = (picture: Locator) =>
   picture.evaluate((image: HTMLImageElement) => image.decode().then(() => image.naturalWidth > 0));
@@ -142,17 +152,24 @@ test('a turned line is shown along its field', async ({ page }) => {
   }
 });
 
-/** A letter in a font as wide as Georgia, for which only the fonts that come with the tool are near enough. */
-const office = () => ({
+/**
+ * A letter in a font as wide as Georgia, for which only the fonts that come with the tool are near enough, or in
+ * one as wide as Calibri, for which Noto Sans is near enough as well.
+ */
+const office = (font: keyof typeof officeFonts) => ({
   name: 'office.pdf',
   mimeType: 'application/pdf',
-  buffer: Buffer.from(inFonts(officeFonts.gelasio, () => linesPdf())),
+  buffer: Buffer.from(inFonts(officeFonts[font], () => linesPdf())),
 });
-async function openOffice(page: Page, before: () => Promise<unknown>, locale: Locale = 'en') {
-  const frame = await openTool(page, tool(ID, locale));
+async function openOffice(
+  page: Page,
+  before: () => Promise<unknown>,
+  font: keyof typeof officeFonts = 'gelasio',
+) {
+  const frame = await openTool(page, tool(ID, 'en'));
   await before();
-  const ui = editor(frame, locale);
-  await chooseFiles(frame, [office()]);
+  const ui = editor(frame, 'en');
+  await chooseFiles(frame, [office(font)]);
   await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
   return ui;
 }
@@ -188,4 +205,47 @@ test('without them the tool opens files, says why a line stays, and asks for not
   await type(ui, '12 March 2026', '16 March 2026');
   await page.waitForTimeout(1500);
   expect(asked).toHaveLength(8);
+});
+
+test('a line stays in the font that was shown when the engine starts anew and has more fonts @cross', async ({
+  page,
+}) => {
+  const asked: string[] = [];
+  const came: string[] = [];
+  let letGo = () => {};
+  const isKept = new Promise<void>((resolve) => (letGo = resolve));
+  await page.route(LINE_FONT, async (route) => {
+    asked.push(route.request().url());
+    await isKept;
+    await route.continue();
+  });
+  page.on('requestfinished', (request) => {
+    if (LINE_FONT.test(request.url())) came.push(request.url());
+  });
+  const ui = await openOffice(page, () => expect.poll(() => asked.length).toBe(8), 'carlito');
+  await type(ui, FROM, TO);
+  await told(ui);
+  await press(ui.done);
+  await expect(ui.line(TO)).toBeVisible();
+  letGo();
+  await expect.poll(() => came.length).toBe(8);
+  // The save of a small file is over before a hand could stop it.
+  await ui.start.evaluate(
+    (start: HTMLButtonElement) =>
+      new Promise<void>((resolve) => {
+        const observer = new MutationObserver(() => {
+          const cancel = document.querySelector<HTMLButtonElement>('[data-action=cancel]');
+          if (cancel === null) return;
+          observer.disconnect();
+          cancel.click();
+          resolve();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+        start.click();
+      }),
+  );
+  await expect(ui.frame.getByText(ui.t('progress.cancelled'))).toBeVisible();
+  const pdf = await saved(page, ui.frame, ui);
+  expect(textOf(pdf, 0)).toContain(TO);
+  expect(fontsOf(pdf, 0, TO)).toEqual(['NotoSans-Regular']);
 });
