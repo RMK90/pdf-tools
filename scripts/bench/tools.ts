@@ -80,7 +80,7 @@ const workFrom = (from: string, start: string) => `new Promise((resolve, reject)
       ...window.benchWatch,
       ready: window.benchWatch.ready || window.benchWatch.chosen,
     });
-    if (tool.querySelector('[role=alert] .problem')) reject(new Error('The tool failed'));
+    if (tool.querySelector('[role=alert] .problem')) reject(new Error('The tool failed: ' + tool.querySelector('[role=alert] .problem').textContent));
   }).observe(tool, { subtree: true, childList: true });
   ${start}
 })`;

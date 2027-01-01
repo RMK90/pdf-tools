@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { catalogues, createTranslator } from '@pdf-tools/i18n';
@@ -127,8 +125,7 @@ test('a tool that started shows no message', async ({ page }) => {
 });
 
 /** As a program that runs no script gets it, such as the crawler of an assistant. */
-function builtFile(app: string, pathname: string): string {
-  const html = readFileSync(path.join('apps', app, 'dist', pathname, 'index.html'), 'utf8');
+function plainText(html: string): string {
   const signs: Readonly<Record<string, string>> = { amp: '&', lt: '<', gt: '>', quot: '"' };
   return html.replace(
     /&(?:#(\d+)|(\w+));/g,
@@ -137,11 +134,12 @@ function builtFile(app: string, pathname: string): string {
   );
 }
 
-test('no page of a tool says in its file that something failed', () => {
-  test.skip(test.info().project.name !== 'chromium', 'it reads files, in no browser');
+test('no page of a tool says in its file that something failed', async ({ request }) => {
+  test.skip(test.info().project.name !== 'chromium', 'it asks for files, in no browser');
+  test.slow();
   const toolPages = pages.filter(({ tool }) => tool !== undefined);
   expect(toolPages.length).toBeGreaterThan(100);
-  for (const { path: pathname, locale } of toolPages) {
+  const look = async ({ path: pathname, locale }: (typeof toolPages)[number]) => {
     const failures = Object.entries<string | object>(catalogues[locale])
       .filter(([key]) => /^error\.|^tool\.(?:notStarted|retry|tryRepair)$/.test(key))
       .flatMap(([key, text]) =>
@@ -151,10 +149,16 @@ test('no page of a tool says in its file that something failed', () => {
         ),
       );
     expect(failures.map(([key]) => key)).toContain('tool.notStarted');
-    for (const app of ['web', 'tool-frame']) {
-      const html = builtFile(app, pathname);
+    for (const origin of [config.origins.shell, toolOrigin]) {
+      const answer = await request.get(new URL(pathname, origin).href);
+      expect(answer.status(), `${origin}${pathname}`).toBe(200);
+      const html = plainText(await answer.text());
+      // The right page, and not another one in its place.
+      expect(html).toContain(`lang="${locale}"`);
       const said = failures.filter(([, part]) => html.includes(part)).map(([key]) => key);
-      expect(said, `${app}: ${pathname}`).toEqual([]);
+      expect(said, `${origin}${pathname}`).toEqual([]);
     }
-  }
+  };
+  for (let first = 0; first < toolPages.length; first += 10)
+    await Promise.all(toolPages.slice(first, first + 10).map(look));
 });
