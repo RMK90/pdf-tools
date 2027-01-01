@@ -102,6 +102,22 @@
       }
     },
     {
+      "test": "first-window.spec.ts › /en/sanitize-pdf/: the file and the main control are in the first window at 390 x 844",
+      "seen": [
+        {
+          "session": "S46",
+          "project": "webkit",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53198210851"
+        }
+      ],
+      "cause": {
+        "session": "S46",
+        "of": "test",
+        "what": "It measured the line that says the pages are being looked at just as the report took its place. The trace shows it. It waits for the report now",
+        "isMended": true
+      }
+    },
+    {
       "test": "ocr.spec.ts › cancelling before a page is read gives the file back, to start again @cross",
       "seen": [
         {
