@@ -51,6 +51,7 @@ Scans have a page of their own, on staging since S44: `docs/tools/scan-to-excel.
 | `1/2`, `2024-2025`, `4.1.3.1`, `<0.1`, `0.07***`, a number with a smaller one of a note behind or before it | text. Digits of two sizes alone are no reason: `176,9` whose last digits are smaller can hold no note |
 | Two kinds of digits in one cell | text |
 | `2026-12-30`, `30.12.2026` | a date |
+| `15 Jan 2026`, `15. März 2026`, `Jan 15, 2026` | a date since S46, shown with the name of the month in the language of the page. Names and short forms of six languages are in `write/months.ts`, Arabic ones are not. Without a day or with two digits for the year it stays text |
 | `03/04/2026` | text, unless another date of its column or table can be read in one way only |
 | Names of columns | text, also years. A first row of which most cells are numbers with signs is none, however bold it is: a table that goes on from the page before has no head |
 

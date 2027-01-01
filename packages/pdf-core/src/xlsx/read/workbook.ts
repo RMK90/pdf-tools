@@ -156,14 +156,28 @@ export function shownNumber(value: string, format: string): string {
   return isLess && less === undefined ? `-${shown}` : shown;
 }
 
+/** By the numbers that formats have for a language. */
+const languages: Readonly<Record<string, string>> = {
+  ...{ '409': 'en', '407': 'de', '40C': 'fr', '40A': 'es', '410': 'it', '416': 'pt' },
+};
+
+/** The name of a month, always the long one. */
+const monthName = (month: string, format: string) =>
+  new Intl.DateTimeFormat(languages[/\[\$-(\w+)\]/.exec(format)?.[1] ?? ''] ?? 'en', {
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(2000, Number(month) - 1, 1)));
+
 function shownDate(value: number, format: string): string {
   const [year, month, day] = new Date(Date.UTC(1899, 11, 30 + value))
     .toISOString()
     .slice(0, 10)
     .split('-') as [string, string, string];
   const parts = { y: year, m: month, d: day } as const;
-  return format.replace(/"([^"]*)"|y+|m+|d+/g, (found, literal: string | undefined) => {
+  const shape = format.replace(/^\[[^\]]*\]/, '');
+  return shape.replace(/"([^"]*)"|y+|m+|d+/g, (found, literal: string | undefined) => {
     if (literal !== undefined) return literal;
+    if (found.startsWith('mmm')) return monthName(month, format);
     const own = parts[found[0] as 'y' | 'm' | 'd'];
     return found.length === 1 ? String(Number(own)) : own;
   });

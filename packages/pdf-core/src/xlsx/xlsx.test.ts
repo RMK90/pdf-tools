@@ -345,6 +345,26 @@ describe('the check', () => {
     expect(await differencesOf(file, [{ page: 0, table: own }], places, () => seen)).toEqual([]);
   });
 
+  test('holds the name of a month against the page, and its day and year', async () => {
+    const own = table(
+      [0.5, 0.5],
+      1,
+      ['Item', 'Date'],
+      ['Milk', '15 Jan 2026'],
+      ['Tea', '3. März 2026'],
+    );
+    const { file, places, numbers } = written([own]);
+    expect(numbers).toBe(2);
+    const seen = { text: 'ItemDateMilk15Jan2026Tea3.März2026', numbers: '15#2026#3#2026' };
+    const wanted = [{ page: 0, table: own }];
+    expect(await differencesOf(file, wanted, places, () => seen)).toEqual([]);
+    // 15 February.
+    const parts = unzipSync(new Uint8Array(await file.arrayBuffer()));
+    const xml = strFromU8(parts[SHEET] ?? new Uint8Array()).replace('46037', '46068');
+    const other = new Blob([zipSync({ ...parts, [SHEET]: strToU8(xml) })]);
+    expect(await differencesOf(other, wanted, places, () => seen)).toMatchObject([{ cells: 1 }]);
+  });
+
   test('sees numbers as they stand on the page, in whatever order the file has their letters', () => {
     const letter = (sign: string, left: number, baseline = 100): Letter => ({
       ...{ text: sign, left, right: left + 5, top: baseline - 8, bottom: baseline + 2 },
@@ -373,6 +393,7 @@ test('numbers are shown as a program shows them', () => {
     ['12.50', '#,##0.00" €"', '12.50 €'],
     ['46386', 'dd"/"mm"/"yyyy', '30/12/2026'],
     ['46027', 'yyyy"-"m"-"d', '2026-1-5'],
+    ['46096', '[$-407]d". "mmmm" "yyyy', '15. März 2026'],
   ] as const)
     expect(shownNumber(value, format)).toBe(wanted);
 });
