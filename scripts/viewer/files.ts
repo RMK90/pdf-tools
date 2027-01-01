@@ -4,7 +4,14 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium, expect, type Frame, type Page } from '@playwright/test';
 import { createSays } from '@pdf-tools/i18n';
-import { chooseFiles, fixtureFile, openTab, openTool, pdfFile, resultLink } from '../../e2e/frame.ts';
+import {
+  chooseFiles,
+  fixtureFile,
+  openTab,
+  openTool,
+  pdfFile,
+  resultLink,
+} from '../../e2e/frame.ts';
 import { controls, download, press, pull, tool } from '../../e2e/pages-ui.ts';
 import { config } from '../../e2e/site.ts';
 import { linePages, linesPdf } from '../../fixtures/letters-invoices.ts';
@@ -24,7 +31,11 @@ if (out === undefined) throw new Error('Say where the files go: --out=<folder>')
 mkdirSync(out, { recursive: true });
 
 const ID = 'edit-pdf';
-const photo = { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(photoJpeg({ size: [300, 200] })) };
+const photo = {
+  name: 'photo.jpg',
+  mimeType: 'image/jpeg',
+  buffer: Buffer.from(photoJpeg({ size: [300, 200] })),
+};
 const letter = {
   name: 'letter.pdf',
   mimeType: 'application/pdf',
