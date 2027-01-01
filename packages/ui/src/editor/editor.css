@@ -573,6 +573,7 @@
     padding: var(--space-3);
     /* What the main button and its line take, and above it the choice for the save. */
     padding-block-end: 7rem;
+    scroll-padding-block-end: 7rem;
     padding-inline-end: calc(var(--space-3) + var(--size-control));
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -588,6 +589,7 @@
   }
   .tool:has(.at-save) .editor-strip {
     padding-block-end: 10rem;
+    scroll-padding-block-end: 10rem;
   }
   .editor-close {
     position: absolute;
