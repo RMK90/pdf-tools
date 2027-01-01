@@ -187,7 +187,7 @@ test.describe('the bar', () => {
     await select(ui, wordsOn(ui, 1).nth(6), wordsOn(ui, 1).nth(7));
     // On to the next page, whose words follow.
     await ui.view.evaluate((view) => {
-      view.scrollTop += view.clientHeight * 0.8;
+      view.scrollTop = view.scrollHeight * 0.25;
     });
     await expect(wordsOn(ui, 2)).toHaveCount(6);
     await wordsOn(ui, 2)
@@ -241,12 +241,12 @@ test.describe('the bar', () => {
     const words = await boxOf(wordsOn(ui, 1).nth(8));
     const click = async (x: number, y: number) =>
       (await hasFinger(ui)) ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
-    await click(words.x + 20, words.y + 300);
+    await click(words.x + 20, words.y + 120);
     await expect(ui.note).toHaveCount(0);
     await expect(ui.item('remove')).toHaveCount(0);
     await click(words.x + 10, words.y + words.height / 2);
     await expect(ui.note).toHaveValue('Is it?');
-    await ui.frame.locator('label:has(input[value=green])').click();
+    await ui.frame.locator('.item-tools label:has(input[value=green])').click();
     const pdf = await save(page, ui);
     const [only] = marksOn(pdf, 1);
     expect(only?.getContents()).toBe('Is it?');
@@ -365,10 +365,10 @@ test.describe('a mark that the file has', () => {
 
   test('is chosen by a click, moved, and seen once @cross', async ({ page }) => {
     const ui = await open(page, 'en', marked);
-    await expect(fileMark(ui, 'Rectangle')).toBeAttached();
+    await expect(fileMark(ui, 'Box')).toBeAttached();
     // What it frames is free, its line is not.
     await clickAt(ui, 350, 183);
-    const frame = fileMark(ui, 'Rectangle');
+    const frame = fileMark(ui, 'Box');
     await expect(frame).toBeFocused();
     await expect(ui.note).toHaveValue(markWords.box);
     // The page is drawn without it, and it is shown by itself.
@@ -413,7 +413,7 @@ test.describe('a mark that the file has', () => {
     await expect(box).toContainText(markAuthors.first);
     await expect(box).toContainText('May 17, 2024');
     await expect(box).toContainText(markWords.reply);
-    await ui.frame.locator('label:has(input[value=blue])').click();
+    await ui.frame.locator('.item-tools label:has(input[value=blue])').click();
     await expect.poll(() => pictureAt(ui, 100, 52)).toEqual([255, 255, 255]);
     await press(ui.item('note'));
     await expect(ui.note).toBeFocused();

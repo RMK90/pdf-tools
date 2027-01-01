@@ -1,5 +1,5 @@
 import { nodeEngine, nodeFonts } from '@pdf-tools/golden/node';
-import type { DocumentId, RemoteEngine } from '@pdf-tools/pdf-core';
+import type { DocumentId, FileMarkChange, RemoteEngine } from '@pdf-tools/pdf-core';
 import { bytesSource, createMupdfEngine } from '@pdf-tools/pdf-core/node';
 import { editPages, initialPages, type PageEdit, type WorkInput } from '@pdf-tools/ui';
 import * as mupdf from 'mupdf';
@@ -19,13 +19,16 @@ interface Edits extends Pick<WorkInput, 'fileMarks' | 'drawn' | 'only'> {
   readonly moves?: readonly PageEdit[];
   /** The same file once more, with its pages after the others. */
   readonly isTwice?: boolean;
-  /** What the engine makes of the changes, in place of what it should. */
+  /** The engine makes none of the changes. */
   readonly forgets?: boolean;
 }
 
 async function edited({ moves = [], isTwice = false, forgets = false, ...input }: Edits) {
+  const inNode = nodeEngine();
   const engine = {
-    ...nodeEngine(),
+    ...inNode,
+    changeMarks: (id: DocumentId, changes: readonly FileMarkChange[]) =>
+      inNode.changeMarks(id, forgets ? [] : changes),
     lookAgain: async (files: Parameters<RemoteEngine['lookAgain']>[0]) => {
       const looking = createMupdfEngine();
       const sources = files.map(async ({ file, promised }) => ({
@@ -35,10 +38,6 @@ async function edited({ moves = [], isTwice = false, forgets = false, ...input }
       return looking.lookAgain(await Promise.all(sources), looking.open(bytesSource(bytes)));
     },
   } as unknown as RemoteEngine;
-  if (forgets) {
-    const { changeMarks } = engine;
-    engine.changeMarks = (id: DocumentId) => changeMarks(id, []);
-  }
   await engine.useFonts(fonts);
   const id = await engine.open(new Blob([bytes.slice()]));
   const shapes = (await engine.pageSizes(id)).map(([width, height]) => ({ width, height }));
