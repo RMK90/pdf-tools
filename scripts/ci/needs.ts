@@ -56,7 +56,8 @@ export const siteSpecs: readonly string[] = [
 const rules: readonly Rule[] = [
   // The figures of the guides and the words of the pages are checked against these.
   {
-    files: /^docs\/(KEYWORDS|tools\/inspect|studies\/(arabic-text|arabic-printed))\.md$/,
+    files:
+      /^docs\/(KEYWORDS|tools\/(inspect|pdf-to-word)|studies\/(arabic-text|arabic-printed))\.md$/,
     needs: 'unit',
   },
   // Also "unsteady.json", the list of scripts/e2e/unsteady.ts.

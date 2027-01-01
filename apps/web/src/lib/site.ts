@@ -2,6 +2,7 @@ import { loadSiteConfig, privacyFacts } from '@pdf-tools/config';
 import { sourceRevision } from '@pdf-tools/config/revision';
 import {
   createTranslator,
+  groupName as groupNameOf,
   guideContent,
   guideWords,
   hasGuides,
@@ -24,11 +25,15 @@ import {
 } from '@pdf-tools/i18n';
 import { sizesFromTheLeft } from '@pdf-tools/ui/photo-size-text.ts';
 import { asksForExact, searchable, searchableExact } from './search.ts';
+import type { Entry } from './find.ts';
 import { privacyDrift } from './privacy.ts';
 import {
   buildPages,
   countriesInList,
+  groupByTask,
+  groupTools,
   guides,
+  hasNewHome,
   optionNames,
   publishedGuides,
   publishedTools,
@@ -77,6 +82,18 @@ export function listedTools(locale: Locale) {
       : [],
   );
 }
+
+/** Whether this build has the home page with "Open a file", and the groups by task. */
+export const isNewHome = hasNewHome(config.siteEnv);
+
+/** The listed tools in their groups, as the home page of this build has them. */
+export function groupedTools(locale: Locale) {
+  const listed = listedTools(locale);
+  return isNewHome ? groupByTask(listed, ({ page }) => page.tool?.id ?? '') : groupTools(listed);
+}
+
+export const groupName = (group: ToolGroup, locale: Locale): string =>
+  groupNameOf(locale, group, isNewHome);
 
 /** A page about the site. The privacy page and the terms are in English where there is no own one. */
 export function legalPage(id: LegalId, locale: Locale): Page {
@@ -335,4 +352,18 @@ export function toolOf({ tool, tablesOf }: Page): ToolDefinition | undefined {
 function toLocale(value: string): Locale {
   if (!isLocale(value)) throw new Error(`Locale "${value}" has no catalogue in packages/i18n`);
   return value;
+}
+
+/** What the search of the new home page looks through: every tool and every page for an exact need. */
+export function searchEntries(locale: Locale): (Entry & { readonly page: Page })[] {
+  const listed = listedTools(locale).map(({ page }) => page);
+  const exact = exactPages(locale).filter((page) => !listed.includes(page));
+  return [...listed, ...exact].map((page) => ({
+    page,
+    tool: page.tool?.id ?? '',
+    variant: page.variant?.id,
+    name: page.variant === undefined ? nameOf(page) : contentOf(page).h1,
+    words: page.variant === undefined ? searchTextOf(page) : exactSearchTextOf(page),
+    ownWords: page.variant === undefined ? undefined : ownSearchTextOf(page) || undefined,
+  }));
 }

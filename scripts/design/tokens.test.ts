@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { groups } from '@pdf-tools/tools';
+import { tasks } from '@pdf-tools/tools';
 import postcss, { type Rule } from 'postcss';
 import { expect, test } from 'vitest';
 import { contrast } from './contrast.ts';
@@ -59,13 +59,16 @@ for (const [scheme, colours] of Object.entries({ light, dark, top })) {
     }
   });
 
-  test.each(groups)(`${scheme}: the colours of the group %s can be read`, (group) => {
-    expect(ratio(`group-${group}-text`, `group-${group}-tint`)).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(`group-${group}-text`, 'color-surface')).toBeGreaterThanOrEqual(4.5);
-    // The icon of a tool in its row on the home page, also under the pointer.
-    expect(ratio(`group-${group}-text`, 'color-surface-raised')).toBeGreaterThanOrEqual(3);
-    expect(ratio('color-on-group', `group-${group}-solid`)).toBeGreaterThanOrEqual(4.5);
-  });
+  test.each(tasks.map(({ group }) => group))(
+    `${scheme}: the colours of the group %s can be read`,
+    (group) => {
+      expect(ratio(`group-${group}-text`, `group-${group}-tint`)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(`group-${group}-text`, 'color-surface')).toBeGreaterThanOrEqual(4.5);
+      // The icon of a tool in its row on the home page, also under the pointer.
+      expect(ratio(`group-${group}-text`, 'color-surface-raised')).toBeGreaterThanOrEqual(3);
+      expect(ratio('color-on-group', `group-${group}-solid`)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 
   test.each([0, 1, 2, 3, 4, 5, 6, 7])(`${scheme}: part %i of a split can be told`, (part) => {
     expect(ratio('color-on-accent', `part-${String(part)}`)).toBeGreaterThanOrEqual(4.5);
