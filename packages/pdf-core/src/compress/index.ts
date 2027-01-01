@@ -10,12 +10,12 @@ import {
 } from './presets.ts';
 import { DecodedImages, rewriteImages } from './rewrite.ts';
 import { writeProperties } from '../properties.ts';
-import { protectionOptions } from '../protection.ts';
+import { lockOptions, protectionOptions } from '../protection.ts';
 
 export { DOWNSAMPLE_THRESHOLD, LADDER, PRESETS, RASTER_LADDER, SCAN_FLOOR } from './presets.ts';
 export type { CompressPreset, CompressSettings, ImageStep, SizeSettings } from './presets.ts';
 
-/** What a compression gives back. Never larger than the input, unless metadata had to go from it. */
+/** What a compression gives back. Never larger than the input, unless that could not stay as it was. */
 export interface Compressed {
   readonly bytes: Uint8Array;
   /** Nothing could be made smaller, so this is the input as it was. */
@@ -46,8 +46,15 @@ type Progress = (share: number) => void;
 
 /** Smaller saves: unused objects removed, objects renumbered and packed, streams compressed. */
 const SAVE_OPTIONS = 'garbage=deduplicate,compress,compress-fonts,objstms';
-/** With the protection of the password rule (D-043). */
-const saveOptions = (input: Input) => `${SAVE_OPTIONS},${protectionOptions(input.password)}`;
+const NOTHING = { print: false, copy: false, edit: false };
+/** With the protection of the password rule (D-043), or with a new password. */
+const saveOptions = (input: Input, { password }: Wish) =>
+  `${SAVE_OPTIONS},${password === undefined ? protectionOptions(input.password) : lockOptions(password, NOTHING)}`;
+
+/** What is wanted besides a smaller file, and that the input as it was does not give. */
+type Wish = Pick<SizeSettings, 'stripMetadata' | 'password'>;
+const mustBeNew = ({ stripMetadata = false, password }: Wish) =>
+  stripMetadata || password !== undefined;
 
 /** Up to this much decoded picture data is kept between passes of compress-to-size. */
 const DECODED_LIMIT = 192_000_000;
@@ -73,7 +80,7 @@ export function compressToSize(
   const { target } = settings;
   if (input.size <= target) {
     const done = { reached: true, rasterised: false, passes: 0 };
-    if (settings.stripMetadata !== true) return { bytes: input.bytes(), unchanged: true, ...done };
+    if (!mustBeNew(settings)) return { bytes: input.bytes(), unchanged: true, ...done };
     const { bytes } = makeVersion(input, undefined, null, settings, new DecodedImages(0));
     if (bytes.length <= target) return { bytes, unchanged: false, ...done };
   }
@@ -156,13 +163,9 @@ function search<Step>(
   return { bytes: best, reached: true };
 }
 
-/** The input itself would still say what was to be removed, so then the new file it is, whatever its size. */
-function notLarger(
-  input: Input,
-  bytes: Uint8Array,
-  { stripMetadata = false }: { readonly stripMetadata?: boolean },
-): Compressed {
-  return bytes.length < input.size || stripMetadata
+/** The input itself may not be what is wanted, so then the new file it is, whatever its size. */
+function notLarger(input: Input, bytes: Uint8Array, wish: Wish): Compressed {
+  return bytes.length < input.size || mustBeNew(wish)
     ? { bytes, unchanged: false }
     : { bytes: input.bytes(), unchanged: true };
 }
@@ -181,7 +184,7 @@ function makeVersion(
   input: Input,
   known: readonly ImageUse[] | undefined,
   step: ImageStep | null,
-  settings: Pick<SizeSettings, 'grayscale' | 'stripMetadata' | 'keepScans'>,
+  settings: Pick<SizeSettings, 'grayscale' | 'stripMetadata' | 'keepScans' | 'password'>,
   decoded: DecodedImages,
   onProgress?: Progress,
 ): { readonly bytes: Uint8Array; readonly scanDpi: number | undefined } {
@@ -196,7 +199,7 @@ function makeVersion(
       onImage: (done, total) => onProgress?.(total === 0 ? 0.9 : (done / total) * 0.9),
     });
     tidy(pdf, settings.stripMetadata === true);
-    const bytes = new Uint8Array(pdf.saveToBuffer(saveOptions(input)).asUint8Array());
+    const bytes = new Uint8Array(pdf.saveToBuffer(saveOptions(input, settings)).asUint8Array());
     return { bytes, scanDpi };
   } finally {
     pdf.destroy();
@@ -213,7 +216,7 @@ function tidy(pdf: mupdf.PDFDocument, stripMetadata: boolean): void {
 function rasterisePdf(
   input: Input,
   step: ImageStep,
-  settings: { readonly grayscale?: boolean },
+  settings: Pick<SizeSettings, 'grayscale' | 'password'>,
 ): Uint8Array {
   const source = input.open();
   const output = new mupdf.PDFDocument();
@@ -235,7 +238,7 @@ function rasterisePdf(
       const contents = `q ${String(width)} 0 0 ${String(height)} 0 0 cm /Page Do Q`;
       output.insertPage(-1, output.addPage([0, 0, width, height], 0, resources, contents));
     }
-    return new Uint8Array(output.saveToBuffer(saveOptions(input)).asUint8Array());
+    return new Uint8Array(output.saveToBuffer(saveOptions(input, settings)).asUint8Array());
   } finally {
     source.destroy();
     output.destroy();

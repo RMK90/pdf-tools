@@ -216,6 +216,8 @@ export type OnProgress = (share: number) => void;
  */
 export interface Engine extends ReaderCalls {
   readonly open: (source: ByteSource, password?: string) => DocumentId;
+  /** Opens a file that was made of an open one, and has its password if that needed one. */
+  readonly openLike: (source: ByteSource, like: DocumentId) => DocumentId;
   /**
    * Opens what is left of a damaged file, for "repair" only. Fails without the password of a file
    * that has one, and for files that never were a PDF. Anything else opens, with no page at worst.
@@ -497,6 +499,7 @@ export type RemoteContent =
 export type EngineCalls = Omit<
   Engine,
   | 'open'
+  | 'openLike'
   | 'openDamaged'
   | 'archive'
   | 'addPicture'
@@ -532,6 +535,7 @@ export type EngineCalls = Omit<
     layout: PictureLayout,
   ) => void;
   readonly open: (file: Blob, password?: string) => DocumentId;
+  readonly openLike: (file: Blob, like: DocumentId) => DocumentId;
   readonly openDamaged: (file: Blob, password?: string) => DocumentId;
   readonly archive: (files: readonly { name: string; file: Blob }[]) => Blob;
   readonly lookAgain: (
