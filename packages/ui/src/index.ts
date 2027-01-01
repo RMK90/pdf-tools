@@ -12,6 +12,7 @@ export type { IdPhotoMode } from './id-photo-mode.ts';
 export type { ExcelMode } from './excel-mode.ts';
 export type { EditorMode } from './editor-mode.ts';
 export { isRearranged, isTurned } from './unchanged.ts';
+export { copiedFrom, keyOnCopy } from './form-state.ts';
 export { turnShape } from './turned.ts';
 export type { ArchiveMode } from './archive-mode.ts';
 export { chosenThings, stayingThings } from './inspect-report.ts';

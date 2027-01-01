@@ -6,7 +6,7 @@ import type { EditorMode, EditorProps } from '../editor-mode.ts';
 import type { WorkInput } from '../model.ts';
 import { HistoryIcons, useUndoKeys, type HistoryEdit } from '../history-tools.tsx';
 import { useIsBeside } from '../media.ts';
-import type { PageEdit } from '../pages.ts';
+import { copiesMadeOf, originOf, type PageEdit } from '../pages.ts';
 import { ItemTools, PlacedItems } from '../placed-items.tsx';
 import type { Surroundings } from '../placement.ts';
 import { useSigning } from '../sign-tool.tsx';
@@ -30,6 +30,7 @@ import { hasChangedLines, isUnfinished } from './line-state.ts';
 import { commentsOf, useAllMarks } from './marks/all-marks.ts';
 import { CommentsPanel } from './marks/comments-panel.tsx';
 import { KIND_LABELS, useMarks } from './marks/use-marks.tsx';
+import { copyOnto } from './organise/copies.ts';
 import { usePagesTab } from './pages-tab.tsx';
 import { editorParts, hasWork, inputOf, type PartName, type PartStates } from './parts.ts';
 import { useReader } from './reader.tsx';
@@ -147,6 +148,11 @@ export function editorMode(
       model.editPages(edit);
       const after = model.state.pages;
       if (before === undefined || after === undefined || after.items === before.items) return false;
+      // With all that lies on the pages.
+      if (edit.type === 'duplicate') {
+        const copies = copiesMadeOf(before, edit.positions);
+        onState((now) => copyOnto(now, copies, form?.fields));
+      }
       onState((now) => ({ ...now, page: pageAfter(before.items, after.items, now.page, edit) }));
       return true;
     };
@@ -250,13 +256,14 @@ export function editorMode(
       onGo: open,
     });
     const { closeComments } = reader;
-    const allMarks = useAllMarks(model, pages.shapes.length, closeComments !== undefined);
+    const allMarks = useAllMarks(model, pages, closeComments !== undefined);
     const comments = closeComments !== undefined && (
       <CommentsPanel
         {...{ says, selected }}
         comments={commentsOf(
           ...([allMarks.found, state.parts.mark, state.parts.draw, order] as const),
           (at) => seenPage(pages, at),
+          (at) => originOf(pages, at),
         )}
         isDone={allMarks.isDone}
         positionOf={common.positionOf}
