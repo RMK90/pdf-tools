@@ -4,6 +4,7 @@ import type { ToolModel } from './model.ts';
 import type { PagesState } from './pages.ts';
 import type { PlacedProps } from './placed-items.tsx';
 import type { Surroundings } from './placement.ts';
+import type { EditorSetup, EditorSheet } from './editor/contract.ts';
 
 /** What a part of a tool needs to work on the page that is open, in its own tool or in the editor. */
 export interface StageSetup {
@@ -24,6 +25,12 @@ export interface StageSetup {
   readonly surroundings?: () => Surroundings;
   /** Tells people who cannot see it. */
   readonly say: (text: string) => void;
+  /** In the editor alone: see `EditorSetup` in "editor/contract.ts". */
+  readonly tool?: EditorSetup['tool'];
+  readonly onTool?: EditorSetup['onTool'];
+  readonly onPlaced?: EditorSetup['onPlaced'];
+  readonly isWide?: boolean;
+  readonly hint?: EditorSetup['hint'];
 }
 
 /**
@@ -57,6 +64,11 @@ export interface StageView {
   readonly onBlank?: PlacedProps['onBlank'];
   /** Buttons for the chosen thing, if it is one of these. */
   readonly tools?: ComponentChildren;
+  /** These four are described at `EditorStageView` in "editor/contract.ts". */
+  readonly settings?: ComponentChildren;
+  readonly bar?: ComponentChildren;
+  readonly sheet?: EditorSheet | undefined;
+  readonly hint?: string;
   readonly problem?: string | undefined;
   readonly first?: FirstStepProps;
   readonly help?: string;

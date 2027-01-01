@@ -5,6 +5,7 @@ export {
   parseFrameMessage,
   parseShellMessage,
   stepHeight,
+  type BackMessage,
   type ChooseMessage,
   type ErrorCode,
   type FrameMessage,
