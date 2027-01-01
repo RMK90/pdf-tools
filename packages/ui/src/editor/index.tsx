@@ -21,6 +21,7 @@ import { useFormTab } from './form-tab.tsx';
 import { LinesReport } from './line-report.tsx';
 import { useLines } from './line-tab.tsx';
 import { hasChangedLines, isUnfinished } from './line-state.ts';
+import { useMarks } from './marks/use-marks.tsx';
 import { usePagesTab } from './pages-tab.tsx';
 import { editorParts, hasWork, inputOf, type PartName, type PartStates } from './parts.ts';
 import { useReader } from './reader.tsx';
@@ -193,6 +194,15 @@ export function editorMode(
       },
       says: { how: says('formHow'), none: says('formNone'), keys: says('formKeys') },
     });
+    const marks = useMarks({
+      ...{ ...common, ...part('mark'), says },
+      onSelect: (key) => {
+        if (key !== selected) keepPlace();
+        setSelected(key);
+      },
+      reads: reader.reads,
+      onGo: open,
+    });
     const views: Record<Tab, StageView> = {
       text: textView,
       sign,
@@ -212,7 +222,11 @@ export function editorMode(
     };
     useUndoKeys(undo);
 
-    const all = TABS.map((name) => ({ name, view: views[name] }));
+    // What lies along words lies below all other things, and has no tab.
+    const all = [
+      { name: undefined, view: marks.view },
+      ...TABS.map((name) => ({ name, view: views[name] })),
+    ];
     const ownerOf = (key: number) =>
       all.find(({ view }) => view.things?.items.some((item) => item.key === key) === true);
     const { options, onBlank, first = textView.first, help, pulls = false } = views[tab];
@@ -244,7 +258,7 @@ export function editorMode(
             kept={selecting.kept}
             onPress={pulls ? undefined : selecting.onPointerDown}
             onClickCapture={(event) => {
-              if (!selecting.onClick(event)) lines.onClick(event);
+              if (!selecting.onClick(event) && !marks.onClick(event)) lines.onClick(event);
             }}
             tools={
               <>
@@ -253,7 +267,12 @@ export function editorMode(
               </>
             }
             menu={reader.menu}
-            panel={reader.panel}
+            panel={
+              <>
+                {marks.bar}
+                {reader.panel}
+              </>
+            }
             // It is about keys, and a phone needs the room.
             help={
               isBeside ? (
@@ -262,6 +281,7 @@ export function editorMode(
                     {t('stage.keys')} {help}
                   </p>
                   <p>{says('readerHelp')}</p>
+                  <p>{says('markKeys')}</p>
                 </>
               ) : undefined
             }
@@ -316,7 +336,7 @@ export function editorMode(
                   if (key !== selected) keepPlace();
                   setSelected(key);
                   const owner = ownerOf(key);
-                  if (owner !== undefined) follow(owner.name);
+                  if (owner?.name !== undefined) follow(owner.name);
                 }}
                 onChange={(key, box) => {
                   ownerOf(key)?.view.things?.onChange(key, box);
@@ -333,11 +353,13 @@ export function editorMode(
                 {...(onBlank === undefined || !isOpen ? {} : { onBlank })}
               />
             )}
-            over={all.map(({ name, view }) => (
+            over={all.map(({ name = 'mark', view }) => (
               <Fragment key={name}>{view.over}</Fragment>
             ))}
             still={(at) =>
-              all.map(({ name, view }) => <Fragment key={name}>{view.still?.(at)}</Fragment>)
+              all.map(({ name = 'mark', view }) => (
+                <Fragment key={name}>{view.still?.(at)}</Fragment>
+              ))
             }
           />
           {!isBeside && itemTools}

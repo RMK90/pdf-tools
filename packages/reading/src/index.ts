@@ -26,6 +26,8 @@ export interface Word {
   readonly box: Box;
   /** The groups of one number, "4 968", are words by themselves, and this one goes on with it. */
   readonly goesOn?: true;
+  /** In which direction it is read, in degrees clockwise. Left out for upright text. */
+  readonly turn?: number;
 }
 
 export interface TextLine {
@@ -126,7 +128,11 @@ function wordsOf(line: readonly Cluster[], turn: number): Word[] {
   const end = () => {
     if (letters.length === 0) return;
     const text = letters.map((letter) => letter.text).join('');
-    words.push({ text, box: boxAround(letters, turn), ...(goesOn ? { goesOn } : {}) });
+    words.push({
+      ...{ text, box: boxAround(letters, turn) },
+      ...(goesOn ? { goesOn } : {}),
+      ...(turn === 0 ? {} : { turn }),
+    });
     letters = [];
   };
   for (const cluster of line) {
