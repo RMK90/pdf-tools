@@ -2,7 +2,7 @@
 
 S46, 1 January 2027. A study. There is no page and no tool. `fill-form` fills in a form that somebody else made. The question: can we let people make one, what does it have to be made of so that others can fill it in, and can the fields of a printed form be found without placing each by hand? It is phase 6 of `docs/EDITOR_PLAN.md`, and step 6 of `docs/studies/builder.md`.
 
-**Answer:** yes, in the browser and without a new library. The engine has no call that makes a field, so we write the entries ourselves, in about 310 lines for twelve kinds. Chrome, Edge, Firefox and Acrobat took answers in nearly all of them, and sums came out right in all four. Three things shape the work. **Arabic answers are kept right everywhere, but not drawn right everywhere:** Chrome sets the letters apart, and the file that Firefox saves has no drawing of them. We found no way to mend that from inside the form. **Sums are small scripts:** Safari's engine has no code that would run them, our own tool does not either, and `inspect` takes them out. **Fields can be found:** plain rules found 77% of 380 places on eleven public forms they had never seen, with 28 wrong ones, so it is a suggestion to look through and never a finished form. **Begin with placing fields by hand** in the tab "Form" of the editor, without sums. But first mend `fill-form`: the trial found three faults in it, and one of them writes a code word in plain letters.
+**Answer:** yes, in the browser and without a new library. The engine has no call that makes a field, so we write the entries ourselves, in about 310 lines for twelve kinds. Chrome, Edge, Firefox and Acrobat took answers in nearly all of them, and sums came out right in all four. Three things shape the work. **Arabic answers are kept right everywhere, but not drawn right everywhere:** Chrome sets the letters apart, and the file that Firefox saves has no drawing of them. We found no way to mend that from inside the form. **Sums are small scripts:** Safari's engine has no code that would run them, our own tool does not either, and `inspect` takes them out. **Fields can be found:** plain rules found 77% of 380 places on eleven public forms they had not been tried on, with 28 wrong ones, so it is a suggestion to look through and never a finished form. **Begin with placing fields by hand** in the tab "Form" of the editor, without sums. But first mend `fill-form`: the trial found three faults in it, and one of them writes a code word in plain letters.
 
 ## Faults in our own tool, found on the way
 
@@ -147,12 +147,12 @@ It is right to say so, since a script is a script. But people would make a form 
 
 **The finder** (`find-fields.ts`, about 640 lines) draws the page without its letters. What is of one colour and hangs together is an area, and a light rectangle is a cell, however it was drawn. To that come single lines, rows of dots and strokes, brackets, signs of a font that look like a box, and rows of small cells. It uses no model and no data from elsewhere.
 
-**How to read the numbers.** Every second form was used to make the rules, with pictures of each mistake. The other eleven were run **once, at the end**, and nothing was changed afterwards. Only their line says what the finder is worth.
+**How to read the numbers.** Every second form was used to make the rules, with pictures of each mistake. The other eleven were run **at the end**, and no rule was changed afterwards. Only their line says what the finder is worth. It may still flatter: whoever wrote the rules had counted these eleven by eye before, and so knew what they look like.
 
 | | Places | Right | Found as the other kind | Missed | Wrong, nothing is there |
 | --- | --- | --- | --- | --- | --- |
 | The eleven forms it was made with | 405 | 389 (96%) | 0 | 16 (4%) | 10 |
-| **The eleven it had not seen** | **380** | **294 (77%)** | **29 (8%)** | **57 (15%)** | **28** |
+| **The eleven it was not tried on before** | **380** | **294 (77%)** | **29 (8%)** | **57 (15%)** | **28** |
 
 Without any line or box it found 3 of 30. It does not look for them.
 
@@ -185,7 +185,7 @@ It is a part of the editor and not a second tool (`docs/EDITOR_PLAN.md`): the ta
 | --- | --- | --- | --- |
 | **0. Mend `fill-form`** | Answers that show as they were given, and a code word that stays hidden | The three faults above, each with a test in the bytes and in the picture | Nothing. It is public now |
 | **1. Fields by hand** | "Draw a field, give it a name, save." Text in one or several lines, boxes, one of several, drop-down. Required, limit, help text. Copy, line up, order | `form.ts` made fit for `packages/pdf-core`, with golden cases. A layer in the editor to draw and move fields, which drawing and stamps have. A list of the fields in their order, which the keyboard needs too | Crowded on a phone. Names that are given twice join two fields |
-| **2. Suggested fields** | "We found 31 places. Look through them." Each can be taken, changed or thrown away, and all alike together. Combs | The finder, made better on new forms, and counted again on others that it has not seen | People trust it and send a form with a missing field. So it never saves by itself |
+| **2. Suggested fields** | "We found 31 places. Look through them." Each can be taken, changed or thrown away, and all alike together. Combs | The finder, made better on new forms, and counted again on others that nobody has looked at before | People trust it and send a form with a missing field. So it never saves by itself |
 | **3. Formats and sums** | Dates, amounts, sum, product and share of a field | The few scripts, never a free one. The words of `inspect`. A note beside each sum: "Some apps leave this empty. People can type it" | Empty sums on iPhones. The date picker of Firefox |
 | **4. A form from nothing** | A page with questions, from a layout | The builder's engine that sets text on pages, and its layouts | Waits for the builder |
 | **5. Tags for screen readers** | Forms that can be used without seeing them | The tags of phase 9. The help text is there since step 1 | We may not say "accessible" before somebody has tried it |
