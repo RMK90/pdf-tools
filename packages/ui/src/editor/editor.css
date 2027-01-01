@@ -365,7 +365,7 @@
   cursor: text;
   pointer-events: auto;
 }
-/* A finger that is held selects the words below. Its tap finds the line by its place ("selecting.ts"). */
+/* A finger that is held selects the words below, as in every other tab. A tap finds its line by the place. */
 @media (pointer: coarse) {
   .line {
     pointer-events: none;
@@ -520,16 +520,25 @@
   }
 }
 
-/* All tabs in one line on a phone, in German and Portuguese too. */
+/*
+ * All tabs in one line on a phone, in every language, also with the wide letters of Linux. Where a device shows
+ * larger ones, the last tab goes on a line of its own.
+ */
 @media (width < 28rem) {
   .editor-tabs {
-    /* Where the letters of the device are wide, the last tab goes on a line of its own. */
     flex-wrap: wrap;
     gap: 0;
   }
   .editor-tabs > button {
     padding-inline: var(--space-1);
-    font-size: var(--text-small);
+    font-size: 0.8125rem;
+    font-weight: inherit;
+  }
+}
+@media (width < 22rem) {
+  .editor-tabs > button {
+    padding-inline: 2px;
+    font-size: 0.75rem;
   }
 }
 /* The small pages stand before the page, and the main button in the line of the file. */

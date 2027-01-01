@@ -62,10 +62,9 @@ export function useFormFields({
   useEffect(() => {
     const way = goesTo.current;
     goesTo.current = undefined;
-    if (way !== undefined)
-      stopsIn(layer.current)
-        .at(way === 'first' ? 0 : -1)
-        ?.focus();
+    const field =
+      way === undefined ? undefined : stopsIn(layer.current).at(way === 'first' ? 0 : -1);
+    if (field !== undefined) focusInView(field);
   }, [page]);
   const editable = form?.fields.filter(({ isReadOnly }) => !isReadOnly) ?? [];
   const withFields = [...new Set(editable.map((field) => field.page))]
@@ -183,6 +182,23 @@ function turnedLayer(shape: PageShape, seen: TurnedPage) {
     insetBlock: beyond(shape.height, seen.height),
     transform: `rotate(${String(seen.by)}deg)`,
   };
+}
+
+/**
+ * Safari sometimes moves the view to a wrong place when a field gets the focus right after the view was
+ * moved to its page. So the view is moved here, and only if the field is out of it.
+ */
+function focusInView(field: HTMLElement): void {
+  field.focus({ preventScroll: true });
+  const scroller = field.closest('.stage-scroller');
+  if (scroller === null) return;
+  const [box, view] = [field.getBoundingClientRect(), scroller.getBoundingClientRect()];
+  if (box.top < view.top || box.bottom > view.bottom) {
+    scroller.scrollTop += box.top - view.top - view.height * 0.35;
+  }
+  if (box.left < view.left || box.right > view.right) {
+    scroller.scrollLeft += box.left - view.left - view.width * 0.35;
+  }
 }
 
 /** Where the Tab key stops: every field, and once in a group of radio buttons. */

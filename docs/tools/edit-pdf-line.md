@@ -11,8 +11,9 @@ the golden cases `change-lines-*`, `e2e/edit-pdf-line.spec.ts`, `scripts/public-
 - With "Text" open, a click on a line opens it with its words chosen. A click beside all lines begins a new text (D-241). While a tick, a cross, a dot or
   a date is to be placed, lines do not open, since such a mark often belongs onto a line.
 - Pulling over a line selects its words, as beside it (`edit-pdf-reader.md`, "Text"). In the other tabs lines are not there to be opened, and everything
-  on the page works as in a reader. **With "Text" open, a line lies over a link in it,** so a click there opens the line and not the link. A finger that is held on a
-  line selects nothing in this tab either.
+  on the page works as in a reader. **With "Text" open, a line lies over a link in it,** so a click there opens the line and not the link.
+- **A finger goes through the lines** (`pointer: coarse`), so that one that is held on a word selects it, as in every other tab. A tap finds its line by
+  the place, also on a link.
 - The mouse shows which lines can be changed. A click on another one says why not.
 - While somebody types, the engine tries each text. Letters that the font lacks are marked and named, and so is the part that has no
   room. Such a line stays open and nothing can be saved, until its text fits or "Keep the old line" is pressed.

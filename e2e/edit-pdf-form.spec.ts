@@ -274,7 +274,12 @@ test('one undo goes back through fields, text and pages, and shows where', async
   await page.keyboard.insertText('Hello');
   await page.keyboard.press('Escape');
   await expect(ui.placed).toHaveCount(1);
+  // Playwright would scroll until the page before fills the view, and that one has such a field too.
+  await ui.field('size').evaluate((field) => {
+    field.scrollIntoView({ block: 'center' });
+  });
   await tick(ui.field('size'));
+  await expect(ui.at).toHaveText('Page 2 of 3');
   await openPages(frame);
   await press(ui.button(ui.t('pages.later')));
   await expect(ui.at).toHaveText('Page 3 of 3');
@@ -322,6 +327,7 @@ test('a form of three pages is filled in with the keyboard alone @cross', async 
   await expect.poll(at).toBe('name');
   await page.keyboard.press('Tab');
   await expect.poll(at).toBe('notes');
+  await expect(ui.field('notes')).toBeInViewport({ ratio: 1 });
   // After the last field of the file the way goes on, out of the form.
   await page.keyboard.press('Tab');
   await expect.poll(at).not.toBe('notes');

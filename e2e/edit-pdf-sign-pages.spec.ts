@@ -288,14 +288,14 @@ test('a press on text opens its options, and the page stays under the pointer @c
   await page.setViewportSize(WIDE);
   const ui = await open(page);
   await write(page, ui, 'Hello', [0.5, 0.3]);
-  // The options of pages take one line, those of text two or more.
+  // Its options take less room than those of text, how much depends on the letters of the device.
   await openTab(ui.frame, 'pages');
   await isDrawn(ui);
-  const [before, strip] = [await boxOf(ui.placed), await boxOf(ui.strip)];
+  const before = await boxOf(ui.placed);
   await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
   await page.mouse.down();
   await expect(ui.frame.locator('[data-item=larger]')).toBeVisible();
-  expect((await boxOf(ui.strip)).height).toBeGreaterThan(strip.height + 20);
+  await expect(ui.tab('text')).toHaveAttribute('aria-selected', 'true');
   const after = await boxOf(ui.placed);
   await page.mouse.up();
   expect(Math.abs(after.x - before.x)).toBeLessThan(1);

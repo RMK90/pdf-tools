@@ -31,6 +31,7 @@ function editor(frame: Frame, locale: Locale) {
   const says = createSays(locale, ui.labels.says);
   return {
     ...ui,
+    frame,
     says,
     /** A line by what it says now. */
     line: (text: string) =>
@@ -71,10 +72,23 @@ async function open(page: Page, locale: Locale = 'en', file = letter()) {
   return { frame, ui };
 }
 
+const isTouch = (frame: Frame) => frame.evaluate(() => matchMedia('(pointer: coarse)').matches);
+/** With whatever the device has. A finger goes through the lines, so that it can select what is below. */
+async function pressLine(ui: Editor, text: string) {
+  const line = ui.line(text).first();
+  if (!(await isTouch(ui.frame))) {
+    // One that cannot be changed is there and says why, so it only calls itself disabled.
+    await line.click({ force: (await line.getAttribute('aria-disabled')) === 'true' });
+    return;
+  }
+  await line.scrollIntoViewIfNeeded();
+  const box = await line.boundingBox();
+  if (box === null) throw new Error('Not visible');
+  await ui.frame.page().touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+}
 /** Opens a line and types something else in its place. */
 async function type(ui: Editor, from: string, to: string) {
-  // By its place: a finger meets the words below the line, which it can select.
-  await ui.line(from).click({ force: true });
+  await pressLine(ui, from);
   await expect(ui.field).toBeFocused();
   await expect(ui.field).toHaveValue(from);
   await ui.field.fill(to);
@@ -311,8 +325,7 @@ test('lines open where they stand on pages that are turned or cropped in the fil
 test('says which lines cannot be changed, and why', async ({ page }) => {
   await page.setViewportSize(WIDE);
   const { ui } = await open(page, 'en', fixtureFile('text-arabic'));
-  // Such a button is there and says why, so it only calls itself disabled.
-  await ui.line(ui.says('lineOther')).first().click({ force: true });
+  await pressLine(ui, ui.says('lineOther'));
   await expect(ui.problem).toHaveText(ui.says('lineScript'));
   await expect(ui.field).toHaveCount(0);
   await expect(ui.typing).toHaveCount(0);
@@ -376,29 +389,71 @@ async function copied(frame: Frame): Promise<string> {
   await frame.page().keyboard.press('ControlOrMeta+c');
   return text;
 }
-/** From the beginning of a line to its end. */
-async function pullOver(page: Page, ui: Editor, text: string) {
+/** From the beginning of a line to its end: by pulling with the mouse, or with a finger that is held. */
+async function selectLine(page: Page, ui: Editor, text: string) {
   const box = await ui.line(text).boundingBox();
   if (box === null) throw new Error('Not visible');
   const y = box.y + box.height / 2;
-  await pull(page, { x: box.x + 1, y }, { x: box.x + box.width - 1, y });
+  if (!(await isTouch(ui.frame))) {
+    await pull(page, { x: box.x + 1, y }, { x: box.x + box.width - 1, y });
+    return;
+  }
+  // On its first and last word. The picture of a changed line reaches a little further.
+  const [from, to] = [box.x + 9, box.x + box.width - 9];
+  // No browser on a computer selects with a finger that is held. The device takes the words that lie
+  // on top at these places, so they must be there.
+  await ui.stage.focus();
+  const tool = await page.locator('iframe').boundingBox();
+  const places = [from, to].map((x) => [x - (tool?.x ?? 0), y - (tool?.y ?? 0)] as const);
+  const isSelected = await ui.frame.evaluate((spots) => {
+    const [first, last] = spots.map(([x, y]) =>
+      document.elementFromPoint(x, y)?.closest('[data-word]'),
+    );
+    if (!first || !last) return false;
+    const end = last.textContent.trimEnd().length;
+    if (first.firstChild === null || last.firstChild === null) return false;
+    getSelection()?.setBaseAndExtent(first.firstChild, 0, last.firstChild, end);
+    return true;
+  }, places);
+  expect(isSelected, 'a finger that is held on a line reaches its words').toBe(true);
 }
 
-test('a press on a line opens it, and pulling over it selects its words @cross', async ({
-  page,
-}) => {
+test('a press on a line opens it, and its words can be selected @cross', async ({ page }) => {
   await page.setViewportSize(WIDE);
   const { frame, ui } = await open(page);
   await expect(frame.locator('.stage [data-word]').first()).toBeAttached();
   await expect(ui.line('27 Mill Road')).toBeVisible();
-  await pullOver(page, ui, '27 Mill Road');
+  await selectLine(page, ui, '27 Mill Road');
   expect(await copied(frame)).toBe('27 Mill Road');
   await expect(ui.field).toHaveCount(0);
   // The next click takes the selection back, and the one after it opens the line.
-  await ui.line('27 Mill Road').click({ force: true });
+  await pressLine(ui, '27 Mill Road');
   await expect(ui.field).toHaveCount(0);
-  await ui.line('27 Mill Road').click({ force: true });
+  await pressLine(ui, '27 Mill Road');
   await expect(ui.field).toBeFocused();
+});
+
+test('a press on a link in a line opens the line, and with the keyboard the link still works', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  await goTo(frame, ui, linePages.linked);
+  const link = frame.locator('.stage .page-link');
+  await expect(link).toHaveCount(1);
+  const box = await link.boundingBox();
+  if (box === null) throw new Error('Not visible');
+  await expect(ui.line('The opening times are on our website and at the door.')).toBeVisible();
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  if (await isTouch(frame)) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+  await expect(ui.field).toBeFocused();
+  await ui.field.press('Escape');
+  await expect(ui.field).toHaveCount(0);
+  await link.focus();
+  await page.keyboard.press('Enter');
+  await expect(frame.locator('.reader-panel')).toBeVisible();
+  await expect(ui.field).toHaveCount(0);
 });
 
 test('what is found and copied are the new words of a line, and no longer the old ones @cross', async ({
@@ -428,12 +483,12 @@ test('what is found and copied are the new words of a line, and no longer the ol
   expect(mark.y + mark.height).toBeLessThan(line.y + line.height + 1);
   await press(frame.locator('[data-reader=close]'));
 
-  await pullOver(page, ui, '84 Mill Road');
+  await selectLine(page, ui, '84 Mill Road');
   expect(await copied(frame)).toBe('84 Mill Road');
   await press(ui.undo);
   await expect(ui.line('27 Mill Road')).toBeVisible();
   await expect(async () => {
-    await pullOver(page, ui, '27 Mill Road');
+    await selectLine(page, ui, '27 Mill Road');
     expect(await copied(frame)).toBe('27 Mill Road');
   }).toPass();
 });
