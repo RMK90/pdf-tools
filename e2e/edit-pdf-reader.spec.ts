@@ -234,13 +234,11 @@ for (const isTouch of [false, true]) {
 
     test('a press on a field of the next page fills it in @cross', async ({ page }) => {
       const ui = await open(page, 'en', fixtureFile('form-pages', 'form.pdf'));
-      await scrollTo(ui, 2, 300);
+      // The field is in view, and so much of the first page that the second does not open by itself.
+      await scrollTo(ui, 2, 320);
       const field = ui.sheet(2).locator('.form-control').first();
       await expect(field).toBeVisible();
-      if ((await ui.sheet(2).getAttribute('class'))?.includes('stage ')) {
-        await scrollTo(ui, 2, 480);
-        await expect(ui.sheet(1)).toHaveClass(/\bstage\b/);
-      }
+      await expect(ui.sheet(1)).toHaveClass(/\bstage\b/);
       const box = await boxOf(field);
       const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
       if (isTouch) await page.touchscreen.tap(x, y);
@@ -298,7 +296,8 @@ test('moved, turned and deleted pages stand where they are now, and the view sta
 test.describe('390, by a finger', () => {
   test.use({ hasTouch: true, viewport: PHONE });
 
-  test('scrolling goes from page to page, and begins no text', async ({ page }) => {
+  test('scrolling goes from page to page, and begins no text', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Only Chromium can be told to touch.');
     const ui = await open(page);
     const { x, y, width, height } = await boxOf(ui.view);
     for (let time = 0; time < 3; time++) {
@@ -862,7 +861,8 @@ test('reading a file sends nothing @cross', async ({ page }) => {
 test.describe('390, with two fingers', () => {
   test.use({ hasTouch: true, viewport: PHONE });
 
-  test('the pages get larger under them', async ({ page }) => {
+  test('the pages get larger under them', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Only Chromium can be told to touch.');
     const ui = await open(page);
     const { x, y, width, height } = await boxOf(ui.view);
     const before = await boxOf(ui.sheet(1));

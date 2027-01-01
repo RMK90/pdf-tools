@@ -247,6 +247,21 @@ test('a click on a field goes to the field, whatever is open, and one beside it 
   await expect(ui.field('name')).toBeFocused();
 });
 
+// Safari gives these no focus when they are clicked.
+test('a click on a radio button of the open page opens the tab "Form" @cross', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  await later(frame);
+  await expect(ui.at).toHaveText('Page 2 of 3');
+  const button = frame.locator('.stage .form-control[type=radio]').first();
+  await expect(button).toBeVisible();
+  await expect(ui.tab('form')).toHaveAttribute('aria-selected', 'false');
+  await button.click();
+  await expect(button).toBeChecked();
+  await expect(button).toBeFocused();
+  await expect(ui.tab('form')).toHaveAttribute('aria-selected', 'true');
+});
+
 test('the main button waits until an answer differs from the file', async ({ page }) => {
   const { frame, ui } = await open(page, 'en', 'forms');
   await expect(ui.start).toBeDisabled();
