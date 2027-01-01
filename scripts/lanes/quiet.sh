@@ -5,9 +5,15 @@ S="$(cd "$(dirname "$0")" && pwd)"; . "$S/places.sh"; mine=()
 trap 'for d in "${mine[@]}"; do give_back "$d"; done' EXIT
 trap 'exit 130' INT TERM
 mkdir -p "$S/heavy" "$S/light"
-for d in "$S"/heavy/{1,2,3} "$S"/light/{1,2,3,4}; do
-  until take "$d" "main $(date +%H:%M:%S) quiet"; do free_if_gone "$d"; sleep "${GATE_LOOK:-1}"; done
-  mine+=("$d")
+# Whichever is free, in any order: a long command in one of them must not keep the others open for new ones.
+open=("$S"/heavy/{1,2,3} "$S"/light/{1,2,3,4})
+while [ ${#open[@]} -gt 0 ]; do
+  left=()
+  for d in "${open[@]}"; do
+    if take "$d" "main $(date +%H:%M:%S) quiet"; then mine+=("$d"); else free_if_gone "$d"; left+=("$d"); fi
+  done
+  open=("${left[@]}")
+  [ ${#open[@]} -gt 0 ] && sleep "${GATE_LOOK:-1}"
 done
 export GATE_HELD=1
 echo "quiet.sh: alone since $(date +%H:%M:%S)"

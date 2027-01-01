@@ -138,6 +138,26 @@ test('the main session waits for every place, and works alone', () => {
   expect([...held('heavy'), ...held('light')]).toEqual([]);
 });
 
+test('the main session takes whatever place is free, while a long command still holds another', async () => {
+  const release = `${root}/release`;
+  const ended = Promise.all(
+    [
+      `. "${session}/places.sh"; take "${session}/heavy/2" long; until [ -f "${release}" ]; do sleep 0.05; done; give_back "${session}/heavy/2"`,
+      `until [ -d "${session}/heavy/2" ]; do sleep 0.05; done; bash "${session}/quiet.sh" true`,
+    ].map(
+      (command) =>
+        new Promise<number | null>((done) => {
+          spawn(bash, ['-c', command], { env, stdio: 'ignore' }).on('close', done);
+        }),
+    ),
+  );
+  while (held('heavy').length + held('light').length < 7)
+    await new Promise((again) => setTimeout(again, 50));
+  writeFileSync(release, '');
+  expect(await ended).toEqual([0, 0]);
+  expect([...held('heavy'), ...held('light')]).toEqual([]);
+});
+
 const change = (name: string, file: string, text: string) => {
   writeFileSync(`${trees}/${name}/${file}`, text);
   git(`${trees}/${name}`, 'add', '--all');
