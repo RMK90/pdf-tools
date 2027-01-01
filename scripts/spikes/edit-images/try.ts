@@ -2,7 +2,12 @@ import { fork } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as mupdf from 'mupdf';
-import { areaIn, joined, type Area, type Six } from '../../../packages/pdf-core/src/redact/shapes.ts';
+import {
+  areaIn,
+  joined,
+  type Area,
+  type Six,
+} from '../../../packages/pdf-core/src/redact/shapes.ts';
 import { itemsOf } from '../../../packages/pdf-core/src/redact/walk.ts';
 import { bytesOfFile, listed, type Listed } from '../edit-text/files.ts';
 import { moved, removed, replaced, unitOf, write } from './change.ts';

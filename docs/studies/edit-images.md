@@ -2,7 +2,7 @@
 
 S46, 1 January 2027. Phase 5 of `docs/EDITOR_PLAN.md` is changing text and images of the file. Text is begun (`docs/tools/edit-pdf-line.md`). The questions here: how do pictures stand in real files, can one be moved, resized, replaced and removed, and is a removed one gone?
 
-**Answer:** yes, and more surely than text. In a trial on 165 pictures of 59 files nothing else on any page changed, whatever was done to them. Removing worked for all, replacing for all that can be seen at all, and moving for all but @HELD@, which a limit of the page cut off at the new place. **But removing what the page shows does not remove the picture:** it was still in the file in all 165 cases until the lists of the page were cleaned as well. After that it was gone wherever no other page uses it, with one exception that only a look into the finished file found. So build it, with that look, and with a sentence that says where a picture still is.
+**Answer:** yes, and with fewer conditions than text, since no font is needed. In a trial on 165 pictures of 59 files nothing else on any page changed, whatever was done to them. Removing worked for all, and replacing for all but one, which lies under something else. **Moving went wrong for 7**: a limit of the page cut them off at the new place, 5 of them wholly. **But removing what the page shows does not remove the picture:** it was still in the file in all 165 cases until the lists of the page were cleaned as well. After that it was gone wherever no other page uses it, with one exception that only a look into the finished file found. So build it, with that look, and with a sentence that says where a picture still is.
 
 All figures are from public files: the 56 public files and the 54 in five languages, 7,027 pages. The scripts are in `scripts/spikes/edit-images/`.
 
@@ -77,24 +77,24 @@ What they are like, each picture once:
 | Pictures tried | 165 | 165 | 165 | 165 |
 | No longer at the old place | 165 | 165 | 165 | 165 |
 | Seen at the new place | 158 | 163 | 164 | |
-| Cut by a limit at the new place | @HELDN@ | @HELDR@ | | |
+| Cut by a limit at the new place | 7, in 5 files | 3, in 1 file | | |
 | Changed pixels elsewhere on the page | 0 | 0 | 0 | 0 |
 | The words of the page differ | 0 | 0 | 0 | 0 |
 | Other pages looked at, and changed | 411, 0 | 411, 0 | 411, 0 | 411, 0 |
 
 - **Pixels** are compared at 144 to the inch, outside of the old and the new place. **Other pages** are the ones before and after, the first one, and two that show the same picture.
-- **Moved onto empty paper** is the only place where the moved picture can be held against what it was. That was so for 59, and 53 of them looked the same by at least 99 pixels in 100. Of the other six, one was cut off, one was half of a picture (below), and the rest are see-through or have soft edges. A white logo that stood on a dark bar is hardly seen on white paper.
+- **Moved onto empty paper** is the only place where the moved picture can be held against what it was. That was so for 59, and 53 of them looked the same by at least 99 pixels in 100. Of the other six, one was cut off and one was half of a picture (both below), and one is a white logo that stood on a dark bar and is hardly seen on white paper. Three were alike by 92 to 96 in 100, which was not looked into.
 - **Two cannot be seen** in the file as it is, since something lies over them. So nothing is seen of them afterwards either.
 - The pictures of each page before and after were looked at by eye for 14 of them.
 
-**What went wrong, all of it with moving:**
+**What went wrong, with moving and resizing:**
 
-- **The limit that others share.** A picture takes its own limits along. But if something else is painted under the same limit, it belongs to the page and stays. Then a part of the picture is missing at its new place, or all of it: the royal arms on a law of the United Kingdom were simply gone. The tool can see this before, from the places alone. It should take such a picture out of the limit and draw it with what was seen of it, which was not tried, or say that it cannot be moved.
+- **The limit that others share.** A picture takes its own limits along. But if something else is painted under the same limit, it belongs to the page and stays. Then a part of the picture is missing at its new place, or all of it: the royal arms on a law of the United Kingdom were simply gone. The tool can see this before, from the places alone: the check in `try.ts` names all 5 that vanished and 2 that lost a part. It should take such a picture out of the limit and draw it with what was seen of it, which was not tried, or say that it cannot be moved.
 - **What people call one picture.** On a page of the Robert Koch Institute the photo of two phones is made of several pictures, and only half a phone moved. The rule joins strips that touch and are equally long, and these are not. Several pictures must be choosable together, and the frame has to show what is chosen before anything moves.
 
 ### How it is done
 
-1. **Moving and resizing.** The smallest `q … Q` in which nothing else is painted gets one more instruction at its front, which moves everything in it: the limit, the masks, the picture, also a form around it. The data of the picture are not touched, so it loses nothing.
+1. **Moving and resizing.** The largest `q … Q` in which nothing else is painted gets one more instruction at its front, which moves everything in it: the limit, the masks, the picture, also a form around it. The data of the picture are not touched, so it loses nothing.
 2. **Pieces.** All pieces of a picture get the same instruction.
 3. **Forms and lists** can belong to several pages. The page gets its own copy, so that no other page changes. The same way as for lines (`lines/contents.ts`).
 4. **Replacing.** The instruction that draws the old picture draws the new one, as large as fits into the old place, in its middle, upright for the reader. In the trial the limits of the old one stay.
@@ -114,7 +114,7 @@ Looked for with code that shares nothing with what removed it (`look.ts`): the r
 | Visible letters that lay on it | 28 | 28 |
 | Unseen letters that lay on it | 5 | 5 |
 
-- **The object.** The page keeps a list of its pictures, and a picture on that list stays in the file when it is saved, seen or not. Every program that opens the file can take it out again. This is what "remove" means in a tool that only changes what is seen. **Cleaning** takes the name from the list of the page and of the form.
+- **The object.** The page keeps a list of its pictures, and a picture on that list stays in the file when it is saved, seen or not. A program that lists the pictures of a file finds it and can take it out. This is what "remove" means in a tool that only changes what is seen. **Cleaning** takes the name from the list of the page and of the form.
 - **Other pages.** In 20 cases another page shows the same picture, so it has to stay. This must be said, with the pages.
 - **A twin.** In a file of the Portuguese tax office the logo is stored anew for nearly every page. By its object it was on one page alone, and the same bytes stood in 13 other objects. Only the search for the bytes found it. So pages have to be compared by what a picture is, not by its number.
 - **The description for screen readers** (`Alt`) still says what was on the picture. It has to go with it.
@@ -179,11 +179,13 @@ Small things that fit in by the way: turn and mirror a picture (one more instruc
 
 ## Recommendation
 
-**Build steps 1 to 3 together**, on staging first, in "Draw". They share the click, the reader and the check, and the trial shows no kind of file for which one of them fails where another works. Publish step 1 only with its check.
+**Build steps 1 to 3 together**, on staging first, in "Draw". They share the click, the reader and the check. If it has to be smaller, step 1 alone is whole in itself, and none of the pages above explains what it does to the file. Publish it only with its check.
 
-Step 4 next, since a logo is the picture that people most often want to change, and it is on many pages. Leave step 5.
+**Two things come before moving is offered:** a picture under a limit that others share is taken out of it, or refused before the visitor lets go; and several pictures that look like one can be chosen together.
 
-**Before it is public:** links that lie over a picture, as over a logo, stay where they are and should move or go with it (not counted here); somebody has to try it on letters, invoices and slides, which our files hardly cover; and the time and memory for a file of 200 MB have to be measured.
+Step 4 next: 29 pictures in 15 files are on several pages, and most of them are logos, which one would change everywhere or not at all. Leave step 5.
+
+**Before any of it is public:** links that lie over a picture, as over a logo, stay where they are and should move or go with it (not counted here); somebody has to try it on letters, invoices and slides, which our files hardly cover; and the time and memory for a file of 200 MB have to be measured.
 
 ## Not checked
 
