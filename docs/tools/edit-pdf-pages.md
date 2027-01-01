@@ -53,7 +53,7 @@ In the saved file:
 | --- | --- |
 | Letters, images, content | shared with the page, so the file hardly grows |
 | Marks and notes | copied, with their replies and authors |
-| Fields | fields of their own, named `name_2` and so on. Two with one name would share one answer |
+| Fields | fields of their own, named `name_2` and so on. Two with one name would share one answer. A field that stands on several copied pages becomes one for each of them |
 | Signatures in fields | the field is copied, and the signature is not: it would not be valid |
 | Links and bookmarks | those on the page are copied; others still lead to the first page |
 

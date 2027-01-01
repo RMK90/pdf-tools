@@ -10,7 +10,7 @@
 }
 .organise-bar {
   gap: var(--space-2);
-  padding-inline: max(0.5rem, var(--safe-sides));
+  padding-inline: max(0.5rem, var(--safe-sides)) max(1.25rem, var(--safe-sides));
 }
 .organise-bar .part-button[data-kind='plain'],
 .organise .part-app-bar .part-button[data-kind='plain'] {
@@ -54,6 +54,9 @@
 }
 .organise-bar > .part-button[data-kind='primary'] {
   padding-inline: 1.375rem;
+}
+.organise-bar > .organise-title {
+  padding-inline-start: 0.75rem;
 }
 .organise-title {
   margin: 0;
@@ -206,7 +209,9 @@
   position: fixed;
   z-index: var(--layer-menu);
   inset-block-start: -3rem;
-  left: -2.625rem; /* Moved from the corner of the window by "translate", in every language. */
+  /* Moved from the left corner of the window by "translate", in every language. */
+  direction: ltr;
+  inset-inline-start: -2.625rem;
   inline-size: 84px;
   pointer-events: none;
 }

@@ -217,9 +217,12 @@ export function OrganisePages({
   return (
     <div class="organise" data-organise="" role="group" aria-label={says('organisePages')}>
       {isWide ? (
-        <WideBar {...{ says, chooser, isNone }} onAct={(action) => {
+        <WideBar
+          {...{ says, chooser, isNone }}
+          onAct={(action) => {
             act(action, some);
-          }}>
+          }}
+        >
           <Button
             kind="plain"
             icon="addPages"

@@ -1,0 +1,137 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [
+    {
+      "name": "Name",
+      "type": "text"
+    },
+    {
+      "name": "Name_2",
+      "type": "text"
+    }
+  ],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "The first line of the page has a mark on it.\nThe second line goes across the page as well.\nThe third line is struck out and replaced.",
+      "links": {
+        "internal": 0,
+        "external": 1
+      },
+      "annotations": {
+        "Caret": 1,
+        "FreeText": 1,
+        "Highlight": 1,
+        "Ink": 1,
+        "Line": 1,
+        "Screen": 1,
+        "Square": 1,
+        "Stamp": 2,
+        "StrikeOut": 1,
+        "Text": 4
+      },
+      "widgets": 1
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        20,
+        42,
+        575,
+        822
+      ],
+      "rotation": 90,
+      "text": "A turned page",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {
+        "Circle": 1,
+        "Text": 1
+      },
+      "widgets": 0
+    },
+    {
+      "label": "3",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "The same circle",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {
+        "Circle": 1
+      },
+      "widgets": 0
+    },
+    {
+      "label": "4",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "The first line of the page has a mark on it.\nThe second line goes across the page as well.\nThe third line is struck out and replaced.",
+      "links": {
+        "internal": 0,
+        "external": 1
+      },
+      "annotations": {
+        "Caret": 1,
+        "FreeText": 1,
+        "Highlight": 1,
+        "Ink": 1,
+        "Line": 1,
+        "Screen": 1,
+        "Square": 1,
+        "Stamp": 2,
+        "StrikeOut": 1,
+        "Text": 4
+      },
+      "widgets": 1
+    }
+  ]
+}

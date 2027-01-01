@@ -176,7 +176,13 @@
   block-size: 1rem;
 }
 .comment-head > .mark-by {
+  flex: none;
   margin-inline-start: auto;
+}
+/* Beside the page there is no room for both in one line, in most languages. */
+.comments-panel[data-wide] .mark-by {
+  flex: 1 0 100%;
+  margin-inline: 1.5rem 0;
 }
 .comment-text {
   display: -webkit-box;
