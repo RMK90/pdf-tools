@@ -123,7 +123,9 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm licences:check
 
-  # Side by side, in parts of about eight minutes. Chromium runs every test, and the phone profile all but
+  # Side by side, in parts of about ten minutes, of which a minute and a half are the setup and the builds that
+  # the tests open. GitHub runs 20 jobs at a time for this account. With the seven other jobs these are 22, and two
+  # wait until the first of those is done, half a minute later. So more parts would only wait. Chromium runs every test, and the phone profile all but
   # those marked @once, which only read what a page holds. Firefox and WebKit run those marked @cross: a
   # flow of each tool, dragging, the keyboard, right to left, policies, golden files. Where the change is
   # known to call for less, every job leaves out the other test files, except for what is marked @cross.
@@ -142,14 +144,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { project: chromium, part: 1, parts: 3 }
-          - { project: chromium, part: 2, parts: 3 }
-          - { project: chromium, part: 3, parts: 3 }
-          - { project: mobile, part: 1, parts: 2, packages: chromium, only: --grep-invert=@once }
-          - { project: mobile, part: 2, parts: 2, packages: chromium, only: --grep-invert=@once }
-          - { project: dark, packages: chromium }
-          - { project: firefox, only: --grep=@cross }
-          # 27 minutes as one part, of the 30 above.
+          - { project: chromium, part: 1, parts: 5 }
+          - { project: chromium, part: 2, parts: 5 }
+          - { project: chromium, part: 3, parts: 5 }
+          - { project: chromium, part: 4, parts: 5 }
+          - { project: chromium, part: 5, parts: 5 }
+          - { project: mobile, part: 1, parts: 4, packages: chromium, only: --grep-invert=@once }
+          - { project: mobile, part: 2, parts: 4, packages: chromium, only: --grep-invert=@once }
+          - { project: mobile, part: 3, parts: 4, packages: chromium, only: --grep-invert=@once }
+          - { project: mobile, part: 4, parts: 4, packages: chromium, only: --grep-invert=@once }
+          - { project: dark, part: 1, parts: 2, packages: chromium }
+          - { project: dark, part: 2, parts: 2, packages: chromium }
+          - { project: firefox, part: 1, parts: 2, only: --grep=@cross }
+          - { project: firefox, part: 2, parts: 2, only: --grep=@cross }
           - { project: webkit, part: 1, parts: 2, only: --grep=@cross }
           - { project: webkit, part: 2, parts: 2, only: --grep=@cross }
     steps:
@@ -169,7 +176,8 @@ jobs:
           path: .e2e-passes
           key: passes-${{ matrix.project }}-${{ matrix.part || 1 }}of${{ matrix.parts || 1 }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: passes-${{ matrix.project }}-${{ matrix.part || 1 }}of${{ matrix.parts || 1 }}-
-      - run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.part || 1 }}/${{ matrix.parts || 1 }} ${{ matrix.only }}
+      - id: tests
+        run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.part || 1 }}/${{ matrix.parts || 1 }} ${{ matrix.only }}
         env:
           # Nothing said means everything.
           E2E_SPECS: ${{ needs.changes.outputs.specs || 'all' }}
@@ -182,10 +190,12 @@ jobs:
           path: .e2e-passes
           key: passes-${{ matrix.project }}-${{ matrix.part || 1 }}of${{ matrix.parts || 1 }}-${{ github.run_id }}-${{ github.run_attempt }}
       # The server and the browser are slowed down here, far below the speed of any runner. For every
-      # change, as SPECS 5.3 says: a text or a style can slow the first picture of a page down too.
-      - if: matrix.project == 'chromium' && matrix.part == 1
+      # change, as SPECS 5.3 says: a text or a style can slow the first picture of a page down too. After the
+      # shortest part that has Chromium. It needs the build with ads, which the tests have made.
+      - if: matrix.project == 'dark' && matrix.part == 1
         run: pnpm bench:pages --paint
-      - if: failure()
+      # Also of a green run in which a test was unsteady: its cause has to be found (docs/TESTING.md).
+      - if: ${{ failure() || (!cancelled() && steps.tests.outputs.unsteady == 'true') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report-${{ matrix.project }}${{ matrix.part }}

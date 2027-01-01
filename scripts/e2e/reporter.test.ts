@@ -11,6 +11,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { browserCounts } from '../git/push-check.ts';
 import { FAILED_TESTS } from './failed-tests.ts';
 import { UNSTEADY_TITLE } from './unsteady-list.ts';
 
@@ -49,7 +50,13 @@ const titlesOf = ({ specs = [], suites = [] }: Suite): string[] => [
 
 function run(env: Readonly<Record<string, string>> = {}, ...args: string[]) {
   // Also on GitHub, these runs are not those of GitHub.
-  const own = { ...process.env, CI: undefined, GITHUB_ACTIONS: undefined };
+  const own = {
+    ...process.env,
+    CI: undefined,
+    GITHUB_ACTIONS: undefined,
+    GITHUB_OUTPUT: undefined,
+    GITHUB_STEP_SUMMARY: undefined,
+  };
   const { status, stdout, stderr } = spawnSync(
     process.execPath,
     [path.join(root, 'node_modules/@playwright/test/cli.js'), 'test', ...args],
@@ -102,8 +109,11 @@ test('a failed test runs again once, alone, and passes as unsteady, which is wri
     for (const n of [1, 2, 3, 4]) test('steady ' + n, async () => { await new Promise((done) => setTimeout(done, 100)); say('other'); });`,
   );
   write('e2e/split.spec.ts', quiet('steady too'));
-  const { status, stats, output } = run({ GITHUB_ACTIONS: 'true' });
+  const GITHUB_OUTPUT = path.join(folder, 'answers.txt');
+  const { status, stats, output } = run({ GITHUB_ACTIONS: 'true', GITHUB_OUTPUT });
   expect({ status, ...stats }).toMatchObject({ status: 0, expected: 5, flaky: 1, unexpected: 0 });
+  // So that the recordings of this green run are kept.
+  expect(readFileSync(GITHUB_OUTPUT, 'utf8')).toBe('unsteady=true\n');
   // After all others.
   expect(readFileSync(path.join(folder, 'order.txt'), 'utf8').trim().split('\n')).toEqual([
     'first 0',
@@ -114,6 +124,37 @@ test('a failed test runs again once, alone, and passes as unsteady, which is wri
   expect(readFileSync(path.join(folder, '.git/unsteady-tests.txt'), 'utf8')).toMatch(
     /^\d{4}-\d\d-\d\d one \| merge\.spec\.ts › fails once\n$/,
   );
+});
+
+test('what no run leaves out does not pass by a second try, and the run is red', () => {
+  const once = `if (test.info().retry === 0) throw new Error('no');`;
+  const file = (...tests: string[]) =>
+    [`import { test } from '@playwright/test';`, ...tests].join('\n');
+  const proof = `test.info().annotations.push({ type: 'sends nothing' });`;
+  const names = ['merge.spec.ts › a proof', 'merge.spec.ts › around it › a header @policy'];
+  write(
+    'e2e/merge.spec.ts',
+    file(
+      // The mark comes while the test runs, here only at the second try.
+      `test('a proof', () => { ${once} ${proof} });`,
+      `test.describe('around it', () => { test('a header @policy', () => { ${once} }); });`,
+      `test('another', () => { ${once} });`,
+    ),
+  );
+  const { status, stats, output } = run({ GITHUB_ACTIONS: 'true' });
+  expect({ status, ...stats }).toMatchObject({ status: 1, flaky: 3, unexpected: 0 });
+  expect(output).toContain(
+    `::error title=Failed once::${names.map((one) => `one | ${one}`).join('%0A')}`,
+  );
+  // They are named for the list as well, since they need a cause like the others.
+  expect(output).toMatch(
+    new RegExp(`::warning title=${UNSTEADY_TITLE}::.*a proof.*@policy.*another`),
+  );
+  // The check before a push reads the counts, and finds the same.
+  const report = readFileSync(path.join(folder, 'result.json'), 'utf8');
+  expect(browserCounts(report)).toEqual({ passed: 2, failed: 2, skipped: 0, unsteady: 1 });
+  write('e2e/merge.spec.ts', file(`test('another', () => { ${once} });`));
+  expect(run().status).toBe(0);
 });
 
 test('a test that fails twice is a fault, and many faults do not run again one by one', () => {

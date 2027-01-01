@@ -1,4 +1,6 @@
+import path from 'node:path';
 import { kindOf } from '../ci/needs.ts';
+import { isFaultAtOnce } from '../e2e/never-left-out.ts';
 
 /** Whether a branch may be pushed (D-178). The counts come from what the test runners wrote themselves. */
 
@@ -46,15 +48,57 @@ export function unitCounts(text: string): Counts {
   return some({ passed: numberIn(report, 'numPassedTests'), failed: failed > 0 ? failed : others });
 }
 
+interface JsonSuite {
+  readonly title: string;
+  readonly suites?: readonly JsonSuite[];
+  readonly specs?: readonly {
+    readonly title: string;
+    readonly file: string;
+    readonly tests: readonly (Marked & {
+      readonly status: string;
+      readonly results: readonly Marked[];
+    })[];
+  }[];
+}
+interface Marked {
+  readonly annotations: readonly { readonly type: string }[];
+}
+
+/** For each test that failed and then passed, whether that is a fault all the same. */
+function flakyIn(report: Fields): boolean[] {
+  if (!Array.isArray(report.suites)) throw new Error('The test result has no "suites"');
+  const inside = ({ suites = [], specs = [] }: JsonSuite, titles: readonly string[]): boolean[] => [
+    ...specs.flatMap(({ title, file, tests }) =>
+      tests
+        .filter(({ status }) => status === 'flaky')
+        .map((test) =>
+          isFaultAtOnce(
+            path.posix.basename(file),
+            [...titles, title].join(' › '),
+            [test, ...test.results].flatMap(({ annotations }) => annotations),
+          ),
+        ),
+    ),
+    ...suites.flatMap((suite) => inside(suite, [...titles, suite.title])),
+  ];
+  // The first ones are the files.
+  return (report.suites as readonly JsonSuite[]).flatMap((file) => inside(file, []));
+}
+
 /** From the JSON report of Playwright. */
 export function browserCounts(text: string): Counts {
   const report = fieldsOf(JSON.parse(text));
   const stats = fieldsOf(report.stats);
   if (!Array.isArray(report.errors)) throw new Error('The test result has no "errors"');
-  const unsteady = numberIn(stats, 'flaky');
+  const flaky = flakyIn(report);
+  // Two ways to count the same. If they differ, this report is not understood.
+  if (flaky.length !== numberIn(stats, 'flaky'))
+    throw new Error('The test result does not name its unsteady tests');
+  const faults = flaky.filter((isFault) => isFault).length;
+  const unsteady = flaky.length - faults;
   return some({
     passed: numberIn(stats, 'expected') + unsteady,
-    failed: numberIn(stats, 'unexpected') + report.errors.length,
+    failed: numberIn(stats, 'unexpected') + report.errors.length + faults,
     skipped: numberIn(stats, 'skipped'),
     unsteady,
   });

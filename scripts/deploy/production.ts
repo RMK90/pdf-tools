@@ -9,6 +9,7 @@ import {
   checkLogin,
   checkSource,
   checkStaging,
+  checkUnsteady,
   fail,
   publish,
   upload,
@@ -42,6 +43,7 @@ if (!example) {
   if (!dryRun) {
     checkCi();
     checkStaging();
+    await checkUnsteady();
   }
   await checkEverything();
 }

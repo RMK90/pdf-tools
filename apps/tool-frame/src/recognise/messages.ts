@@ -3,7 +3,11 @@ import type { PageToRead } from './read-page.ts';
 
 /** The first message to a worker: all it needs, so that it never asks the network for anything. */
 export interface ReaderStart {
-  readonly core: WebAssembly.Module;
+  /**
+   * The engine as a file, which each reader compiles for itself. Workers that share one compiled engine crash the whole
+   * page in Safari now and then, when they are cancelled and started again (S46, docs/tools/recognition.md).
+   */
+  readonly core: Blob;
   /** Packed. The first is the language of the page. */
   readonly languages: readonly PackedLanguage[];
   readonly numbers?: PackedLanguage | undefined;
