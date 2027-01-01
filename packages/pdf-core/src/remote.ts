@@ -138,6 +138,7 @@ export function connectEngine(port: Port): RemoteEngine {
     protect: call('protect'),
     unlock: call('unlock'),
     useFonts: call('useFonts'),
+    useLineFonts: call('useLineFonts'),
     measureText: call('measureText'),
     drawStamp: call('drawStamp'),
     stampPicture: call('stampPicture'),

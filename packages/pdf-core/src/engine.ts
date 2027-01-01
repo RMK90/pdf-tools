@@ -32,6 +32,7 @@ import type {
 } from './annotate/in-file/report.ts';
 import type { StampContent, StampPlace } from './stamp/index.ts';
 import type { FontSet } from './text/font-set.ts';
+import type { LineFontSet } from './text/line-font-set.ts';
 import type { ReaderCalls } from './reader/index.ts';
 import type { TextStyle } from './text/shape.ts';
 import type { Letter, RecognisedPage, RecognisedText } from '@pdf-tools/reading';
@@ -43,6 +44,7 @@ export type { FlattenSettings, FormField, FormInfo, FormValues } from './forms/i
 export type { PageAnnotation, StampName } from './annotate/index.ts';
 export type { Stroke, StampContent, StampPlace } from './stamp/index.ts';
 export type { FontSet } from './text/font-set.ts';
+export type { LineFontSet } from './text/line-font-set.ts';
 export type { TextStyle } from './text/shape.ts';
 export type { PictureLayout, PicturePixels } from './pictures/index.ts';
 export type { CompressPreset, CompressSettings, SizeSettings } from './compress/presets.ts';
@@ -400,6 +402,8 @@ export interface Engine extends ReaderCalls {
   readonly unlock: (id: DocumentId) => UnlockedFile;
   /** The fonts that "stamp" writes text with, as TrueType files. Needed once, before text. */
   readonly useFonts: (files: FontSet<ByteSource>) => void;
+  /** More fonts that a changed line can be set in. Needed for that alone, and it also works without them. */
+  readonly useLineFonts: (files: LineFontSet<ByteSource>) => void;
   /** How much room text takes, in points. Fails as "unsupported-text" without letters for it. */
   readonly measureText: (text: string, style: TextStyle) => PageSize;
   /** Content of a stamp by itself, see-through around it. "fit" is the longest side in pixels. */
@@ -534,6 +538,7 @@ export type EngineCalls = Omit<
   | 'archive'
   | 'addPicture'
   | 'useFonts'
+  | 'useLineFonts'
   | 'stamp'
   | 'annotate'
   | 'drawStamp'
@@ -545,6 +550,7 @@ export type EngineCalls = Omit<
   /** The text of all pages in reading order (docs/tools/pdf-to-text.md). */
   readonly readText: (id: DocumentId, onProgress?: OnProgress) => FileText;
   readonly useFonts: (files: FontSet<Blob>) => void;
+  readonly useLineFonts: (files: LineFontSet<Blob>) => void;
   readonly drawStamp: (content: RemoteContent, fit: number) => DrawnStamp;
   readonly stampPicture: (content: RemoteContent, scale: number) => Blob;
   readonly stamp: (

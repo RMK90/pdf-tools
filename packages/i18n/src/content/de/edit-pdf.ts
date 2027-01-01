@@ -44,7 +44,7 @@ export const editPdf: LocalContent = {
       'Wenn Sie Seiten einfügen, verschieben, löschen oder nur einige speichern, gehen Anhänge, Titel, Verfasser und die Tags für Screenreader verloren. Sonst bleiben sie erhalten.',
       'Links, Lesezeichen und Felder funktionieren weiter, auch die einer eingefügten PDF. Ein Feld, dessen Name schon vorkommt, bekommt eine Nummer dazu.',
       'Ist die PDF mit einem Passwort geschützt, gilt es auch für die neue Datei, wenn Sie kein neues festlegen. Das einer eingefügten PDF gilt nicht. Digitale Signaturen werden ungültig.',
-      'Eine geänderte Zeile nimmt nur Buchstaben an, die ihre Schrift enthält, und die Zeilen darunter rücken nicht nach. Unterschriftsfelder bleiben leer, Summen im Formular werden nicht berechnet.',
+      'Fehlt der Schrift einer geänderten Zeile ein Buchstabe, bekommt die Zeile eine ähnliche. Gibt es keine, bleibt sie, wie sie war. Die Zeilen darunter rücken nicht nach. Unterschriftsfelder bleiben leer, Summen im Formular werden nicht berechnet.',
       'Höchstens 500 Texte und Zeichen, 500 Zeichnungen und 500 markierte Stellen je Datei und 1.000 Zeichen je Textfeld oder Notiz.',
     ],
   },
@@ -128,6 +128,10 @@ export const editPdf: LocalContent = {
       lineUnfinished: 'Schließen Sie zuerst die offene Zeile ab, oder behalten Sie die alte.',
       lineMissing:
         'Die Schrift dieser Zeile enthält kein {letters}. Schreiben Sie es anders, oder behalten Sie die alte Zeile.',
+      ownFontShown:
+        'Die Schrift dieser Zeile enthält kein {letters}. Die ganze Zeile bekommt eine ähnliche Schrift, wie Sie daneben sehen.',
+      ownFontEarly:
+        'Unsere eigenen Schriften waren noch nicht geladen, als Sie die Datei geöffnet haben. Laden Sie die Seite neu, dann klappt es vielleicht.',
       lineLong:
         'Für den unterstrichenen Teil ist hier kein Platz. Kürzen Sie ihn, oder behalten Sie die alte Zeile.',
       lineFont: 'Diese Zeile lässt sich nicht ändern, weil sich das Ergebnis nicht prüfen lässt.',

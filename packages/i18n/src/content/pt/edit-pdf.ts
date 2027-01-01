@@ -44,7 +44,7 @@ export const editPdf: LocalContent = {
       'Ao adicionar, mover ou excluir uma página, ou salvar só algumas, perdem-se os anexos, o título, o autor e as tags para leitores de tela.',
       'Links, marcadores e campos continuam funcionando, também os de um PDF adicionado. Um campo com nome já usado ganha um número.',
       'Se o PDF precisa de senha, o arquivo novo abre com a mesma, a menos que você defina outra. A de um PDF adicionado não é mantida. Assinaturas digitais deixam de ser válidas.',
-      'Uma linha alterada só aceita letras da própria fonte, e as de baixo não se movem. Campos de assinatura ficam vazios, e os totais não são calculados.',
+      'Se falta uma letra na fonte de uma linha alterada, a linha passa para uma fonte parecida. Se não houver, fica como estava. As de baixo não se movem. Campos de assinatura ficam vazios, e os totais não são calculados.',
       'Até 500 textos e marcas, 500 desenhos e 500 trechos destacados por arquivo, e 1.000 caracteres por caixa de texto ou nota.',
     ],
   },
@@ -131,6 +131,10 @@ export const editPdf: LocalContent = {
       lineUnfinished: 'Termine primeiro a linha aberta ou mantenha a antiga.',
       lineMissing:
         'A fonte desta linha não tem {letters}. Escreva de outro jeito ou mantenha a linha antiga.',
+      ownFontShown:
+        'A fonte desta linha não tem {letters}. A linha inteira passa para uma fonte parecida, como você vê ao lado.',
+      ownFontEarly:
+        'Nossas fontes ainda não tinham carregado quando você abriu o arquivo. Recarregue a página e talvez funcione.',
       lineLong: 'A parte sublinhada não cabe aqui. Encurte ou mantenha a linha antiga.',
       lineFont: 'Esta linha não pode ser alterada, porque não foi possível conferir o resultado.',
       lineScript: 'Só é possível mudar linhas em letras latinas, gregas ou cirílicas.',

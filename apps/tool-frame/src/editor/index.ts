@@ -2,7 +2,7 @@ import type { Locale, ToolLabels } from '@pdf-tools/i18n/words';
 import type { OptionField, PageGridSetup } from '@pdf-tools/tools';
 import type { EditorMode, OptionValues } from '@pdf-tools/ui';
 import '@pdf-tools/ui/editor.css';
-import { startLinesEngine } from '@pdf-tools/pdf-core/browser-lines';
+import { lineFonts, startLinesEngine } from '@pdf-tools/pdf-core/browser-lines';
 import { editorMode } from '@pdf-tools/ui/editor.tsx';
 import type { Operation, WorkspaceSetup } from '../workspace.ts';
 import { PagesFromElsewhere } from './added-pages.ts';
@@ -12,7 +12,7 @@ import { saveEdited } from './save.ts';
 
 interface Editor {
   readonly mode: EditorMode;
-  readonly setup: Pick<WorkspaceSetup, 'startEngine' | 'addsPages'> & {
+  readonly setup: Pick<WorkspaceSetup, 'startEngine' | 'lineFonts' | 'addsPages'> & {
     readonly operate: Operation;
   };
 }
@@ -43,6 +43,7 @@ export function startEditor(
       operate: (engine, task, onProgress) =>
         orRefusal(saveEdited(engine, task, onProgress, finish)),
       startEngine: startLinesEngine,
+      lineFonts,
       addsPages: (host) => new PagesFromElsewhere(host),
     },
   };

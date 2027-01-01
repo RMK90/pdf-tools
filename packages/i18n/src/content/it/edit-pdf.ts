@@ -44,7 +44,7 @@ export const editPdf: LocalContent = {
       "Se aggiungi, sposti o elimini una pagina, o ne salvi solo alcune, si perdono gli allegati, il titolo, l'autore e i tag per gli screen reader.",
       'Link, segnalibri e campi funzionano ancora, anche quelli di un PDF aggiunto. Un campo con un nome già usato riceve un numero.',
       'Se il PDF richiede una password, il nuovo file si apre con la stessa, se non ne imposti una nuova. Quella di un PDF aggiunto non resta. Le firme digitali perdono la validità.',
-      'Una riga cambiata accetta solo lettere del suo font, e quelle sotto non si spostano. I campi per la firma restano vuoti e i totali non vengono calcolati.',
+      "Se al font di una riga cambiata manca una lettera, la riga passa a un font simile. Se non c'è, resta com'era. Le righe sotto non si spostano. I campi per la firma restano vuoti e i totali non vengono calcolati.",
       'Fino a 500 testi e segni, 500 disegni e 500 passaggi evidenziati per file, e 1000 caratteri per riquadro di testo o nota.',
     ],
   },
@@ -130,6 +130,10 @@ export const editPdf: LocalContent = {
       lineUnfinished: 'Prima completa la riga aperta, oppure tieni quella vecchia.',
       lineMissing:
         'Il font di questa riga non ha {letters}. Scrivilo in un altro modo o tieni la riga vecchia.',
+      ownFontShown:
+        'Il font di questa riga non ha {letters}. Tutta la riga passa a un font simile, come vedi accanto.',
+      ownFontEarly:
+        'I nostri font non erano ancora caricati quando hai aperto il file. Ricarica la pagina e forse funziona.',
       lineLong: 'La parte sottolineata non ci sta. Accorciala o tieni la riga vecchia.',
       lineFont:
         'Questa riga non si può cambiare, perché non è stato possibile controllare il risultato.',

@@ -31,13 +31,36 @@ export interface LineChange {
   readonly page: number;
   readonly line: number;
   readonly text: string;
+  /**
+   * The line may be set in a font of ours, since that was shown to whoever typed it. Without it, a letter that the
+   * font of the file lacks is a reason to refuse.
+   */
+  readonly inOurs?: boolean;
+}
+
+/** A line as it will look in a font of ours, upright. Lengths are in points. */
+export interface LinePreview {
+  readonly png: Blob;
+  /** From where the line of the file begins to where the picture does. */
+  readonly left: number;
+  readonly width: number;
+  readonly height: number;
 }
 
 /** Whether a line can say something else. */
 export type LineTry =
-  | { readonly outcome: 'fits' }
-  /** The font in the file lacks these letters. */
-  | { readonly outcome: 'missing'; readonly letters: readonly string[] }
+  | {
+      readonly outcome: 'fits';
+      /** The font in the file lacks these letters, so the whole line is set in one of ours that looks like it. */
+      readonly ours?: { readonly letters: readonly string[]; readonly preview: LinePreview };
+    }
+  /** The font in the file lacks these letters, and no font of ours with them looks like it. */
+  | {
+      readonly outcome: 'missing';
+      readonly letters: readonly string[];
+      /** Not all fonts of ours had arrived, and one of the others could have helped. */
+      readonly isEarly?: boolean;
+    }
   /** So many of its letters have room. */
   | { readonly outcome: 'too-long'; readonly fitting: number }
   /** The page would not pass the check: something beside the line would change, or it would be read otherwise. */

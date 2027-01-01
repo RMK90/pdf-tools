@@ -112,6 +112,10 @@
 [data-editor] .stage-box:has(> [role='alert'] > .problem) > .editor-note {
   visibility: hidden;
 }
+[data-editor] .editor-note[data-told='true'] {
+  color: var(--color-text);
+  font-weight: 600;
+}
 [data-editor] .stage-pages {
   grid-area: moves;
 }
@@ -462,6 +466,17 @@
   border: 0;
   font: inherit;
   white-space: pre;
+}
+/* On paper as the page is, whatever the colours of the tool are. */
+.line-field > .line-preview {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  max-inline-size: none;
+  background: var(--color-paper);
+  outline: 1px dashed var(--color-paper-mark);
+}
+.line-field > .line-preview[data-side='above'] {
+  inset-block: auto calc(100% + 6px);
 }
 .line-field > input {
   /* Never wider than the text: a field has a width of its own. */
