@@ -44,7 +44,7 @@ export const editPdf: LocalContent = {
       "Ajouter, déplacer ou supprimer une page, ou n'en enregistrer que certaines, fait perdre les pièces jointes, le titre, l'auteur et les balises pour lecteurs d'écran.",
       "Les liens, les signets et les champs fonctionnent encore, aussi ceux d'un PDF ajouté. Un champ dont le nom est déjà pris reçoit un numéro.",
       "Sans nouveau mot de passe, le fichier garde celui du PDF d'origine, mais pas celui d'un PDF ajouté. Les signatures avec certificat ne sont plus valables.",
-      "Une ligne modifiée prend une police proche s'il y manque une lettre. Les suivantes ne bougent pas. Les champs de signature restent vides et les totaux non calculés.",
+      "Une ligne modifiée peut prendre une police proche s'il y manque une lettre. Les suivantes ne bougent pas. Les champs de signature restent vides, les totaux non calculés.",
       "Jusqu'à 500 textes et signes, 500 dessins et 500 passages surlignés par fichier, et 1 000 caractères par zone de texte ou note.",
     ],
   },

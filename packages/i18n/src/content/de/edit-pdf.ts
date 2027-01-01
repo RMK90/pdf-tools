@@ -44,7 +44,7 @@ export const editPdf: LocalContent = {
       'Wenn Sie Seiten einfügen, verschieben, löschen oder nur einige speichern, gehen Anhänge, Titel, Verfasser und die Tags für Screenreader verloren. Sonst bleiben sie erhalten.',
       'Links, Lesezeichen und Felder funktionieren weiter, auch die einer eingefügten PDF. Ein Feld, dessen Name schon vorkommt, bekommt eine Nummer dazu.',
       'Das Passwort der PDF gilt auch für die neue Datei, außer Sie legen ein neues fest. Das einer eingefügten PDF gilt nicht. Digitale Signaturen werden ungültig.',
-      'Fehlt der Schrift einer geänderten Zeile ein Buchstabe, bekommt die Zeile eine ähnliche. Die Zeilen darunter rücken nicht nach. Unterschriftsfelder bleiben leer, Summen werden nicht berechnet.',
+      'Fehlt der Schrift einer geänderten Zeile ein Buchstabe, kann die Zeile eine ähnliche bekommen. Die Zeilen darunter rücken nicht nach. Unterschriftsfelder bleiben leer, Summen werden nicht berechnet.',
       'Höchstens 500 Texte und Zeichen, 500 Zeichnungen und 500 markierte Stellen je Datei und 1.000 Zeichen je Textfeld oder Notiz.',
     ],
   },

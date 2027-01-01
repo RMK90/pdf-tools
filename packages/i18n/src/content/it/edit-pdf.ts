@@ -44,7 +44,7 @@ export const editPdf: LocalContent = {
       "Se aggiungi, sposti o elimini una pagina, o ne salvi solo alcune, si perdono gli allegati, il titolo, l'autore e i tag per gli screen reader.",
       'Link, segnalibri e campi funzionano ancora, anche quelli di un PDF aggiunto. Un campo con un nome già usato riceve un numero.',
       "Il nuovo file conserva la password del PDF, se non ne imposti un'altra, ma non quella di un PDF aggiunto. Le firme digitali perdono la validità.",
-      'Una riga cambiata usa un font simile se al suo manca una lettera. Quelle sotto non si spostano. I campi firma restano vuoti, i totali non calcolati.',
+      'Una riga cambiata può usare un font simile se al suo manca una lettera. Quelle sotto non si spostano. I campi firma restano vuoti, i totali non calcolati.',
       'Fino a 500 testi e segni, 500 disegni e 500 passaggi evidenziati per file, e 1000 caratteri per riquadro di testo o nota.',
     ],
   },

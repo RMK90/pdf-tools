@@ -44,7 +44,7 @@ export const editPdf: LocalContent = {
       'Al añadir, mover o eliminar una página, o guardar solo algunas, se pierden los adjuntos, el título, el autor y las etiquetas para lectores de pantalla.',
       'Los enlaces, los marcadores y los campos siguen funcionando, también los de un PDF añadido. Un campo con un nombre ya usado recibe un número.',
       'El archivo nuevo conserva la contraseña del PDF, salvo que pongas otra, pero no la de un PDF añadido. Las firmas digitales dejan de ser válidas.',
-      'Una línea cambiada usa una fuente parecida si le falta una letra. Las de debajo no se mueven. No se rellenan campos de firma ni se calculan totales.',
+      'Una línea cambiada puede usar una fuente parecida si falta una letra. Las de debajo no se mueven. No se rellenan campos de firma ni se calculan totales.',
       'Hasta 500 textos y marcas, 500 dibujos y 500 pasajes resaltados por archivo, y 1000 caracteres por cuadro de texto o nota.',
     ],
   },

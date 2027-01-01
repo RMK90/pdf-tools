@@ -44,7 +44,7 @@ export const editPdf: LocalContent = {
       'Ao adicionar, mover ou excluir uma página, ou salvar só algumas, perdem-se os anexos, o título, o autor e as tags para leitores de tela.',
       'Links, marcadores e campos continuam funcionando, também os de um PDF adicionado. Um campo com nome já usado ganha um número.',
       'O arquivo novo mantém a senha do PDF, a menos que você defina outra, mas não a de um PDF adicionado. Assinaturas digitais deixam de ser válidas.',
-      'Uma linha alterada usa uma fonte parecida se faltar uma letra. As de baixo não se movem. Campos de assinatura ficam vazios, e os totais não são calculados.',
+      'Uma linha alterada pode usar uma fonte parecida se faltar uma letra. As de baixo não se movem. Campos de assinatura ficam vazios, e totais não são calculados.',
       'Até 500 textos e marcas, 500 desenhos e 500 trechos destacados por arquivo, e 1.000 caracteres por caixa de texto ou nota.',
     ],
   },
