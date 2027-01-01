@@ -19,8 +19,7 @@ A button beside "Save changes" opens them over the page, and the main button sta
 - **The password has to be typed again for each save.** It is in the two fields alone, never in a state, and the fields go when the work begins. If it is missing, the
   options open by themselves and the field has the focus.
 - One option is enough to save a file in which nothing else was changed. The engine then works on the file as it was chosen.
-- **Comments and drawings:** removing hidden data takes out comments, and so would take out what somebody has just drawn. So "Keep comments and drawings" is ticked as
-  soon as something was drawn, and a line says that comments from before stay too. Without the tick, a line in the colour of a problem says that the drawings go.
+- **Comments and drawings:** removing hidden data takes out comments, and so would take out what somebody has just drawn. So "Keep comments and drawings" is ticked as soon as something was drawn or marked, and a line says that comments from before stay too. Without the tick, a line in the colour of a problem says that the drawings go.
 - If something cannot be taken out without a change of the page, there is no file, and the same offer as in `inspect`: a copy that keeps it.
 - The result lists what was done, and nothing else. The size is that before and after.
 
@@ -37,6 +36,7 @@ Each of them opens the file that the one before has written, and closes it again
 
 - It does not open without the password.
 - None of what was taken out is in it: entries by `checked` (`look-again.md`), and words by the text of each page that lost some, which must be as it was right after.
+- Marks of the file that were removed or changed are not back (`edit-pdf-marks.md`).
 - Changed lines still stand there. They were looked at with pictures before, and now by their letters, because pictures may have become smaller. Letters that were taken out as hidden may be missing, and none may be new.
 
 ## Cropping
@@ -49,12 +49,13 @@ Each of them opens the file that the one before has written, and closes it again
 - While "Crop" is open, what goes is darkened. Otherwise every page, large or small, is shown as it will be: what lies beyond the edge is covered, and cannot be
   pressed. The page keeps its place and size on the screen, so that nothing moves. The search still finds words there, as they are still in the file.
 - What lies on a page keeps its place. It is written first, and the page is cropped after that, before it is turned. So a crop is kept as a share of the page **as it is in its file**, and turns with it.
+- What is added to a cropped page without a place of its own goes to the part that stays (`seen-part.ts`).
 - A page that was cropped before can be cropped further, and not opened up, as in `crop`.
 - A finger on the page scrolls. Only the handles and the box itself can be pulled by one.
 
 ## What it weighs
 
-All of it runs in the worker that the editor loads anyway (D-199). `worker-lines` with gzip: 96,994 bytes before, 108,431 after. Nothing is loaded once a file is open.
+All of it runs in the worker that the editor loads anyway (D-199). `worker-lines` with gzip: 96,994 bytes before, 108,431 with this. With the marks of files as well (`edit-pdf-marks.md`) it is 116,173. Nothing is loaded once a file is open.
 
 ## Speed and memory
 

@@ -11,13 +11,13 @@ export const editPdf: LocalContent = {
     howTo: [
       'Cliquez sur la page ou une ligne et tapez, ou dessinez sous « Dessin ».',
       'Signez sous « Signature ». Ajoutez, déplacez, pivotez, rognez ou supprimez des pages sous « Pages ».',
-      "Au besoin, définissez un mot de passe ou réduisez le fichier sous « Plus d'options ». Cliquez sur Enregistrer et téléchargez.",
+      "Mot de passe ou fichier plus petit ? Ouvrez « Plus d'options ». Cliquez sur Enregistrer.",
     ],
     faq: [
       {
         question: 'Puis-je changer ou cacher des mots déjà présents dans le PDF ?',
         answer:
-          'Vous pouvez changer une ligne à la fois, sauf dans les scans, les images et le texte arabe. Ajouter et rogner ne suppriment rien : les mots restent dans le fichier. « Caviarder un PDF » les supprime définitivement.',
+          'Vous pouvez changer une ligne à la fois, sauf dans les scans, images et textes arabes. Ajouter et rogner ne suppriment rien : les mots restent dans le fichier. « Caviarder un PDF » les supprime définitivement.',
       },
       {
         question: "Que devient ce que j'ai ajouté si je déplace la page ?",
@@ -44,7 +44,7 @@ export const editPdf: LocalContent = {
       "Ajouter, déplacer ou supprimer une page, ou n'en enregistrer que certaines, fait perdre les pièces jointes, le titre, l'auteur et les balises pour lecteurs d'écran.",
       "Les liens, les signets et les champs fonctionnent encore, aussi ceux d'un PDF ajouté. Un champ dont le nom est déjà pris reçoit un numéro.",
       "Sans nouveau mot de passe, le fichier garde celui du PDF d'origine, mais pas celui d'un PDF ajouté. Les signatures avec certificat ne sont plus valables.",
-      "S'il manque une lettre à la police d'une ligne modifiée, la ligne prend une police proche. S'il n'y en a pas, elle reste telle quelle. Les suivantes ne bougent pas. Les champs de signature restent vides et les totaux ne sont pas calculés.",
+      "Une ligne modifiée peut prendre une police proche s'il y manque une lettre. Les suivantes ne bougent pas. Les champs de signature restent vides, les totaux non calculés.",
       "Jusqu'à 500 textes et signes, 500 dessins et 500 passages surlignés par fichier, et 1 000 caractères par zone de texte ou note.",
     ],
   },
