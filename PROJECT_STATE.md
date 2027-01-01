@@ -2,16 +2,17 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2027-01-01 (after S45)
+Last updated: 2027-01-02 (after S46)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 17a3c8b, published on 2026-12-31 at 22:12 UTC, with ads off, in English, Arabic, Spanish, Portuguese (Brazil), French, German and Italian
+- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 733c207, published on 2027-01-01 at 17:02 UTC, with ads off, in English, Arabic, Spanish, Portuguese (Brazil), French, German and Italian
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
-- **Last session:** S45, eight lanes. Public: what S44 had left on staging (forms and signatures in Safari, Arabic answers in fields, "Save signature as a file"), and #158, Word files with the page count of the PDF in 55 of 55 public files. On staging only: `edit-pdf` as a reader, with drawing, changed lines of the file and pages from elsewhere; tables in scans with fewer misread signs and a word about the language of a scan. How changes are checked was rebuilt (#157, `docs/TESTING.md`). A study of a builder for letters and invoices
-- **Checks:** `docs/TESTING.md` has all of it: what a changed file needs, what is not run again, unsteady tests, real sizes. Last weekly run: green on 2027-01-01 ([53082820708](https://github.com/RMK90/pdf-tools/actions/runs/53082820708)), one benchmark at the second try: watch "Convert image" in WebKit, 448 ms once, 117 and 161 otherwise. It is started by hand at the end of every session that adds tests (D-246). GitHub uses two versions of its computers at a time now and then, and a pass on one does not count for the other
-- **Next session:** what the planning chat finds in the editor on staging. Then, by the owner's answers: printing and web links in the editor, a font of ours for letters that a file lacks, and whether tables in scans go public after a person's count. Persian is postponed. The plan of the editor in eleven phases: `docs/EDITOR_PLAN.md` (D-263)
+- **Last session:** S46, eight lanes. Public: the two mends for "Sign PDF"; no message of failure in the HTML of a tool page; numbers keep their order where an Arabic line breaks; a page full of noise no longer holds `ocr` for half an hour; `ocr` no longer loses its page in Safari's engine. On staging only: `edit-pdf` with what the planning chat found, marks along words, marks that a file has, the list "Comments", a similar font of ours where a letter is missing, more options at the save, cropping; scanned tables with head rows, dates and a second language. Studies: building forms, changing images, printing
+- **Checks:** `docs/TESTING.md` has all of it: what a changed file needs, what is not run again, unsteady tests, real sizes. Last weekly run: red on 2027-01-02 ([53198210851](https://github.com/RMK90/pdf-tools/actions/runs/53198210851)) in one test alone, "no page of a tool says in its file that something failed" of `e2e/recovery.spec.ts`. **The cause is known and the owner decided to leave it until the next publication:** the test looked for built files. It is corrected on `main`, but the live checks use the tests of the public version. Any other red test there is new. It is started by hand at the end of every session that adds tests (D-246). GitHub uses two versions of its computers at a time now and then, and a pass on one does not count for the other
+- **Next session:** the three faults of the public `fill-form` that the study of forms found (see "Carried"), if the owner says so. What the planning chat finds in the editor on staging. By the owner's answers: the first step of building forms, removing images of a file, printing the open page. Persian is postponed. The plan of the editor: `docs/EDITOR_PLAN.md` (D-263)
+- **Waits on staging for the next publication,** in public tools: `compress` and `compress-to-size` take a third of the memory, `inspect` finds text beyond the edge of a page that shows nothing else, `pdf-to-text` puts raised signs at their word, `pdf-to-excel` reads dates with names of months, the choice to read scans counts from its first moment, things that are put on a page in `sign`, `add-text` and `redact` go to a free place, and a result of 380 MB or more that goes on to `compress` no longer fails in Chromium (#167)
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -67,6 +68,7 @@ Last updated: 2027-01-01 (after S45)
 - S43: public: every text of the site plainer, in seven languages (`docs/texts-s43.md`, rules in `docs/LANGUAGES.md`); `zip` writes AES-256 alone (D-229), `unzip` opens the ZIP inside a locked one (D-230); `ocr` and the pages for scans (D-231, D-232); `pdf-to-text` in half the time; contents pages in order (D-234); PDF to Word keeps the layout, and that is chosen (D-236, D-237). On staging: `edit-pdf`, text and the order of pages in one tool (D-235, `docs/tools/edit-pdf.md`). `bench:pages` judges slow computers fairly (D-233)
 - S44: public: PDF to Word keeps the number of pages far more often, form W-9 is whole (D-248); `ocr` leaves out one more stray line (D-244); groups of the home page at full width (D-245). Merged, not public yet: forms open in Safari whatever their size (D-249), every stroke of a signature is drawn there, a drawn signature can be saved as a file (D-242). On staging only: `edit-pdf` signs, turns, deletes and fills in forms, in seven languages (D-238 to D-241); tables in scans and `pdf-to-excel/scan` (D-243, `docs/tools/scan-to-excel.md`). Study, nothing built: changing text that is in a file, `docs/studies/edit-text.md`
 - S45: public: forms open in Safari whatever their size, every stroke of a signature is drawn there, a drawn signature can be saved as a file; PDF to Word keeps the number of pages in all 55 public files (D-258). Checks: one table for what a change needs, passes that are remembered, a second try alone, no clock in unit tests, every tool with a file of real size (D-253 to D-256). On staging only: `edit-pdf` shows all pages, selects, copies and searches text, draws, stamps and makes QR codes, changes a line of the file, adds pages of other files and saves some (D-251, D-260 to D-262); tables in scans mend single signs by the cells beside them and name a scan in another language (D-259). A study: `docs/studies/builder.md`
+- S46: public: the order of numbers in Arabic lines that break (D-273), no words of failure in the HTML (D-274), a limit for noisy pages in `ocr` (D-272), each reader with an engine of its own (D-271). Checks: batches run on Linux before their pull request, an unsteady test needs a cause before a tool goes public, lanes that change one tool are joined early (D-269, D-270, `scripts/lanes/`). On staging only: `edit-pdf` with marks along words and "Comments" (D-275), more options at the save and cropping (D-276), a similar font of ours (D-277), looked at in Acrobat (D-268); dates and a second language in scanned tables (D-278). `ROADMAP.md` rewritten (D-264). Studies: `docs/studies/forms.md`, `docs/studies/edit-images.md`, `docs/studies/printing.md`
 
 ## Tools against the definition of done
 
@@ -111,7 +113,7 @@ The criteria are those of `SPECS.md` 11.2.
 | `pdf-to-excel` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. Public since S42. Five files of S41 opened in Excel without a complaint, none of S42 was tried yet |
 | `zip` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. Public since S42, writes AES-256 alone since S43. Not tried on a Mac, a phone or Windows 11 |
 | `unzip` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. Public since S42, in English and Arabic |
-| `edit-pdf` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. On staging only until the owner says otherwise (D-250). Memory for 200 MB: 729 MB, a form 745 of 760. The new parts: reading 730, changed lines 738, added pages 754 |
+| `edit-pdf` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. On staging only until the owner says otherwise (D-250). Memory for 200 MB: 729 MB, a form 745 of 760 (D-266). The other parts: reading 730, changed lines 738, a font of ours 736, added pages 754, marks 729, all options at the save 631 |
 
 ## In progress
 
@@ -121,7 +123,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S46 | What the planning chat finds in the editor on staging. By the owner's answers: printing and web links in the editor (both need the sandbox of the frame changed), step 2 of changing text, a font of ours for letters that the file lacks. Tables in scans after a person's count. The order of the lines of Arabic text that breaks at "2026-17" in `add-text`. A limit for how long text recognition works on one page |
+| S47 | The faults of `fill-form` below. What the planning chat finds in the editor. By the owner's answers: the first step of building forms (`docs/studies/forms.md`), removing images of a file (`docs/studies/edit-images.md`), printing the open page (`docs/studies/printing.md`). Tables in scans after a person's count |
 
 ### Candidates from the keyword research
 
@@ -131,6 +133,10 @@ Not tasks yet. See `docs/KEYWORDS.md`.
 
 ### Carried to later sessions
 
+- **Three faults of the public `fill-form`**, found by the study of forms in S46 and not mended: what is typed into a field for a password is saved in readable letters; the chosen entry of a Latin drop-down list is stored but not drawn; the frame and the background of a field are gone after an Arabic answer or a choice in a list. Causes: `Appearances.write` in `packages/pdf-core/src/forms/index.ts` and `writeAppearance` in `forms/appearance.ts`.
+- `loadImage` of the engine holds a picture twice. `compress` is mended (`own-image.ts`); the same call stands in `redact/index.ts` and `repair.ts`.
+- In every grid of pages, Delete acts on the page that was clicked or reached by the arrow keys last, not on the one with the focus (`page-grid.tsx`). A screen reader could remove the wrong one. It can be undone.
+- `inspect` does not report a file that asks to be printed when it opens by the action "Named, Print".
 - A service worker, after launch (D-080).
 - Look into the spaces that pdf.js drops between Arabic words of the text we write. No date (D-096).
 - Test on real phones, with `docs/PHONE_TEST.md`. The mobile limit of 60 MB per job is provisional until then (D-025).
@@ -337,3 +343,4 @@ Filled in once the test library has files.
 | S43 | 2026-12-30 to 2026-12-31 | s43-0-public, s43-batch1, s43-batch2, s43-report | Done: plainer texts, `zip` with one kind of password, `ocr` and the pages for scans, PDF to Word that keeps the layout, all public. A first frame of an editor on staging. Corpus criterion pending |
 | S44 | 2026-12-31 | s44-batch1, s44-batch2, s44-strokes, s44-weekly, s44-weekly2, s44-report | Done: the layout of Word files, a stray line and the home page public. The editor with four tabs and tables in scans on staging. Forms and signatures in Safari and saved signatures merged, waiting for the owner's word to be public. A study of changing text. Corpus criterion pending |
 | S45 | 2026-12-31 to 2027-01-01 | s45-guard, s45-p, s45-e, s45-batch2, s45-report | Done: what S44 left on staging and the layout of Word files public. New rules for checks. The editor as a reader, with drawing, changed lines and added pages, and better tables in scans, on staging. A study of a document builder. Corpus criterion pending |
+| S46 | 2027-01-01 to 2027-01-02 | s46-p, s46-batch1, s46-unsteady, s46-batch2, s46-weekly, s46-steady, s46-report | Done: two mends for "Sign PDF", no words of failure in the HTML, numbers in Arabic lines and noisy scans public. The editor with marks, comments, cropping, more options at the save and similar fonts on staging. Batches run on Linux first. `ROADMAP.md` rewritten. Studies of forms, images and printing. Four faults of the public site wait for the owner |
