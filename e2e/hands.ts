@@ -52,13 +52,21 @@ export async function fingers(page: Page, frame: Frame): Promise<Fingers> {
 
 /** Runs in the frame. A finger belongs to what it was put down on until it is lifted. */
 function dispatch({ kind, now }: { kind: 'start' | 'move' | 'end'; now: readonly Finger[] }): void {
+  // WebKit on a computer has no such thing to make. What listens reads the same from a plain one.
+  let hasTouch = true;
+  try {
+    new Touch({ identifier: 0, target: document.body });
+  } catch {
+    hasTouch = false;
+  }
   const store = window as unknown as { fingersDown?: Map<number, Touch> };
   const before = (store.fingersDown ??= new Map<number, Touch>());
   const after = new Map<number, Touch>();
   for (const { id, x, y } of now) {
     const target = before.get(id)?.target ?? document.elementFromPoint(x, y) ?? document.body;
     const at = { clientX: x, clientY: y, screenX: x, screenY: y, pageX: x, pageY: y };
-    after.set(id, new Touch({ identifier: id, target, ...at }));
+    const touch = { identifier: id, target, ...at };
+    after.set(id, (hasTouch ? new Touch(touch) : touch) as Touch);
   }
   const changed =
     kind === 'start'
@@ -83,11 +91,14 @@ function dispatch({ kind, now }: { kind: 'start' | 'move' | 'end'; now: readonly
   const [first] = changed;
   if (first === undefined) return;
   const same = { bubbles: true, cancelable: true, composed: true };
+  const lists = {
+    ...{ touches, changedTouches: changed },
+    targetTouches: touches.filter(({ target }) => target === first.target),
+  };
   first.target.dispatchEvent(
-    new TouchEvent(`touch${kind}`, {
-      ...{ ...same, touches, changedTouches: changed },
-      targetTouches: touches.filter(({ target }) => target === first.target),
-    }),
+    hasTouch
+      ? new TouchEvent(`touch${kind}`, { ...same, ...lists })
+      : Object.assign(new Event(`touch${kind}`, same), lists),
   );
 }
 

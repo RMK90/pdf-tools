@@ -373,7 +373,8 @@ export function useHolding(setup: Setup): Holding {
   }, [setup.isStill]);
 
   const isHeld = held !== undefined;
-  useEffect(() => {
+  // Before the next picture: Escape can follow at once.
+  useLayoutEffect(() => {
     if (!isHeld) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;

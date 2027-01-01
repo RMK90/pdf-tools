@@ -223,8 +223,8 @@ test.describe('with fingers', () => {
       ]);
     const apart = 60 / 40;
     await expect
-      .poll(async () => (await boxOf(ui.placed)).width / before.width)
-      .toBeGreaterThan(apart - 0.1);
+      .poll(async () => Math.abs((await boxOf(ui.placed)).width / before.width - apart))
+      .toBeLessThan(0.02);
     const held = await boxOf(ui.placed);
     // The first finger is lifted, and the other one trembles.
     const rest = { x: second.x + 20, y: second.y + 20 };
@@ -269,12 +269,14 @@ test.describe('with fingers', () => {
     expect(corner.width).toBeGreaterThanOrEqual(44);
     expect(corner.height).toBeGreaterThanOrEqual(44);
     const from = { x: corner.x + 36, y: corner.y + 36 };
-    await dragFinger(page, ui.frame, from, { x: from.x + 30, y: from.y + 10 });
-    near((await boxOf(ui.placed)).width, before.width + 30, 4);
+    const down = (30 * before.height) / before.width;
+    await dragFinger(page, ui.frame, from, { x: from.x + 30, y: from.y + down });
+    near((await boxOf(ui.placed)).width, before.width + 30, 2);
   });
 });
 
-test('a hand that rests beside a pen moves nothing', async ({ page }) => {
+test('a hand that rests beside a pen moves nothing', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium takes a pen from a test.');
   const ui = await signed(page);
   const before = await boxOf(ui.placed);
   const from = middleOf(before);
