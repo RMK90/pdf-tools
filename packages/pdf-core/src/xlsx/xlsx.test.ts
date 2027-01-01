@@ -391,7 +391,7 @@ describe('the check', () => {
     expect(numbers).toBe(1);
     const seen = { text: 'LawDateLAW58NOV.15,2021Nov.15,2021', numbers: '58#15_2021#15_2021' };
     // As a whole page, where every letter counts.
-    const wanted = [{ page: 0, table: undefined }];
+    const wanted = [{ page: 0 }];
     expect(await differencesOf(file, wanted, places, () => seen)).toEqual([]);
   });
 
