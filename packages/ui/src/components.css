@@ -1504,8 +1504,10 @@ html:has(.files-sheet[open]) {
   position: absolute;
   inset: 0;
 }
-.placed {
+.placed,
+.placed-frame {
   position: absolute;
+  transform-origin: 0 0;
 }
 .placed-item {
   display: block;
@@ -1515,6 +1517,12 @@ html:has(.files-sheet[open]) {
   border: 0;
   background: none;
   cursor: move;
+  -webkit-touch-callout: none;
+  /* Until it is chosen, a finger scrolls here as anywhere, so that a page full of things can be read. */
+  touch-action: pan-x pan-y;
+}
+.placed[data-selected='true'] :is(.placed-item, .placed-drawing),
+.placed-handle {
   touch-action: none;
 }
 /* A small thing is still easy to take hold of. */
@@ -1529,41 +1537,101 @@ html:has(.files-sheet[open]) {
   block-size: 100%;
   pointer-events: none;
 }
+.placed-part {
+  position: absolute;
+}
 .placed-layer[data-adds='true'] {
   cursor: crosshair;
 }
 .placed[data-problem='true'] .placed-item {
   outline: 2px solid var(--color-paper-danger);
 }
-.placed-item:focus-visible,
-.placed[data-selected='true'] .placed-item {
-  outline: 2px dashed var(--color-paper-mark);
-  outline-offset: 3px;
-}
 .placed-item:focus-visible {
-  outline-style: solid;
+  outline: none;
 }
-/* Reaches into a small thing by a quarter at most, so that a finger can still take hold of that. */
-.placed-corner {
-  position: absolute;
-  inset-block-end: calc(min(1.25rem, 25%) - 2.75rem);
-  inset-inline-end: calc(min(1.25rem, 25%) - 2.75rem);
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  cursor: nwse-resize;
-  touch-action: none;
+/* While a hand moves something, it is a layer of its own, which the device moves without drawing it again. */
+:is(.placed, .placed-frame)[data-held='true'] {
+  will-change: transform;
 }
-.placed[data-selected='true']::after {
+.stage-page:has(.placed[data-held='true']) {
+  z-index: 1;
+}
+/*
+ * Around what is chosen. Its lines and corners keep their size while a hand stretches it. Around something small it
+ * stands further out, so that a finger can still take hold of the thing between its corners.
+ */
+.placed-frame {
+  --line: calc(1.5px / var(--held-scale, 1));
+  --room: calc(var(--frame-least) / var(--held-scale, 1));
+  --frame-least: 1.75rem;
+  --knob: 0.8125rem;
+  pointer-events: none;
+}
+.placed-frame::before {
   content: '';
   position: absolute;
-  inset-block-end: -0.475rem;
-  inset-inline-end: -0.475rem;
-  inline-size: 0.95rem;
-  block-size: 0.95rem;
-  pointer-events: none;
-  border: 2px solid var(--color-paper);
+  inset: min(0px, (100% - var(--room)) / 2);
+  outline: var(--line) solid var(--color-paper-mark);
+}
+.placed:has(> .placed-item:focus-visible) ~ .placed-frame::before {
+  outline-width: calc(2 * var(--line));
+}
+/* 44 pixels to hit, of which a quarter of the frame at most reaches into it. */
+.placed-handle {
+  --out-x: min(0px, (100% - var(--room)) / 2);
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  margin: -1.375rem;
+  pointer-events: auto;
+  scale: calc(1 / var(--held-scale, 1));
+}
+.placed-handle[data-handle^='top'] {
+  inset-block-start: min(0px, (100% - var(--room)) / 2);
+}
+.placed-handle[data-handle^='bottom'] {
+  inset-block-end: min(0px, (100% - var(--room)) / 2);
+}
+.placed-handle[data-handle$='left'] {
+  inset-inline-start: min(0px, (100% - var(--room)) / 2);
+}
+.placed-handle[data-handle$='right'] {
+  inset-inline-end: min(0px, (100% - var(--room)) / 2);
+}
+.placed-handle:is([data-handle='left'], [data-handle='right']) {
+  inset-block-start: 50%;
+  cursor: ew-resize;
+}
+.placed-handle:is([data-handle='top-left'], [data-handle='bottom-right']) {
+  cursor: nwse-resize;
+}
+.placed-handle:is([data-handle='top-right'], [data-handle='bottom-left']) {
+  cursor: nesw-resize;
+}
+.placed-handle::after {
+  content: '';
+  inline-size: var(--knob);
+  block-size: var(--knob);
+  border: 2px solid var(--color-paper-mark);
   border-radius: 50%;
-  background: var(--color-paper-mark);
+  background: var(--color-paper);
+}
+.placed-handle:is([data-handle='left'], [data-handle='right'])::after {
+  inline-size: calc(0.6 * var(--knob));
+  border-radius: 999px;
+}
+@media (pointer: coarse) {
+  .placed-frame {
+    --frame-least: 3.5rem;
+    --knob: 1.375rem;
+  }
+}
+@media (forced-colors: active) {
+  .placed-frame::before {
+    outline-color: Highlight;
+  }
 }
 
 /* The page stays readable under a box while boxes are drawn. The result shows them as they are. */

@@ -424,8 +424,8 @@ export function editorMode(
                   const owner = ownerOf(key);
                   if (owner?.name !== undefined) follow(owner.name);
                 }}
-                onChange={(key, box) => {
-                  ownerOf(key)?.view.things?.onChange(key, box);
+                onChange={(key, box, how) => {
+                  ownerOf(key)?.view.things?.onChange(key, box, how);
                 }}
                 onSettle={() => {
                   for (const { view } of all) view.things?.onSettle?.();
