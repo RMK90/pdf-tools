@@ -88,7 +88,8 @@ was fitted the other way). Then four things are compared:
 | How wide the stems stand, which tells serifs | 0.8 to 1.25 | Cambria Bold beside Noto Sans Bold (0.64), which passes the first two |
 | Letters known | at least 4 | Two fonts that are alike by chance |
 
-The limits were set by looking. `node scripts/fonts/near.ts <fonts…> --out=<folder>` draws each font above its nearest of ours. With the fonts of Windows on 2027-01-01:
+The limits were set by looking. `node scripts/fonts/near.ts <fonts…> --out=<folder>` draws each font above its nearest of ours, and
+`node scripts/public-files/own-font-pictures.ts` draws ten changed lines before and after. With the fonts of Windows on 2027-01-01:
 
 | Offered | Apart | | Refused | Apart |
 | --- | --- | --- | --- | --- |
@@ -170,6 +171,7 @@ flatters now. `--fonts=<usual .ttf>,<bold .ttf>` sets them in others, here in th
 | Verdana, whose bold is refused. 6 lines run into the next column and are not there | 58 | 42 | 12 | 2 | 100 |
 | Courier New, whose usual style is refused. 4 lines are not there | 56 | 16 | 36 | 8 | 72 |
 | Garamond | 62 | 2 | 54 | 2 | 64 |
+
 So with a font that is near one of ours, no change is refused for a letter any more.
 
 ## Memory and time
