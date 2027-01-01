@@ -179,6 +179,9 @@ const shown = (cell: ReadCell): string =>
  * way. A name that is not on the page, between the same day and year, stays as it is shown, and so counts.
  */
 function withMonthsOf(page: string, sheet: ReadSheet): ReadSheet {
+  const texts = [...sheet.cells.values()]
+    .map((cell) => (cell.kind === 'text' ? bare(cell.text) : ''))
+    .join('\n');
   const cells = [...sheet.cells].map(([place, cell]): [string, ReadCell] => {
     if (cell.kind !== 'number' || !cell.format.includes('mmm')) return [place, cell];
     const own = shown(cell);
@@ -190,12 +193,23 @@ function withMonthsOf(page: string, sheet: ReadSheet): ReadSheet {
       `(\\p{L}+)${apart}${first}${apart}${second}`,
     ]
       .flatMap((how) => [...page.matchAll(new RegExp(how, 'gu'))])
-      .map(([, one = '']) => one)
-      .find((one) => isSameMonth(own, one));
-    return [place, { kind: 'text', text: own.replace(name, there ?? name) }];
+      .flatMap(([all, letters = '']) => {
+        const month = endingsOf(letters).find((one) => isSameMonth(own, one));
+        return month === undefined ? [] : [{ month, date: bare(all.slice(all.indexOf(month))) }];
+      });
+    // A page can have the date twice, in capitals in its heading: that one is in a cell with text.
+    const found = there.find(({ date }) => !texts.includes(date)) ?? there[0];
+    return [place, { kind: 'text', text: own.replace(name, found?.month ?? name) }];
   });
   return { ...sheet, cells: new Map(cells) };
 }
+
+/** The letters of a page have no spaces between them, so a month can hang on the word before it. */
+const SHORTEST_MONTH = 3;
+const endingsOf = (letters: string): string[] =>
+  Array.from({ length: Math.max(0, letters.length - SHORTEST_MONTH + 1) }, (_, at) =>
+    letters.slice(at),
+  );
 
 /** A sheet, or its part, as the check of tables takes it. */
 function tableIn({ cells, merged }: ReadSheet): ReadTable {

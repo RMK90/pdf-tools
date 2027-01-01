@@ -71,6 +71,8 @@ The value holds every digit that the page has. The format shows as many decimals
 
 A number that does not stand on its page becomes text, the file is written again, and the page is named all the same. In whole pages, letters that are missing count too.
 
+**The name of a month** is held against the page too (S46). A program shows "January" or "Jan" in its own way, so the check looks on the page for the same month between the same day and year. The letters there have no spaces between them, so the month can hang on the word before it. Where a page has the date twice, the one that no cell with text holds is taken.
+
 What the check does not see: a table that was not found, a cell in the wrong column, a sign that was read as thousands and is not.
 
 ## Loaded apart
@@ -103,6 +105,8 @@ All 56 public files and the 7 of `arabic-tables`, 4,764 pages, with `node script
 | Pages that the check names | 39 | 97 |
 
 With "Tables", 161 pages had something that looked like a table and was left out.
+
+The dates with the name of a month, S46, before and after on the 169 public files of that day, 5,299 pages: 99,471 and 99,479 cells are numbers or dates with "Tables", 132,519 and 132,583 with whole pages. The check names the same pages before and after, 38 and 84.
 
 - **The 39 pages** are more than the six of S41, since the check counts rows and texts against the page since S42 (1,407 tables, `docs/tools/docx.md`, "The check"). A model went through them, not a person. About five are false alarms: a raised sign alone (WHO programme budget p. 11), years of three headings on one line (EB144/5 p. 18), scraps of a scan (CDOC p. 51 and 56), and probably FAO ca9692ar p. 259. In the others something is missing or broken:
   - The name of the first column is in no cell on 15 pages of the statistics of Jordan (116 to 119, 189 to 194, 202, 203, 206, 208, 251).

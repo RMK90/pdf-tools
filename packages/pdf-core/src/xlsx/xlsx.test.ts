@@ -365,6 +365,36 @@ describe('the check', () => {
     expect(await differencesOf(other, wanted, places, () => seen)).toMatchObject([{ cells: 1 }]);
   });
 
+  test('finds the name of a month on a page whose words have no spaces between them', async () => {
+    const own = table(
+      [0.5, 0.5],
+      1,
+      ['Item', 'Date'],
+      ['Tax', 'Dec 16, 2024'],
+      ['Law', 'Sept. 5, 2024'],
+    );
+    const { file, places, numbers } = written([own]);
+    expect(numbers).toBe(2);
+    const check = async (text: string) =>
+      differencesOf(file, [{ page: 0, table: own }], places, () => ({
+        text,
+        numbers: '16_2024#5_2024',
+      }));
+    expect(await check('ItemDateTaxDec16,2024LawSept.5,2024')).toEqual([]);
+    // Another month.
+    expect(await check('ItemDateTaxOct16,2024LawSept.5,2024')).toMatchObject([{ cells: 0 }]);
+  });
+
+  test('takes the date that no other cell has, where a page has it twice', async () => {
+    const own = table([0.5, 0.5], 1, ['Law', 'Date'], ['LAW 58 NOV. 15, 2021', 'Nov. 15, 2021']);
+    const { file, places, numbers } = written([own]);
+    expect(numbers).toBe(1);
+    const seen = { text: 'LawDateLAW58NOV.15,2021Nov.15,2021', numbers: '58#15_2021#15_2021' };
+    // As a whole page, where every letter counts.
+    const wanted = [{ page: 0, table: undefined }];
+    expect(await differencesOf(file, wanted, places, () => seen)).toEqual([]);
+  });
+
   test('sees numbers as they stand on the page, in whatever order the file has their letters', () => {
     const letter = (sign: string, left: number, baseline = 100): Letter => ({
       ...{ text: sign, left, right: left + 5, top: baseline - 8, bottom: baseline + 2 },
