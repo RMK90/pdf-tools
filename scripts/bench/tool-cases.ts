@@ -468,6 +468,35 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       engine.save(engine.assemble([...pages.slice(1), ...pages.slice(0, 1)]), { protectLike: id });
     },
   },
+  // Marked words with a note on a page that moves. The file has no marks of its own, so those are not looked for.
+  'edit-pdf-marks': {
+    page: 'edit-pdf',
+    files: whole,
+    prepare: async (frame) => {
+      await frame.locator('.stage[data-drawn=true]').waitFor();
+      await frame.locator('.stage [data-word]').first().waitFor({ state: 'attached' });
+      await frame.locator('.stage-scroller').press('Shift+ArrowRight');
+      await frame.locator('[data-words=note]').click();
+      await frame.locator('.mark-box textarea').fill('Is this right?');
+      await frame.locator('[data-tab=pages]').click();
+      await frame.getByRole('button', { name: 'Move forward', exact: true }).click();
+    },
+    engine: (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      const id = engine.open(file);
+      const areas = [{ x: 100, y: 100, width: 120, height: 12 }];
+      const copy = engine.annotate(
+        id,
+        [],
+        [{ page: 0, kind: 'highlight', fill: 'yellow', areas, text: 'Is this right?' }],
+      );
+      const pages = Array.from({ length: engine.pageCount(id) }, (_, page) => ({
+        document: copy,
+        page,
+      }));
+      engine.save(engine.assemble([...pages.slice(1), ...pages.slice(0, 1)]), { protectLike: id });
+    },
+  },
   // An answer, a mark and a moved page, so that all three copies are made.
   'edit-pdf-form': editorForm(false),
   'edit-pdf-form-permanent': editorForm(true),

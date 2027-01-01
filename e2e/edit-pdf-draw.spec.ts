@@ -865,13 +865,15 @@ test('one save has what is drawn on the file itself and on an added page, moved 
   await expect(ui.frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
   await choose(ui, 'oval');
   await drag(page, ui, [100, 100], [200, 140]);
-  await expect(ui.placed).toHaveCount(1);
+  // The added page has a note of its own.
+  const oval = ui.frame.locator('.stage [data-placed]:not([aria-label^="Note"])');
+  await expect(oval).toHaveCount(1);
   await openTab(ui.frame, 'pages');
   await ui.frame.locator('.page-cell[aria-current]').focus();
   await page.keyboard.press('Alt+ArrowUp');
   await press(ui.button(ui.t('pages.rotateRight')));
-  await expect(ui.placed).toHaveCount(1);
-  const seen = await boxOf(ui.placed);
+  await expect(oval).toHaveCount(1);
+  const seen = await boxOf(oval);
   expect(seen.height).toBeGreaterThan(seen.width);
   const paper = await boxOf(ui.paper);
   const pdf = openPdf((await save(page, ui)).bytes);

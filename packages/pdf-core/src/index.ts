@@ -52,6 +52,7 @@ export {
   boxWay,
   FILL_OPACITY,
   FILLS,
+  HIGHLIGHTS,
   LINES,
   lineWays,
   MAX_LINE,
@@ -60,10 +61,22 @@ export {
   noteWays,
   ovalWay,
   tipReach,
+  wordLine,
   type Fill,
   type LineName,
   type Way,
+  type WordArea,
+  type WordMark,
 } from './annotate/shapes.ts';
+export type {
+  FileMark,
+  FileMarkChange,
+  FileMarkKind,
+  FileMarkOnPage,
+  FileMarkPicture,
+  FileMarksFrom,
+  FileWords,
+} from './annotate/in-file/report.ts';
 export { MARK_SIZE, markContent, marks, type Mark } from './stamp/marks.ts';
 export type { RemoteEngine } from './remote.ts';
 export type { ThumbnailClient } from './thumbnail-service.ts';

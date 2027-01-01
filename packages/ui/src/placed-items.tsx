@@ -21,6 +21,10 @@ export interface PlacedItem {
   readonly isHollow?: boolean;
   /** Its corner changes the proportions as well. */
   readonly isFree?: boolean;
+  /** It keeps its size, or stays where it is: what belongs to words, which a press goes through. */
+  readonly stays?: 'size' | 'place';
+  /** What is below it stays as dark as it is. */
+  readonly isInk?: boolean;
   /** Marked as something to look at. */
   readonly hasProblem?: boolean;
   /** Said by screen readers, for example "Signature 2". */
@@ -98,7 +102,10 @@ export function PlacedItems({
    */
   const press = useRef<{ readonly opens: number | undefined; moved: boolean }>(undefined);
 
-  const onKeyDown = (event: KeyboardEvent, { key, box }: PlacedItem) => {
+  const onKeyDown = (event: KeyboardEvent, { key, box, stays }: PlacedItem) => {
+    // The page moves then, as with nothing chosen.
+    if (stays === 'place' && event.key in ARROWS) return;
+    if (stays !== undefined && ['+', '=', '-'].includes(event.key)) return;
     // With Ctrl they are about the size of the page, and not of what lies on it.
     if ((event.ctrlKey || event.metaKey) && '+=-'.includes(event.key)) return;
     const arrow = ARROWS[event.key];
@@ -202,6 +209,8 @@ export function PlacedItems({
           data-selected={item.key === selected}
           data-problem={item.hasProblem}
           data-hollow={item.isHollow}
+          data-stays={item.stays}
+          data-ink={item.isInk}
           style={placeStyle(item.box, page)}
         >
           <button
@@ -241,7 +250,7 @@ export function PlacedItems({
             </div>
           )}
           {/* By keyboard, plus and minus do the same. */}
-          {item.key === selected && (
+          {item.key === selected && item.stays === undefined && (
             <span
               class="placed-corner"
               // The keys go on with the thing. And Chrome gives the press of a finger to what is made for clicks:

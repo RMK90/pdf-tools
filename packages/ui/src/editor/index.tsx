@@ -12,6 +12,7 @@ import { useSigning } from '../sign-tool.tsx';
 import type { StageSetup, StageView } from '../stage-view.ts';
 import { useTexts } from '../text-tool.tsx';
 import { useLanguage } from '../text.tsx';
+import { seenPage } from '../turned.ts';
 import { isRearranged, isTurned } from '../unchanged.ts';
 import { EditorBar } from './bar.tsx';
 import { pageAfter } from './open-page.ts';
@@ -22,6 +23,9 @@ import { useFormTab } from './form-tab.tsx';
 import { LinesReport } from './line-report.tsx';
 import { useLines } from './line-tab.tsx';
 import { hasChangedLines, isUnfinished } from './line-state.ts';
+import { commentsOf, useAllMarks } from './marks/all-marks.ts';
+import { CommentsPanel } from './marks/comments-panel.tsx';
+import { KIND_LABELS, useMarks } from './marks/use-marks.tsx';
 import { usePagesTab } from './pages-tab.tsx';
 import { editorParts, hasWork, inputOf, type PartName, type PartStates } from './parts.ts';
 import { useReader } from './reader.tsx';
@@ -202,6 +206,38 @@ export function editorMode(
       },
       says: { how: says('formHow'), none: says('formNone'), keys: says('formKeys') },
     });
+    const marks = useMarks({
+      ...{ ...common, ...part('mark'), says },
+      onSelect: (key) => {
+        if (key !== selected) keepPlace();
+        setSelected(key);
+      },
+      reads: reader.reads,
+      onGo: open,
+    });
+    const { closeComments } = reader;
+    const allMarks = useAllMarks(model, pages.shapes.length, closeComments !== undefined);
+    const comments = closeComments !== undefined && (
+      <CommentsPanel
+        {...{ says, selected }}
+        comments={commentsOf(
+          ...([allMarks.found, state.parts.mark, state.parts.draw, order] as const),
+          (at) => seenPage(pages, at),
+        )}
+        isDone={allMarks.isDone}
+        positionOf={common.positionOf}
+        onGo={({ key, page: to, share, kind }) => {
+          // It may lie anywhere in the view, and some of what is above it helps to find the place.
+          open(to, Math.max(0, share - 0.15));
+          setSelected(key);
+          if (state.parts.draw.items.some((one) => one.key === key)) follow('draw');
+          setSaid(says(KIND_LABELS[kind]));
+          // On a phone it lies over the place that people wanted to see.
+          if (!isBeside) closeComments();
+        }}
+        onClose={closeComments}
+      />
+    );
     const views: Record<Tab, StageView> = {
       text: textView,
       sign,
@@ -221,7 +257,11 @@ export function editorMode(
     };
     useUndoKeys(undo);
 
-    const all = TABS.map((name) => ({ name, view: views[name] }));
+    // What lies along words lies below all other things, and has no tab.
+    const all = [
+      { name: undefined, view: marks.view },
+      ...TABS.map((name) => ({ name, view: views[name] })),
+    ];
     const things = all.flatMap(({ view }) => view.things?.items ?? []);
     const inTurn = things.toSorted((one, other) => one.key - other.key);
     surroundings.current = {
@@ -252,14 +292,15 @@ export function editorMode(
           <PagesView
             handle={view}
             pages={pages}
-            images={model.pageImages}
+            images={marks.images}
+            edition={marks.edition}
             page={page}
             size={size}
             onSize={setSize}
             kept={selecting.kept}
             onPress={pulls ? undefined : selecting.onPointerDown}
             onClickCapture={(event) => {
-              if (!selecting.onClick(event)) lines.onClick(event);
+              if (!selecting.onClick(event) && !marks.onClick(event)) lines.onClick(event);
             }}
             tools={
               <>
@@ -268,7 +309,13 @@ export function editorMode(
               </>
             }
             menu={reader.menu}
-            panel={reader.panel}
+            panel={
+              <>
+                {marks.bar}
+                {reader.panel}
+                {comments}
+              </>
+            }
             // It is about keys, and a phone needs the room.
             help={
               isBeside ? (
@@ -277,6 +324,7 @@ export function editorMode(
                     {t('stage.keys')} {help}
                   </p>
                   <p>{says('readerHelp')}</p>
+                  <p>{says('markKeys')}</p>
                 </>
               ) : undefined
             }
@@ -335,7 +383,7 @@ export function editorMode(
                   if (key !== selected) keepPlace();
                   setSelected(key);
                   const owner = ownerOf(key);
-                  if (owner !== undefined) follow(owner.name);
+                  if (owner?.name !== undefined) follow(owner.name);
                 }}
                 onChange={(key, box) => {
                   ownerOf(key)?.view.things?.onChange(key, box);
@@ -352,11 +400,13 @@ export function editorMode(
                 {...(onBlank === undefined || !isOpen ? {} : { onBlank })}
               />
             )}
-            over={all.map(({ name, view }) => (
+            over={all.map(({ name = 'mark', view }) => (
               <Fragment key={name}>{view.over}</Fragment>
             ))}
             still={(at) =>
-              all.map(({ name, view }) => <Fragment key={name}>{view.still?.(at)}</Fragment>)
+              all.map(({ name = 'mark', view }) => (
+                <Fragment key={name}>{view.still?.(at)}</Fragment>
+              ))
             }
           />
           {!isBeside && itemTools}

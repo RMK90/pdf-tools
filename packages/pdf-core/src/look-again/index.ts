@@ -1,5 +1,6 @@
 import type { DocumentProperties } from '../properties.ts';
 import { readSaved, type SavedFile } from './file.ts';
+import { holdsMarks, type GoneMark } from './marks.ts';
 import { isDict, Ref, type Dict, type Value } from './values.ts';
 
 /** What a result must not hold any more, each found by the entries that only such a thing has. */
@@ -27,10 +28,12 @@ export interface Promised {
   readonly says?: DocumentProperties;
   /** It holds this many pages, also counting those that nothing leads to. */
   readonly pages?: number;
+  /** Marks that were taken out or changed, as they were. */
+  readonly marks?: readonly GoneMark[];
 }
 
 /** What is not as it was promised. */
-export type Left = Trace | 'says' | 'pages' | 'unreadable';
+export type Left = Trace | 'says' | 'pages' | 'marks' | 'unreadable';
 
 /**
  * Looks at a finished file before anybody gets it. Shares nothing with the engine and with the code
@@ -39,7 +42,7 @@ export type Left = Trace | 'says' | 'pages' | 'unreadable';
 export async function lookAgain(
   bytes: Uint8Array,
   password: string | undefined,
-  { without = [], says, pages }: Promised,
+  { without = [], says, pages, marks = [] }: Promised,
 ): Promise<Left[]> {
   let file: SavedFile;
   try {
@@ -54,6 +57,7 @@ export async function lookAgain(
     const count = lists.filter(({ entries }) => entries.get('Type') === 'Page').length;
     if (count > pages) left.push('pages');
   }
+  if (marks.length > 0 && (await holdsMarks(file, marks, readable))) left.push('marks');
   return left;
 }
 

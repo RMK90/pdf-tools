@@ -7,7 +7,16 @@ import { createMupdfEngine } from '../node.ts';
 import type { StampContent } from '../stamp/index.ts';
 import { fontFiles } from '../text/font-files.ts';
 import type { PageAnnotation } from './index.ts';
-import { boxWay, FILL_OPACITY, FILLS, LINES, MAX_LINE, type Fill } from './shapes.ts';
+import {
+  boxWay,
+  FILL_OPACITY,
+  FILLS,
+  HIGHLIGHTS,
+  LINES,
+  MAX_LINE,
+  type Fill,
+  type WordArea,
+} from './shapes.ts';
 
 let engine: Engine;
 beforeAll(() => {
@@ -316,6 +325,93 @@ describe('nothing covers what is on the page', () => {
       const thick = { ...one, line } as PageAnnotation;
       expect(() => engine.annotate(id, [], [thick])).toThrow('engine-failure');
     }
+  });
+});
+
+describe('marks along words', () => {
+  const words = { x: 20, y: 30, width: 60, height: 20 };
+  const kinds = ['underline', 'strike'] as const;
+  const highlight = (areas: readonly WordArea[], fill: Fill = 'yellow') =>
+    ({ page: 0, kind: 'highlight', fill, areas }) as const;
+
+  test('are the standard ones, with four corners for each line, as it is read', async () => {
+    const second = { x: 20, y: 55, width: 30, height: 20 };
+    const pdf = await annotate(pageWith('CropBox 10 0 190 90'), [
+      highlight([words, second]),
+      ...kinds.map((kind) => ({ page: 0, kind, color: BLACK, areas: [words] }) as const),
+    ]);
+    expect(listOf(pdf).map((one) => one.get('Subtype').asName())).toEqual([
+      ...['Highlight', 'Underline', 'StrikeOut'],
+    ]);
+    // Upper left, upper right, lower left, lower right, in the coordinates of the page.
+    expect(only(pdf).get('QuadPoints').toString()).toBe(
+      '[30 60 90 60 30 40 90 40 30 35 60 35 30 15 60 15]',
+    );
+    for (const one of listOf(pdf))
+      expect(keysOf(one)).toEqual(['AP', 'C', 'F', 'QuadPoints', 'Rect', 'Subtype', 'Type'].sort());
+  });
+
+  test('words that run up or down the page have their line at their own foot', async () => {
+    const upright = { x: 40, y: 10, width: 20, height: 80 };
+    const boxOf = async (turn: number) =>
+      inkBox(
+        await annotate(pageWith(''), [
+          { page: 0, kind: 'underline', color: BLACK, areas: [{ ...upright, turn }] },
+        ]),
+      );
+    // Down the page, their foot is on the left. Up the page, on the right.
+    expect((await boxOf(90))?.[2]).toBeLessThan(45);
+    expect((await boxOf(-90))?.[0]).toBeGreaterThan(55);
+    expect(await boxOf(270)).toEqual(await boxOf(-90));
+  });
+
+  test('a highlight is light, and is no darker where its lines meet', async () => {
+    const page = pageWith('', '0 g 100 0 20 100 re f');
+    for (const fill of Object.keys(HIGHLIGHTS) as Fill[]) {
+      const both = [
+        { x: 20, y: 20, width: 160, height: 30 },
+        { x: 20, y: 40, width: 160, height: 30 },
+      ];
+      const pdf = await annotate(page, [highlight(both, fill)]);
+      const picture = pdf
+        .loadPage(0)
+        .toPixmap(mupdf.Matrix.identity, mupdf.ColorSpace.DeviceRGB, false, true);
+      const pixels = picture.getPixels().slice();
+      const colourAt = (x: number, y: number) =>
+        Array.from(pixels.slice(y * picture.getStride() + x * 3).subarray(0, 3));
+      const wanted = HIGHLIGHTS[fill].map((part) => Math.round(part * 255));
+      for (const y of [30, 45, 60])
+        for (const [at, part] of colourAt(60, y).entries())
+          expect(Math.abs(part - (wanted[at] ?? 0)), `${fill} ${String(y)}`).toBeLessThan(3);
+      expect(colourAt(110, 30)).toEqual([0, 0, 0]);
+      const light = luminance(HIGHLIGHTS[fill]);
+      expect(light).toBeGreaterThan(0.6);
+    }
+  });
+
+  test('a line through words is thinner than half of the smallest letters', async () => {
+    for (const height of [6, 12, 40]) {
+      const pdf = await annotate(pageWith(''), [
+        { page: 0, kind: 'strike', color: BLACK, areas: [{ ...words, height }] },
+      ]);
+      const [line] = /([\d.]+) w/.exec(only(pdf).get('AP', 'N').readStream().asString()) ?? [];
+      expect(Number.parseFloat(line ?? '')).toBeLessThanOrEqual(Math.min(2, height * 0.1));
+    }
+  });
+
+  test('can have words of their own, and have none otherwise', async () => {
+    const pdf = await annotate(pageWith(''), [
+      { ...highlight([words]), text: 'انظر هنا' },
+      highlight([words]),
+    ]);
+    const [one, other] = listOf(pdf);
+    expect(one?.get('Contents').asString()).toBe('انظر هنا');
+    expect(other?.get('Contents').isNull()).toBe(true);
+  });
+
+  test('need a line of words', () => {
+    const id = engine.open(bytesSource(pageWith('')));
+    expect(() => engine.annotate(id, [], [highlight([])])).toThrow('engine-failure');
   });
 });
 

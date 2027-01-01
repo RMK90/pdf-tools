@@ -1,0 +1,156 @@
+/* Marks along words, and the marks of the file (docs/tools/edit-pdf-marks.md). */
+
+/* As large as the view of the pages, and nothing by itself. The page is the same in every language. */
+.word-bar-room {
+  position: relative;
+  z-index: 2;
+  grid-area: page;
+  pointer-events: none;
+}
+.word-bar {
+  position: absolute;
+  inline-size: max-content;
+  max-inline-size: calc(100% - 2 * var(--space-2));
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-row);
+  background: var(--color-surface);
+  pointer-events: auto;
+}
+.word-bar > div {
+  display: flex;
+  padding: var(--space-1);
+}
+.word-bar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.word-bar button:hover {
+  background: var(--color-surface-pressed);
+}
+.word-bar button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* What belongs to words: a press goes through it, so that they can be selected and opened. */
+.placed[data-stays='place'],
+.placed[data-stays='place'] > * {
+  pointer-events: none;
+}
+.placed[data-stays='place'][data-selected='true'] > .placed-item:focus-visible {
+  outline-style: solid;
+}
+/* Words below it stay as dark as they are, as in the file. */
+:is(.placed, .still-item)[data-ink='true'] {
+  mix-blend-mode: multiply;
+}
+.placed[data-stays]::after {
+  display: none;
+}
+
+.mark-box {
+  display: grid;
+  gap: var(--space-1);
+  max-block-size: 16rem;
+  overflow: auto;
+  border-radius: var(--radius-small);
+}
+.mark-written,
+.mark-replies {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  font-size: var(--text-small);
+}
+.mark-replies > p {
+  margin: 0;
+}
+.mark-replies > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Only to those who are about to change the words. */
+.mark-hint {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+}
+.mark-box:not(:focus-within) > .mark-hint {
+  display: none;
+}
+.mark-by {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+.mark-by > :first-child {
+  font-weight: var(--weight-strong);
+}
+.mark-text {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (width < 48rem) {
+  .word-bar button > span {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+  }
+  .word-bar button {
+    min-inline-size: 3rem;
+  }
+}
+
+/* The list of them, over the pages. */
+.reader-panel[data-panel='comments'] {
+  flex-wrap: nowrap;
+  align-items: start;
+  justify-self: start;
+  inline-size: min(22rem, 100% - 2 * var(--space-3));
+  max-block-size: calc(100% - 2 * var(--space-2));
+  margin-inline: var(--space-3);
+}
+.comments h3 {
+  margin: var(--space-2) 0 0;
+  padding-inline: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+.comments li > button {
+  display: block;
+  padding-inline: var(--space-2);
+}
+.comments li > button[aria-current='true'] {
+  background: var(--color-surface-pressed);
+}
+.comments .mark-replies {
+  padding-inline-start: var(--space-4);
+  background: none;
+}
+.comments .mark-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}

@@ -34,8 +34,71 @@ export const FILLS = {
 export type Fill = keyof typeof FILLS;
 export const FILL_OPACITY = 0.4;
 
+/**
+ * What words are highlighted with: the same colours, as light as on paper. They are seen through like ink, so
+ * they need no opacity, and a program that draws one again from its colour gets the same.
+ */
+export const HIGHLIGHTS = {
+  yellow: [1, 0.9, 0.3],
+  green: [0.69, 0.96, 0.65],
+  blue: [0.65, 0.86, 1],
+  pink: [1, 0.76, 0.86],
+} as const satisfies Record<Fill, readonly number[]>;
+
 /** The sides of the sign for a note, in points. */
 export const NOTE_SIZE = 20;
+
+/** A line of words that is marked, and how it is turned: in degrees clockwise, in which direction it is read. */
+export interface WordArea extends Area {
+  readonly turn?: number;
+}
+/** What lies along words: colour behind them, a line under them, or one through them. */
+export type WordMark = 'highlight' | 'underline' | 'strike';
+
+/** How far down in its words a line lies, as a share of their height. */
+const LINE_AT = { underline: 0.94, strike: 0.58 } as const;
+/** As a share of the height of the words, in points at least, and at most: the word stays readable. */
+const [WORD_LINE, LEAST_WORD_LINE, MOST_WORD_LINE] = [0.06, 0.5, 2];
+
+const quarterOf = ({ turn = 0 }: WordArea) => ((Math.round(turn / 90) % 4) + 4) % 4;
+
+/** The corners as the words are read: upper left, upper right, lower left, lower right. */
+export function cornersOf(area: WordArea): readonly [Spot, Spot, Spot, Spot] {
+  const [left, top, right, bottom] = [area.x, area.y, area.x + area.width, area.y + area.height];
+  const [a, b, c, d] = [
+    [left, top],
+    [right, top],
+    [right, bottom],
+    [left, bottom],
+  ] as const;
+  switch (quarterOf(area)) {
+    case 1:
+      return [b, c, a, d];
+    case 2:
+      return [c, d, b, a];
+    case 3:
+      return [d, a, c, b];
+    default:
+      return [a, b, d, c];
+  }
+}
+
+/** The line that belongs to words, and how thick it is. The screen and the file have it from here. */
+export function wordLine(
+  area: WordArea,
+  mark: Exclude<WordMark, 'highlight'>,
+): { readonly way: Way; readonly line: number } {
+  const [upperLeft, upperRight, lowerLeft, lowerRight] = cornersOf(area);
+  const down = (from: Spot, to: Spot): Spot => [
+    from[0] + (to[0] - from[0]) * LINE_AT[mark],
+    from[1] + (to[1] - from[1]) * LINE_AT[mark],
+  ];
+  const high = quarterOf(area) % 2 === 0 ? area.height : area.width;
+  return {
+    way: straight([down(upperLeft, lowerLeft), down(upperRight, lowerRight)]),
+    line: Math.min(Math.max(high * WORD_LINE, LEAST_WORD_LINE), MOST_WORD_LINE),
+  };
+}
 
 const straight = (points: readonly Spot[], isClosed = false): Way => {
   const [start = [0, 0], ...others] = points;
