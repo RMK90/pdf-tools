@@ -114,6 +114,9 @@ export const editPdf: LocalContent = {
         'Gescannte Seiten haben jetzt {dpi} Pixel pro Zoll. Kleine Schrift kann schwer lesbar sein.',
       finishCleaned: 'Versteckte Daten wurden entfernt.',
       finishNothing: 'Von den versteckten Daten, nach denen wir suchen, war nichts vorhanden.',
+      // In “Text”, where the line above the page says what to do.
+      lineHow: 'Klicken Sie auf eine Zeile, um ihren Text zu ändern.',
+      lineHowTap: 'Tippen Sie auf eine Zeile, um ihren Text zu ändern.',
       // Lines that are in the file already.
       lines: 'Zeilen dieser Seite',
       lineKeys:

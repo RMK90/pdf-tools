@@ -235,7 +235,9 @@ for (const locale of own) {
       await expect(ui.start).toBeDisabled();
       await expect(ui.start).toBeInViewport({ ratio: 1 });
       await expect(ui.hint).toHaveText(ui.says('needsOne'));
-      await expect(frame.locator('.editor-note')).toHaveText(ui.says('only'));
+      await expect(frame.locator('.editor-note')).toHaveText(
+        ui.says(isTouch ? 'lineHowTap' : 'lineHow'),
+      );
       await write(page, ui, 'Hello');
       await expect(ui.start).toBeEnabled();
       await press(ui.start);

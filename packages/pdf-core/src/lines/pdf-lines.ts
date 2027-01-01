@@ -21,7 +21,7 @@ import { writeContents } from './contents.ts';
 import { Fonts } from './font.ts';
 import { layoutOf, piecesOf, type Layout } from './layout.ts';
 import { Letters } from './letters.ts';
-import { isBlank, linesOf, type LineLetter, type PageLine } from './page-lines.ts';
+import { isBlank, linesOf, lookOfLetters, type LineLetter, type PageLine } from './page-lines.ts';
 import { alignmentOf, spaceOf, gapsOf, type Alignment } from './paragraph.ts';
 import { plainText } from './plain.ts';
 import type {
@@ -92,6 +92,7 @@ export class PdfLines {
         box: this.#boxOf(line, line.left, line.right, toSeen, frame),
         turn: ((((360 - line.turn + frame.rotation) % 360) + 360) % 360) as TextLine['turn'],
         size: line.size,
+        ...lookOfLetters(line.letters),
         ...(line.why === undefined ? {} : { why: line.why }),
       })),
       isScan: lines.length === 0 && this.#isPicture(at),

@@ -361,6 +361,7 @@ function ToolView({
       }}
       onUnlock={tool.multiFile ? (key, password) => void model.unlock(key, password) : undefined}
       onLook={onLook}
+      pagesNow={tool.run.stage === 'editor' ? state.pages?.items.length : undefined}
       errorOf={archive?.errorOf}
       {...(tool.run.numbersFiles === true ? { numbers: numbersOf(state, options) } : {})}
     />

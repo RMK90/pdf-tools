@@ -46,6 +46,8 @@ before, and no side is longer than 2,400.
   of its own over the page (`over`), and gets the press there.
 - With the mouse, the ends of a selection come from the places of the words (`nearestLetter`) and not from the browser, which jumps to
   the end of the page when the pointer is beside all words.
+- Somebody can pull before the engine has read the page, most of all with "Text" open, where the lines are asked for first. What was pulled over
+  is then selected as soon as the words are there, also after the mouse was let go (S46). Until then such a pull was lost. The next press or key ends the waiting.
 - **What is copied comes from the words, not from the elements:** in reading order, with the line breaks of the page, a tab between columns
   of a table, over several pages in their present order. The same in every browser.
 - A selection can reach over pages that are out of view. Its two ends stay in the page, and the words between are kept.

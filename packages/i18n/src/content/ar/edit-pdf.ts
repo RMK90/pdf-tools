@@ -117,6 +117,9 @@ export const editPdf: LocalContent = {
         'دقة الصفحات الممسوحة ضوئيًا الآن {dpi} بكسل في البوصة، وقد تصعب قراءة الخط الصغير.',
       finishCleaned: 'أُزيلت البيانات المخفية.',
       finishNothing: 'لم نجد شيئًا من البيانات المخفية التي نبحث عنها.',
+      // In “Text”, where the line above the page says what to do.
+      lineHow: 'انقر سطرًا لتغيير نصه.',
+      lineHowTap: 'اضغط على سطر لتغيير نصه.',
       // Lines that are in the file already.
       lines: 'أسطر هذه الصفحة',
       lineKeys:

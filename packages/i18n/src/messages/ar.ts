@@ -771,6 +771,8 @@ export const ar = {
   'stage.name': 'الصفحة',
   'stage.help': 'مساعدة',
   'stage.page': 'الصفحة {page} من {total}',
+  // The same on a phone, between the two arrows.
+  'stage.pageShort': '{page} من {total}',
   'stage.previous': 'الصفحة السابقة',
   'stage.next': 'الصفحة التالية',
   'stage.larger': 'تكبير',

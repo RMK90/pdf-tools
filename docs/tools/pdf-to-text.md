@@ -83,6 +83,22 @@ The gap behind it is a space only after a letter that can be a word: "A boat", b
 
 6 of the 4,294 pages read differently, and each was looked at beside its picture: **5 better, 1 of the same worth, none worse.** Better are PLOS Medicine, page 1, the Data Protection Act, page 15 ("BE IT ENACTED"), and the signs for "Caution" in `f8822`, `f4506t` and `fw4`. Of the same worth is a scan of the NASA, page 27, where a stroke that was taken for a letter goes to the line above. The rule of the reader for Word, tried first, changed 13 pages, and the brackets of `fw4`, `fw7` and `f1040` came on the wrong line.
 
+## Raised signs
+
+What stands within 0.35 of the size of its letters is on one line. TeX raises the signs after a name by a little more, so they were a line of their own above the names, and their room a space: "∗+ ∗" and then
+"Andreas Gal , Brendan Eich ,". Now it is "Andreas Gal∗+, Brendan Eich∗," (`packages/reading/src/raised.ts`, S46). A group of signs goes to the line of the letter beside it if
+
+- it is smaller than 0.85 of that letter, stands up to 0.6 of its size above its line, and right beside it: after a Latin letter or a sign, at the left of an Arabic one;
+- it fits between that letter and the next one, and no longer sign below the line would be parted by it, as in a formula;
+- it is no word. A label in small letters above what was filled in stays above it.
+
+**A raised number after a number is parted from it by a space,** whatever its height: "made 400 5" and no longer "made 4005", "59 1/2" and no longer "591/2", "11 3,310" in the tables of the USGS and no longer "113,310".
+
+335 pages of the 56 public files read differently (`texts.ts`, S46), and no letter of any was lost. Every change that did more than put signs at their word was looked at, and a sample of the others. The signs of notes in tables (USGS, BLS, FAO) and in text (ECB, NIST, PLOS) now stand at their word, and most lines that held nothing but such signs are gone. 8 pages are not better: five of the scan of the NASA, whose letters are noise, two with formulas (PLOS, page 7, and FIPS 197, page 21), where other signs are out of place than before, and `fw4`, page 7, where one dot of a row of dots stands alone.
+
+- In a poor scan every letter has a size of its own. Numbers with more than two sizes are left as they are.
+- Where the first sign of two on one height has found its word, the other can stay alone: "خ	3" on page 80 of the FAO is now the sign at its word and "3" alone.
+
 ## Spaces
 
 Words are parted by the room between them. In a line that is set narrow no room may be wide enough. There a space that the file writes counts too, if there is more room at it than between the letters around it (`packages/reading/src/layout/spaces.ts`, since S42 also for this tool).

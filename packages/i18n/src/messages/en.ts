@@ -555,6 +555,8 @@ export const en = {
   'stage.name': 'Page',
   'stage.help': 'Help',
   'stage.page': 'Page {page} of {total}',
+  // The same on a phone, between the two arrows.
+  'stage.pageShort': '{page}/{total}',
   'stage.previous': 'Previous page',
   'stage.next': 'Next page',
   'stage.larger': 'Zoom in',

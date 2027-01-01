@@ -116,6 +116,9 @@ export const editPdf: LocalContent = {
         'Le pagine scansionate ora hanno {dpi} pixel per pollice. I caratteri piccoli possono essere difficili da leggere.',
       finishCleaned: 'I dati nascosti sono stati rimossi.',
       finishNothing: "Non c'era nessuno dei dati nascosti che cerchiamo.",
+      // In “Text”, where the line above the page says what to do.
+      lineHow: 'Fai clic su una riga per cambiarne il testo.',
+      lineHowTap: 'Tocca una riga per cambiarne il testo.',
       // Lines that are in the file already.
       lines: 'Righe di questa pagina',
       lineKeys:

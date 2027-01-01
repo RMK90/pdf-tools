@@ -117,6 +117,9 @@ export const editPdf: LocalContent = {
         'As páginas digitalizadas agora têm {dpi} pixels por polegada. Letras pequenas podem ficar difíceis de ler.',
       finishCleaned: 'Os dados ocultos foram removidos.',
       finishNothing: 'Não havia nenhum dos dados ocultos que procuramos.',
+      // In “Text”, where the line above the page says what to do.
+      lineHow: 'Clique em uma linha para mudar o texto dela.',
+      lineHowTap: 'Toque em uma linha para mudar o texto dela.',
       // Lines that are in the file already.
       lines: 'Linhas desta página',
       lineKeys:

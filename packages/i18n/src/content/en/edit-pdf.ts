@@ -111,6 +111,9 @@ export const editPdf: LocalContent = {
       finishScans: 'Scans now have {dpi} pixels per inch, so small print can be hard to read.',
       finishCleaned: 'Hidden data was removed.',
       finishNothing: 'None of the hidden data we look for was there to remove.',
+      // In “Text”, where the line above the page says what to do.
+      lineHow: 'Click a line to change its text.',
+      lineHowTap: 'Tap a line to change its text.',
       // Lines that are in the file already.
       lines: 'Lines on this page',
       lineKeys:

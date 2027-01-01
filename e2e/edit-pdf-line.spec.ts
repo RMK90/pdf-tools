@@ -3,6 +3,7 @@ import { expect, test, type Frame, type Page } from '@playwright/test';
 import { createSays, createTranslator, isolate, type Locale } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
 import { linePages, linesPdf } from '../fixtures/letters-invoices.ts';
+import { paperPdf, paperText } from '../fixtures/paper.ts';
 import {
   chooseFiles,
   fixtureFile,
@@ -125,7 +126,9 @@ for (const locale of own) {
         ({ frame, ui } = await open(page, locale));
       },
       async operate() {
-        await expect(ui.note).toHaveText(ui.says('only'));
+        await expect(ui.note).toHaveText(
+          ui.says((await isTouch(frame)) ? 'lineHowTap' : 'lineHow'),
+        );
         await change(ui, '27 Mill Road', '84 Mill Road');
         await expect(ui.pictures).toHaveCount(1);
         await goTo(frame, ui, linePages.invoice);
@@ -333,6 +336,55 @@ test('says which lines cannot be changed, and why', async ({ page }) => {
   await ui.layer.click({ position: { x: 300, y: 500 } });
   await expect(ui.typing).toBeFocused();
   await expect(ui.problem).toHaveText('');
+});
+
+test('says in “Text” to press a line, and in every other tab where that is', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  const how = ui.says((await isTouch(frame)) ? 'lineHowTap' : 'lineHow');
+  await expect(ui.note).toHaveText(how);
+  for (const tab of ['pages', 'draw', 'sign']) {
+    await openTab(frame, tab);
+    await expect(ui.note).toHaveText(ui.says('only'));
+  }
+  // A click on a line places the tick, and changes no line.
+  await openTab(frame, 'text');
+  await expect(ui.note).toHaveText(how);
+  await press(ui.strip.locator('input[value=tick]'));
+  await expect(ui.note).toHaveText('');
+});
+
+test('a bold line is typed in bold letters', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  await goTo(frame, ui, linePages.invoice);
+  const weight = () => ui.field.evaluate((field) => getComputedStyle(field).fontWeight);
+  await pressLine(ui, 'Barton Garden Services');
+  await expect(ui.field).toBeFocused();
+  expect(await weight()).toBe('700');
+  await page.keyboard.press('Escape');
+  await pressLine(ui, '192.00');
+  await expect(ui.field).toHaveValue('192.00');
+  expect(await weight()).toBe('400');
+});
+
+test('a line that cannot be changed is selected and copied with its raised signs @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const file = { name: 'paper.pdf', mimeType: 'application/pdf', buffer: Buffer.from(paperPdf()) };
+  const { frame, ui } = await open(page, 'en', file);
+  await expect(frame.locator('.stage [data-word]').first()).toBeAttached();
+  const line = ui.frame.locator('.line[aria-disabled=true]').first();
+  await expect(line).toBeVisible();
+  const box = await line.boundingBox();
+  if (box === null) throw new Error('Not visible');
+  const y = box.y + box.height * 0.6;
+  // With a finger the device selects, which no browser on a computer has.
+  test.skip(await isTouch(frame), 'The mouse alone is asked here.');
+  await pull(page, { x: box.x + 1, y }, { x: box.x + box.width - 1, y });
+  expect(await copied(frame)).toBe(paperText.authors.join(', '));
+  await expect(ui.field).toHaveCount(0);
 });
 
 test('says before the change that a scan stays as it is, and what becomes of a signature', async ({

@@ -114,6 +114,9 @@ export const editPdf: LocalContent = {
         'Les pages scannées ont maintenant {dpi} pixels par pouce. Les petits caractères peuvent être difficiles à lire.',
       finishCleaned: 'Les données cachées ont été supprimées.',
       finishNothing: "Il n'y avait aucune des données cachées que nous cherchons.",
+      // In “Text”, where the line above the page says what to do.
+      lineHow: 'Cliquez sur une ligne pour modifier son texte.',
+      lineHowTap: 'Touchez une ligne pour modifier son texte.',
       // Lines that are in the file already.
       lines: 'Lignes de cette page',
       lineKeys:

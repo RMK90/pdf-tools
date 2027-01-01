@@ -427,8 +427,12 @@ export function PagesView({
       {above}
       <div class="stage-pages">
         {step('earlier', items[position - 1]?.page, t('stage.previous'))}
-        <span aria-live="polite">
+        <span class="stage-at" aria-live="polite">
           {t('stage.page', { page: position + 1, total: items.length })}
+        </span>
+        {/* On a phone there is no room for the words, which are still read out. */}
+        <span class="stage-at-short" aria-hidden="true">
+          {t('stage.pageShort', { page: position + 1, total: items.length })}
         </span>
         {step('later', items[position + 1]?.page, t('stage.next'))}
         <span class="stage-gap" />
