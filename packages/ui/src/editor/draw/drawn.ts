@@ -16,7 +16,7 @@ import {
 import { smoothStroke } from '../../ink.ts';
 import type { DrawnInput, Thumbnail } from '../../model.ts';
 import type { PageShape } from '../../pages.ts';
-import { newKey, type Box } from '../../placement.ts';
+import { besideBox, newKey, type Box } from '../../placement.ts';
 import { TEXT_COLOURS, type TextColour } from '../../text-items.ts';
 import { placedOn, placeInFile, type OnPage, type TurnedPage } from '../../turned.ts';
 
@@ -113,6 +113,18 @@ export function addDrawing(
 ): DrawState {
   if (isFull(state)) return state;
   return change(state, [...state.items, { ...shape, key, page, ...placedOn(on) }]);
+}
+
+/** Another one like it, beside it. The page is the one that it counts from. */
+export function duplicateDrawing(
+  state: DrawState,
+  key: number,
+  copy: number,
+  page: PageShape,
+): DrawState {
+  const item = state.items.find((one) => one.key === key);
+  if (item === undefined || isFull(state)) return state;
+  return change(state, [...state.items, { ...item, key: copy, box: besideBox(item.box, page) }]);
 }
 
 /**

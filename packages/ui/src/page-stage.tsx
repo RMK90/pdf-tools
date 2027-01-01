@@ -5,13 +5,15 @@ import { FirstStep, type FirstStepProps } from './first-step.tsx';
 import { Icon } from './icon.tsx';
 import type { PageImages, Thumbnail } from './model.ts';
 import type { PageShape, Rotation } from './pages.ts';
+import { usePinch } from './pinch.ts';
 import { useLanguage } from './text.tsx';
 import { turnShape } from './turned.ts';
+import { scrollFor, type Spot } from './viewer-zoom.ts';
 import { Help } from './workspace.tsx';
 
 /** Times the size at which all of it is in view. */
 const ZOOMS = [0.5, 0.75, 1, 1.5, 2, 3, 4] as const;
-const WHOLE = ZOOMS.indexOf(1);
+const [LEAST, MOST] = [Math.min(...ZOOMS), Math.max(...ZOOMS)];
 
 interface StageProps {
   /** Of what lies there. Only the proportions count. */
@@ -52,8 +54,32 @@ export function Stage({
 }: StageProps) {
   const { t } = useLanguage();
   const stage = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState(WHOLE);
-  const scale = ZOOMS[zoom] ?? 1;
+  const scroller = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  /** What lies between two fingers stays there while the size changes. */
+  const anchor = useRef<{ readonly share: Spot; readonly place: Spot }>(undefined);
+  usePinch(scroller, {
+    zoom: scale,
+    zoomTo: (zoom, place) => {
+      const box = stage.current?.getBoundingClientRect();
+      // The closer look has sizes of its own.
+      if (onLook !== undefined || box === undefined || box.width === 0) return;
+      anchor.current = {
+        share: { x: (place.x - box.x) / box.width, y: (place.y - box.y) / box.height },
+        place,
+      };
+      setScale(Math.max(LEAST, Math.min(zoom, MOST)));
+    },
+  });
+  useLayoutEffect(() => {
+    const held = anchor.current;
+    anchor.current = undefined;
+    const [outer, inner] = [scroller.current, stage.current?.getBoundingClientRect()];
+    if (held === undefined || outer === null || inner === undefined) return;
+    const by = scrollFor(inner, held.share, held.place);
+    outer.scrollLeft += by.x;
+    outer.scrollTop += by.y;
+  }, [scale]);
   const tell = useRef(onWidth);
   tell.current = onWidth;
   useLayoutEffect(() => {
@@ -73,20 +99,23 @@ export function Stage({
     };
   }, []);
 
-  const enlarge = (to: number, icon: 'plus' | 'minus', label: string) => (
+  const enlarge = (to: number | undefined, icon: 'plus' | 'minus', label: string) => (
     <button
       type="button"
       class="icon-button"
       data-zoom={icon}
       aria-label={label}
-      aria-disabled={ZOOMS[to] === undefined}
+      aria-disabled={to === undefined}
       onClick={() => {
-        if (ZOOMS[to] !== undefined) setZoom(to);
+        if (to !== undefined) setScale(to);
       }}
     >
       <Icon name={icon} />
     </button>
   );
+  // Two fingers can leave a size between these.
+  const smaller = ZOOMS.findLast((one) => one < scale * 0.99);
+  const larger = ZOOMS.find((one) => one > scale * 1.01);
   return (
     <div class="stage-box">
       {above}
@@ -96,8 +125,8 @@ export function Stage({
         {help !== undefined && <Help>{help}</Help>}
         {onLook === undefined ? (
           <>
-            {enlarge(zoom - 1, 'minus', t('stage.smaller'))}
-            {enlarge(zoom + 1, 'plus', t('stage.larger'))}
+            {enlarge(smaller, 'minus', t('stage.smaller'))}
+            {enlarge(larger, 'plus', t('stage.larger'))}
           </>
         ) : (
           <button
@@ -112,7 +141,14 @@ export function Stage({
         )}
       </div>
       {first !== undefined && <FirstStep {...first} />}
-      <div class="stage-scroller" data-view="" tabIndex={0} role="group" aria-label={name}>
+      <div
+        ref={scroller}
+        class="stage-scroller"
+        data-view=""
+        tabIndex={0}
+        role="group"
+        aria-label={name}
+      >
         {/* Places on a page are the same in every language, so this part does not mirror. */}
         <div
           ref={stage}

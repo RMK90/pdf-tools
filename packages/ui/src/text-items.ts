@@ -7,7 +7,7 @@ import {
 } from '@pdf-tools/pdf-core';
 import type { StampInput } from './model.ts';
 import type { PageShape } from './pages.ts';
-import type { Box } from './placement.ts';
+import { besideBox, type Box } from './placement.ts';
 import { placeInFile, type OnPage } from './turned.ts';
 
 /** For one file, and for one box of text. */
@@ -226,6 +226,22 @@ export function change(state: TextState, items: readonly TextItem[], group?: str
   const isSame = group !== undefined && group === state.group;
   const past = isSame ? state.past : [...state.past, state.items].slice(-MAX_STEPS);
   return { ...state, items, past, future: [], group };
+}
+
+/** Another one like it, beside it. The page is the one that it counts from. */
+export function duplicateText(
+  state: TextState,
+  key: number,
+  newKey: number,
+  extent: Extent | undefined,
+  page: PageShape,
+): TextState {
+  const item = state.items.find((one) => one.key === key);
+  if (item === undefined || state.items.length >= MAX_ITEMS) return state;
+  const box = boxOf(item, extent);
+  const beside = besideBox(box, page);
+  const at = { x: item.at.x + beside.x - box.x, y: item.at.y + beside.y - box.y };
+  return change(state, [...state.items, { ...item, key: newKey, at }]);
 }
 
 /** A correction by the tool itself, which people cannot undo because they did not do it. */

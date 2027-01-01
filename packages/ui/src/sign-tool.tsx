@@ -11,7 +11,7 @@ import { PageStage } from './page-stage.tsx';
 import type { PagesState } from './pages.ts';
 import { ItemTools, PlacedItems, StillItems } from './placed-items.tsx';
 import { PicturePicker } from './picture-picker.tsx';
-import { firstPlace, newKey, scaleBox, type Box } from './placement.ts';
+import { besideBox, firstPlace, newKey, scaleBox, type Box } from './placement.ts';
 import { seenPart } from './seen-part.ts';
 import type { StageSetup, StageView } from './stage-view.ts';
 import { useLanguage } from './text.tsx';
@@ -262,6 +262,16 @@ export function useSigning({
     setSaid(t('sign.removed'));
     root.current?.querySelector<HTMLElement>('.stage-scroller')?.focus();
   };
+  const duplicate = (key: number) => {
+    const one = placed.find((candidate) => candidate.key === key);
+    if (one === undefined || shape === undefined) return;
+    const copy = newKey();
+    const box = ownBox(one, besideBox(seenBox(one, one.box, shape).box, shape), shape);
+    onChange((before) => changePlaced(before, [...before.placed, { ...one, key: copy, box }]));
+    setSelected(copy);
+    focusPlaced(copy);
+    setSaid(t('sign.placed', { page: positionOf(page) + 1 }));
+  };
   const current = placed.find(({ key }) => key === selected);
   const resize = (by: number) => {
     if (current === undefined || shape === undefined) return;
@@ -411,6 +421,7 @@ export function useSigning({
       onChange: change,
       onSettle: settle,
       onRemove: remove,
+      onDuplicate: duplicate,
     },
     still: (at) => {
       const seen = seenPage(pages, at);
@@ -454,6 +465,10 @@ export function useSigning({
         ))}
       </>
     ),
+    // Beside everything, a click only leaves what was chosen.
+    onBlank: () => {
+      setSelected(undefined);
+    },
     problem: problem && t(problem),
     first: { step: 'first.sign', isNeeded: made.length > 0 && !hasMoved },
   };
@@ -467,7 +482,7 @@ export function SignTool({ model, pages, state, onChange }: Props) {
   const [said, setSaid] = useState('');
   const { page } = state;
   const shape = pages.shapes[page];
-  const { choosing, making, dating, again, things, tools, problem, first } = useSigning({
+  const { choosing, making, dating, again, things, tools, problem, first, onBlank } = useSigning({
     ...{ model, pages, root, selected, state, onChange },
     onSelect: setSelected,
     positionOf: (at) => at,
@@ -504,7 +519,13 @@ export function SignTool({ model, pages, state, onChange }: Props) {
             }}
           >
             {shape !== undefined && things !== undefined && (
-              <PlacedItems page={shape} selected={selected} onSelect={setSelected} {...things} />
+              <PlacedItems
+                page={shape}
+                selected={selected}
+                onSelect={setSelected}
+                {...things}
+                {...(onBlank === undefined ? {} : { onBlank })}
+              />
             )}
           </PageStage>
           <ItemTools isShown={tools !== false}>{tools}</ItemTools>

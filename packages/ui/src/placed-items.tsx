@@ -279,7 +279,7 @@ export function PlacedItems({
     <div
       ref={layer}
       class={isStill ? 'still-layer' : 'placed-layer'}
-      data-adds={onBlank !== undefined}
+      data-adds={onPlace !== undefined}
       data-holds={held !== undefined || undefined}
       onPointerDown={onPointerDown}
       onMouseDown={(event) => {

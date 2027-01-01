@@ -18,6 +18,7 @@ import {
   amend,
   boxOf,
   change,
+  duplicateText,
   fitted,
   LINE_HEIGHT,
   MAX_ITEMS,
@@ -243,6 +244,20 @@ export function useTexts({
     setSaid(t('sign.removed'));
     root.current?.querySelector<HTMLElement>('.stage-scroller')?.focus();
   };
+  const duplicate = (key: number) => {
+    const item = items.find((one) => one.key === key);
+    if (item === undefined || shape === undefined) return;
+    if (items.length >= MAX_ITEMS) {
+      setIsFull(true);
+      return;
+    }
+    const copy = newKey();
+    const own = pageOf(item, shape);
+    onChange((before) => duplicateText(before, key, copy, extentOf(item), own));
+    setSelected(copy);
+    focusPlaced(copy);
+    setSaid(t('sign.placed', { page: positionOf(page) + 1 }));
+  };
   /** For what is chosen, and for whatever comes next. */
   const restyle = (wanted: Partial<ItemStyle>) => {
     setStyle((before) => ({ ...before, ...wanted }));
@@ -382,6 +397,7 @@ export function useTexts({
       onChange: place,
       onSettle: settle,
       onRemove: remove,
+      onDuplicate: duplicate,
       onOpen: open,
       hint: t('text.keys'),
     },
@@ -406,6 +422,7 @@ export function useTexts({
         setSelected(undefined);
       } else add(at);
     },
+    onPlace: addInTheMiddle,
     over: shape !== undefined && draft !== undefined && (
       <Typing
         key={draft.key}
@@ -499,7 +516,7 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
   const [said, setSaid] = useState('');
   const { page } = state;
   const shape = pages.shapes[page];
-  const { options, things, over, onBlank, tools, problem, first, help } = useTexts({
+  const { options, things, over, onBlank, onPlace, tools, problem, first, help } = useTexts({
     ...{ model, pages, root, selected, state, onChange },
     onSelect: setSelected,
     positionOf: (at) => at,
@@ -556,6 +573,7 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
                 onSelect={setSelected}
                 {...things}
                 {...(onBlank === undefined ? {} : { onBlank })}
+                {...(onPlace === undefined ? {} : { onPlace })}
               />
             )}
             {over}

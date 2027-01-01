@@ -27,13 +27,14 @@ import { seenPart } from '../../seen-part.ts';
 import type { StageSetup, StageView } from '../../stage-view.ts';
 import { TEXT_COLOURS, type TextColour } from '../../text-items.ts';
 import { useLanguage } from '../../text.tsx';
-import { ownBox, seenBox, seenPage, type TurnedPage } from '../../turned.ts';
+import { ownBox, pageOf, seenBox, seenPage, type TurnedPage } from '../../turned.ts';
 import { DrawLayer, type Drawable } from './draw-layer.tsx';
 import {
   addDrawing,
   addStroke,
   boxAround,
   change,
+  duplicateDrawing,
   isFull,
   isSaved,
   leastWidth,
@@ -296,6 +297,20 @@ export function useDrawing({
     setSaid(t('sign.removed'));
     root.current?.querySelector<HTMLElement>('.stage-scroller')?.focus();
   };
+  const duplicate = (key: number) => {
+    const item = items.find((one) => one.key === key);
+    if (item === undefined || shape === undefined) return;
+    if (isFull(state)) {
+      setProblem(says('drawTooMany', { count: MAX_DRAWN }));
+      return;
+    }
+    const copy = newKey();
+    const own = pageOf(item, shape);
+    onChange((before) => duplicateDrawing(before, key, copy, own));
+    setSelected(copy);
+    focusPlaced(copy);
+    say();
+  };
   const open = (key: number) => {
     if (items.find((one) => one.key === key)?.kind !== 'note') return;
     const words = root.current?.querySelector<HTMLElement>('.note-box textarea');
@@ -553,6 +568,7 @@ export function useDrawing({
       },
       onSettle: settle,
       onRemove: remove,
+      onDuplicate: duplicate,
       onOpen: open,
     },
     still: (at) => {
