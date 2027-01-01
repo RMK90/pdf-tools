@@ -16,6 +16,8 @@ import { pageOf, seenPage, turnBetween, turnSpot } from '../turned.ts';
 const CLICK = 4;
 /** What can be pulled over to select: the page beside all things, its words, and lines that a click opens. */
 const PLAIN = '.placed-layer, .still-layer, [data-under], [data-under] *, .line';
+/** The page beside all things and links. */
+const BLANK = '.placed-layer, [data-under], [data-under] :not(.page-link)';
 
 interface Spot {
   readonly x: number;
@@ -42,6 +44,7 @@ export function useSelecting({ root, pages, reads }: Setup): Selecting {
   const [kept, setKept] = useState<readonly number[]>([]);
   /** What the last press was: a click on the page, or not. */
   const isTaken = useRef(false);
+  const isTap = useRef(false);
   const stop = useRef<() => void>(undefined);
 
   /** The place in the words that is nearest to one on the screen. */
@@ -91,7 +94,8 @@ export function useSelecting({ root, pages, reads }: Setup): Selecting {
     const hadOne = hasSelection();
     // The click that takes a selection back does nothing else, unless it is on a link.
     isTaken.current = hadOne && !(event.target as Element).matches('.page-link');
-    if (event.pointerType === 'touch') return;
+    isTap.current = event.pointerType === 'touch';
+    if (isTap.current) return;
     const from = { x: event.clientX, y: event.clientY };
     if (event.shiftKey && hadOne) selectTo(from);
     else if (hadOne) getSelection()?.removeAllRanges();
@@ -192,9 +196,28 @@ export function useSelecting({ root, pages, reads }: Setup): Selecting {
       const wasTaken = isTaken.current;
       isTaken.current = false;
       // The second click of two chose a word.
-      if (wasTaken || (event.detail > 1 && hasSelection())) event.stopPropagation();
+      // Not every browser does it for a tap, and the next one would do nothing again.
+      if (wasTaken && isTap.current) getSelection()?.removeAllRanges();
+      if (wasTaken || (event.detail > 1 && hasSelection())) {
+        event.stopPropagation();
+        return;
+      }
+      const line = lineBelow(root.current, event);
+      if (line === undefined) return;
+      event.stopPropagation();
+      line.click();
     },
   };
+}
+
+/** The line at a tap on the page. With a finger, taps go through the lines, so that it can select their words. */
+function lineBelow(root: HTMLElement | null, event: MouseEvent): HTMLElement | undefined {
+  const { target, clientX: x, clientY: y } = event;
+  if (!(target as Element).matches(BLANK)) return undefined;
+  return Array.from(root?.querySelectorAll<HTMLElement>('.stage .line') ?? []).find((line) => {
+    const { left, right, top, bottom } = line.getBoundingClientRect();
+    return x >= left && x <= right && y >= top && y <= bottom;
+  });
 }
 
 export const hasSelection = (): boolean => {
