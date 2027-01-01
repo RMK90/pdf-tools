@@ -1,4 +1,5 @@
 import { provideWasm } from './wasm.ts';
+import { blobSource as sourceOfBlob } from './blob-source.ts';
 import type { ByteSource, EngineCalls, RemoteContent, StampContent } from './engine.ts';
 import type { EngineParts } from './more.ts';
 import { serveEngine } from './remote.ts';
@@ -118,15 +119,7 @@ function localContent(content: RemoteContent): StampContent {
   return { type: 'picture', picture: picture instanceof Blob ? blobSource(picture) : picture };
 }
 
-/** Reads a file piece by piece from disk, so that it is never in memory as a whole. */
-function blobSource(blob: Blob): ByteSource {
-  const reader = new FileReaderSync();
-  return {
-    size: blob.size,
-    read: (position, length) =>
-      new Uint8Array(reader.readAsArrayBuffer(blob.slice(position, position + length))),
-  };
-}
+const blobSource = (blob: Blob): ByteSource => sourceOfBlob(blob, new FileReaderSync());
 
 /** Lets messages that have arrived be handled. Faster than a timer, which waits at least 4 ms. */
 const channel = new MessageChannel();
