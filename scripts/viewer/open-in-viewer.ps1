@@ -95,6 +95,7 @@ function Set-Of($object, [string]$name, $value) { [void][System.__ComObject].Inv
 function Test-Chosen($script, $shown, $main, [int]$page, $box, [string]$words) {
   $links = @(Invoke-Of $script 'getLinks' @($page, (Invoke-Of $script 'getPageBox' @('Crop', $page))) | Where-Object { $null -ne $_ })
   if ($links.Count -gt 0 -or $words -match 'https?:|www') { return 'not tried, there are links' }
+  if ([int](Invoke-Of $script 'getPageRotation' @($page)) -ne 0) { return 'not tried, the page is turned' }
   [void]$shown.GoTo($page); [void]$shown.ZoomTo(1, 100); Start-Sleep -Milliseconds 500
   $pane = [ViewerWindows]::PageView($main)
   $point = New-Object -ComObject AcroExch.Point

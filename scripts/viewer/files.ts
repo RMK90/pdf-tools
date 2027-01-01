@@ -104,12 +104,17 @@ async function drawn(ui: Editor) {
   await ui.page.keyboard.press('Escape');
   await ui.choose('stamp');
   await press(ui.strip.locator('[data-stamp]').first());
+  await ui.choose('image');
+  await ui.strip.locator('input[type=file]').setInputFiles(photo);
+  await expect(ui.placed).toHaveCount(7);
+}
+/** By itself: what has an address in it is not clicked in the other viewer, which would ask for the network. */
+async function coded(ui: Editor) {
+  await ui.open('draw');
   await ui.choose('code');
   await ui.frame.locator('.editor-strip input[inputmode=url]').fill('example.com');
   await ui.act('add-code');
-  await ui.choose('image');
-  await ui.strip.locator('input[type=file]').setInputFiles(photo);
-  await expect(ui.placed).toHaveCount(8);
+  await expect(ui.placed).toHaveCount(1);
 }
 async function line(ui: Editor, from: string, to: string) {
   await ui.open('text');
@@ -164,6 +169,7 @@ const parts: Record<
   text: [pdfFile('report.pdf', 2), (ui) => typed(ui, 'Typed on the page, مرحبا too')],
   sign: [pdfFile('report.pdf', 2), signed],
   draw: [pdfFile('report.pdf', 2), drawn],
+  code: [pdfFile('report.pdf', 2), coded],
   marks: [pdfFile('report.pdf', 2), marked],
   'marks-of-the-file': [asPdf('marked.pdf', marksPdf()), remarked],
   line: [letter, (ui) => line(ui, '27 Mill Road', '84 Mill Road')],
