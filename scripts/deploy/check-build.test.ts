@@ -1,6 +1,6 @@
 import { loadSiteConfig, type SiteConfig } from '@pdf-tools/config';
 import { exampleProduction } from '@pdf-tools/config/example';
-import { toolContent } from '@pdf-tools/i18n';
+import { homeWords, toolContent } from '@pdf-tools/i18n';
 import { toolIcons, tools, type VariantDefinition } from '@pdf-tools/tools';
 import { expect, test } from 'vitest';
 import { checkBuild, type BuiltFiles } from './check-build.ts';
@@ -366,4 +366,23 @@ test('refuses a production build that still shows a placeholder', () => {
     'en/terms/index.html shows the placeholder [OPERATOR NAME]',
     'en/terms/index.html shows the placeholder contact@placeholder.invalid',
   ]);
+});
+
+test('refuses a sentence of the new home page on the public site', () => {
+  const production = loadSiteConfig(exampleProduction);
+  const problem = (name: string) =>
+    `${name} has the texts of the new home page, which is not published yet`;
+  const files = new Map([
+    ['en/index.html', homeWords.en.intro],
+    ['assets/fr.js', homeWords.fr.card.text],
+    ['assets/de.js', 'Hier wird zusammengefügt'],
+  ]);
+  for (const site of ['shell', 'tool'] as const) {
+    const found = checkBuild(site, files, production);
+    expect(found).toEqual(
+      expect.arrayContaining([problem('en/index.html'), problem('assets/fr.js')]),
+    );
+    expect(found).not.toContain(problem('assets/de.js'));
+    expect(checkBuild(site, files, config).join()).not.toContain('new home page');
+  }
 });

@@ -1,14 +1,17 @@
 import { z } from 'zod';
+import { taskOf } from './groups.ts';
+import { hasNewHome } from './new-site.ts';
 import type { ToolDefinition } from './types.ts';
 
 /**
  * The tools that a build shows. Those with "stagingOnly", and pages of a tool with it, are not in the
- * build of the public site.
+ * build of the public site. Where the new home page is, each tool has its group by task.
  */
 export function publishedTools(
   tools: readonly ToolDefinition[],
   siteEnv: 'development' | 'staging' | 'production',
 ): readonly ToolDefinition[] {
+  if (hasNewHome(siteEnv)) tools = tools.map((tool) => ({ ...tool, group: taskOf(tool.id) }));
   if (siteEnv !== 'production') return tools;
   const hidden = new Set(tools.filter(({ stagingOnly }) => stagingOnly).map(({ id }) => id));
   // A page that reads scans has its sentences from the tool that does.

@@ -1,7 +1,8 @@
 export { optionNames, type OptionField } from './fields.ts';
 export * from './frame.ts';
 export { guides, publishedGuides } from './guides.ts';
-export { groups, groupTools, type ToolGroup } from './groups.ts';
+export { groupByTask, groups, groupTools, tasks, type ToolGroup } from './groups.ts';
+export { hasNewHome } from './new-site.ts';
 export { iconOf, toolIcons, type ToolIcon, type ToolId } from './icons.ts';
 export * from './pages.ts';
 export { findsScannedTables, publishedTools } from './published.ts';

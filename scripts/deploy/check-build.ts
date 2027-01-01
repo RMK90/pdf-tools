@@ -7,9 +7,10 @@ import {
   strictTransport,
   type SiteConfig,
 } from '@pdf-tools/config';
-import { hasLegalPages, isLocale, toolContent } from '@pdf-tools/i18n';
+import { hasLegalPages, homeWords, isLocale, toolContent } from '@pdf-tools/i18n';
 import {
   findsScannedTables,
+  hasNewHome,
   iconOf,
   optionNames,
   publishedTools,
@@ -73,6 +74,7 @@ export function checkBuild(
     ...scanProblems(files, publishedTools(all, config.siteEnv)),
     ...waitingProblems(files, publishedTools(all, config.siteEnv)),
     ...scanTableProblems(files, publishedTools(all, config.siteEnv)),
+    ...homeProblems(files, config),
   );
 
   const headers = files.get('_headers') ?? '';
@@ -212,6 +214,15 @@ function scanTableProblems(files: BuiltFiles, published: readonly ToolDefinition
       ? [`${name} finds tables in scans, which is not published yet`]
       : [],
   );
+}
+
+/** The public site says nothing of the home page with "Open a file" as long as it waits. */
+function homeProblems(files: BuiltFiles, { siteEnv }: SiteConfig): string[] {
+  if (hasNewHome(siteEnv)) return [];
+  const says = textsIn(homeWords).filter(({ length }) => length >= OWN_LENGTH);
+  return [...files]
+    .filter(([, text]) => says.some((sentence) => text.includes(sentence)))
+    .map(([name]) => `${name} has the texts of the new home page, which is not published yet`);
 }
 
 /** What only the writer of Word files with the layout has: the height of a row. */
