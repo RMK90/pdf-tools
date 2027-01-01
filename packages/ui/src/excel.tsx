@@ -233,7 +233,12 @@ function ExcelResult({
   const isRead = scan !== undefined && reading !== undefined;
   // What became of the pages that had to be read is said by itself.
   const said = new Set(
-    reading && [...reading.unread, ...reading.notReached, ...reading.withoutWords],
+    reading && [
+      ...reading.unread,
+      ...reading.notReached,
+      ...reading.givenUp,
+      ...reading.withoutWords,
+    ],
   );
   const readRows = isRead
     ? [

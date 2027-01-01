@@ -1,5 +1,5 @@
 import type { TextState } from '@pdf-tools/pdf-core';
-import { isHardToRead, type RecognisedPage } from '@pdf-tools/reading';
+import { isGivenUp, isHardToRead, type RecognisedPage } from '@pdf-tools/reading';
 import type { ScanPages } from '@pdf-tools/ui';
 import { resultName } from '../names.ts';
 import type { Recogniser } from '../recognise/index.ts';
@@ -56,14 +56,19 @@ export const readScan =
       },
     );
 
-    const unread = kept.filter(isHardToRead).map(({ page }) => page);
+    const givenUp = kept.filter(isGivenUp).map(({ page }) => page);
+    const unread = kept.flatMap((one) => (isHardToRead(one) && !isGivenUp(one) ? [one.page] : []));
     const pages = (withoutWords: readonly number[]): ScanPages => ({
       unread,
       hadText,
       // One that lies on its side has words, only none that could be read.
       withoutWords: withoutWords.filter(
-        (page) => !unread.includes(page) && kept.some((one) => one.page === page),
+        (page) =>
+          !unread.includes(page) &&
+          !givenUp.includes(page) &&
+          kept.some((one) => one.page === page),
       ),
+      givenUp,
       notReached: wanted.filter((page) => !kept.some((one) => one.page === page)),
     });
     const reasons = new Set(kept.map(({ nothing }) => nothing));

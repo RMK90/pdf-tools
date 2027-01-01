@@ -110,6 +110,10 @@ export const ocr: LocalContent = {
         "La page {pages} n'a pas été lue, car vous avez arrêté.",
         "Les pages {pages} n'ont pas été lues, car vous avez arrêté.",
       ),
+      givenUp: plural(
+        'La lecture de la page {pages} prendrait trop de temps, donc elle reste telle quelle. Un scan plus net peut aider.',
+        'La lecture des pages {pages} prendrait trop de temps, donc elles restent telles quelles. Un scan plus net peut aider.',
+      ),
       check: 'Relisez le texte avant de vous y fier, surtout les noms et les nombres.',
       save: 'Enregistrer en TXT',
       hasTextTitle: 'Ce fichier a déjà du texte',

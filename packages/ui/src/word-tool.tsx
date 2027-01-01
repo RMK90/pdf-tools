@@ -241,7 +241,12 @@ export function WordResult({
   ];
   // What became of those that had to be read is said above.
   const said = new Set(
-    reading && [...reading.unread, ...reading.notReached, ...reading.withoutWords],
+    reading && [
+      ...reading.unread,
+      ...reading.notReached,
+      ...reading.givenUp,
+      ...reading.withoutWords,
+    ],
   );
   const leftOut: WordRow[] = [
     { name: 'headers', text: says('headers'), pages: report.headers },

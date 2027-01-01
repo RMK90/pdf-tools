@@ -92,6 +92,7 @@ test('reads the pages without text, and says what became of each', async () => {
         read: [0, 2],
         unread: [2],
         withoutWords: [4],
+        givenUp: [],
         notReached: [],
       },
     },
@@ -142,6 +143,14 @@ test('nobody gets anything after it was cancelled', async () => {
   expect(toWord).not.toHaveBeenCalled();
 });
 
+test('a page that was given up is named as that alone', async () => {
+  states = ['none', 'none'];
+  const given = { ...page(1, 0, 1), nothing: 'given-up' } as const;
+  expect(await work(reads(page(0), given))).toMatchObject({
+    report: { reading: { read: [0], givenUp: [1], unread: [], withoutWords: [] } },
+  });
+});
+
 test('without one word there is no file', async () => {
   word = { outcome: 'nothing', why: 'pictures' };
   expect(await work(reads(page(0, 0, 1)))).toEqual({
@@ -154,6 +163,7 @@ test('without one word there is no file', async () => {
         read: [],
         unread: [0],
         withoutWords: [],
+        givenUp: [],
         notReached: [],
       },
     },

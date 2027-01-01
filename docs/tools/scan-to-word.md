@@ -28,7 +28,7 @@ A tool that goes on to `pdf-to-word` with its result shows it without the choice
 2. The words go through the rules for blocks (`docs/tools/pdf-to-blocks.md`) as letters with places, together with the pages that have text. There are no rules of their own for scans, except for tables with drawn lines, on staging (`docs/tools/scan-to-excel.md`).
 3. The Word file is written and checked. For a page that was read, the check holds the file against the words that were read, letter by letter. It says nothing about whether they were read right.
 
-**Stopping** keeps the pages that were read, as in `ocr`. The others stay images in the Word file, and the result names them. The screen says so beside the button. While no page is read yet, the button is "Cancel".
+**Stopping** keeps the pages that were read, as in `ocr`. The others stay images in the Word file, and the result names them. The screen says so beside the button. While no page is read yet, the button is "Cancel". A page too full of specks to be read stays an image too, and has a line of its own in the result (`recognition.md`, "Pages full of noise").
 
 ## Words as letters
 

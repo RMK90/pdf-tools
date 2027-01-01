@@ -347,6 +347,8 @@ export interface ScanPages {
   readonly withoutWords: readonly number[];
   /** Somebody stopped the work before them. */
   readonly notReached: readonly number[];
+  /** Reading them took far longer than the others, mostly for noise, so they were left as they were. */
+  readonly givenUp: readonly number[];
 }
 
 export interface ScanText {
