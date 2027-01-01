@@ -49,6 +49,8 @@ public static class ViewerWindows {
       var parts = new List<string>(); parts.Add(Text(window));
       EnumChildWindows(window, (child, more) => { var t = Text(child); if (t != "") parts.Add(t); return true; }, IntPtr.Zero);
       lock (Seen) Seen.Add(string.Join(" | ", parts));
+      /* Its "Cancel". The question for a password does not listen to being closed. */
+      PostMessage(window, 0x0111, new IntPtr(2), IntPtr.Zero);
       PostMessage(window, 0x0010, IntPtr.Zero, IntPtr.Zero);
       return true; }, IntPtr.Zero); } finally { busy = 0; }
   }
@@ -99,13 +101,12 @@ function Test-Chosen($script, $shown, $main, [int]$page, $box, [string]$words) {
   [void]$shown.GoTo($page); [void]$shown.ZoomTo(1, 100); Start-Sleep -Milliseconds 500
   $pane = [ViewerWindows]::PageView($main)
   $point = New-Object -ComObject AcroExch.Point
-  # Device points count from the corner of the page. It stands in the middle of the pane, with 96 pixels beside it for
-  # the small bar of the page.
+  # Device points count from the corner of the page, and the page stands in the middle of the pane.
   $sheet = $shown.GetPage().GetSize()
   $point.X = [int]$sheet.x; $point.Y = 0
   $far = $shown.PointToDevice($point)
   $room = [ViewerWindows]::Size($pane)
-  $left = 96 + [int](($room[0] - $far.X) / 2); $top = [int](($room[1] - $far.Y) / 2)
+  $left = [int](($room[0] - $far.X) / 2); $top = [int](($room[1] - $far.Y) / 2)
   foreach ($share in @(0.5, 0.5), @(0.01, 0.5), @(0.5, 0.01), @(0.25, 0.25), @(0.25, 0.75)) {
     $point.X = [int]($box[0] + ($box[2] - $box[0]) * $share[0]); $point.Y = [int]($box[1] + ($box[3] - $box[1]) * $share[1])
     $there = $shown.PointToDevice($point)

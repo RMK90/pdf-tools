@@ -266,6 +266,27 @@ for (const locale of own) {
   }
 }
 
+test('390: a small page that comes into view in the options is not under the main button', async ({
+  page,
+}) => {
+  await page.setViewportSize({ ...PHONE, height: 640 });
+  const { frame, ui } = await open(page);
+  await openPages(frame);
+  await expect(ui.cells.first()).toBeVisible();
+  const grip = ui.cell(1).locator('[data-handle]');
+  await ui.cell(1).focus();
+  await ui.cell(1).scrollIntoViewIfNeeded();
+  const [lower, bar] = [await grip.boundingBox(), await ui.start.boundingBox()];
+  if (lower === null || bar === null) throw new Error('The page or the button is not there');
+  expect(lower.y + lower.height).toBeLessThanOrEqual(bar.y);
+  const isReached = await grip.evaluate((mark) => {
+    const at = mark.getBoundingClientRect();
+    const hit = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2);
+    return hit !== null && mark.contains(hit);
+  });
+  expect(isReached).toBe(true);
+});
+
 test('the way to the other pages follows their new order', async ({ page }) => {
   const { frame, ui } = await open(page);
   await openPages(frame);

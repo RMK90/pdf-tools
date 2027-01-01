@@ -167,10 +167,10 @@ async function added(ui: Editor) {
 async function cropped(ui: Editor) {
   await ui.open('pages');
   await press(ui.frame.locator('[data-panel=crop]'));
-  const grip = ui.frame.locator('.grip').first();
-  await expect(grip).toBeVisible();
-  await grip.focus();
-  for (let step = 0; step < 6; step++) await ui.page.keyboard.press('Shift+ArrowRight');
+  const box = ui.frame.locator('.box-kept');
+  await expect(box).toBeVisible();
+  await box.focus();
+  for (let step = 0; step < 6; step++) await ui.page.keyboard.press('Shift+ArrowUp');
   await press(ui.frame.locator('[data-action=crop-all]'));
 }
 /** What can be done with the finished file. With a password the other viewer asks for it, so that is a file of its own. */
@@ -223,9 +223,15 @@ const parts: Record<
       await typed(ui, 'Typed beside it');
       await ui.open('draw');
       await ui.choose('arrow');
-      await ui.drag([0.5, 0.5], [0.8, 0.56]);
+      await ui.drag([0.35, 0.2], [0.6, 0.24]);
+      // The text and the arrow.
+      await expect(ui.placed).toHaveCount(2);
       await ui.open('pages');
-      await ui.cells.nth(linePages.invoice).press('Delete');
+      // The grid goes by clicks and arrow keys, not by where the focus was put.
+      await press(ui.cells.nth(linePages.invoice));
+      await ui.page.keyboard.press('Delete');
+      await expect(ui.cells).toHaveCount(6);
+      await press(ui.cells.first());
     },
   ],
 };
