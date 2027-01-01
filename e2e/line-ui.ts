@@ -61,6 +61,9 @@ export async function open(page: Page, locale: Locale = 'en', file = letter()) {
 
 export const isTouch = (frame: Frame) =>
   frame.evaluate(() => matchMedia('(pointer: coarse)').matches);
+/** What stands above the page while a line can be chosen. */
+export const howTo = async ({ frame, says }: Editor) =>
+  says((await isTouch(frame)) ? 'lineHowTap' : 'lineHow');
 /** With whatever the device has. A finger goes through the lines, so that it can select what is below. */
 export async function pressLine(ui: Editor, text: string) {
   const line = ui.line(text).first();

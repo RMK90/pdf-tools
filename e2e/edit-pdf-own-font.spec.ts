@@ -7,6 +7,7 @@ import { chooseFiles, openTool, resultLink, toolPages } from './frame.ts';
 import {
   editor,
   goTo,
+  howTo,
   open,
   PHONE,
   saved,
@@ -58,7 +59,7 @@ for (const locale of own) {
         await expect(ui.field).toHaveCount(0);
         await expect(ui.line(TO)).toBeVisible();
         await expect(ui.pictures).toHaveCount(1);
-        await expect(ui.note).toHaveText(ui.says('only'));
+        await expect(ui.note).toHaveText(await howTo(ui));
         await press(ui.start);
         await expect(resultLink(frame)).toBeVisible(WORK);
       },
@@ -105,7 +106,7 @@ test('the line goes back to the font of the file with its letters, and one step 
   await told(ui);
   await ui.field.fill('84 Mill Road');
   await expect(previewOf(ui)).toHaveCount(0);
-  await expect(ui.note).toHaveText(ui.says('only'));
+  await expect(ui.note).toHaveText(await howTo(ui));
   await ui.field.fill(TO);
   await told(ui);
   await ui.field.press('Enter');
