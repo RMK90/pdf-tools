@@ -5,7 +5,7 @@ import type { ExcelMode, ReadForWord, WordScanMode } from '@pdf-tools/ui';
 import { excelMode } from '@pdf-tools/ui/excel.tsx';
 import { resultName } from '../names.ts';
 import { oneFile } from '../operations.ts';
-import { betterLanguage } from '../scan/other-language.ts';
+import { betterLanguage, languageOfPart } from '../scan/other-language.ts';
 import type { Loaded } from '../scan/read-first.ts';
 import type { WorkspaceSetup } from '../workspace.ts';
 import { doubtfulNumbers, readsOnce } from './scans.ts';
@@ -24,8 +24,11 @@ const none: Read = { pages: [], reading: undefined, share: 0 };
 
 /** Whether the words are those of another language. Only a build with the page for scans has the words. */
 function fitting({ languages }: ReadForWord, pages: readonly RecognisedPage[]) {
-  const better = __SCAN_TABLES__ ? betterLanguage(pages, languages) : undefined;
-  return better === undefined ? {} : { better };
+  if (!__SCAN_TABLES__) return {};
+  const better = betterLanguage(pages, languages);
+  if (better !== undefined) return { better };
+  const part = languageOfPart(pages, languages);
+  return part === undefined ? {} : { better: part, isPart: true as const };
 }
 
 /** How long the engine reads pages before it says what it found, in milliseconds. */

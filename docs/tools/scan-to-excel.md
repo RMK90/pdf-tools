@@ -38,6 +38,8 @@ Then `tablesInColumns` looks into each column of a page that has two columns of 
 
 `Ql` is Q1 where two others in its column, or beside it in its row, are written alike (Q2, Q3) and none is Q1 already. In a column of numbers one `l`, `I` or `i` becomes 1 and one `O` becomes 0 (`4O7`), if the word has a digit, three of four others are numbers and all have as many decimals. Running text is never touched: only cells of at most three words are looked at, and only against cells like them. Two misread signs in one number stay, because then more is wrong: `ss72` was 55 722.
 
+**The first of a row that goes on with 2 and 3 is 1**, whatever it was taken for (S46): `Qf Q2 Q3` and `QT Q2 Q3` begin with Q1. That also holds where the cells stand so close that they look like one, and where the recogniser made a line of each cell, which the rule above missed until then. If Q1 stands in the row already, or if Q3 does not follow, nothing is changed.
+
 **An `S` is not made a 5.** On the real scans that was right once and wrong three times (`s53` was 853, `s96.074` was 896.074, `S67` was 86,7), and nobody sees such a number in a sheet, while everybody sees `s53`. B and Z never came up. With 1 and 0 alone, the rule changes two cells on 258 pages of real scans, both rightly by their pictures, and none on 131 pages of public files.
 
 A number that is much larger than all others of its column, and not if it had a point where they have one, has probably lost it: `231%` among `12.5%` and `30.4%`. It stays as it was read, and its page is named among those to begin with.
@@ -45,6 +47,8 @@ A number that is much larger than all others of its column, and not if it had a 
 ## The language
 
 With English alone, "März" is read as "Mérz", and nothing in the file shows it. `betterLanguage` counts common words of six languages, with the months and the heads of tables, also where their accents were misread. It names one only with four different words of it, three times as many as speak for the languages that were read, half as many again as for any third language, and in 8 of 100 words. Where the recogniser saw other letters on most pages, it says "another language". Otherwise nothing.
+
+**Two languages on one page** (S46). A German table below an English one has too few words to speak for the whole page. So where nothing else was said, `languageOfPart` looks for the lines in a row of one page that speak most for another language. Of them it asks more: three lines, five different words, a quarter of all their words, and the same distance to the languages that were read and to any third. The sentence then speaks of a part of the pages (`partLanguage`, `ReadForWord.isPart`).
 
 The result says it beside the check, with a button that lets the file go and leads to the choice of a second language. **Nothing is loaded by itself**, because a file is open. `ReadForWord.better` holds it and `WordScanMode.Better` shows it, so `pdf-to-word/scan` can say the same once its texts have `betterLanguage` and `otherLanguage`. `ocr` has a sentence and a button for other letters already, and would call the same function.
 
@@ -109,7 +113,7 @@ The rules were made while looking at these same pages, so new scans do worse. **
 
 One thing was changed after that look, and only taken away: an `S` is no longer made a 5. The sets are `--set=real-aside` and `--set=public-aside`. They have been looked at now, so the next change of the rules needs new pages.
 
-On the public files kept aside (206 pages, 76 tables by their own text) 29 were found before and after S45, with 9 and then 10 wholly right. 11 count as wrong, the same as before S45, 6 of them on pages without a table by their text. By their pictures five of those six are tables that the text of the file does not show. The sixth is wrong: **footnotes of a report of the IPCC became a table of four rows**. A page of a gazette (`dz-1968#2`) and a chart became one too. None of these three is mended. Poor, 17 were found and 7 wholly right, before and after, with 19 and then 21 wrong: the two new ones are tables that came out in a wrong shape. One file of these, `it-entrate-2003`, could not be read when poor and counts as without words: Tesseract did not come to an end on two of its pages.
+On the public files kept aside (206 pages, 76 tables by their own text) 29 were found before and after S45, with 9 and then 10 wholly right. 11 count as wrong, the same as before S45, 6 of them on pages without a table by their text. By their pictures five of those six are tables that the text of the file does not show. The sixth is wrong: **footnotes of a report of the IPCC became a table of four rows**. A page of a gazette (`dz-1968#2`) and a chart became one too. None of these three is mended. Poor, 17 were found and 7 wholly right, before and after, with 19 and then 21 wrong: the two new ones are tables that came out in a wrong shape. In that run `it-entrate-2003` could not be read when poor, since Tesseract did not come to an end on two of its pages, and it counts as without words. Since S46 such pages are read (`docs/tools/recognition.md`, "Pages full of noise"); these figures were not made again.
 
 On the 13 pages of real scans that S41 looked at there are 4 tables: none was found before S44, and one after. S45 did not count these again.
 
@@ -125,6 +129,8 @@ On the 13 pages of real scans that S41 looked at there are 4 tables: none was fo
 | Arabic | 56 | 30 | 26 | 0 |
 
 "Right" in the first row means that nothing is said. Files of one page alone do worse: it spoke wrongly on 1 of 141 pages in their own language, and on 1 of 122 that were read as another. The limits were set on these same files.
+
+The look at a part of a page (S46) is asked where these say nothing. In the same run it spoke on none of the 71 files and 141 pages in their own language, and nowhere wrongly. Where a page was read as another language it named the right one on two pages, and on one file. So it is quiet on pages of one language; that it finds a second one is shown by made pages alone, since none of these files has two.
 
 **What the second language brings**: on 12 pages in five languages (Spanish, Portuguese, French, German, Italian), words with accents came out right 140 times of 566 with English alone, 520 with the language of the page as the second, 534 with it as the first of the two, and 558 with it alone. So it helps much, and not always: in a short German table "März" was still "Marz" with English before German, and right with German first. The order is that of `ScanLanguages`, which the public pages share, so it was left.
 

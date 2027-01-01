@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { RecogniserLanguage } from '../../apps/tool-frame/src/recognise/languages.ts';
 import { nodeTesseract } from '../../apps/tool-frame/src/recognise/node.ts';
 import { readPage } from '../../apps/tool-frame/src/recognise/read-page.ts';
-import { betterLanguage } from '../../apps/tool-frame/src/scan/other-language.ts';
+import { betterLanguage, languageOfPart } from '../../apps/tool-frame/src/scan/other-language.ts';
 import type { RecognisedPage } from '../../packages/reading/src/index.ts';
 import { drawnPage, filesOf, keptAs, openPdf, pageOf, sizeOf } from '../spikes/word/scan-pages.ts';
 
@@ -68,7 +68,10 @@ function count(): void {
     const isOther = (own.truth === 'ar') !== (own.read === 'ar');
     return said === own.truth || (isOther && said === 'other');
   };
-  const sums = new Map<string, { asked: number; right: number; silent: number; wrong: number }>();
+  const sums = new Map<
+    string,
+    { asked: number; right: number; silent: number; wrong: number; part: number; wrongPart: number }
+  >();
   for (const own of cases()) {
     const pages = JSON.parse(readFileSync(fileOf(own), 'utf8')) as RecognisedPage[];
     const inOwn = own.read === own.truth;
@@ -82,9 +85,23 @@ function count(): void {
         if (words === 0 && given.every(({ nothing }) => nothing === undefined)) continue;
         const said = betterLanguage(given, [own.read]);
         const key = `by ${unit}: ${inOwn ? 'read in its own language' : `read as ${own.read === 'en' ? 'English' : own.read === 'ar' ? 'Arabic' : 'another'}`}`;
-        const sum = sums.get(key) ?? { asked: 0, right: 0, silent: 0, wrong: 0 };
+        const sum = sums.get(key) ?? {
+          ...{ asked: 0, right: 0, silent: 0, wrong: 0 },
+          ...{ part: 0, wrongPart: 0 },
+        };
         sums.set(key, sum);
         sum.asked++;
+        // Only asked where the whole speaks for no language, so it counts among the silent ones as well.
+        const part = said === undefined ? languageOfPart(given, [own.read]) : undefined;
+        if (part !== undefined) {
+          const isRight = part === own.truth;
+          if (isRight) sum.part++;
+          else sum.wrongPart++;
+          if (flags.includes('--list') && !isRight)
+            console.log(
+              `${own.name} ${unit} ${String(at)}: ${own.truth} read as ${own.read}, says ${part} of a part`,
+            );
+        }
         if (said === undefined) sum.silent++;
         else if (!inOwn && isWell(own, said)) sum.right++;
         else sum.wrong++;

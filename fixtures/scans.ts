@@ -207,9 +207,28 @@ export const tables: readonly ScannedTable[] = [
   },
 ];
 
-export function tablePdf({ languages, title, rows }: ScannedTable): Blob {
-  const isRtl = languages[0] === 'ar';
-  const [start, end, top, step] = [70, 525, 130, 30];
+export const tablePdf = (table: ScannedTable): Blob => tablesPdf([table]);
+
+/** One below the other on the same page, which begins where the first one does. */
+export function tablesPdf(all: readonly ScannedTable[]): Blob {
+  const isRtl = all[0]?.languages[0] === 'ar';
+  let top = 70;
+  const drawn = all.map((table) => {
+    const own = drawnTable(table, isRtl, top);
+    top += 60 + (table.rows.length + 2) * ROW;
+    return own;
+  });
+  return drawnPdf(
+    [drawn.flatMap(({ placed }) => placed)],
+    isRtl,
+    {},
+    drawn.flatMap(({ rules }) => rules),
+  );
+}
+
+const ROW = 30;
+function drawnTable({ title, rows }: ScannedTable, isRtl: boolean, from: number) {
+  const [start, end, top, step] = [70, 525, from + 60, ROW];
   const width = (end - start) / (rows[0]?.length ?? 1);
   const x = (column: number) => (isRtl ? end - column * width : start + column * width);
   const bottom = top + rows.length * step;
@@ -227,8 +246,46 @@ export function tablePdf({ languages, title, rows }: ScannedTable): Blob {
       [at + 0.5, top + 2 * step + 7, at + 1.3, bottom - 2],
     ]),
   ];
-  return drawnPdf([[{ text: title, at: [x(0), 70], size: 18 }, ...placed]], isRtl, {}, rules);
+  return { placed: [{ text: title, at: [x(0), from], size: 18 }, ...placed] as Placed[], rules };
 }
+
+/** A page as people scan it: quarters, dates of which one has a name, and a table in another language. */
+export const mixedTables: readonly ScannedTable[] = [
+  {
+    name: 'quarters',
+    languages: ['en'],
+    title: 'Sales by quarter',
+    rows: [
+      ['Year 2026', 'Q1', 'Q2', 'Q3', 'Q4'],
+      ['Paper', '1,204', '316', '402', '118'],
+      ['Ink', '98', '85', '77', '64'],
+      ['Pens', '450', '402', '297', '120'],
+    ],
+  },
+  {
+    name: 'dates',
+    languages: ['en'],
+    title: 'Deliveries',
+    rows: [
+      ['Delivery', 'Date', 'Amount'],
+      ['Paper', '12/01/2026', '204.00'],
+      ['Ink', '30/01/2026', '98.50'],
+      ['Pens', '15 Jan 2026', '450.00'],
+    ],
+  },
+  {
+    name: 'german',
+    languages: ['de'],
+    title: 'Ausgaben der Bibliothek',
+    rows: [
+      ['Monat', 'Einnahmen', 'Ausgaben'],
+      ['Januar', '204.50', '316.20'],
+      ['Februar', '987.10', '285.75'],
+      ['März', '450.00', '402.30'],
+    ],
+  },
+];
+
 /** In points, from the top left corner. */
 type Rule = readonly [left: number, top: number, right: number, bottom: number];
 
