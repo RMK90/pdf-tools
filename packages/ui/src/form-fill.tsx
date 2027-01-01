@@ -151,6 +151,16 @@ export function useFormFields({
           onKeyDown,
           onFocusCapture: asTab.onEnter,
           onBlurCapture: asTab.onLeave,
+          // Safari gives a tick box and a radio button no focus, and the focus says what is worked on. The others
+          // give it at the press. Later, in the click, it would draw the field again and lose the answer.
+          onMouseDown: (event: MouseEvent) => {
+            const control = (event.target as Element).closest<HTMLElement>(
+              '.form-control:is([type=checkbox], [type=radio])',
+            );
+            if (control === null) return;
+            event.preventDefault();
+            control.focus({ preventScroll: true });
+          },
         })}
       >
         {places(page)}

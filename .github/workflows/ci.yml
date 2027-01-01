@@ -149,7 +149,9 @@ jobs:
           - { project: mobile, part: 2, parts: 2, packages: chromium, only: --grep-invert=@once }
           - { project: dark, packages: chromium }
           - { project: firefox, only: --grep=@cross }
-          - { project: webkit, only: --grep=@cross }
+          # 27 minutes as one part, of the 30 above.
+          - { project: webkit, part: 1, parts: 2, only: --grep=@cross }
+          - { project: webkit, part: 2, parts: 2, only: --grep=@cross }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

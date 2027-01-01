@@ -79,13 +79,17 @@ jobs:
       site: production
 
   bench:
-    name: ${{ matrix.bench }}
+    name: ${{ matrix.bench }}${{ matrix.part && format(' {0} of 2', matrix.part) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        bench: [bench, 'bench:ui', 'bench:pages', 'bench:compress', 'bench:mobile', 'bench:tools']
+        bench: [bench, 'bench:ui', 'bench:pages', 'bench:compress', 'bench:mobile']
+        include:
+          # Over 30 minutes as one part, since the editor has eight cases.
+          - { bench: 'bench:tools', part: 1 }
+          - { bench: 'bench:tools', part: 2 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -97,7 +101,7 @@ jobs:
       - run: pnpm build
       # These computers are two to three times slower than the one the budgets were set on. A warning says
       # what is over its budget, and only four times as much fails. Memory has to keep to its budget.
-      - run: pnpm ${{ matrix.bench }}
+      - run: pnpm ${{ matrix.bench }} ${{ matrix.part && format('--part={0}/2', matrix.part) }}
         env:
           BENCH_SLOWER: 4
       - if: failure()

@@ -153,6 +153,10 @@ reported before any other work: it may be on the public site already, since a fa
 shows outside `@cross` is found here and not on the pull request. To start it by hand: `gh workflow run weekly.yml`.
 GitHub stops a schedule after 60 days without a commit.
 
+`bench:tools` goes in two jobs there, `--part=1/2` and `--part=2/2`: as one it ran into its 30 minutes when the editor had eight
+cases (S45). A test that sends touches itself (`swipe`, or a CDP session) runs in Chromium alone, and has to say so with `test.skip`,
+or only the weekly run finds out.
+
 **Its benchmarks are judged more mildly.** The computers of GitHub were two to three times slower than the owner's in the
 first run (S27b): `bench:mobile`, `bench:ui`, `bench:pages` and `bench:tools` were over their budgets there, with nothing wrong. So
 `BENCH_SLOWER=4` makes a time over its budget a warning on the page of the run, and only four times the budget fails.
@@ -220,8 +224,8 @@ What differs, and is therefore not covered by a corpus run:
 - at least one.
 
 With 24 processors and 17 GB free that is 6, and on GitHub 2. Six browsers together were measured at up to 6.2 GB; tests
-with large files take more. `E2E_WORKERS=3` sets the number by hand. On GitHub, Chromium runs in three parts and the phone
-profile in two, side by side, and the required check `e2e` passes only when all parts passed.
+with large files take more. `E2E_WORKERS=3` sets the number by hand. On GitHub, Chromium runs in three parts, WebKit and the phone
+profile in two each, side by side, and the required check `e2e` passes only when all parts passed.
 
 ## Ads
 
