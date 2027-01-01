@@ -50,6 +50,13 @@
 .placed[data-stays='place'] > * {
   pointer-events: none;
 }
+.placed[data-stays='place'][data-selected='true'] > .placed-item:focus-visible {
+  outline-style: solid;
+}
+/* Words below it stay as dark as they are, as in the file. */
+:is(.placed, .still-item)[data-ink='true'] {
+  mix-blend-mode: multiply;
+}
 .placed[data-stays]::after {
   display: none;
 }
@@ -77,6 +84,16 @@
   padding: 0;
   list-style: none;
 }
+/* Only to those who are about to change the words. */
+.mark-hint {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+}
+.mark-box:not(:focus-within) > .mark-hint {
+  display: none;
+}
 .mark-by {
   display: flex;
   flex-wrap: wrap;
@@ -103,4 +120,37 @@
   .word-bar button {
     min-inline-size: 3rem;
   }
+}
+
+/* The list of them, over the pages. */
+.reader-panel[data-panel='comments'] {
+  flex-wrap: nowrap;
+  align-items: start;
+  justify-self: start;
+  inline-size: min(22rem, 100% - 2 * var(--space-3));
+  max-block-size: calc(100% - 2 * var(--space-2));
+  margin-inline: var(--space-3);
+}
+.comments h3 {
+  margin: var(--space-2) 0 0;
+  padding-inline: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+.comments li > button {
+  display: block;
+  padding-inline: var(--space-2);
+}
+.comments li > button[aria-current='true'] {
+  background: var(--color-surface-pressed);
+}
+.comments .mark-replies {
+  padding-inline-start: var(--space-4);
+  background: none;
+}
+.comments .mark-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
 }

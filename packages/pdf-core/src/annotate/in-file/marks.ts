@@ -169,8 +169,8 @@ function isInk(kind: FileMarkKind, { form }: ReturnType<typeof shown>): boolean 
   if (!form.isStream()) return kind === 'highlight';
   const look = (one: mupdf.PDFObject, depth: number): boolean => {
     let isFound = false;
-    const resources = one.get('Resources');
-    const [states, forms] = [resources.get('ExtGState'), resources.get('XObject')];
+    // By the whole way, since nothing can be asked of what is not there.
+    const [states, forms] = [one.get('Resources', 'ExtGState'), one.get('Resources', 'XObject')];
     if (states.isDictionary()) {
       states.forEach((state) => {
         isFound ||= state.get('BM').asName() === 'Multiply';
@@ -186,27 +186,43 @@ function isInk(kind: FileMarkKind, { form }: ReturnType<typeof shown>): boolean 
   return look(form, 0);
 }
 
+const HUGE = 1e9;
+/** What can be seen of a mark at most: on the page, or beside it, from where it can be moved there. */
+function seenOf(annotation: mupdf.PDFAnnotation | undefined, sheet: mupdf.Rect): Spot[] {
+  const [x0, y0, x1, y1] = annotation?.getBounds() ?? [1, 1, 0, 0];
+  const [width, height] = [sheet[2] - sheet[0], sheet[3] - sheet[1]];
+  const from: Spot = [Math.max(x0, sheet[0] - width), Math.max(y0, sheet[1] - height)];
+  const to: Spot = [Math.min(x1, sheet[2] + width), Math.min(y1, sheet[3] + height)];
+  // The engine gives the largest numbers that it has for one that shows nothing.
+  const [across, down] = [to[0] - from[0], to[1] - from[1]];
+  const isSeen = x0 > -HUGE && across >= 0 && down >= 0 && across + down > 0;
+  return isSeen ? [from, to] : [];
+}
+
 /** What the editor shows of it, and how the person can change it. */
 function onPage(
   found: Found,
   annotations: readonly mupdf.PDFAnnotation[],
+  sheet: mupdf.Rect,
   toSeen: Matrix,
 ): FileMarkOnPage {
   const { own, kind, parts } = found;
   const look = shown(own);
   const isOwn = OWN.includes(kind) && parts.length === 0;
+  const mark = markOf(found, annotations, sheet);
   const color = colorIn(own, 'C');
   const areas = [own, ...parts].flatMap((one) => areasOf(one, toSeen));
   const lines = ['ink', 'line', 'arrow', 'shape'].includes(kind) ? linesOf(own, toSeen) : [];
   return {
-    ...markOf(found, annotations),
+    ...mark,
     ...(color === undefined ? {} : { color }),
     ...(areas.length === 0 ? {} : { areas }),
     ...(lines.length === 0 ? {} : { lines }),
     isInk: isInk(kind, look),
+    isHollow: (kind === 'box' || kind === 'oval') && colorIn(own, 'IC') === undefined,
     can: {
       // Words stay where they are, and so does what belongs to them.
-      move: isOwn && !ON_WORDS.includes(kind),
+      move: isOwn && !ON_WORDS.includes(kind) && mark.box.width + mark.box.height > 0,
       // Without a picture, every program draws it by what it says of itself.
       recolour:
         isOwn &&
@@ -223,16 +239,9 @@ function onPage(
 function markOf(
   { id, kind, own, parts, replies, drawn }: Found,
   annotations: readonly mupdf.PDFAnnotation[],
+  sheet: mupdf.Rect,
 ): FileMark {
-  const boxes = drawn.slice(0, 1 + parts.length).flatMap((at) => {
-    const [x0, y0, x1, y1] = annotations[at]?.getBounds() ?? [0, 0, 0, 0];
-    return [x0, y0, x1, y1].every(Number.isFinite) && x1 >= x0
-      ? [
-          [x0, y0],
-          [x1, y1],
-        ]
-      : [];
-  }) as unknown as Spot[];
+  const boxes = drawn.slice(0, 1 + parts.length).flatMap((at) => seenOf(annotations[at], sheet));
   const flags = own.get('F').asNumber();
   const words = wordsOf(own);
   // The text of a pair can stand in either.
@@ -266,8 +275,8 @@ export class FileMarks {
   on(at: number): FileMarkOnPage[] {
     if (!this.#hasAny(at)) return [];
     return this.#withPage(at, (page, annotations) => {
-      const toSeen = page.getTransform();
-      return this.#marks(at).map((found) => onPage(found, annotations, toSeen));
+      const [sheet, toSeen] = [page.getBounds(), page.getTransform()];
+      return this.#marks(at).map((found) => onPage(found, annotations, sheet, toSeen));
     });
   }
 
@@ -279,9 +288,10 @@ export class FileMarks {
     for (; at < this.#document.countPages(); at++) {
       if (at > from && performance.now() > end) break;
       if (!this.#hasAny(at)) continue;
-      const marks = this.#withPage(at, (_, annotations) =>
-        this.#marks(at).map((found) => markOf(found, annotations)),
-      );
+      const marks = this.#withPage(at, (page, annotations) => {
+        const sheet = page.getBounds();
+        return this.#marks(at).map((found) => markOf(found, annotations, sheet));
+      });
       if (marks.length > 0) pages.push({ page: at, marks });
     }
     return { pages, next: at };
@@ -318,10 +328,11 @@ export class FileMarks {
         undo.push(keeping(found.own, ['C', 'IC', 'AP']));
         recolour(this.#document, found.own, color);
       }
-      return this.#withPage(at, (_, annotations) => {
+      return this.#withPage(at, (page, annotations) => {
+        const sheet = page.getBounds();
         return changes.flatMap(({ id }) => {
           const found = marks.find((mark) => mark.id === id);
-          return found === undefined ? [] : [this.#pictureOf(found, annotations, scale)];
+          return found === undefined ? [] : this.#pictureOf(found, annotations, sheet, scale);
         });
       });
     } finally {
@@ -383,19 +394,14 @@ export class FileMarks {
   #pictureOf(
     { id, drawn, parts }: Found,
     annotations: readonly mupdf.PDFAnnotation[],
+    sheet: mupdf.Rect,
     scale: number,
-  ): FileMarkPicture {
+  ): FileMarkPicture[] {
     const mu = this.#mu;
-    const own = drawn
-      .slice(0, 1 + parts.length)
-      .flatMap((at) => annotations[at] ?? [])
-      .map((annotation) => ({ annotation, bounds: annotation.getBounds() }));
-    const box = around(
-      own.flatMap(({ bounds: [x0, y0, x1, y1] }): Spot[] => [
-        [x0, y0],
-        [x1, y1],
-      ]),
-    );
+    const own = drawn.slice(0, 1 + parts.length).flatMap((at) => annotations[at] ?? []);
+    const spots = own.flatMap((annotation) => seenOf(annotation, sheet));
+    if (spots.length === 0) return [];
+    const box = around(spots);
     const area: mupdf.Rect = [
       Math.floor(box.x * scale),
       Math.floor(box.y * scale),
@@ -407,21 +413,23 @@ export class FileMarks {
       pixmap.clear();
       const device = new mu.DrawDevice(mu.Matrix.scale(scale, scale), pixmap);
       try {
-        for (const { annotation } of own) annotation.run(device, mu.Matrix.identity);
+        for (const annotation of own) annotation.run(device, mu.Matrix.identity);
         device.close();
       } finally {
         device.destroy();
       }
       const [width, height] = [pixmap.getWidth(), pixmap.getHeight()];
-      return {
-        ...{ id, width, height, pixels: unmixed(pixmap, width, height) },
-        box: {
-          x: area[0] / scale,
-          y: area[1] / scale,
-          width: width / scale,
-          height: height / scale,
+      return [
+        {
+          ...{ id, width, height, pixels: unmixed(pixmap, width, height) },
+          box: {
+            x: area[0] / scale,
+            y: area[1] / scale,
+            width: width / scale,
+            height: height / scale,
+          },
         },
-      };
+      ];
     } finally {
       pixmap.destroy();
     }
@@ -515,6 +523,9 @@ class Changing {
   /** On how many pages an annotation is. Some programs copy a page and leave it with the same ones. */
   #uses: Map<number, number> | undefined;
 
+  /** Copies of annotations that no page shows, which a change before this one left in the file. */
+  #strays: readonly mupdf.PDFObject[] | undefined;
+
   constructor(document: mupdf.PDFDocument) {
     this.#document = document;
   }
@@ -536,6 +547,7 @@ class Changing {
         return { change, found };
       });
       for (const { change, found } of all) {
+        for (const one of [found.own, ...found.parts, ...found.replies]) this.#removeStrays(one);
         if (change.isRemoved === true) this.#remove(list, found);
         else this.#change(list, found, change, toSeen);
       }
@@ -581,6 +593,29 @@ class Changing {
       for (const number of here) uses.set(number, (uses.get(number) ?? 0) + 1);
     }
     return uses;
+  }
+
+  /** They would still say what the mark said. */
+  #removeStrays(of: mupdf.PDFObject): void {
+    this.#strays ??= this.#findStrays();
+    const isCopy = (one: mupdf.PDFObject, key: string) =>
+      said(of, key) !== '' && said(of, key) === said(one, key);
+    const type = of.get('Subtype').asName();
+    for (const one of this.#strays) {
+      if (one.get('Subtype').asName() === type && (isCopy(one, 'NM') || isCopy(one, 'Contents')))
+        this.#document.deleteObject(one);
+    }
+  }
+  #findStrays(): mupdf.PDFObject[] {
+    const strays: mupdf.PDFObject[] = [];
+    for (let number = 1; number < this.#document.countObjects(); number++) {
+      const one = this.#document.newIndirect(number);
+      if (!one.isDictionary() || one.isStream() || this.#uses?.has(number) === true) continue;
+      const type = one.get('Subtype').asName();
+      const isMark = one.get('Rect').isArray() && !['Link', 'Popup', 'Widget'].includes(type);
+      if (isMark && type !== '') strays.push(one);
+    }
+    return strays;
   }
 
   #remove(list: mupdf.PDFObject, { own, parts, replies }: Found): void {

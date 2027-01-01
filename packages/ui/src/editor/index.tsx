@@ -11,6 +11,7 @@ import { useSigning } from '../sign-tool.tsx';
 import type { StageSetup, StageView } from '../stage-view.ts';
 import { useTexts } from '../text-tool.tsx';
 import { useLanguage } from '../text.tsx';
+import { seenPage } from '../turned.ts';
 import { isRearranged, isTurned } from '../unchanged.ts';
 import { EditorBar } from './bar.tsx';
 import { pageAfter } from './open-page.ts';
@@ -21,7 +22,9 @@ import { useFormTab } from './form-tab.tsx';
 import { LinesReport } from './line-report.tsx';
 import { useLines } from './line-tab.tsx';
 import { hasChangedLines, isUnfinished } from './line-state.ts';
-import { useMarks } from './marks/use-marks.tsx';
+import { commentsOf, useAllMarks } from './marks/all-marks.ts';
+import { CommentsPanel } from './marks/comments-panel.tsx';
+import { KIND_LABELS, useMarks } from './marks/use-marks.tsx';
 import { usePagesTab } from './pages-tab.tsx';
 import { editorParts, hasWork, inputOf, type PartName, type PartStates } from './parts.ts';
 import { useReader } from './reader.tsx';
@@ -203,6 +206,29 @@ export function editorMode(
       reads: reader.reads,
       onGo: open,
     });
+    const { closeComments } = reader;
+    const allMarks = useAllMarks(model, pages.shapes.length, closeComments !== undefined);
+    const comments = closeComments !== undefined && (
+      <CommentsPanel
+        {...{ says, selected }}
+        comments={commentsOf(
+          ...([allMarks.found, state.parts.mark, state.parts.draw, order] as const),
+          (at) => seenPage(pages, at),
+        )}
+        isDone={allMarks.isDone}
+        positionOf={common.positionOf}
+        onGo={({ key, page: to, share, kind }) => {
+          // It may lie anywhere in the view, and some of what is above it helps to find the place.
+          open(to, Math.max(0, share - 0.15));
+          setSelected(key);
+          if (state.parts.draw.items.some((one) => one.key === key)) follow('draw');
+          setSaid(says(KIND_LABELS[kind]));
+          // On a phone it lies over the place that people wanted to see.
+          if (!isBeside) closeComments();
+        }}
+        onClose={closeComments}
+      />
+    );
     const views: Record<Tab, StageView> = {
       text: textView,
       sign,
@@ -251,7 +277,8 @@ export function editorMode(
           <PagesView
             handle={view}
             pages={pages}
-            images={model.pageImages}
+            images={marks.images}
+            edition={marks.edition}
             page={page}
             size={size}
             onSize={setSize}
@@ -271,6 +298,7 @@ export function editorMode(
               <>
                 {marks.bar}
                 {reader.panel}
+                {comments}
               </>
             }
             // It is about keys, and a phone needs the room.

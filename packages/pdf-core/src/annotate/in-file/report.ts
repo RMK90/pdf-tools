@@ -52,6 +52,8 @@ export interface FileMarkOnPage extends FileMark {
   readonly lines?: readonly (readonly Spot[])[];
   /** It is seen through, like a highlighter. */
   readonly isInk: boolean;
+  /** Only a line around what lies in it. */
+  readonly isHollow: boolean;
   /** What can be changed without changing anything else of how it looks. Every mark can be removed. */
   readonly can: { readonly move: boolean; readonly recolour: boolean; readonly note: boolean };
 }

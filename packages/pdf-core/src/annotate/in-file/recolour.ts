@@ -82,7 +82,7 @@ export function recolouredForm(
   const used = namesDrawn(content);
   const resources = form.get('Resources');
   const inner: [string, mupdf.PDFObject][] = [];
-  const forms = resources.get('XObject');
+  const forms = form.get('Resources', 'XObject');
   if (forms.isDictionary()) {
     forms.forEach((one, name) => {
       if (typeof name !== 'string' || !used.has(name) || one.get('Subtype').asName() !== 'Form')
@@ -97,8 +97,9 @@ export function recolouredForm(
     if (!['Length', 'Filter', 'DecodeParms', 'Resources'].includes(String(name)))
       entries.put(name, value);
   });
-  if (inner.length === 0) entries.put('Resources', resources);
-  else {
+  if (inner.length === 0) {
+    if (resources.isDictionary()) entries.put('Resources', resources);
+  } else {
     const now = shallow(document, resources);
     const drawn = shallow(document, forms);
     for (const [name, one] of inner) drawn.put(name, one);
@@ -123,8 +124,8 @@ export function hasColour(form: mupdf.PDFObject, color: Color, depth = 0): boole
   if (recoloured(content, color, color) !== undefined) return true;
   const forms = form.get('Resources', 'XObject');
   return [...namesDrawn(content)].some((name) => {
-    const one = forms.get(name);
-    return one.get('Subtype').asName() === 'Form' && hasColour(one, color, depth + 1);
+    const type = form.get('Resources', 'XObject', name, 'Subtype').asName();
+    return type === 'Form' && hasColour(forms.get(name), color, depth + 1);
   });
 }
 

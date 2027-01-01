@@ -15,7 +15,9 @@ interface Props {
   readonly page: PageShape;
   /** Who wrote it and when, for a mark of the file. */
   readonly by?: FileWords | undefined;
-  readonly replies?: readonly FileWords[];
+  /** What becomes of that when the words are changed. */
+  readonly hint?: string;
+  readonly replies?: readonly FileWords[] | undefined;
   readonly repliesLabel?: string;
   /** Undefined where the words cannot be changed. */
   readonly onText?: ((text: string) => void) | undefined;
@@ -35,6 +37,7 @@ export function MarkBox({
   box,
   page,
   by,
+  hint,
   replies = [],
   repliesLabel,
   onText,
@@ -90,6 +93,11 @@ export function MarkBox({
         }}
         onBlur={onSettle}
       />
+      {onText !== undefined && (by?.author ?? by?.date) !== undefined && (
+        <p class="hint mark-hint" dir={dir}>
+          {hint}
+        </p>
+      )}
       {replies.length > 0 && (
         <div role="group" aria-label={repliesLabel} class="mark-replies" dir={dir}>
           <p class="hint">{repliesLabel}</p>

@@ -1,4 +1,5 @@
 import * as mupdf from 'mupdf';
+import { PdfBuilder } from '../../../../../fixtures/builder.ts';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { fixture } from '../../../../../fixtures/index.ts';
 import { markAuthors, markWords } from '../../../../../fixtures/marks.ts';
@@ -110,6 +111,47 @@ describe('what a file holds', () => {
     });
   });
 
+  test('can have a picture that needs nothing, or none', () => {
+    const pdf = new PdfBuilder();
+    const annots = pdf.add('');
+    const page = pdf.addPage({ text: ['A page'], entries: `/Annots ${annots}` });
+    const plain = pdf.add(
+      '/Type /XObject /Subtype /Form /BBox [0 0 20 20]',
+      Buffer.from('1 0 0 RG 1 1 18 18 re S'),
+    );
+    const look = '/Rect [50 50 70 70] /C [1 0 0]';
+    pdf.set(
+      annots,
+      `[<< /Type /Annot /Subtype /Square ${look} /P ${page} /AP << /N ${plain} >> >> << /Subtype /Square ${look} >> << /Subtype /Square /AP << >> >>]`,
+    );
+    const id = open(pdf.build());
+    const marks = engine.marksOn(id, 0);
+    expect(marks.map(({ can }) => can.recolour)).toEqual([true, true, false]);
+    expect(engine.drawMarks(id, 0, [{ page: 0, id: 0 }], 1)).toHaveLength(1);
+  });
+
+  test('can be far larger than its page, or nothing at all', () => {
+    const pdf = new PdfBuilder();
+    const annots = pdf.add('');
+    pdf.addPage({ text: ['A page'], entries: `/Annots ${annots}` });
+    pdf.set(
+      annots,
+      `[<< /Subtype /Highlight /C [1 1 0] /Rect [0 0 9 9] /QuadPoints [-300000 300000 300000 300000 -300000 -300000 300000 -300000] >> << /Subtype /Ink /C [1 0 0] /Rect [0 0 0 0] /InkList [] >>]`,
+    );
+    const id = open(pdf.build());
+    const [large, none] = engine.marksOn(id, 0);
+    // As far as it can be seen, also after it was moved.
+    expect(large?.box).toEqual({ x: -595, y: -842, width: 1785, height: 2526 });
+    expect(none).toMatchObject({ box: { width: 0, height: 0 }, can: { move: false } });
+    const pictures = engine.drawMarks(
+      id,
+      0,
+      [0, 1].map((one) => ({ page: 0, id: one })),
+      0.5,
+    );
+    expect(pictures.map((one) => one.id)).toEqual([0]);
+  });
+
   test('is read page by page, in parts', () => {
     const id = open();
     const first = engine.marksFrom(id, 0, 0);
@@ -165,6 +207,29 @@ describe('a mark that is removed', () => {
     expect(annotationsOn(saved, 1).map((one) => one.getType())).toEqual(['Text']);
     expect(annotationsOn(saved, 2).map((one) => one.getType())).toEqual(['Circle']);
     expect(differ(look(saved, 2), look(file, 2), 595)).toEqual([]);
+  });
+
+  test('is gone with an older copy of it that no page shows', async () => {
+    const pdf = new PdfBuilder();
+    const [annots, root, element] = [pdf.add(''), pdf.add(''), pdf.add('')];
+    pdf.addPage({ text: ['A page'], entries: `/Annots ${annots}` });
+    const note = '/Type /Annot /Subtype /Text /Rect [50 50 70 70] /NM (one) /C [1 1 0]';
+    const other = pdf.add('<< /Type /Annot /Subtype /Text /Rect [9 9 29 29] /NM (two) >>');
+    // An editor left the one before it in the tree for screen readers.
+    const old = pdf.add(`<< ${note} /Contents (As it was) >>`);
+    pdf.set(annots, `[<< ${note} /Contents (As it is) >> ${other}]`);
+    pdf.set(root, `<< /Type /StructTreeRoot /K ${element} >>`);
+    pdf.set(
+      element,
+      `<< /Type /StructElem /S /Annot /P ${root} /K << /Type /OBJR /Obj ${old} >> >>`,
+    );
+    pdf.catalogue.push(`/StructTreeRoot ${root}`);
+    const id = open(pdf.build());
+    const gone = await changed([{ page: 0, id: 0, isRemoved: true }], id);
+    expect(isIn(gone, 'As it')).toBe(false);
+    expect(annotationsOn(gone)).toHaveLength(1);
+    const told = await changed([{ page: 0, id: 0, text: 'Other words' }], id);
+    expect(isIn(told, 'As it')).toBe(false);
   });
 
   test('can stand in the list itself, and links and fields stay', async () => {

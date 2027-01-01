@@ -412,6 +412,22 @@ export const goldenCases: readonly GoldenCase[] = [
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(stamp),
   // Lines, boxes, notes and stamps over pages (docs/tools/edit-pdf-draw.md).
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(annotate),
+  // Marks along words, and the marks that a file has (docs/tools/edit-pdf-marks.md).
+  ...['plain', 'geometry'].map(markWords),
+  {
+    name: 'change-marks',
+    operation: {
+      type: 'change-marks',
+      changes: [
+        { page: 0, kind: 'highlight', color: [0.65, 0.86, 1], text: 'Recoloured' },
+        { page: 0, kind: 'caret', isRemoved: true },
+        { page: 0, kind: 'box', by: [-20, 30], color: [0, 0.3, 0.8] },
+        { page: 0, kind: 'arrow', by: [10, 10] },
+        { page: 1, kind: 'note', isRemoved: true },
+      ],
+    },
+    inputs: inputs(['marks']),
+  },
   // Text that people type (docs/tools/add-text.md), on pages of every kind.
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map((name) => addText(name)),
   addText('plain', boldTexts, 'bold-plain'),
@@ -589,6 +605,29 @@ function stamp(name: string): GoldenCase {
         { content: 1, page: 0, at: [100, 80], size: [120, 60], rotation: -20 },
         { content: 1, page: 0, at: [150, 150], opacity: 0.3, below: true },
       ],
+    },
+    inputs: inputs([name]),
+  };
+}
+
+/** Marks along two lines, one from the left and one from the right, and along words that are turned. */
+function markWords(name: string): GoldenCase {
+  const pages = name === 'geometry' ? [0, 1, 2, 3, 4, 5, 6, 7] : [0];
+  const areas = [
+    { x: 20, y: 20, width: 100, height: 14 },
+    { x: 20, y: 40, width: 60, height: 14, turn: 180 },
+    { x: 140, y: 20, width: 14, height: 80, turn: 90 },
+  ] as const;
+  return {
+    name: `mark-words-${name}`,
+    operation: {
+      type: 'annotate',
+      contents: [],
+      annotations: pages.flatMap((page): PageAnnotation[] => [
+        { page, kind: 'highlight', fill: 'yellow', areas, text: 'ملاحظة - a note' },
+        { page, kind: 'underline', color: [0.7, 0.05, 0.05], areas },
+        { page, kind: 'strike', color: [0, 0, 0], areas },
+      ]),
     },
     inputs: inputs([name]),
   };

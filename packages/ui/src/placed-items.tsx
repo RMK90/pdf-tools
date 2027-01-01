@@ -23,6 +23,8 @@ export interface PlacedItem {
   readonly isFree?: boolean;
   /** It keeps its size, or stays where it is: what belongs to words, which a press goes through. */
   readonly stays?: 'size' | 'place';
+  /** What is below it stays as dark as it is. */
+  readonly isInk?: boolean;
   /** Marked as something to look at. */
   readonly hasProblem?: boolean;
   /** Said by screen readers, for example "Signature 2". */
@@ -208,6 +210,7 @@ export function PlacedItems({
           data-problem={item.hasProblem}
           data-hollow={item.isHollow}
           data-stays={item.stays}
+          data-ink={item.isInk}
           style={placeStyle(item.box, page)}
         >
           <button

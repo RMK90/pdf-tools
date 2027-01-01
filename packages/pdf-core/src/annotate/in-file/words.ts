@@ -40,11 +40,14 @@ export function plainOf(rich: string): string {
     .replace(/<\?[\s\S]*?\?>|<(head|style)\b[\s\S]*?<\/\1>/gi, '')
     .replace(/<br\b[^>]*>|<\/(p|div|li)>/gi, '\n')
     .replace(/<[^>]*>/g, '')
-    .replace(/&(?:#x([\da-f]{1,6})|#(\d{1,7})|(\w+));/gi, (all, hex, decimal, name) => {
-      if (name !== undefined) return ENTITIES[String(name).toLowerCase()] ?? String(all);
-      const code = hex === undefined ? Number(decimal) : Number.parseInt(String(hex), 16);
-      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
-    })
+    .replace(
+      /&(?:#x([\da-f]{1,6})|#(\d{1,7})|(\w+));/gi,
+      (all: string, hex?: string, decimal?: string, name?: string) => {
+        if (name !== undefined) return ENTITIES[name.toLowerCase()] ?? all;
+        const code = hex === undefined ? Number(decimal) : Number.parseInt(hex, 16);
+        return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+      },
+    )
     .trim();
 }
 

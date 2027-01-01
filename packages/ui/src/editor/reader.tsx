@@ -47,13 +47,15 @@ export interface Reader {
   readonly menu: ComponentChildren;
   /** Lies over the pages. */
   readonly panel: ComponentChildren;
+  /** Closes the list of comments, which the marks know. Undefined while it is not open. */
+  readonly closeComments: (() => void) | undefined;
   /** What to mark on a page. */
   readonly foundOn: (page: number) => Found | undefined;
   readonly linkName: (to: Goal) => string | undefined;
   readonly onLink: (to: Goal) => void;
 }
 
-type Open = 'search' | 'contents' | { readonly address: string };
+type Open = 'search' | 'contents' | 'comments' | { readonly address: string };
 /** In ms, after the last letter. */
 const SEARCH_AFTER = 150;
 
@@ -188,6 +190,12 @@ export function useReader({
       },
     },
     {
+      ...{ name: 'comments', icon: 'notes', label: says('comments') },
+      act: () => {
+        setOpen('comments');
+      },
+    },
+    {
       ...{ name: 'fit-page', icon: 'fitPage', label: t('viewer.fitPage') },
       ...{ isOn: isFit('page'), act: fit('page') },
     },
@@ -197,7 +205,7 @@ export function useReader({
     },
   ];
   const panelOf = () => {
-    if (open === undefined) return null;
+    if (open === undefined || open === 'comments') return null;
     if (open === 'search') {
       return (
         <SearchPanel
@@ -229,20 +237,44 @@ export function useReader({
   return {
     reads,
     tools: isBeside && (
-      <button
-        type="button"
-        class="icon-button"
-        data-reader="search"
-        aria-label={says('readerSearch')}
-        title={says('readerSearch')}
-        aria-expanded={isSearching}
-        onClick={search}
-      >
-        <Icon name="search" />
-      </button>
+      <>
+        <button
+          type="button"
+          class="icon-button"
+          data-reader="search"
+          aria-label={says('readerSearch')}
+          title={says('readerSearch')}
+          aria-expanded={isSearching}
+          onClick={search}
+        >
+          <Icon name="search" />
+        </button>
+        <button
+          type="button"
+          class="icon-button"
+          data-reader="comments"
+          aria-label={says('comments')}
+          title={says('comments')}
+          aria-expanded={open === 'comments'}
+          onClick={() => {
+            if (open === 'comments') close();
+            else setOpen('comments');
+          }}
+        >
+          <Icon name="notes" />
+        </button>
+      </>
     ),
-    menu: <ViewMenu label={says('readerView')} items={isBeside ? items.slice(1) : items} />,
+    menu: (
+      <ViewMenu
+        label={says('readerView')}
+        items={
+          isBeside ? items.filter(({ name }) => !['search', 'comments'].includes(name)) : items
+        }
+      />
+    ),
     panel: panelOf(),
+    closeComments: open === 'comments' ? close : undefined,
     foundOn: (at) => found && { query: found.query, now: now?.page === at ? now.at : undefined },
     linkName: (to) => {
       if ('address' in to) return says('readerAddress', { address: to.address });

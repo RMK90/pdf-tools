@@ -42,6 +42,8 @@ interface Props {
   readonly handle: RefObject<PagesHandle | null>;
   readonly pages: PagesState;
   readonly images: PageImages;
+  /** Changes when a page needs another picture. The one before stays until that is there. */
+  readonly edition?: (page: number) => string;
   /** The one that is open, by its number. */
   readonly page: number;
   /** Another one is to be open: it was asked for, pressed, or fills the view. */
@@ -101,6 +103,7 @@ export function PagesView({
   handle,
   pages,
   images,
+  edition,
   page,
   onPage,
   size,
@@ -473,6 +476,7 @@ export function PagesView({
                 key={place.page}
                 {...{ images, shape, isOpen, longest }}
                 number={place.page}
+                edition={edition?.(place.page) ?? ''}
                 size={place}
                 style={{
                   insetBlockStart: `${String(place.top)}px`,
@@ -523,7 +527,11 @@ function hand(press: Press): void {
   if (kind === 'click') {
     const thing = found.closest<HTMLElement>('[data-placed]');
     if (thing !== null) thing.focus();
-    else if (found.closest(CONTROLS) !== null) giveClick(found);
+    // With its place, since a mark can lie over what it is for.
+    else if (found.matches('.line')) {
+      found.focus({ preventScroll: true });
+      found.dispatchEvent(new MouseEvent('click', at));
+    } else if (found.closest(CONTROLS) !== null) giveClick(found);
     else found.dispatchEvent(new MouseEvent('click', at));
     return;
   }
@@ -570,6 +578,7 @@ interface SheetPageProps {
   readonly size: PageShape;
   readonly isOpen: boolean;
   readonly images: PageImages;
+  readonly edition: string;
   /** The longest side of its picture at most. */
   readonly longest: number;
   readonly style: Readonly<Record<string, string>>;
@@ -583,27 +592,32 @@ function SheetPage({
   size,
   isOpen,
   images,
+  edition,
   longest,
   style,
   children,
 }: SheetPageProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [drawn, setDrawn] = useState(0);
-  const asked = useRef(0);
+  const [drawnEdition, setDrawnEdition] = useState(edition);
+  const asked = useRef('');
   const side = Math.max(size.width, size.height) * devicePixelRatio;
   const wanted = Math.min(Math.round(side * 1.1), longest);
   // Small changes are not worth another picture. A much smaller one gives memory back.
-  const isRight = drawn > 0 && drawn >= Math.min(side, longest) * 0.98 && drawn <= wanted * 2;
+  const isSharp = drawn > 0 && drawn >= Math.min(side, longest) * 0.98 && drawn <= wanted * 2;
+  const isNew = drawnEdition !== edition;
+  const isRight = isSharp && !isNew;
+  const name = `${String(wanted)} ${edition}`;
   useEffect(() => {
-    if (isRight || wanted <= 1 || asked.current === wanted) return undefined;
+    if (isRight || wanted <= 1 || asked.current === name) return undefined;
     let isCurrent = true;
     const timer = setTimeout(
       () => {
-        asked.current = wanted;
+        asked.current = name;
         void images.large(number, wanted).then((image) => {
           const own = canvas.current;
           if (!isCurrent) return;
-          asked.current = 0;
+          asked.current = '';
           if (image === undefined || own === null) return;
           [own.width, own.height] = [image.width, image.height];
           // Drawn and let go: the canvas is the one copy that is kept.
@@ -611,17 +625,18 @@ function SheetPage({
             .getContext('2d')
             ?.putImageData(new ImageData(image.pixels, image.width, image.height), 0, 0);
           setDrawn(wanted);
+          setDrawnEdition(edition);
         });
       },
       // Two fingers change the size many times before they rest.
-      isOpen && drawn === 0 ? 0 : DRAW_AFTER,
+      isOpen && (drawn === 0 || (isSharp && isNew)) ? 0 : DRAW_AFTER,
     );
     return () => {
       isCurrent = false;
-      asked.current = 0;
+      asked.current = '';
       clearTimeout(timer);
     };
-  }, [images, number, wanted, isRight]);
+  }, [images, number, wanted, edition, isRight]);
   useEffect(() => {
     const own = canvas.current;
     return () => {
