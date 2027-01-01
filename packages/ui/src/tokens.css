@@ -74,6 +74,89 @@
 
   --motion-fast: 120ms;
 
+  /*
+   * For the editor, the home page and the parts of "src/parts" (docs/design/parts.md). A name beside one of
+   * above stands for another value: both are used until the whole site has one look.
+   */
+  /* The app bar of the editor and the top of the home page: dark in every colour scheme. */
+  --color-night: #0b1220;
+  --color-night-raised: #131c31;
+  --color-night-pressed: #26324d;
+  --color-night-line: #334155;
+  --color-night-line-strong: #475569;
+  /* The edge of a field on night, which has to be seen to find it (WCAG 1.4.11). */
+  --color-night-control: #64748b;
+  --color-on-night: #ffffff;
+  --color-on-night-soft: #e5e7eb;
+  --color-night-action: #10b981;
+  --color-night-action-strong: #34d399;
+  --color-on-night-action: #052e1f;
+  --color-night-danger: #fca5a5;
+  /* Bars and hints that float over a page, dark in every colour scheme, since the page is paper in every one. */
+  --color-floating: #111827;
+  --color-floating-pressed: #374151;
+  --color-floating-line: #4b5563;
+  --color-on-floating: #ffffff;
+  --color-floating-veil: rgb(17 24 39 / 0.82);
+  --color-backdrop: rgb(15 23 42 / 0.45);
+  /* What a page of the editor lies on. */
+  --color-ground: #e5e7eb;
+  /* A tool that is not in use, and the one that is. */
+  --color-tool: #374151;
+  --color-selected: #ecfdf5;
+  --color-on-selected: #047857;
+  /* The trough of a choice, and the one that is chosen in it. */
+  --color-track: #f3f4f6;
+  --color-track-chosen: #ffffff;
+  --color-track-chosen-line: transparent;
+  --color-on-danger: #ffffff;
+  --color-danger-strong: #991b1b;
+
+  --text-tool: 0.75rem;
+  --text-caption: 0.8125rem;
+  --text-control: 0.9375rem;
+  --weight-button: 700;
+
+  --radius-control: 0.5rem;
+  --radius-bar: 0.75rem;
+  --radius-sheet: 1.25rem;
+
+  --shadow-floating: 0 8px 24px rgb(15 23 42 / 0.28);
+  --shadow-menu: 0 18px 48px rgb(15 23 42 / 0.32);
+  --shadow-sheet: 0 -12px 40px rgb(15 23 42 / 0.3);
+  --shadow-page: 0 2px 12px rgb(15 23 42 / 0.18);
+  --shadow-tile: 0 1px 4px rgb(15 23 42 / 0.16);
+  --shadow-handle: 0 1px 4px rgb(15 23 42 / 0.3);
+
+  /* What moves does so for this long. Nothing but opacity and transform. */
+  --motion-slide: 180ms;
+  --motion-ease: ease-out;
+
+  /* What lies over what, from the page up. A menu can open out of a sheet, and a question out of both. */
+  --layer-handles: 5;
+  --layer-options: 10;
+  --layer-floating: 20;
+  --layer-hint: 30;
+  --layer-bar: 40;
+  --layer-sheet: 50;
+  --layer-question: 60;
+  --layer-menu: 70;
+
+  --bar-app: 3.5rem;
+  --bar-tools: 4.25rem;
+  --bar-options: 2.75rem;
+  --bar-strip: 3.5rem;
+  --bar-bottom: 4rem;
+  --panel-start: 10.5rem;
+  --panel-end: 20rem;
+  /*
+   * The edges of a phone that the screen does not fill. A frame does not get them from every browser, so the page
+   * around it can set these.
+   */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-sides: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+
   /* Parts of a split. Each is dark enough to carry --color-on-accent, and the number on every
      part tells them apart without colour. */
   --part-0: #1d4ed8;
@@ -118,6 +201,13 @@
   --group-edit-solid: #15803d;
   --group-edit-tint: #f0fdf4;
   --group-edit-text: #14532d;
+  /* Two groups of the new home page. */
+  --group-images-solid: #0e7490;
+  --group-images-tint: #ecfeff;
+  --group-images-text: #164e63;
+  --group-files-solid: #b45309;
+  --group-files-tint: #fffbeb;
+  --group-files-text: #78350f;
 }
 
 /* The same values twice, since a selector cannot be shared with a media query. A test compares them. */
@@ -159,6 +249,22 @@
   --group-sign-text: #d8b4fe;
   --group-edit-tint: #10291c;
   --group-edit-text: #86efac;
+  --group-images-tint: #0c2a35;
+  --group-images-text: #67e8f9;
+  --group-files-tint: #32200c;
+  --group-files-text: #fcd34d;
+  --color-ground: #060a13;
+  --color-tool: #cbd5e1;
+  --color-selected: #0f2f28;
+  --color-on-selected: #6ee7b7;
+  --color-track: #0b1220;
+  --color-track-chosen: #2b3957;
+  --color-track-chosen-line: #5f7199;
+  --color-on-danger: #450a0a;
+  --color-danger-strong: #fecaca;
+  --color-floating: #1a2540;
+  --color-floating-pressed: #33415f;
+  --color-floating-line: #5f7199;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -198,6 +304,22 @@
     --group-sign-text: #d8b4fe;
     --group-edit-tint: #10291c;
     --group-edit-text: #86efac;
+    --group-images-tint: #0c2a35;
+    --group-images-text: #67e8f9;
+    --group-files-tint: #32200c;
+    --group-files-text: #fcd34d;
+    --color-ground: #060a13;
+    --color-tool: #cbd5e1;
+    --color-selected: #0f2f28;
+    --color-on-selected: #6ee7b7;
+    --color-track: #0b1220;
+    --color-track-chosen: #2b3957;
+    --color-track-chosen-line: #5f7199;
+    --color-on-danger: #450a0a;
+    --color-danger-strong: #fecaca;
+    --color-floating: #1a2540;
+    --color-floating-pressed: #33415f;
+    --color-floating-line: #5f7199;
   }
 }
 
@@ -238,10 +360,21 @@
   --group-tint: var(--group-edit-tint);
   --group-text: var(--group-edit-text);
 }
+[data-group='images'] {
+  --group-solid: var(--group-images-solid);
+  --group-tint: var(--group-images-tint);
+  --group-text: var(--group-images-text);
+}
+[data-group='files'] {
+  --group-solid: var(--group-files-solid);
+  --group-tint: var(--group-files-tint);
+  --group-text: var(--group-files-text);
+}
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-fast: 0ms;
+    --motion-slide: 0ms;
   }
 }
 
