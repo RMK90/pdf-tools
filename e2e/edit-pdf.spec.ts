@@ -15,7 +15,7 @@ import {
 } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { controls, download, dragPage, openPdf, pageNumbers, press, tool } from './pages-ui.ts';
-import { toolLocales } from './site.ts';
+import { pages, siteLocales, toolLocales } from './site.ts';
 
 /** Text and the order of the pages in one tool, see docs/tools/edit-pdf.md. */
 const ID = 'edit-pdf';
@@ -325,6 +325,8 @@ test('the tabs work with the arrow keys, and what is chosen on the page opens it
   await page.keyboard.press('ArrowRight');
   await expect(ui.tab('sign')).toBeFocused();
   await page.keyboard.press('ArrowRight');
+  await expect(ui.tab('draw')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
   await expect(ui.tab('pages')).toBeFocused();
   await expect(ui.tab('pages')).toHaveAttribute('aria-selected', 'true');
   await expect(frame.locator('[data-item]')).toHaveCount(0);
@@ -407,3 +409,31 @@ test('its result goes on to another tool', async ({ page }) => {
   await press(frame.locator('[data-next]', { hasText: name }));
   await expect(frame.locator('[data-file] [data-name]')).toHaveText(['report-edited.pdf']);
 });
+
+// The names of the tabs are the longest in the languages that have few other tests.
+for (const locale of siteLocales) {
+  const found = pages.find((one) => one.id === ID && one.locale === locale && !one.variant);
+  if (found === undefined) continue;
+  test(`${locale}: on a phone, every tab is in view, in one line`, async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    const frame = await openTool(page, found.path);
+    await chooseFiles(frame, [pdfFile('report.pdf', 2)]);
+    await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
+    const tabs = frame.getByRole('tab');
+    await expect(tabs).toHaveCount(5);
+    for (const width of [390, 360]) {
+      await page.setViewportSize({ width, height: PHONE.height });
+      // The font is that of the computer. Some have a wide one, as Linux has on GitHub.
+      for (const font of ['', "Verdana, 'DejaVu Sans'"]) {
+        await frame.locator(':root').evaluate((root, wide) => {
+          root.style.setProperty('--font-body', wide);
+        }, font);
+        for (const one of await tabs.all()) await expect(one).toBeInViewport({ ratio: 1 });
+        const tops = await tabs.evaluateAll((all) =>
+          all.map((one) => Math.round(one.getBoundingClientRect().top)),
+        );
+        expect(new Set(tops).size, `${String(width)} px, ${font}`).toBe(1);
+      }
+    }
+  });
+}

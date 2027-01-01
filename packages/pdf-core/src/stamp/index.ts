@@ -32,6 +32,8 @@ export type StampContent =
       readonly color: Color;
       /** Fills the box of the text, which hides what is under it and does not remove it. */
       readonly background?: Color;
+      /** A line around it in the colour of the text, with room between, as on a stamp. */
+      readonly frame?: { readonly line: number; readonly space: readonly [x: number, y: number] };
     } & TextStyle)
   | { readonly type: 'picture'; readonly picture: ByteSource | PicturePixels }
   | {
@@ -39,7 +41,18 @@ export type StampContent =
       readonly size: readonly [width: number, height: number];
       readonly color: Color;
       readonly strokes: readonly Stroke[];
+    }
+  | {
+      /** Black squares on white paper, with the room around them that a camera needs. */
+      readonly type: 'code';
+      /** From the top, and in each row from the left. */
+      readonly rows: readonly (readonly boolean[])[];
+      /** What the squares say, in letters below them. */
+      readonly text: string;
     };
+
+/** Of a code: the side of its picture, in points, and what is below it. */
+const CODE = { side: 120, letters: 7, quiet: 4 } as const;
 
 /** Where content goes, in points from the top left corner of the page as people see it. */
 export interface StampPlace {
@@ -61,7 +74,7 @@ export interface StampPlace {
   readonly isContent?: boolean;
 }
 
-interface Drawn {
+export interface Drawn {
   readonly form: mupdf.PDFObject;
   readonly size: readonly [width: number, height: number];
 }
@@ -73,11 +86,7 @@ export function stampPages(
   fonts: () => TextFonts,
   onProgress?: OnProgress,
 ): void {
-  const sheet = contents.some(({ type }) => type === 'text')
-    ? new FontSheet(document, fonts())
-    : undefined;
-  const drawn = contents.map((content) => draw(document, content, fonts, sheet));
-
+  const { drawn, finish } = drawAll(document, contents, fonts);
   const byPage = Map.groupBy(places, ({ page }) => page);
   const writer = new PageWriter(document);
   let done = 0;
@@ -88,8 +97,25 @@ export function stampPages(
     writer.add(document.findPage(page), here, drawn);
     onProgress?.(++done / byPage.size);
   }
-  sheet?.finish();
+  finish();
 }
+
+/** Every content once in the document, for any number of places. Call "finish" when all are placed. */
+export function drawAll(
+  document: mupdf.PDFDocument,
+  contents: readonly StampContent[],
+  fonts: () => TextFonts,
+): { readonly drawn: readonly Drawn[]; readonly finish: () => void } {
+  const sheet = contents.some(hasText) ? new FontSheet(document, fonts()) : undefined;
+  return {
+    drawn: contents.map((content) => draw(document, content, fonts, sheet)),
+    finish: () => {
+      sheet?.finish();
+    },
+  };
+}
+
+const hasText = ({ type }: StampContent) => type === 'text' || type === 'code';
 
 /** For the screen: exactly what will be in the document. */
 export const drawStamp = (content: StampContent, fit: number, fonts: () => TextFonts): DrawnStamp =>
@@ -122,7 +148,7 @@ function byItself<Made>(
 ): Made {
   const document = new mupdf.PDFDocument();
   try {
-    const sheet = content.type === 'text' ? new FontSheet(document, fonts()) : undefined;
+    const sheet = hasText(content) ? new FontSheet(document, fonts()) : undefined;
     const { form, size } = draw(document, content, fonts, sheet);
     sheet?.finish();
     const page = document.addPage([0, 0, ...size], 0, { XObject: { Stamp: form } }, '/Stamp Do');
@@ -171,7 +197,7 @@ function draw(
       const shaped = shapeText(fonts(), content.text, content);
       const size = [shaped.width, shaped.height] as const;
       if (sheet === undefined) throw new Error('Text needs fonts');
-      const { background } = content;
+      const { background, frame } = content;
       const operators = [
         ...(background === undefined
           ? []
@@ -179,7 +205,17 @@ function draw(
         `${rgb(content.color)} rg`,
         sheet.draw(shaped, content.size),
       ].join('\n');
-      return { form: form(document, size, operators, { Font: sheet.dictionary() }), size };
+      const resources = { Font: sheet.dictionary() };
+      if (frame === undefined) return { form: form(document, size, operators, resources), size };
+      const { line, space } = frame;
+      const around = [size[0] + 2 * space[0], size[1] + 2 * space[1]] as const;
+      const framed = [
+        `q 1 0 0 1 ${space.map(number).join(' ')} cm`,
+        operators,
+        `Q ${rgb(content.color)} RG ${number(line)} w 1 j`,
+        `${[line / 2, line / 2, around[0] - line, around[1] - line].map(number).join(' ')} re S`,
+      ].join('\n');
+      return { form: form(document, around, framed, resources), size: around };
     }
     case 'picture': {
       const { image, size, matrixFor } = loadPicture(content.picture);
@@ -206,7 +242,45 @@ function draw(
       const operators = [`1 0 0 -1 0 ${number(size[1])} cm 1 j ${rgb(color)} RG`, ...lines];
       return { form: form(document, size, operators.join('\n'), {}), size };
     }
+    case 'code': {
+      const { rows, text } = content;
+      const { side, letters, quiet } = CODE;
+      const unit = side / (rows.length + 2 * quiet);
+      const style = { size: letters, direction: 'ltr', align: 'center' } as const;
+      const shaped = shapeText(fonts(), text, { ...style, maxWidth: side - 2 * quiet * unit });
+      if (sheet === undefined) throw new Error('Text needs fonts');
+      const below = shaped.height + unit;
+      const size = [side, side + below] as const;
+      // One path, or thin white lines would show between squares that touch.
+      const squares = rows.flatMap((row, down) =>
+        runsOf(row).map(([from, count]) =>
+          [(from + quiet) * unit, size[1] - (down + quiet + 1) * unit, count * unit, unit]
+            .map((part) => part.toFixed(4))
+            .join(' '),
+        ),
+      );
+      const operators = [
+        `1 g 0 0 ${size.map(number).join(' ')} re f 0 g`,
+        ...squares.map((square) => `${square} re`),
+        `f q 1 0 0 1 ${number((side - shaped.width) / 2)} ${number(unit)} cm`,
+        sheet.draw(shaped, letters),
+        'Q',
+      ].join('\n');
+      return { form: form(document, size, operators, { Font: sheet.dictionary() }), size };
+    }
   }
+}
+
+/** Where dark squares follow each other in a row, and how many. */
+function runsOf(row: readonly boolean[]): (readonly [from: number, count: number])[] {
+  const runs: [number, number][] = [];
+  for (const [at, isDark] of row.entries()) {
+    const last = runs.at(-1);
+    if (!isDark) continue;
+    if (last !== undefined && last[0] + last[1] === at) last[1]++;
+    else runs.push([at, 1]);
+  }
+  return runs;
 }
 
 /** A drawing that pages can use any number of times. */
@@ -363,8 +437,13 @@ function nameFor(names: mupdf.PDFObject, value: mupdf.PDFObject, prefix: string)
 }
 
 /** From the box of the content, which grows up, to the page as people see it, which grows down. */
-function placeMatrix(
-  { at, anchor = [0, 0], size, rotation = 0 }: StampPlace,
+export function placeMatrix(
+  {
+    at,
+    anchor = [0, 0],
+    size,
+    rotation = 0,
+  }: Pick<StampPlace, 'at' | 'anchor' | 'size' | 'rotation'>,
   own: readonly [number, number],
 ): mupdf.Matrix {
   const [width, height] = size ?? own;

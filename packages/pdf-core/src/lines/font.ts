@@ -1,15 +1,9 @@
-import * as mupdf from 'mupdf';
-import {
-  numberOf,
-  readOperators,
-  stringBytes,
-  type Token,
-} from '../../../packages/pdf-core/src/redact/content.ts';
-import { bytesOf, itemsOf } from '../../../packages/pdf-core/src/redact/walk.ts';
-import { saysNothing } from '../../../packages/pdf-core/src/repair-arabic/letters.ts';
-import { namesIn } from '../../../packages/pdf-core/src/repair-arabic/plan.ts';
-import { readTable } from '../../../packages/pdf-core/src/repair-arabic/table.ts';
-import { shapeOfListed, shapeOfName } from './alphabets.ts';
+import type * as mupdf from 'mupdf';
+import { latin, numberOf, readOperators, stringBytes, type Token } from '../redact/content.ts';
+import { bytesOf, itemsOf } from '../redact/walk.ts';
+import { saysNothing } from '../repair-arabic/letters.ts';
+import { readTable } from '../repair-arabic/table.ts';
+import { namesIn } from '../text/encoding.ts';
 import { readProgram, type Program, type Sign } from './program.ts';
 import { letterInList, letterOfSignName } from './sign-names.ts';
 
@@ -17,6 +11,49 @@ type PDFObject = mupdf.PDFObject;
 
 /** "outside": the file names the font and does not hold it. "drawings": Type 3, each sign is a small page. */
 export type Kind = 'truetype' | 'cff' | 'type1' | 'drawings' | 'outside' | 'unread';
+
+/**
+ * How the shapes that an Arabic letter has in a word are told, for docs/studies/edit-text.md. The tool changes no
+ * Arabic lines, and goes without.
+ */
+export interface ShapeNames {
+  readonly ofListed: (code: number) => readonly string[];
+  readonly ofName: (name: string) => readonly string[];
+}
+
+/** The fonts of one file, by their object. Fonts often share a program, which is read once. */
+export class Fonts {
+  readonly #fonts = new Map<string, PageFont>();
+  readonly #programs = new Map<string, Program | undefined>();
+  /** Given, and not loaded here: a worker has no engine yet when it starts. */
+  readonly mu: typeof mupdf;
+  readonly shapes: ShapeNames | undefined;
+
+  constructor(mu: typeof mupdf, shapes?: ShapeNames) {
+    this.mu = mu;
+    this.shapes = shapes;
+  }
+
+  get(font: PDFObject, key: string): PageFont {
+    const known = this.#fonts.get(key);
+    if (known !== undefined) return known;
+    const own = new PageFont(font, this);
+    this.#fonts.set(key, own);
+    return own;
+  }
+
+  values(): Iterable<PageFont> {
+    return this.#fonts.values();
+  }
+
+  programOf(file: PDFObject): Program | undefined {
+    const number = file.asIndirect();
+    const key = String(number);
+    if (number === 0 || !this.#programs.has(key))
+      this.#programs.set(key, readProgram(bytesOf(file)));
+    return this.#programs.get(key);
+  }
+}
 
 /** One font as the pages use it, and what can be written with it. */
 export class PageFont {
@@ -30,6 +67,8 @@ export class PageFont {
   readonly held = new Set<string>();
   /** Those that a number of this font leads to already. */
   readonly typed = new Map<string, number>();
+  /** The number of its space, if it has one. */
+  readonly blank: number | undefined;
   readonly isSerif: boolean;
   readonly isBold: boolean;
   readonly isItalic: boolean;
@@ -52,7 +91,7 @@ export class PageFont {
   readonly #byName = new Map<string, Sign>();
   readonly #byNumber = new Map<number, Sign>();
 
-  constructor(font: PDFObject) {
+  constructor(font: PDFObject, fonts: Fonts) {
     this.object = font;
     const subtype = font.get('Subtype').toString();
     this.#inner = subtype === '/Type0' ? itemsOf(font.get('DescendantFonts'))[0] : undefined;
@@ -84,7 +123,7 @@ export class PageFont {
       ? ['FontFile', 'FontFile2', 'FontFile3'].map((key) => descriptor.get(key))
       : [];
     const file = files.find((one) => one.isStream());
-    this.program = file === undefined ? undefined : programOf(file);
+    this.program = file === undefined ? undefined : fonts.programOf(file);
     this.kind =
       subtype === '/Type3'
         ? 'drawings'
@@ -117,9 +156,9 @@ export class PageFont {
     this.#usualWidth = this.#readWidths(font, described, descriptor);
     this.#standard =
       this.kind === 'outside' && this.#widths.size === 0 && this.step === 1
-        ? new mupdf.Font(standardFor(this.name, this.isBold, this.isItalic))
+        ? new fonts.mu.Font(standardFor(this.name, this.isBold, this.isItalic))
         : undefined;
-    this.#fill();
+    this.blank = this.#fill(fonts.shapes);
   }
 
   #readWidths(font: PDFObject, described: PDFObject, descriptor: PDFObject): number {
@@ -257,25 +296,33 @@ export class PageFont {
     return this.#byUnicode.get(code);
   }
 
-  #fill(): void {
+  #fill(names: ShapeNames | undefined): number | undefined {
+    const shapeOfListed = (code: number) => names?.ofListed(code) ?? [];
+    const shapeOfName = (name: string) => names?.ofName(name) ?? [];
     const add = (sign: Sign) => {
       for (const letter of sign.letters) this.held.add(letter);
       for (const code of sign.listed) for (const shape of shapeOfListed(code)) this.held.add(shape);
       if (sign.name !== undefined) for (const shape of shapeOfName(sign.name)) this.held.add(shape);
     };
     for (const sign of this.program?.signs ?? []) if (sign.isDrawn) add(sign);
+    const own = new Set<string>();
+    let blank: number | undefined;
     const codes =
       this.#inner === undefined
         ? Array.from({ length: 256 }, (_, code) => code)
         : [...this.#table.keys()];
     for (const code of codes) {
       const letter = this.letterOf(code);
-      if (letter === undefined || !this.isDrawn(code)) continue;
+      if (letter === ' ' && this.#hasWidth(code)) blank ??= code;
+      if (letter === undefined || letter === ' ' || !this.isDrawn(code)) continue;
       if (this.kind === 'outside' && this.step === 1 && !this.#hasWidth(code)) continue;
       const plain = letter.normalize('NFKC');
       this.held.add(plain);
       if (!this.agrees(code, plain)) continue;
-      if (!this.typed.has(plain)) this.typed.set(plain, code);
+      // Some fonts have a small raised 2 before the usual one, and the list of signs alike calls both a 2.
+      if (letter === plain && !own.has(plain)) this.typed.set(plain, code);
+      if (letter === plain) own.add(plain);
+      for (const one of [plain, letter]) if (!this.typed.has(one)) this.typed.set(one, code);
       const shapes = letter === plain ? [] : shapeOfListed(letter.codePointAt(0) ?? 0);
       const name = this.#nameOf(code) ?? this.signOf(code)?.name;
       for (const shape of [...shapes, ...(name === undefined ? [] : shapeOfName(name))]) {
@@ -283,6 +330,7 @@ export class PageFont {
         if (!this.typed.has(shape)) this.typed.set(shape, code);
       }
     }
+    return blank;
   }
 
   /**
@@ -295,7 +343,21 @@ export class PageFont {
   }
 
   #hasWidth(code: number): boolean {
-    return this.#standard !== undefined || (this.#widths.get(code) ?? 0) > 0;
+    return (
+      this.#standard !== undefined ||
+      (this.#widths.get(this.#numbers?.numbers.get(code) ?? code) ?? 0) > 0
+    );
+  }
+
+  /**
+   * Whether a letter of this number takes the room on the page that its drawing needs. A font that was cut
+   * down says no width for letters that the file never used, and they would lie on top of each other.
+   */
+  hasRoom(code: number): boolean {
+    if (this.#hasWidth(code)) return true;
+    const advance = this.signOf(code)?.advance;
+    const width = this.widthOf(code);
+    return advance !== undefined && width > 0 && Math.abs(width - advance) < 20;
   }
 
   /** Whether the number leads to a drawing. For fonts outside of the file, whether anything may be there. */
@@ -342,18 +404,6 @@ function numbersIn(list: Uint8Array): OwnNumbers | undefined {
   return steps.size === 1 && (step === 1 || step === 2) ? { step, numbers } : undefined;
 }
 
-const programs = new Map<string, Program | undefined>();
-/** Fonts of one file often share a program. */
-function programOf(file: PDFObject): Program | undefined {
-  const key = `${String(file.asIndirect())} ${String(file.get('Length').asNumber())}`;
-  if (!programs.has(key)) programs.set(key, readProgram(bytesOf(file)));
-  return programs.get(key);
-}
-/** Numbers of objects say nothing in another file. */
-export const forgetPrograms = (): void => {
-  programs.clear();
-};
-
 const entries = (dictionary: PDFObject): [string, PDFObject][] => {
   const all: [string, PDFObject][] = [];
   if (dictionary.isDictionary()) dictionary.forEach((value, key) => all.push([String(key), value]));
@@ -362,9 +412,7 @@ const entries = (dictionary: PDFObject): [string, PDFObject][] => {
 
 /** A small page that paints something. */
 const isDrawing = (content: Uint8Array): boolean =>
-  /(?:^|\s)(?:f|F|f\*|B|b|S|s|Do|EI|Tj|TJ)(?:\s|$)/.test(
-    Buffer.from(content.buffer, content.byteOffset, content.byteLength).toString('latin1'),
-  );
+  /(?:^|\s)(?:f|F|f\*|B|b|S|s|Do|EI|Tj|TJ)(?:\s|$)/.test(latin(content));
 
 const standardFor = (name: string, isBold: boolean, isItalic: boolean): string => {
   if (/courier/i.test(name))

@@ -228,6 +228,17 @@ describe('what one cell leaves open, the others decide', () => {
     expect(column('1.5', '1,2')).toEqual(['1.5', '1,2']);
   });
 
+  test('a share, and a number with two kinds of signs, can be nothing else in any column', () => {
+    expect(column('12.5%', '30.4%', '23,1 %')).toEqual([
+      '0.125 | 0.0%',
+      '0.304 | 0.0%',
+      '0.231 | 0.0%',
+    ]);
+    expect(column('1,250.50', '987.10', '1.118,40')?.[2]).toBe('1118.40 | #,##0.00');
+    // The number of a chapter looks like this.
+    expect(column('12.5', '30.4', '23,1')?.[2]).toBe('23,1');
+  });
+
   test('codes make the column text', () => {
     expect(column('001', '102', '1234')).toEqual(['001', '102', '1234 | 0']);
     expect(column('1.2', '1.2.1', '1.3')).toEqual(['1.2', '1.2.1', '1.3']);
@@ -302,6 +313,15 @@ describe('what one cell leaves open, the others decide', () => {
     expect(read(names, ['4.5', '(1.5)', '6.0', '7.0'], ['1', '-2', '3', '4'])[1]?.[1]).toBe(
       '(1.5)',
     );
+  });
+
+  test('a share with a minus says nothing about the brackets of another column', () => {
+    const names = ['Rooms', 'Refund', 'Meals', 'Travel'];
+    const money = ['120.50', '(150.25)', '88.10', '95.00'];
+    const lossOf = (...shares: string[]) => read(names, money, shares)[1]?.[1];
+    expect(lossOf('4.5 %', '-2.0 %', '3.0 %', '1.0 %')).toBe('-150.25 | 0.00;(0.00)');
+    expect(lossOf('4.5', '-2.0', '3.0', '1.0')).toBe('(150.25)');
+    expect(read(names, ['4.5 %', '(1.5 %)', '3.0 %', '-1.0 %'])[1]?.[1]).toBe('(1.5 %)');
   });
 
   test('a minus behind whole numbers, where another number shows that it is one', () => {

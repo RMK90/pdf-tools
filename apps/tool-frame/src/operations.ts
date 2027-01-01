@@ -4,6 +4,7 @@ import {
   type CompressPreset,
   type DocumentId,
   type OnProgress,
+  type PagePick,
   type RemoteEngine,
   type PageText,
   type SaveOptions,
@@ -471,21 +472,24 @@ const make = (
   document: DocumentId,
   pages: readonly PageItem[],
   onProgress?: OnProgress,
-): Promise<Blob> => makeFrom(engine, document, pages, { like: document, onProgress });
+): Promise<Blob> =>
+  makeFrom(
+    engine,
+    pages.map(({ page, rotation }) => ({ document, page, rotation })),
+    { like: document, onProgress },
+  );
 
-/** The same from a copy that something was written into. The password is that of the file itself. */
+/** The same of pages of any open documents, and copies of them. The password is that of one file. */
 export async function makeFrom(
   engine: RemoteEngine,
-  document: DocumentId,
-  pages: readonly PageItem[],
+  picks: readonly PagePick[],
   { like, onProgress }: { readonly like: DocumentId; readonly onProgress: OnProgress | undefined },
 ): Promise<Blob> {
-  const picks = pages.map(({ page, rotation }) => ({ document, page, rotation }));
   const made = await engine.assemble(picks, { outline: 'keep' }, (share) => {
     onProgress?.(share * SHARE_OF_MAKING);
   });
   const blob = await saveAndClose(engine, made, { protectLike: like });
-  await checked(engine, blob, { pages: pages.length }, like);
+  await checked(engine, blob, { pages: picks.length }, like);
   return blob;
 }
 

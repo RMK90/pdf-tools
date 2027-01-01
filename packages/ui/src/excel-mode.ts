@@ -27,7 +27,9 @@ export interface ExcelMode {
   >;
   readonly Result: ComponentType<Beside & { readonly report: MadeExcel }>;
   /** Why there is no file, and what can be done about it. */
-  readonly Answer: ComponentType<Pick<Beside, 'before' | 'onRows'> & { readonly report: NoExcel }>;
+  readonly Answer: ComponentType<
+    Pick<Beside, 'model' | 'before' | 'onRows'> & { readonly report: NoExcel }
+  >;
   readonly titleOf: (report: NoExcel) => string;
   /** Beside the button. */
   readonly willSay: (options: OptionValues) => string;

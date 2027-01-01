@@ -213,15 +213,15 @@ test('refuses the finder of tables in scans on the public site, and every senten
   const files = new Map([
     ['assets/worker.js', 'new RegExp("^[|¦!]+$")'],
     ['assets/worker-2.js', 'new RegExp("^[|\\xA6!]+$")'],
+    ['assets/tool.js', '{de:`gegen unter zwischen wenn nur noch mehr so um`}'],
     ['assets/words.js', JSON.stringify({ read: page?.scans?.['read'] })],
     ['ar/index.html', `<p>${page?.intro ?? ''}</p>`],
     ['assets/other.js', 'fetch(`/assets/worker.js`)'],
   ]);
   const found = (config: SiteConfig, all = tools) =>
     checkBuild('tool', files, config, all).filter((one) => one.endsWith(problem('')));
-  expect(found(production)).toEqual(
-    ['assets/worker.js', 'assets/worker-2.js', 'assets/words.js', 'ar/index.html'].map(problem),
-  );
+  const refused = ['worker.js', 'worker-2.js', 'tool.js', 'words.js'].map((one) => `assets/${one}`);
+  expect(found(production)).toEqual([...refused, 'ar/index.html'].map(problem));
   expect(found(config)).toEqual([]);
   const opened = tools.map((tool) =>
     tool.id === 'pdf-to-excel' ? { ...tool, variants: (tool.variants ?? []).map(open) } : tool,

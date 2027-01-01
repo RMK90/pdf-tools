@@ -28,6 +28,9 @@ export function scanMode({ locale, labels, languages, others }: Setup): ScanMode
   /** Whether somebody asked for the choice of a language, which is there only without a file. */
   const wish = { isOpen: false };
   const known = { says, languages, others, nameOf, wish };
+  const askForLanguage = () => {
+    wish.isOpen = true;
+  };
   return {
     Languages: ({ isToolLost }) => <Languages {...known} isToolLost={isToolLost} />,
     Waiting: () => <Waiting {...known} />,
@@ -39,7 +42,7 @@ export function scanMode({ locale, labels, languages, others }: Setup): ScanMode
       <Answer
         {...{ says, report }}
         onLanguage={() => {
-          wish.isOpen = true;
+          askForLanguage();
           onRestart();
         }}
       />
@@ -52,6 +55,8 @@ export function scanMode({ locale, labels, languages, others }: Setup): ScanMode
             ? 'noWordsTitle'
             : 'refusedTitle',
       ),
+    nameOf,
+    askForLanguage,
     firstOnly: says('firstOnly'),
   };
 }

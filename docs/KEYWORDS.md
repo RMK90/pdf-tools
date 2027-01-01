@@ -645,7 +645,7 @@ The tools `zip`, in seven languages, and `unzip`, in English and Arabic (S41), p
 
 ## The editor
 
-The tool `edit-pdf` (S43, S44): text, a signature, pages and forms in one file, in seven languages. The owner has chosen the name "Edit PDF", and the titles and addresses.
+The tool `edit-pdf` (S43 to S45): reading, text, changed lines, a signature, drawings, pages and forms in one file, in seven languages. The owner has chosen the name "Edit PDF", and the titles and addresses.
 
 | Language | Address | Title |
 | --- | --- | --- |
@@ -661,4 +661,6 @@ The tool `edit-pdf` (S43, S44): text, a signature, pages and forms in one file, 
 - The signature is called visual, never digital.
 
 - Also cover: edit pdf, pdf editor, تعديل ملف pdf.
-- The page never says that it changes words or images that are already in the file, and its first answer says that it cannot.
+- Since S45 a line that is in the file can be changed. The page says one line at a time, in the font of the file, and its first answer says where that does not work: scans, images, Arabic text. It never says that any text can be changed, nor that a word is gone after a line was changed.
+- It never says that a drawing, a box or a stamp covers, hides or removes anything, and names "Redact a PDF" for that. It never calls a QR code safe or checked: the address is not opened.
+- When it is public, "PDF reader", "search in PDF" and "copy text from PDF" could become search words of it.

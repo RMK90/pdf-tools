@@ -30,4 +30,19 @@ describe('an instruction that shows letters where they should stand', () => {
   it('counts in the width of stretched text', () => {
     expect(showText([letter(65, 0), letter(66, 7)], own, 0.5, 12)).toBe('[<41>-400<42>]TJ');
   });
+  it('does not let what it rounds add up along a long instruction', () => {
+    // A row of a table is often one instruction, and its last cell stays where it was to the pixel.
+    const at = (nth: number) => nth * 9.12345678;
+    const letters = Array.from({ length: 60 }, (_, nth) => letter(65, at(nth)));
+    const said = showText(letters, own, 1, at(60));
+    let [pen, nth] = [0, 0];
+    for (const [, code, number] of said.matchAll(/<(41)>|(-?[\d.]+)/g)) {
+      if (code === undefined) pen -= Number(number) / 100;
+      else {
+        expect(Math.abs(pen - at(nth++))).toBeLessThan(0.00002);
+        pen += 5;
+      }
+    }
+    expect(nth).toBe(60);
+  });
 });

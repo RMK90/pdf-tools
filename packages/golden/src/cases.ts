@@ -6,6 +6,7 @@ import {
   type FlattenSettings,
   type FormValues,
   type MergeOptions,
+  type PageAnnotation,
   type RecognisedText,
   type SizeSettings,
   type StampPlace,
@@ -24,10 +25,12 @@ import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
 import { printedPages, printedPdf } from '../../../fixtures/printed-page.ts';
 import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
 import { layerCases as textLayers } from '../../../fixtures/text-layer.ts';
+import { linePages, linesPdf } from '../../../fixtures/letters-invoices.ts';
 import { excelPdf } from '../../../fixtures/excel.ts';
 import { tableEdgesPdf } from '../../../fixtures/table-edges.ts';
 import { wordPdf } from '../../../fixtures/word.ts';
 import { PdfBuilder } from '../../../fixtures/builder.ts';
+import { readerPdf } from '../../../fixtures/reader.ts';
 import readArabic from '../../../fixtures/recognised/report-arabic.json' with { type: 'json' };
 import readEnglish from '../../../fixtures/recognised/report-english.json' with { type: 'json' };
 import type { Operation, PlannedPage, SuiteInput } from './suite.ts';
@@ -253,6 +256,17 @@ export const goldenCases: readonly GoldenCase[] = [
     },
     inputs: inputs([name]),
   })),
+  // What the editor shows to read (docs/tools/edit-pdf-reader.md): words, links and bookmarks.
+  {
+    name: 'reader-links-and-arabic',
+    operation: { type: 'reader' },
+    inputs: () => [{ bytes: readerPdf() }],
+  },
+  ...['geometry', 'text-mixed', 'encrypted-aes-256'].map((name): GoldenCase => ({
+    name: `reader-${name}`,
+    operation: { type: 'reader' },
+    inputs: inputs([name]),
+  })),
   // What pages do not show (docs/tools/inspect.md): each kind by itself, and a copy without it.
   ...[...hiddenCases, ...harderCases, ...layerCases, ...innocentCases].map(
     ({ name, make }): GoldenCase => ({
@@ -396,6 +410,8 @@ export const goldenCases: readonly GoldenCase[] = [
   })),
   // Text and lines on pages (docs/tools/stamps.md), also on turned and cropped ones.
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(stamp),
+  // Lines, boxes, notes and stamps over pages (docs/tools/edit-pdf-draw.md).
+  ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(annotate),
   // Text that people type (docs/tools/add-text.md), on pages of every kind.
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map((name) => addText(name)),
   addText('plain', boldTexts, 'bold-plain'),
@@ -443,6 +459,29 @@ export const goldenCases: readonly GoldenCase[] = [
     fill('form-xfa', { name: 'Zoë' }, flatten),
     fill('forms', { ...filledIn, الاسم: 'علاء الأحمد' }, flatten, 'pairs'),
   ]),
+  // Other words in lines of the file, in fonts of both kinds (docs/tools/edit-pdf-line.md).
+  ...(['word', 'writer'] as const).map((style): GoldenCase => ({
+    name: `change-lines-${style}`,
+    operation: {
+      type: 'change-lines',
+      changes: [
+        { page: linePages.letter, from: '12 March 2026', to: '16 March 2026' },
+        { page: linePages.letter, from: 'Dear Mr and Mrs Harper,', to: 'Dear Mrs Harper,' },
+        { page: linePages.invoice, from: '192.00', to: '1192.00' },
+        {
+          page: linePages.linked,
+          from: 'The opening times are on our website and at the door.',
+          to: 'The new opening times are on our website and at the door.',
+        },
+        {
+          page: linePages.turned,
+          from: 'The page is turned in the file',
+          to: 'The page is not turned in the file',
+        },
+      ],
+    },
+    inputs: () => [{ bytes: linesPdf(style) }],
+  })),
   {
     name: 'crop-turned',
     operation: { type: 'crop', crops: [{ page: 0, box: [40, 30, 300, 200] }] },
@@ -550,6 +589,56 @@ function stamp(name: string): GoldenCase {
         { content: 1, page: 0, at: [100, 80], size: [120, 60], rotation: -20 },
         { content: 1, page: 0, at: [150, 150], opacity: 0.3, below: true },
       ],
+    },
+    inputs: inputs([name]),
+  };
+}
+
+/** One of each kind on every page that a file has, up to eight. */
+function annotate(name: string): GoldenCase {
+  const pages = name === 'geometry' ? [0, 1, 2, 3, 4, 5, 6, 7] : [0];
+  const red = [0.7, 0.05, 0.05] as const;
+  const wave = { start: [20, 60], curves: [[40, 20, 60, 100, 90, 60]] } as const;
+  const word = { type: 'text', size: 18, color: red, bold: true, align: 'start' } as const;
+  return {
+    name: `annotate-${name}`,
+    operation: {
+      type: 'annotate',
+      contents: [
+        { ...word, text: 'معتمد', direction: 'auto', frame: { line: 2, space: [9, 1] } },
+        {
+          type: 'code',
+          // Not a code, only its squares.
+          rows: [
+            [true, false, true],
+            [false, true, false],
+            [true, true, false],
+          ],
+          text: 'https://example.com/',
+        },
+      ],
+      annotations: pages.flatMap((page): PageAnnotation[] => [
+        { page, kind: 'ink', color: [0, 0, 0], line: 2, strokes: [wave] },
+        { page, kind: 'line', color: red, line: 1, from: [20, 110], to: [90, 110] },
+        { page, kind: 'arrow', color: red, line: 4, from: [20, 150], to: [90, 125] },
+        {
+          ...{ page, kind: 'box', color: red, line: 1, fill: 'yellow' },
+          area: { x: 100, y: 20, width: 60, height: 30 },
+        },
+        {
+          ...{ page, kind: 'oval', color: red, line: 2 },
+          area: { x: 100, y: 60, width: 60, height: 30 },
+        },
+        { page, kind: 'note', color: red, at: [170, 20], text: 'ملاحظة - a note' },
+        {
+          ...{ page, kind: 'stamp', content: 0, name: 'Approved' },
+          ...{ at: [20, 170], size: [70, 30] },
+        },
+        {
+          ...{ page, kind: 'stamp', content: 1, name: 'Code' },
+          ...{ at: [190, 200], size: [80, 90], rotation: 90 },
+        },
+      ]),
     },
     inputs: inputs([name]),
   };

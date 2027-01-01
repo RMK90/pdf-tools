@@ -24,6 +24,7 @@ import type {
   RemoteContent,
   RepairedFile,
   SizedParts,
+  PageAnnotation,
   StampPlace,
   RedactColour,
   Redacted,
@@ -37,14 +38,22 @@ import type {
   RecognisedText,
   TextLayer,
   TextState,
+  LineChange,
+  LooksAtLines,
+  DrawnCopy,
+  PromisedPage,
+  TextLines,
   Thing,
   ExcelFile,
   ExcelWish,
+  OutlineEntry,
+  PageToRead,
   WordFile,
 } from '@pdf-tools/pdf-core';
 import { linesOfBlocks } from './block-lines.ts';
 import { snapshotPdf, type PdfSnapshot } from './snapshot.ts';
 import { linesOfExcel } from './excel-lines.ts';
+import { linesOfReader } from './reader-lines.ts';
 import { linesOfWord } from './word-lines.ts';
 
 /** What the suite needs from an engine. Fits the one in a worker and one that is called directly. */
@@ -94,6 +103,8 @@ export interface SuiteEngine {
   ) => readonly Blob[] | Promise<readonly Blob[]>;
   readonly partsBySize: (id: DocumentId, maxBytes: number) => SizedParts | Promise<SizedParts>;
   readonly readText: (id: DocumentId) => FileText | Promise<FileText>;
+  readonly pageToRead: (id: DocumentId, index: number) => PageToRead | Promise<PageToRead>;
+  readonly outline: (id: DocumentId) => readonly OutlineEntry[] | Promise<readonly OutlineEntry[]>;
   readonly save: (id: DocumentId, options?: SaveOptions) => Blob | Promise<Blob>;
   readonly compress: (
     id: DocumentId,
@@ -130,6 +141,11 @@ export interface SuiteEngine {
     contents: readonly RemoteContent[],
     places: readonly StampPlace[],
   ) => DocumentId | Promise<DocumentId>;
+  readonly annotate: (
+    id: DocumentId,
+    contents: readonly RemoteContent[],
+    annotations: readonly PageAnnotation[],
+  ) => DocumentId | Promise<DocumentId>;
   readonly formFields: (id: DocumentId) => FormInfo | Promise<FormInfo>;
   readonly fillForm: (
     id: DocumentId,
@@ -137,6 +153,17 @@ export interface SuiteEngine {
     options: { readonly flatten: boolean },
   ) => DocumentId | Promise<DocumentId>;
   readonly flatten: (id: DocumentId, settings: FlattenSettings) => DocumentId | Promise<DocumentId>;
+  readonly textLines: (id: DocumentId, page: number) => TextLines | Promise<TextLines>;
+  readonly changeLines: (
+    id: DocumentId,
+    changes: readonly LineChange[],
+  ) => DocumentId | Promise<DocumentId>;
+  readonly lookAtLines: (
+    id: DocumentId,
+    finished: Blob,
+    pages: readonly PromisedPage[],
+    drawn?: DrawnCopy,
+  ) => LooksAtLines | Promise<LooksAtLines>;
   readonly crop: (id: DocumentId, crops: readonly PageCrop[]) => DocumentId | Promise<DocumentId>;
   readonly turn: (id: DocumentId, turns: readonly PageTurn[]) => DocumentId | Promise<DocumentId>;
   readonly setProperties: (
@@ -176,6 +203,8 @@ export type Operation =
   | { readonly type: 'unlock' }
   /** Makes no file. The input is looked at, with its text as it was read. */
   | { readonly type: 'read-text' }
+  /** Makes no file. The input is looked at, with what the editor shows of it to read. */
+  | { readonly type: 'reader' }
   /** Makes no file. The first input is looked at, with what is different in the second. */
   | { readonly type: 'compare' }
   /** Marks in shares of the page, as the tool gives them. */
@@ -203,9 +232,23 @@ export type Operation =
       readonly contents: readonly Exclude<RemoteContent, { type: 'picture' }>[];
       readonly places: readonly StampPlace[];
     }
+  | {
+      readonly type: 'annotate';
+      readonly contents: readonly Exclude<RemoteContent, { type: 'picture' }>[];
+      readonly annotations: readonly PageAnnotation[];
+    }
   /** Values by the name of the field. */
   | { readonly type: 'fill-form'; readonly values: FormValues; readonly flatten: boolean }
   | { readonly type: 'flatten'; readonly settings: FlattenSettings }
+  /** Lines that say "from" get other words. */
+  | {
+      readonly type: 'change-lines';
+      readonly changes: readonly {
+        readonly page: number;
+        readonly from: string;
+        readonly to: string;
+      }[];
+    }
   | { readonly type: 'crop'; readonly crops: readonly PageCrop[] }
   | { readonly type: 'turn'; readonly turns: readonly PageTurn[] }
   | { readonly type: 'set-properties'; readonly properties: DocumentProperties | 'remove' }
@@ -227,7 +270,7 @@ export async function runOperation(
   inputs: readonly SuiteInput[],
   fonts: () => Promise<FontSet<Blob>>,
 ): Promise<CaseResult> {
-  if (['stamp', 'fill-form', 'flatten'].includes(operation.type)) {
+  if (['stamp', 'annotate', 'fill-form', 'flatten'].includes(operation.type)) {
     await engine.useFonts(await fonts());
   }
   if (operation.type === 'pictures')
@@ -252,6 +295,16 @@ export async function runOperation(
     const file = new Blob([input?.bytes ?? new Uint8Array()]);
     const { snapshot, picture } = await finish(engine, file, input?.password);
     return { snapshot: { ...snapshot, read: pages }, picture };
+  }
+  if (operation.type === 'reader') {
+    const count = await engine.pageCount(first);
+    const pages: PageToRead[] = [];
+    for (let at = 0; at < count; at++) pages.push(await engine.pageToRead(first, at));
+    const reader = linesOfReader(pages, await engine.outline(first));
+    const [input] = inputs;
+    const file = new Blob([input?.bytes ?? new Uint8Array()]);
+    const { snapshot, picture } = await finish(engine, file, input?.password);
+    return { snapshot: { ...snapshot, reader }, picture };
   }
   if (operation.type === 'compare') {
     const [, second] = ids;
@@ -357,7 +410,16 @@ export async function runOperation(
   const result = await resultOf(engine, operation, ids, first, inputs[0]?.password);
   // As the tools save: the pages of one file follow the password rule (D-043); merge does not.
   const isOneFile =
-    ['stamp', 'fill-form', 'flatten', 'crop', 'turn', 'set-properties'].includes(operation.type) ||
+    [
+      'stamp',
+      'annotate',
+      'fill-form',
+      'flatten',
+      'crop',
+      'turn',
+      'set-properties',
+      'change-lines',
+    ].includes(operation.type) ||
     (operation.type === 'assemble' && inputs.length === 1);
   const saved = await engine.save(result, isOneFile ? { protectLike: first } : undefined);
   const reopened = await engine.open(saved, inputs[0]?.password);
@@ -422,6 +484,7 @@ async function resultOf(
         | 'unlock'
         | 'repair'
         | 'read-text'
+        | 'reader'
         | 'compare'
         | 'redact'
         | 'inspect'
@@ -453,6 +516,8 @@ async function resultOf(
       );
     case 'stamp':
       return engine.stamp(first, operation.contents, operation.places);
+    case 'annotate':
+      return engine.annotate(first, operation.contents, operation.annotations);
     case 'fill-form': {
       const { fields } = await engine.formFields(first);
       const byKey = fields.flatMap(({ key, name }) => {
@@ -463,6 +528,23 @@ async function resultOf(
     }
     case 'flatten':
       return engine.flatten(first, operation.settings);
+    case 'change-lines': {
+      const changes: LineChange[] = [];
+      for (const { page, from, to } of operation.changes) {
+        const found = (await engine.textLines(first, page)).lines.find(({ text }) => text === from);
+        if (found === undefined) throw new Error('The case names a line that is not there');
+        changes.push({ page, line: found.line, text: to });
+      }
+      const changed = await engine.changeLines(first, changes);
+      const finished = await engine.save(changed, { protectLike: first });
+      const pages = Array.from(
+        Map.groupBy(changes, ({ page }) => page),
+        ([page, own]) => ({ page, from: page, changes: own }),
+      );
+      const { isAsPromised } = await engine.lookAtLines(first, finished, pages);
+      if (!isAsPromised) throw new Error('The finished file does not hold the new lines');
+      return changed;
+    }
     case 'crop':
       return engine.crop(first, operation.crops);
     case 'turn':

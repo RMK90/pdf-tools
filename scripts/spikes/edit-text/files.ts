@@ -5,7 +5,8 @@ import type { Language } from './alphabets.ts';
 /** The files of docs/studies/edit-text.md: the 56 public ones and the 54 in five languages. */
 export const root = process.env.PDF_TOOLS_FILES ?? path.resolve(import.meta.dirname, '../../..');
 const folders = [path.join(root, 'public-files'), path.join(root, 'spike-files/languages')];
-export const own = path.join(root, 'spike-files/s44-c');
+/** Where the scripts write. PDF_TOOLS_OUT is another folder, so that a new run leaves the files of S44 alone. */
+export const own = process.env.PDF_TOOLS_OUT ?? path.join(root, 'spike-files/s44-c');
 
 export interface Listed {
   readonly name: string;

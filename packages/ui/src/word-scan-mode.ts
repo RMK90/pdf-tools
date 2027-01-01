@@ -36,6 +36,11 @@ export interface WordScanMode extends Pick<ScanMode, 'Waiting' | 'Pages' | 'stop
   readonly noWords: string;
   readonly compared: string;
   readonly rowsOf: (reading: ReadForWord) => readonly WordRow[];
+  /**
+   * Where the words look like those of another language: which one, and the way back to the choice, since
+   * nothing is loaded while a file is open. Only for a page with the sentences for it.
+   */
+  readonly Better: ComponentType<{ readonly reading: ReadForWord; readonly onAgain: () => void }>;
   /** Below the rows, for languages whose digits are read badly. */
   readonly Digits: ComponentType<{ readonly reading: ReadForWord }>;
 }

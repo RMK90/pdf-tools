@@ -1,3 +1,5 @@
+@import './draw/draw.css';
+
 /*
  * Several kinds of work on one file (docs/tools/edit-pdf.md): the tabs, the options of the open one in a
  * strip below them, and the page with all the width there is. Logical properties only.
@@ -47,11 +49,17 @@
     'moves' auto
     'first' auto
     'note' auto
-    'problem' auto
     'page' minmax(0, 1fr) / minmax(0, 1fr);
 }
+/* A problem takes the place of the note, and the line keeps its height, so that the page stays where it is. */
 [data-editor] .stage-box > [role='alert'] {
-  grid-area: problem;
+  grid-area: note;
+}
+[data-editor] .stage-box > :is(.editor-note, [role='alert']) {
+  min-block-size: 1.5rem;
+}
+[data-editor] .stage-box:has(> [role='alert'] > .problem) > .editor-note {
+  visibility: hidden;
 }
 [data-editor] .stage-pages {
   grid-area: moves;
@@ -62,10 +70,236 @@
 [data-editor] .stage-scroller {
   grid-area: page;
 }
-/* The page is as wide as its room, up to a size that is easy to read, and scrolls. */
-[data-editor] .workspace-stage .stage {
-  --fits: min(100cqi - 1px, (100cqb - 1px) * var(--ratio));
-  --whole: max(var(--fits), min(100cqi - 1px, 52rem));
+/*
+ * The pages one under the other. Their sizes and places come from "sheet.ts", and only those in view are
+ * there, so the browser must not move the view itself when some come and go.
+ */
+[data-editor] .stage-scroller {
+  overflow-y: scroll;
+  overflow-anchor: none;
+}
+.stage-sheet {
+  position: relative;
+}
+[data-editor] .stage-sheet > .stage-page {
+  user-select: none;
+  position: absolute;
+  margin: 0;
+  container-type: inline-size;
+  background: var(--color-paper);
+}
+.page-picture > :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.stage-page[data-drawn='false'] > .page-picture > canvas {
+  visibility: hidden;
+}
+/*
+ * The words of the page, unseen over its picture, where the browser can select them
+ * (docs/tools/edit-pdf-reader.md). Safari still needs the older name.
+ */
+[data-editor] .stage-sheet > .stage-page {
+  -webkit-user-select: none;
+}
+.page-text {
+  overflow: clip;
+  color: transparent;
+  font-family: sans-serif;
+  line-height: 1;
+  white-space: pre;
+  forced-color-adjust: none;
+}
+.page-words {
+  transform-origin: 0 0;
+}
+.page-words > [data-word] {
+  -webkit-user-select: text;
+  user-select: text;
+  position: absolute;
+  /* The order of its letters is its own, and its place counts from the left, as all of the page does. */
+  unicode-bidi: plaintext;
+  transform-origin: 0 0;
+  cursor: text;
+  pointer-events: auto;
+}
+.page-words > [data-upright] {
+  transform-origin: 100% 0;
+  writing-mode: vertical-rl;
+}
+.page-words > [data-word]::selection {
+  background: color-mix(in srgb, var(--color-paper-mark) 35%, transparent);
+  color: transparent;
+}
+.page-found {
+  position: absolute;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--part-1) 30%, transparent);
+}
+.page-found[data-now='true'] {
+  outline: 2px solid var(--part-1);
+}
+.page-link {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.page-link:hover {
+  background: color-mix(in srgb, var(--color-paper-mark) 15%, transparent);
+}
+.page-link:focus-visible {
+  outline: 2px solid var(--color-paper-mark);
+}
+/* Two fingers make the pages larger, and not the window. */
+[data-editor] .stage-scroller {
+  isolation: isolate;
+  touch-action: pan-x pan-y;
+}
+
+/* What people look for lies over the pages, so that these keep their place. */
+.reader-panel {
+  display: flex;
+  z-index: 2;
+  grid-area: page;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: start;
+  justify-self: end;
+  gap: var(--space-1);
+  max-inline-size: calc(100% - 2 * var(--space-3));
+  margin: var(--space-2) var(--space-6);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-row);
+  background: var(--color-surface);
+  font-size: var(--text-small);
+}
+.reader-panel .text-input {
+  flex: 1 1 8rem;
+}
+.reader-close {
+  order: 1;
+}
+.reader-said {
+  order: 2;
+  flex: 0 0 100%;
+}
+.reader-said:empty {
+  display: none;
+}
+.reader-panel[data-panel='contents'] {
+  flex-wrap: nowrap;
+  align-items: start;
+  justify-self: start;
+  inline-size: min(22rem, 100% - 2 * var(--space-3));
+  max-block-size: calc(100% - 2 * var(--space-2));
+  margin-inline: var(--space-3);
+}
+.reader-contents {
+  flex: 1;
+  align-self: stretch;
+  min-inline-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.reader-contents ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reader-contents li > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: 2.25rem;
+  padding-block: var(--space-1);
+  padding-inline-end: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.reader-contents li > button {
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.reader-contents li > button:hover,
+.view-menu > .help-text > button:hover {
+  background: var(--color-surface-pressed);
+}
+.reader-contents li > button:focus-visible,
+.view-menu > .help-text > button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+.reader-page {
+  color: var(--color-text-muted);
+}
+.reader-panel[data-panel='address'] {
+  max-inline-size: min(28rem, 100% - 2 * var(--space-3));
+}
+.reader-panel[data-panel='address'] > p {
+  flex: 1 1 70%;
+}
+.reader-address {
+  -webkit-user-select: text;
+  user-select: text;
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-strong);
+}
+.view-menu > .help-text {
+  inline-size: max-content;
+  max-inline-size: 100%;
+  padding: var(--space-1);
+}
+.view-menu > .help-text > button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: var(--size-control);
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.view-menu > .help-text > button[aria-pressed='true'] {
+  font-weight: var(--weight-strong);
+}
+
+/* What lies on a page that is not open: seen, and nothing more. */
+.still-layer,
+.page-still {
+  position: absolute;
+  inset: 0;
+}
+.page-still {
+  pointer-events: none;
+}
+.page-still .form-control {
+  pointer-events: none;
+}
+.still-item {
+  position: absolute;
+}
+.still-item canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
 }
 
 /* The line above the page says where to click, and the line above that which page is open. */
@@ -109,6 +343,88 @@
 [data-editor] .placed-item {
   position: relative;
   z-index: 1;
+}
+/* A drawing too, above the lines of the file. One with a fill is a layer of its own, for its colour. */
+[data-editor] :is(.placed-drawing, .placed:has(.lines[data-kind='filled'])) {
+  z-index: 1;
+}
+
+/* Lines that are in the file already (docs/tools/edit-pdf-line.md). Clicks beside them go to what lies below. */
+.line-page {
+  pointer-events: none;
+}
+.line-picture {
+  position: absolute;
+}
+.line {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  cursor: text;
+  pointer-events: auto;
+}
+/* A finger that is held selects the words below, as in every other tab. A tap finds its line by the place. */
+@media (pointer: coarse) {
+  .line {
+    pointer-events: none;
+  }
+}
+.line[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+.line:not([aria-disabled='true']):hover {
+  outline: 1px solid var(--color-paper-mark);
+  outline-offset: 1px;
+}
+.line:focus-visible {
+  outline: 2px solid var(--color-paper-mark);
+  outline-offset: 2px;
+}
+.line-field {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  align-items: center;
+  inline-size: max-content;
+  background: var(--color-paper);
+  color: var(--color-on-paper);
+  font-family: 'Page Latin', 'Page Arabic', sans-serif;
+  line-height: 1;
+}
+.line-field:has(input) {
+  outline: 2px solid var(--color-paper-mark);
+  outline-offset: 2px;
+  pointer-events: auto;
+}
+.line-field[data-problem='true'] {
+  outline-color: var(--color-paper-danger);
+}
+.line-field > * {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  white-space: pre;
+}
+.line-field > input {
+  /* Never wider than the text: a field has a width of its own. */
+  inline-size: 0;
+  min-inline-size: 100%;
+  outline: none;
+  background: none;
+  color: inherit;
+}
+/* Gives the field its size, and shows below its letters which of them cannot stay. */
+.line-marks {
+  color: transparent;
+}
+.line-marks > mark {
+  background: none;
+  box-shadow: 0 0.2em 0 var(--color-paper-danger);
+  color: inherit;
 }
 
 /* The page and the bar fill the window, and the options open from below. */
@@ -204,16 +520,25 @@
   }
 }
 
-/* All tabs in one line on the narrowest phones, in German too. */
-@media (width < 20rem) {
+/*
+ * All tabs in one line on a phone, in every language, also with the wide letters of Linux. Where a device shows
+ * larger ones, the last tab goes on a line of its own.
+ */
+@media (width < 28rem) {
   .editor-tabs {
-    /* Where the letters of the device are wide, the last tab goes on a line of its own. */
     flex-wrap: wrap;
     gap: 0;
   }
   .editor-tabs > button {
     padding-inline: var(--space-1);
-    font-size: var(--text-small);
+    font-size: 0.8125rem;
+    font-weight: inherit;
+  }
+}
+@media (width < 22rem) {
+  .editor-tabs > button {
+    padding-inline: 2px;
+    font-size: 0.75rem;
   }
 }
 /* The small pages stand before the page, and the main button in the line of the file. */
@@ -245,7 +570,6 @@
       'strip strip' auto
       'moves moves' auto
       'first note' auto
-      'problem problem' auto
       'page page' minmax(0, 1fr) / auto minmax(0, 1fr);
     column-gap: var(--space-4);
   }
@@ -329,6 +653,12 @@
   [data-editor] .first-step[data-needed='false'] {
     display: none;
   }
+  /* It leaves its room to the note. */
+  [data-editor]
+    .stage-box:not(:has(> .first-step:not([data-needed='false'])))
+    > :is(.editor-note, [role='alert']) {
+    grid-column: 1 / -1;
+  }
 }
 @media (width >= 64rem) {
   .tool[data-fills]:has(> [data-editor]) {
@@ -365,7 +695,58 @@
       'tabs moves' auto
       'strip strip' auto
       'first note' auto
-      'problem problem' auto
       'page page' minmax(0, 1fr) / auto minmax(0, 1fr);
   }
+}
+
+/* What a button of the pages opens: where new pages go, or which pages to save. */
+.page-panel-box {
+  flex: 1 0 100%;
+}
+.page-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.page-panel-line {
+  flex: 1 0 100%;
+  margin-block: 0;
+}
+/* Always there, so that screen readers hear what comes into it. Only the gap goes. */
+.page-panel-line:empty {
+  margin-block-start: calc(-1 * var(--space-2));
+}
+.page-panel .button:has([aria-disabled='true']) {
+  opacity: 0.5;
+  cursor: default;
+}
+.page-panel > .button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+.editor-strip .button[aria-expanded='true'] {
+  background: var(--color-surface-pressed);
+}
+/* Large enough for a finger, over a corner of the small page. */
+.page-pick {
+  display: grid;
+  position: absolute;
+  z-index: 1;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  cursor: pointer;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}
+.page-pick > input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+.page-panel .password {
+  max-inline-size: 28rem;
 }

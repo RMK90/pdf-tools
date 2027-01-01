@@ -1,8 +1,8 @@
 import type * as mupdf from 'mupdf';
 import { isArabicWord } from './alphabets.ts';
 import { Learned, shapesInLine } from './arabic.ts';
-import type { PageFont } from './font.ts';
-import { directionOf, eachLetter, walkText, type Fonts } from './walk.ts';
+import type { Fonts, PageFont } from '../../../packages/pdf-core/src/lines/font.ts';
+import { directionOf, eachLetter, walkText } from '../../../packages/pdf-core/src/lines/walk.ts';
 
 /** Which number of each font is which shape of an Arabic letter, as the pages use them. */
 export function learnShapes(

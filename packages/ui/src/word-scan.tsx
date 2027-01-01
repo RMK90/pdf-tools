@@ -61,6 +61,17 @@ export function wordScanMode(setup: Setup): WordScanMode {
         text: says(name),
         pages: report[name],
       })),
+    Better: ({ reading: { better }, onAgain }) => (
+      <Better
+        language={others.find((one) => one === better)}
+        {...{ says, isOther: better === 'other', nameOf: reading.nameOf }}
+        choose={saysOfReader('addLanguage')}
+        onChoose={() => {
+          reading.askForLanguage();
+          onAgain();
+        }}
+      />
+    ),
     Digits: ({ reading: { languages: read } }) =>
       read.includes('ar') ? <p data-digits>{saysOfReader('digits')}</p> : null,
   };
@@ -102,6 +113,39 @@ function Choice({ says, choice, isOn }: ChoiceProps) {
         {says('choiceHint')}
       </p>
     </div>
+  );
+}
+
+function Better(props: {
+  readonly says: Says;
+  /** One that can be chosen. */
+  readonly language: Locale | undefined;
+  readonly isOther: boolean;
+  readonly nameOf: (language: Locale) => string;
+  readonly choose: string;
+  readonly onChoose: () => void;
+}) {
+  const { says, language, isOther, nameOf, choose, onChoose } = props;
+  const id = useId();
+  if (language === undefined && !isOther) return null;
+  return (
+    <p class="word-way" data-better={language ?? 'other'}>
+      <span id={id}>
+        {language === undefined
+          ? says('otherLanguage')
+          : says('betterLanguage', { language: nameOf(language) })}
+      </span>
+      <button
+        type="button"
+        class="button"
+        data-kind="plain"
+        data-action="language"
+        aria-describedby={id}
+        onClick={onChoose}
+      >
+        {choose}
+      </button>
+    </p>
   );
 }
 

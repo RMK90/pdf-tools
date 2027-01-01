@@ -36,6 +36,8 @@ export {
   type RedactColour,
   type Redacted,
   type ShareBox,
+  type PageAnnotation,
+  type StampName,
   type StampPlace,
   type Stroke,
   type FontSet,
@@ -45,6 +47,23 @@ export {
 export { LADDER, PRESETS, RASTER_LADDER } from './compress/presets.ts';
 export { placePicture } from './pictures/layout.ts';
 export { directionOf } from './text/wrap.ts';
+export {
+  areaOf,
+  boxWay,
+  FILL_OPACITY,
+  FILLS,
+  LINES,
+  lineWays,
+  MAX_LINE,
+  NOTE_LINE,
+  NOTE_SIZE,
+  noteWays,
+  ovalWay,
+  tipReach,
+  type Fill,
+  type LineName,
+  type Way,
+} from './annotate/shapes.ts';
 export { MARK_SIZE, markContent, marks, type Mark } from './stamp/marks.ts';
 export type { RemoteEngine } from './remote.ts';
 export type { ThumbnailClient } from './thumbnail-service.ts';
@@ -70,10 +89,17 @@ export interface EngineSession {
 export type { PageCrop, SeenBox } from './crop.ts';
 export type { PageTurn } from './turn.ts';
 export type { Left, Promised, Trace } from './look-again/index.ts';
+export type { OutlineEntry, PageGoal, PageLink, PageToRead, TextsFrom } from './reader/index.ts';
 export type { SizedParts } from './parts-by-size.ts';
 export type { DocumentProperties } from './properties.ts';
 export {
+  placedWords,
+  readPage,
+  textOf as textOfPage,
   textOfBlock,
+  type Box,
+  type PageText as WordsOfPage,
+  type PlacedWord,
   type Block,
   type Borders,
   type Cell,
@@ -83,6 +109,18 @@ export {
   type TextLayout,
 } from '@pdf-tools/reading';
 export type { ArabicExample, ArabicReport, RepairedArabic } from './repair-arabic/report.ts';
+export type {
+  LineChange,
+  LinePicture,
+  LineRefusal,
+  LineTry,
+  LooksAtLines,
+  PromisedPage,
+  DrawnCopy,
+  TextLine,
+  TextLines,
+  WordsLeft,
+} from './lines/report.ts';
 export type { TextLayer, TextState } from './text-layer/report.ts';
 export type { RecognisedText } from '@pdf-tools/reading';
 export {

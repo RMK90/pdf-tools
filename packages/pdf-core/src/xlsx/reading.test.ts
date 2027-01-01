@@ -205,13 +205,13 @@ test('says how far it is, never back', async () => {
 });
 
 /** A price list on paper: what was read from its picture, with the lines that are drawn on it. */
-function listPage(page: number): RecognisedPage {
-  const rows = [
-    ['Item', '2025', '2026'],
-    ['Copper', '104.5', '1,204'],
-    ['Nickel', '98.1', '87'],
-    ['Tin', '12', '15.5'],
-  ];
+const prices = [
+  ['Item', '2025', '2026'],
+  ['Copper', '104.5', '1,204'],
+  ['Nickel', '98.1', '87'],
+  ['Tin', '12', '15.5'],
+];
+function listPage(page: number, rows: readonly (readonly string[])[] = prices): RecognisedPage {
   const line = ([name = '', ...figures]: readonly string[], at: number): RecognisedLine[] =>
     [name, ...figures].map((text, column) => {
       const [left, baseline] = [60 + column * 120, 105 + at * 20];
@@ -223,8 +223,8 @@ function listPage(page: number): RecognisedPage {
     ...{ page, width: 595, height: 842, slant: 0, direction: 'ltr', unread: 0 },
     lines: rows.flatMap(line),
     drawnLines: [
-      ...[92, 112, 176].map((y) => [50, y, 400, y + 1] as const),
-      ...[170, 290].map((x) => [x, 92, x + 1, 176] as const),
+      ...[92, 112, 96 + rows.length * 20].map((y) => [50, y, 400, y + 1] as const),
+      ...[170, 290].map((x) => [x, 92, x + 1, 96 + rows.length * 20] as const),
     ],
   };
 }
@@ -249,6 +249,27 @@ describe('pages that were read from their pictures', () => {
     const [sheet] = await readXlsx(result.file);
     expect(sheet?.name).toBe('Page 2');
     expect(rowsOf(sheet)).toEqual(wanted);
+  });
+
+  test('a misread sign, a loss and a share: cells that the check finds on the page', async () => {
+    const rows = [
+      ['Quarter', 'Result', 'Change'],
+      ['Ql', '310.75', '4.5%'],
+      ['Q2', '(150.25)', '-2.0%'],
+      ['Q3', '402.30', '23,1%'],
+      ['Q4', '297.60', '34.0%'],
+    ];
+    const result = await written('tables', [listPage(1, rows)]);
+    if (result.outcome !== 'done') throw new Error('No file');
+    expect(result.differs).toEqual([]);
+    const [sheet] = await readXlsx(result.file);
+    expect(rowsOf(sheet)).toEqual([
+      'Quarter | Result | Change',
+      'Q1 | #310.75 | #4.5%',
+      'Q2 | #(150.25) | #-2.0%',
+      'Q3 | #402.30 | #23.1%',
+      'Q4 | #297.60 | #34.0%',
+    ]);
   });
 
   test('one on which there was nothing to read stays a picture', async () => {

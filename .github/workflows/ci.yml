@@ -51,7 +51,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+      # ESLint reads the types of every package in two workers. What Node gives each by itself is no longer enough.
       - run: pnpm lint
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
       - run: pnpm i18n:check
 
   typecheck:

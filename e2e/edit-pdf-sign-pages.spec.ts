@@ -157,7 +157,8 @@ for (const locale of own) {
         await sign(page, ui);
         await write(page, ui, 'Before', [0.6, 0.4]);
         await turnPage(ui);
-        await write(page, ui, 'After', [0.6, 0.15]);
+        // Beside the lines of the page, since a click on one opens it.
+        await write(page, ui, 'After', [0.2, 0.8]);
         // The second page goes, and the third is open in its place.
         await openTab(ui.frame, 'pages');
         await press(ui.cell(2));
@@ -287,14 +288,14 @@ test('a press on text opens its options, and the page stays under the pointer @c
   await page.setViewportSize(WIDE);
   const ui = await open(page);
   await write(page, ui, 'Hello', [0.5, 0.3]);
-  // The options of pages take one line, those of text two or more.
+  // Its options take less room than those of text, how much depends on the letters of the device.
   await openTab(ui.frame, 'pages');
   await isDrawn(ui);
-  const [before, strip] = [await boxOf(ui.placed), await boxOf(ui.strip)];
+  const before = await boxOf(ui.placed);
   await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
   await page.mouse.down();
   await expect(ui.frame.locator('[data-item=larger]')).toBeVisible();
-  expect((await boxOf(ui.strip)).height).toBeGreaterThan(strip.height + 20);
+  await expect(ui.tab('text')).toHaveAttribute('aria-selected', 'true');
   const after = await boxOf(ui.placed);
   await page.mouse.up();
   expect(Math.abs(after.x - before.x)).toBeLessThan(1);
@@ -333,8 +334,9 @@ for (const quarters of [1, 2, 3]) {
       .toBeGreaterThan(1.1);
 
     // The box to type in lies where the text lay, and turned as it was.
-    const large = await boxOf(ui.placed);
     await ui.placed.focus();
+    // Only now, since the browser brings what gets the focus into view.
+    const large = await boxOf(ui.placed);
     await page.keyboard.press('Enter');
     await expect(ui.typing).toBeFocused();
     const typed = await boxOf(ui.typing);
@@ -419,7 +421,8 @@ test('the tab that is opened next stays open, while a text is still being drawn'
   await page.setViewportSize(WIDE);
   const ui = await open(page);
   await openTab(ui.frame, 'text');
-  await ui.layer.click({ position: { x: 300, y: 300 } });
+  // Beside the lines of the page, since a click on one opens it.
+  await ui.layer.click({ position: { x: 600, y: 300 } });
   await expect(ui.typing).toBeFocused();
   await page.keyboard.insertText('Hello');
   // Both at once, before the engine has drawn the text.

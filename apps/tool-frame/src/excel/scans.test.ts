@@ -11,7 +11,7 @@ import { doubtfulNumbers } from './scans.ts';
 const page = (number: number, text = '1,204', confidence = 0.9) =>
   ({
     ...{ page: number, unread: 0 },
-    lines: [{ words: [{ text, confidence }] }],
+    lines: [{ words: [{ text, confidence, box: [0, 0, 20, 8] }] }],
   }) as unknown as RecognisedPage;
 
 const made = {
@@ -52,6 +52,8 @@ const givenAt = (call: number) =>
   (toExcel.mock.calls[call]?.[2] as RecognisedPage[]).map((one) => one.page);
 
 beforeEach(() => {
+  // As in a build with the page for scans.
+  vi.stubGlobal('__SCAN_TABLES__', true);
   states = ['none', 'text', 'none'];
   toExcel.mockClear();
   read.mockClear();
@@ -84,4 +86,26 @@ test('scans are read first, and once for the tables and the whole pages', async 
 test('pages with a number that was read with doubt are named, and those with such a word are not', () => {
   const pages = [page(0), page(1, '8', 0.2), page(2, 'Tin', 0.1), page(3, '٤٥', 0.1)];
   expect(doubtfulNumbers(pages)).toEqual([1, 3]);
+  // "231%" where the others of its column have a point.
+  const column = ['12.5%', '231%', '30.4%', '34.0%'].map((text, at) => ({
+    ...{ baseline: at * 12 + 8 },
+    words: [{ text, confidence: 0.9, box: [0, at * 12, 20, at * 12 + 8] }],
+  }));
+  const lost = { ...page(4), lines: column } as unknown as RecognisedPage;
+  expect(doubtfulNumbers([page(0), lost])).toEqual([4]);
+});
+
+test('a scan in another language than the one that was read is named', async () => {
+  const words = ['Monat', 'Umsatz', 'Ergebnis', 'Januar', 'Februar', 'Mérz', '23,1'];
+  read.mockImplementationOnce((_engine, _document, { onPage }) => {
+    const one = page(0);
+    const german = {
+      ...one,
+      lines: [{ words: words.map((text) => ({ text, confidence: 0.9, box: [0, 0, 20, 8] })) }],
+    } as unknown as RecognisedPage;
+    onPage?.(1, 1, german);
+    return Promise.resolve({ languages: ['en'], pages: [german] });
+  });
+  expect(await started(scan)(task())).toMatchObject({ report: { reading: { better: 'de' } } });
+  expect(await started(scan)(task())).not.toHaveProperty('report.reading.better');
 });

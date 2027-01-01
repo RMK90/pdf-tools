@@ -3,6 +3,14 @@ import { emptyForm, formInput, isFormChanged, undoForm, type FormState } from '.
 import type { HistoryEdit } from '../history-tools.tsx';
 import type { StampInput, WorkInput } from '../model.ts';
 import { emptySigning, signingInput, undoSigning, type SignState } from '../sign-tool.tsx';
+import { drawnInput, emptyDrawn, isSaved, undoDrawn, type DrawState } from './draw/drawn.ts';
+import {
+  emptyLines,
+  hasChangedLines,
+  linesInput,
+  undoLines,
+  type LineState,
+} from './line-state.ts';
 import { emptyText, textInput, undoText, type TextState } from '../text-items.ts';
 
 /**
@@ -26,15 +34,18 @@ export interface EditorPart<State extends PartState> {
   undo(state: State, way: HistoryEdit['type']): State;
   /** Whether it has something to save. */
   hasWork(state: State): boolean;
-  /** Its part of the save: answers of fields, or things on pages. "save.ts" of the tool frame has the order. */
-  input(state: State): Pick<WorkInput, 'stamps' | 'formValues' | 'flattens'>;
+  /** Its part of the save: lines of the file, answers of fields, things on pages, or what is drawn over them. "save.ts" of the tool frame has the order. */
+  input(state: State): Pick<WorkInput, 'stamps' | 'drawn' | 'formValues' | 'flattens' | 'lines'>;
 }
 
 /** Each part that keeps its state here. The pages are the state of the tool itself. */
 export interface PartStates {
+  /** Changed lines of the file. They are part of the tab "Text". */
+  readonly line: LineState;
   readonly text: TextState;
   /** Holds the signatures themselves, and goes with the file (docs/tools/signing.md). */
   readonly sign: SignState;
+  readonly draw: DrawState;
   readonly form: FormState;
 }
 export type PartName = keyof PartStates;
@@ -43,6 +54,12 @@ export type EditorParts = { readonly [Name in PartName]: EditorPart<PartStates[N
 export type AnyParts = Readonly<Record<PartName, EditorPart<PartState>>>;
 
 export const editorParts: EditorParts = {
+  line: {
+    begin: emptyLines,
+    undo: undoLines,
+    hasWork: hasChangedLines,
+    input: linesInput,
+  },
   text: {
     begin: emptyText,
     undo: undoText,
@@ -54,6 +71,12 @@ export const editorParts: EditorParts = {
     undo: undoSigning,
     hasWork: ({ placed }) => placed.length > 0,
     input: (state) => ({ stamps: signingInput(state) }),
+  },
+  draw: {
+    begin: emptyDrawn,
+    undo: undoDrawn,
+    hasWork: ({ items }) => items.some(isSaved),
+    input: (state) => ({ drawn: drawnInput(state) }),
   },
   form: {
     begin: emptyForm,
@@ -83,9 +106,14 @@ export function inputOf(states: PartStates, parts: AnyParts = editorParts): Work
   const formValues: FormValues = Object.fromEntries(
     inputs.flatMap((one) => Object.entries(one.formValues ?? {})),
   );
+  const lines = inputs.flatMap((one) => one.lines ?? []);
+  // Only one part draws over the pages.
+  const drawn = inputs.find((one) => (one.drawn?.annotations.length ?? 0) > 0)?.drawn;
   return {
     stamps: joinStamps(inputs.flatMap(({ stamps }) => stamps ?? [])),
+    ...(drawn === undefined ? {} : { drawn }),
     ...(Object.keys(formValues).length === 0 ? {} : { formValues }),
+    ...(lines.length === 0 ? {} : { lines }),
     ...(inputs.some(({ flattens }) => flattens === true) ? { flattens: true } : {}),
   };
 }

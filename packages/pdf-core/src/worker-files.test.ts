@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
-/** Every file of this package that a file loads, itself included. Types load nothing. */
-function loadedBy(file: string, known = new Set<string>()): Set<string> {
+/** Every file of this package that a file loads, itself included, now or "at the start" alone. Types load nothing. */
+function loadedBy(file: string, known = new Set<string>(), atStart = false): Set<string> {
   const url = new URL(file, import.meta.url).href;
   if (known.has(url)) return known;
   known.add(url);
@@ -10,7 +10,8 @@ function loadedBy(file: string, known = new Set<string>()): Set<string> {
   for (const [, from = ''] of source.matchAll(
     /^(?:import|export) (?!type\b)[^;]*?'(\.[^']*\.ts)';$|\bimport\('(\.[^']*\.ts)'\)/gm,
   ))
-    if (from !== '') loadedBy(new URL(from, url).href, known);
+    if (from !== '') loadedBy(new URL(from, url).href, known, atStart);
+  if (atStart) return known;
   for (const [, from = ''] of source.matchAll(/\bimport\('(\.[^']*\.ts)'\)/g))
     loadedBy(new URL(from, url).href, known);
   return known;
@@ -41,4 +42,21 @@ test('each worker file holds only the parts of the engine that its tools need', 
   const text = foldersOf('./worker-text.ts');
   for (const folder of [...reading, 'xlsx']) expect(text).toContain(folder);
   expect(text).not.toContain('inspect');
+
+  // The tool that changes text of a file has a worker of its own, and no other one loads that code.
+  // It also shows the file as a reader does.
+  for (const own of ['lines', 'reader']) {
+    expect(foldersOf('./worker-lines.ts')).toContain(own);
+    for (const folders of [small, more, text]) expect(folders).not.toContain(own);
+  }
+});
+
+test('no worker needs the engine before its message with the WebAssembly module comes', () => {
+  // The script of the engine waits for that module, and the worker would never hear the message.
+  for (const worker of ['worker', 'worker-more', 'worker-text', 'worker-lines']) {
+    const early = [...loadedBy(`./${worker}.ts`, new Set(), true)].filter((url) =>
+      /^import (?!type\b)[^;]*?'mupdf';$/m.test(readFileSync(new URL(url), 'utf8')),
+    );
+    expect(early, worker).toEqual([]);
+  }
 });

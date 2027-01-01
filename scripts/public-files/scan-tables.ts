@@ -24,24 +24,32 @@ import {
   type ScanState,
 } from '../spikes/word/scan-pages.ts';
 import { wordsIn } from '../spikes/word/score.ts';
-import { eitherWay, tablesOfScans } from './scan-truth.ts';
+import { eitherWay, eitherWayAside, tablesAside, tablesOfScans } from './scan-truth.ts';
 
 /**
  * The tables of scanned pages, before and after the finder for them (docs/tools/scan-to-excel.md).
  *
  * "public" are three pages of each public file, drawn as if they were scans: their own text says which tables
  * are there. That is agreement and not truth. "real" is paper that was scanned: "scan-truth.ts" says what is
- * on those pages.
+ * on those pages. "public-aside" and "real-aside" are other pages, to judge on: do not look at them while you
+ * make rules.
  *
- *   PDF_TOOLS_FILES=<main> node scripts/public-files/scan-tables.ts <folder> [--set=real] [--poor] [--before]
- *     [--pages] [--show=<part of a name>]
+ *   PDF_TOOLS_FILES=<main> node scripts/public-files/scan-tables.ts <folder> [--set=real|public-aside|real-aside]
+ *     [--poor] [--before] [--pages] [--show=<part of a name>]
  *
  * The first run reads the pages into the folder, which takes minutes. Later ones take seconds.
  */
 const [folder = '', ...flags] = process.argv.slice(2);
 if (folder === '' || folder.startsWith('--'))
   throw new Error('Name a folder to keep what was read');
-const set: ScanSet = flags.includes('--set=real') ? 'real' : 'public';
+const named = flags.find((flag) => flag.startsWith('--set='))?.slice('--set='.length);
+const set =
+  (['real', 'public-aside', 'real-aside'] satisfies ScanSet[]).find((one) => one === named) ??
+  'public';
+/** Whether the pages have text of their own, which says what is there. */
+const hasText = set === 'public' || set === 'public-aside';
+const [truth, isEither] =
+  set === 'real' ? [tablesOfScans, eitherWay] : [tablesAside, eitherWayAside];
 const state: ScanState = flags.includes('--poor') ? 'poor' : 'clean';
 const isBefore = flags.includes('--before');
 const shown = flags.find((flag) => flag.startsWith('--show='))?.slice('--show='.length);
@@ -150,7 +158,7 @@ for (const { name, kept } of await keptScans(folder, set, state)) {
     if (shown !== undefined && id.includes(shown)) show(id, given);
     sum.pages++;
     const says: string[] = [];
-    if (set === 'public') {
+    if (hasText) {
       const wanted = kept.own[at] === undefined ? [] : tablesOf(kept.own[at]);
       const free = new Set(given);
       sum.wanted += wanted.length;
@@ -183,7 +191,7 @@ for (const { name, kept } of await keptScans(folder, set, state)) {
       for (const one of free)
         says.push(`WRONG ${String(one.rows.length)}x${String(one.columns.length)}`);
     } else {
-      const wanted = tablesOfScans[id] ?? [];
+      const wanted = truth[id] ?? [];
       sum.wanted += wanted.length;
       const free = [...given];
       for (const [columns, rows] of wanted) {
@@ -206,7 +214,7 @@ for (const { name, kept } of await keptScans(folder, set, state)) {
           `${best.off === 0 ? (isRight ? 'right' : 'columns') : 'found'} ${String(rows)}x${String(columns)} as ${String(own)}x${String(best.table.columns.length)}`,
         );
       }
-      if (eitherWay.has(id)) free.length = 0;
+      if (isEither.has(id)) free.length = 0;
       sum.wrong += free.length;
       if (wanted.length === 0) sum.onPagesWithout += free.length;
       for (const one of free)
@@ -224,7 +232,7 @@ for (const { name, kept } of await keptScans(folder, set, state)) {
 }
 console.log(`${set}, ${state}, ${isBefore ? 'before' : 'after'}:`);
 console.table(sums);
-if (set === 'public') console.log(`right cells: ${String(same)} of ${String(all)}`);
+if (hasText) console.log(`right cells: ${String(same)} of ${String(all)}`);
 else
   console.log(
     `rows with figures, in tables with the right columns: ${String(rowsRight)} of ${String(rowsWanted)}`,

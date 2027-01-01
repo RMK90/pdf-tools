@@ -93,11 +93,15 @@ async function load(more: Partial<EngineParts> | undefined): Promise<EngineCalls
     stampPicture: (content, scale) => engine.stampPicture(localContent(content), scale),
     stamp: (id, contents, places, onProgress) =>
       engine.stamp(id, contents.map(localContent), places, onProgress),
+    annotate: (id, contents, annotations, onProgress) =>
+      engine.annotate(id, contents.map(localContent), annotations, onProgress),
     lookAgain: (files, like) =>
       engine.lookAgain(
         files.map(({ file, promised }) => ({ source: blobSource(file), promised })),
         like,
       ),
+    lookAtLines: (id, finished, pages, drawn, onProgress) =>
+      engine.lookAtLines(id, blobSource(finished), pages, drawn, onProgress),
     archive: (files) =>
       engine.archive(files.map(({ name, file }) => ({ name, source: blobSource(file) }))),
   };
