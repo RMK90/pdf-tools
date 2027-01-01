@@ -87,7 +87,7 @@ const rules: readonly Rule[] = [
   // These have unit tests, or run by themselves. scripts/static-server serves all tests, so it is not here.
   {
     files:
-      /^(live|\.github|scripts\/(arabic|bench|budget|ci|competitor|corpus|deploy|design|e2e|git|i18n|licences|lint|photos|public-files|sizes|spikes|word))\//,
+      /^(live|\.github|scripts\/(arabic|bench|budget|ci|competitor|corpus|deploy|design|e2e|git|i18n|lanes|licences|lint|photos|public-files|sizes|spikes|word))\//,
     needs: 'importers',
   },
 ];

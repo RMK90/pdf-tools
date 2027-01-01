@@ -52,8 +52,8 @@ and what has passed with the same files is not run again.
 
 ### The way of a batch
 
-A batch is the joined work of several lanes, or of a session. In S45 four of eight full runs were red at first, most of them for what the computer at work
-does not show: the letters of Linux, its memory, and lanes that had met only at the end.
+A batch is the joined work of several lanes, or of a session. In S45 four of eight full runs were red at first. Among the causes: the letters of Linux and the
+phone profile, which the check before a push does not show, and lanes that had met only at the end.
 
 1. The lanes of one tool have met on one branch all along, see "Lanes". The batch takes that branch and the others, and `main`.
 2. `pnpm push:checked` checks it here and pushes it. Since S46 this begins with lint and types, which GitHub asks for too: in S45 one whole run was red for its lint job alone.
@@ -134,15 +134,15 @@ written anew** before the session ends.
 "cause": { "session": "S46", "of": "tool", "what": "What was wrong, in a sentence", "isMended": true }
 ```
 
-- `of` is `test` or `tool`. In S45 four of seven were faults of the editor, or tests that were too early. A longer wait is no answer.
+- `of` is `test` or `tool`. Of the seven of S45, four were faults of a tool. A longer wait is no answer.
 - Seen again in a later session, or in a run that the list did not have when the cause was written, it has no cause any more: the command marks
   that one with `afterCause`. Who looks and finds the same cause takes the mark away.
 - **How to look:** the recording of the first try is kept for seven days, also of a green run: `gh run download <id> -n playwright-report-<project><part>`.
   Then the same test many times with load beside it (`E2E_WORKERS=4`, `--repeat-each=40 --retries=0`), and the code for what can come in another order.
 - **`pnpm deploy:production` refuses** while an unsteady test of a public tool has no cause. It reads the list on `main`, and the runs since the last report,
   since nobody may have asked yet. A test belongs to the tool that its file is named after: `edit-pdf-reader.spec.ts` to `edit-pdf`. Only a tool or a page that waits on staging is left out. A file with any other
-  name counts (`scripts/e2e/unsteady-tool.ts`). To name a cause after the merge takes a pull request with that list alone, which runs no test, and the version that
-  was checked on staging can still be published.
+  name counts (`scripts/e2e/unsteady-tool.ts`). To name a cause after the merge takes a pull request with that list alone, which runs no test. The version that
+  was checked on staging is still published by checking out its commit.
 
 ### What the checks cost
 

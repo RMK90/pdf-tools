@@ -44,6 +44,8 @@ describe('what a change needs', () => {
     expect(needsOf('apps/web/src/layouts/Base.astro', 'github')).toBe('all');
     expect(needsOf('.github/workflows/ci.yml', 'github')).toBe('all');
     expect(needsOf('.github/workflows/weekly.yml', 'github')).toBe('importers');
+    // No browser test starts a script of the lanes.
+    expect(needsOf('scripts/lanes/run.sh', 'github')).toBe('importers');
   });
 });
 
