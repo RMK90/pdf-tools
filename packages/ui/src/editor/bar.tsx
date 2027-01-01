@@ -84,14 +84,15 @@ export function EditorBar<Name extends string>({
           </button>
         ))}
       </div>
-      {!isShown && chosen !== undefined && (
+      {/* It stays while they are open: if it came with the first stroke, the page would move under it. */}
+      {!isBeside && chosen !== undefined && (
         <button
           type="button"
           class="editor-brief"
           data-brief=""
-          aria-expanded="false"
+          aria-expanded={isUp}
           onClick={() => {
-            onUp(true);
+            onUp(!isUp);
             focusTab(open);
           }}
         >

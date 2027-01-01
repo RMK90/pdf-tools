@@ -81,7 +81,7 @@ async function choose(ui: Editor, value: string, of = ui.strip.locator('.chips')
   const isOver = (await ui.strip.locator('[data-close]').count()) > 0;
   await of.locator(`label:has(input[value="${value}"])`).click();
   // On a phone, the options are one line again as soon as a tool that draws is chosen.
-  if (isOver && DRAWS.includes(value)) await expect(ui.brief).toBeVisible();
+  if (isOver && DRAWS.includes(value)) await expect(ui.strip).toHaveCount(0);
   else await expect(of.locator(`input[value="${value}"]`)).toBeChecked();
 }
 /** Pixels from the top left corner of the page that is open. */
@@ -257,10 +257,18 @@ for (const locale of ['en', 'ar'] as const) {
     await expect(ui.start).toBeInViewport({ ratio: 1 });
     await draw(ui.stage);
     const [view, line] = [await boxOf(ui.stage), await boxOf(ui.brief)];
-    expect(view.y + view.height).toBeLessThanOrEqual(line.y);
+    expect(line.y + line.height).toBeLessThanOrEqual(view.y);
     expect(line.height).toBeLessThan(60);
+    // It does not move when something is put on the page, or the end of that tap would press it.
+    await pull(page, { x: view.x + 90, y: view.y + 90 }, { x: view.x + 200, y: view.y + 120 });
+    await expect(ui.placed).toHaveCount(1);
+    expect((await boxOf(ui.brief)).y).toBe(line.y);
+    await press(ui.undo);
+    await expect(ui.placed).toHaveCount(0);
     await press(ui.brief);
     await expect(ui.strip).toBeVisible();
+    // Or the page would move under the first stroke, which puts the options away.
+    expect(await boxOf(ui.stage)).toEqual(view);
     await choose(ui, 'arrow');
     await expect(ui.strip).toHaveCount(0);
     await expect(ui.brief).toContainText(ui.says('drawArrow'));

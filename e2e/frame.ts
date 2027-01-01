@@ -127,7 +127,7 @@ export async function openTab(frame: Frame, name: string): Promise<void> {
     (await tab.getAttribute('aria-expanded')) !== 'false';
   if (!(await isOpen())) await press(tab);
   // On a phone, the options of some tabs are one line until somebody asks for them.
-  const line = frame.locator('[data-brief]');
+  const line = frame.locator('[data-brief][aria-expanded=false]');
   await expect(frame.locator('.editor-strip').or(line)).toBeVisible();
   if ((await line.count()) > 0) await press(line);
   await expect(frame.locator('.editor-strip')).toBeVisible();

@@ -96,7 +96,7 @@ Things of every tab are always on the page. Choosing one opens its tab.
 - On a phone the page is counted as "3/12" between the two arrows. Screen readers hear "Page 3 of 12" everywhere.
 - On a phone the bar and the main button stay in view. A tab opens its options from below, over the page and above
   the main button. They go when something on the page gets the focus, with the button to close them, and with Escape.
-  A tab that says what is `chosen` in it, as "Draw" does, opens with one line below the page instead. A tap on that line opens the options.
+  A tab that says what is `chosen` in it, as "Draw" does, opens with one line under the bar instead. A tap on that line opens the options.
 - Under a small page stands its present number. A page that somebody moved has a dot. Where it stood is in its name for screen
   readers, and under the mouse.
 

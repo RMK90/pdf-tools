@@ -43,7 +43,10 @@
 .draw-tools {
   display: contents;
 }
-/* The options in one line, below the page of a phone. */
+/*
+ * The options in one line on a phone. It stands above the page: below it, it would move whenever the buttons for
+ * what is chosen on the page come and go.
+ */
 .editor-brief {
   display: flex;
   grid-area: brief;
@@ -67,7 +70,6 @@
 }
 .editor-brief > .icon {
   flex: none;
-  transform: scaleY(-1);
 }
 .editor-note {
   display: grid;
@@ -92,11 +94,11 @@
 [data-editor] .stage-box:has(> .editor-brief) {
   grid-template:
     'tabs' auto
+    'brief' auto
     'moves' auto
     'first' auto
     'note' auto
-    'page' minmax(0, 1fr)
-    'brief' auto / minmax(0, 1fr);
+    'page' minmax(0, 1fr) / minmax(0, 1fr);
 }
 /* A problem takes the place of the note, and the line keeps its height, so that the page stays where it is. */
 [data-editor] .stage-box > [role='alert'] {
