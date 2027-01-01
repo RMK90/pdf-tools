@@ -3,7 +3,7 @@ import type { OnProgress } from '../engine.ts';
 import { looksAlike } from './check.ts';
 import { wordsGone, wordsLeft } from './elsewhere.ts';
 import type { PdfLines } from './pdf-lines.ts';
-import type { LooksAtLines, PromisedPage } from './report.ts';
+import type { DrawnCopy, LooksAtLines, PromisedPage } from './report.ts';
 
 /**
  * Reads a finished file, which was opened again for it. The new lines have to stand in it, and no old ones. Where
@@ -15,11 +15,11 @@ export function lookAtLines(
   lines: PdfLines,
   finished: mupdf.PDFDocument,
   pages: readonly PromisedPage[],
-  drawn: { readonly document: mupdf.PDFDocument; readonly isMoved: boolean } | undefined,
+  drawn: (Omit<DrawnCopy, 'document'> & { readonly document: mupdf.PDFDocument }) | undefined,
   onProgress?: OnProgress,
 ): LooksAtLines {
   const isAsPromised =
-    lines.isAsPromised(finished, pages, drawn?.document) &&
+    lines.isAsPromised(finished, pages, drawn?.document, drawn?.mayLack) &&
     (drawn === undefined ||
       drawn.isMoved ||
       pages.every(({ page, from }) => {

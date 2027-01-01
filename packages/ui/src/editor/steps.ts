@@ -1,4 +1,5 @@
 import type { HistoryEdit } from '../history-tools.tsx';
+import { beginFinish, type FinishState } from './finish-state.ts';
 import type { AnyParts, EditorParts, PartName, PartState, PartStates } from './parts.ts';
 
 /** What a step changed: something of a part, or the pages themselves. */
@@ -16,6 +17,8 @@ export interface EditorState {
   readonly past: readonly Turn[];
   /** The next one to do again last. */
   readonly future: readonly Turn[];
+  /** What becomes of the file at the save. No step: undo is about the pages. */
+  readonly finish: FinishState;
 }
 
 /** Never more than a part or the pages keep themselves. */
@@ -26,6 +29,7 @@ export const beginWith = (parts: EditorParts): EditorState => ({
   parts: eachPart(parts, (name) => parts[name].begin),
   past: [],
   future: [],
+  finish: beginFinish,
 });
 
 /** Something was done to a part. Turning to another page, or going on with a drag, is no new step. */
