@@ -7,6 +7,7 @@ import { loadSiteConfig } from '@pdf-tools/config';
 import { buildPages, tools } from '@pdf-tools/tools';
 import { chromium, firefox, webkit, type Frame } from '@playwright/test';
 import { budgets, enforce, type Measured } from './budgets.ts';
+import { partOf } from './part.ts';
 import { sizes, toolCases } from './tool-cases.ts';
 import { RECORD_STALLS, saveStallTrace } from './trace.ts';
 
@@ -15,6 +16,7 @@ import { RECORD_STALLS, saveStallTrace } from './trace.ts';
  *
  *   pnpm bench:tools                 all that "tool-cases.ts" lists
  *   pnpm bench:tools repair bates    only these. A page of a tool has its id: pdf-to-word/scan
+ *   pnpm bench:tools --part=1/2      every second one, as the weekly run does on two computers
  *
  * Fails when a budget of SPECS 5.3 is exceeded. Needs "pnpm build" first. About a minute a tool.
  */
@@ -23,10 +25,14 @@ const engines = { Chromium: chromium, Firefox: firefox, WebKit: webkit };
 const pdfSizes = Object.keys(sizes).filter((size) => size !== '200 MB');
 const LIMIT = 180_000;
 
-const asked = process.argv.slice(2);
+const PART = '--part=';
+const given = process.argv.slice(2);
+const part = given.find((one) => one.startsWith(PART))?.slice(PART.length);
+const asked = given.filter((one) => !one.startsWith(PART));
 const unknown = asked.filter((id) => !Object.hasOwn(toolCases, id));
 if (unknown.length > 0) throw new Error(`Nothing is known about: ${unknown.join(', ')}`);
-const ids = asked.length > 0 ? asked : Object.keys(toolCases);
+const wanted = asked.length > 0 ? asked : Object.keys(toolCases);
+const ids = part === undefined ? wanted : partOf(wanted, part);
 
 const { origins } = loadSiteConfig(process.env);
 const folder = mkdtempSync(path.join(tmpdir(), 'pdf-bench-tools-'));
