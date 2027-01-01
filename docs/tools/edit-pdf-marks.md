@@ -98,9 +98,28 @@ were chosen there.
 ## Public files
 
 `scripts/public-files/marks.txt` names them, from the tests of pdf.js, pypdf, PyMuPDF and PDFBox, with the licence of each repository. `marks-fetch.ts` gets them into `public-files/marks/`, which git
-ignores. `marks.ts` lays each mark over its page without it and compares that with the page as it was, then removes all and changes all, and looks at both files.
+ignores. `marks.ts` lays each mark that can be moved or recoloured over its page without it, as the editor does, and compares that with the page as it was. Then it removes all and changes all, and looks at both files.
 
-PUBLIC-TABLE
+On 2027-01-01, 106 files with 597 marks. All of them open. Every removal and every change was found right in the saved file.
+
+| Written by | Files | Marks | Right | Not to be seen | Not right |
+| --- | --- | --- | --- | --- | --- |
+| Acrobat | 36 | 155 | 154 | 1 | 0 |
+| Firefox (pdf.js) | 32 | 83 | 81 | 2 | 0 |
+| Okular | 11 | 16 | 16 | 0 | 0 |
+| Preview | 4 | 8 | 8 | 0 | 0 |
+| Foxit | 2 | 2 | 2 | 0 | 0 |
+| Qoppa, RadPdf, PyMuPDF | 3 | 169 | 84 | 84 | 1 |
+| Not said by the file | 40 | 164 | 137 | 26 | 1 |
+
+The program is the one that left its own traces in a mark, never a guess by the looks. Marks of several programs can be in one file. **Preview and Foxit are few, and none was found that says it is from Chrome.** No file has a reply, so those are
+proved with made files alone.
+
+- **Not to be seen** on the page: 113. 84 of them are in one file that PyMuPDF made, where they lie outside of the cropped page. The others are empty text boxes, drawings without a line, marks wholly seen through, two that the file hides, and three that lie off the
+  page.
+  The last one, a note in `issue14438.pdf`, has a picture that names a layer which the file does not have. Our engine draws nothing of it, on the page as well, and another viewer may. All of them are in the list "Comments".
+- **Not right**: two. A large box of `issue13003.pdf` lies below form fields, and above them as soon as it is chosen. A note in a page that is turned and scaled differs in 19 points of its edge.
+- **What can be done with them:** 208 can be moved, 260 recoloured, 286 given other words, and 293 only removed. Most of those are text boxes (162), polygons (80) and files (40).
 
 ## In Acrobat
 
