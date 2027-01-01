@@ -82,3 +82,11 @@ export interface FileMarkPicture {
   readonly height: number;
   readonly pixels: Uint8ClampedArray<ArrayBuffer>;
 }
+
+/** By what a mark is found again in a finished file: where it lies, or what it says. */
+export interface MarkTrace {
+  readonly type: string;
+  /** In the coordinates of the page, as the file has it. */
+  readonly rect?: readonly number[];
+  readonly text?: string;
+}

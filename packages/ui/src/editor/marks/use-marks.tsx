@@ -288,6 +288,7 @@ export function useMarks({
       if (under === undefined || under.key === selected) {
         if (current === undefined || under !== undefined) return false;
         // Beside it, a click only leaves it.
+        event.stopPropagation();
         onSelect(undefined);
         setNoted(undefined);
         return true;

@@ -1,0 +1,321 @@
+import * as mupdf from 'mupdf';
+import { beforeAll, describe, expect, test } from 'vitest';
+import { fixture } from '../../../../../fixtures/index.ts';
+import { markAuthors, markWords } from '../../../../../fixtures/marks.ts';
+import { bytesSource, type DocumentId, type Engine } from '../../engine.ts';
+import { lookAgain } from '../../look-again/index.ts';
+import { createMupdfEngine } from '../../node.ts';
+import type { FileMarkChange } from './report.ts';
+
+let engine: Engine;
+const file = fixture('marks').make();
+const open = (bytes: Uint8Array = file) => engine.open(bytesSource(bytes));
+beforeAll(() => {
+  engine = createMupdfEngine();
+});
+const kindsOn = (id: DocumentId, page = 0) => engine.marksOn(id, page).map(({ kind }) => kind);
+/** A mark of the first page, by its kind. */
+const markOf = (id: DocumentId, kind: string, page = 0) => {
+  const found = engine.marksOn(id, page).find((one) => one.kind === kind);
+  if (found === undefined) throw new Error(`No ${kind}`);
+  return found;
+};
+const changed = async (changes: readonly FileMarkChange[], from: DocumentId) => {
+  const blob = engine.save(engine.changeMarks(from, changes), { protectLike: from });
+  return new Uint8Array(await blob.arrayBuffer());
+};
+/** The whole file with its streams unpacked, as one text. Words are found in both of their writings. */
+const plainly = (bytes: Uint8Array) => {
+  const pdf = new mupdf.PDFDocument(bytes);
+  return new TextDecoder('latin1').decode(pdf.saveToBuffer('decompress,ascii').asUint8Array());
+};
+const isIn = (bytes: Uint8Array, words: string) => {
+  const all = plainly(bytes);
+  const wide = Buffer.from(words, 'utf16le').swap16().toString('hex');
+  return all.includes(words) || all.toLowerCase().includes(wide);
+};
+const annotationsOn = (bytes: Uint8Array, page = 0) =>
+  new mupdf.PDFDocument(bytes).loadPage(page).getAnnotations();
+/** Dark and light places of a page, to compare two drawings. */
+const look = (bytes: Uint8Array, page = 0) => {
+  const id = open(bytes);
+  return engine.renderPage(id, page, 1).pixels;
+};
+const differ = (one: Uint8ClampedArray, other: Uint8ClampedArray, width: number) => {
+  const spots: [number, number][] = [];
+  for (let at = 0; at < one.length; at += 4)
+    if (
+      Math.abs((one[at] ?? 0) - (other[at] ?? 0)) +
+        Math.abs((one[at + 2] ?? 0) - (other[at + 2] ?? 0)) >
+      20
+    )
+      spots.push([(at / 4) % width, Math.floor(at / 4 / width)]);
+  return spots;
+};
+
+describe('what a file holds', () => {
+  test('every mark is there once, and links, fields and films are none', () => {
+    const id = open();
+    expect(kindsOn(id)).toEqual([
+      ...['highlight', 'box', 'note', 'caret', 'text', 'stamp', 'stamp', 'ink', 'note', 'arrow'],
+    ]);
+    expect(kindsOn(id, 1)).toEqual(['oval', 'note']);
+  });
+
+  test('with its words, its author and date, and the replies in their order', () => {
+    const mark = markOf(open(), 'highlight');
+    expect(mark).toMatchObject({
+      text: markWords.highlight,
+      author: markAuthors.first,
+      date: '2024-05-17T09:30:00+02:00',
+      replies: [
+        { text: markWords.reply, author: markAuthors.second },
+        { text: markWords.second, author: markAuthors.first },
+      ],
+      isHidden: false,
+      isInk: true,
+      areas: [{ x: 48, y: 50, width: 112, height: 14 }],
+    });
+  });
+
+  test('two that are one thing are one, and a hidden one says so', () => {
+    const id = open();
+    const pair = markOf(id, 'caret');
+    expect(pair.text).toBe(markWords.pair);
+    expect(pair.box.x).toBeLessThanOrEqual(100);
+    expect(pair.box.x + pair.box.width).toBeGreaterThanOrEqual(262);
+    expect(engine.marksOn(id, 0).filter(({ isHidden }) => isHidden)).toMatchObject([
+      { text: markWords.hidden },
+    ]);
+  });
+
+  test('says which changes leave the rest of a mark as it is', () => {
+    const can = Object.fromEntries(
+      engine
+        .marksOn(open(), 0)
+        .map(({ kind, can }) => [
+          kind,
+          (['move', 'recolour', 'note'] as const).filter((name) => can[name]).join(' '),
+        ]),
+    );
+    expect(can).toEqual({
+      highlight: 'recolour note',
+      box: 'move recolour note',
+      note: 'move recolour note',
+      caret: '',
+      text: '',
+      stamp: 'move',
+      ink: 'move recolour note',
+      arrow: 'move recolour note',
+    });
+  });
+
+  test('is read page by page, in parts', () => {
+    const id = open();
+    const first = engine.marksFrom(id, 0, 0);
+    expect(first.next).toBe(1);
+    const { pages, next } = engine.marksFrom(id, first.next, 1000);
+    expect(next).toBe(3);
+    expect(pages.map(({ page, marks }) => [page, marks.length])).toEqual([
+      [1, 2],
+      [2, 1],
+    ]);
+  });
+});
+
+describe('a mark that is removed', () => {
+  test('is gone with its popup, its replies and its label, and nothing else changes', async () => {
+    const id = open();
+    const { id: mark, box } = markOf(id, 'highlight');
+    const changes = [{ page: 0, id: mark, isRemoved: true }];
+    const saved = await changed(changes, id);
+    for (const words of [
+      ...[markWords.highlight, markWords.reply, markWords.second, markWords.label],
+      ...['0.819611', 'Popup', '/Thumb'],
+    ])
+      expect([words, isIn(saved, words)]).toEqual([words, false]);
+    for (const words of [markWords.box, markWords.note, markWords.hidden, markWords.pair])
+      expect([words, isIn(saved, words)]).toEqual([words, true]);
+    const spots = differ(look(file), look(saved), 595);
+    expect(spots.length).toBeGreaterThan(500);
+    for (const [x, y] of spots) {
+      expect(x).toBeGreaterThanOrEqual(box.x - 1);
+      expect(x).toBeLessThanOrEqual(box.x + box.width + 1);
+      expect(y).toBeGreaterThanOrEqual(box.y - 1);
+      expect(y).toBeLessThanOrEqual(box.y + box.height + 1);
+    }
+    expect(await lookAgain(saved, undefined, { marks: gone(id, changes) })).toEqual([]);
+  });
+
+  test('takes the other half of a pair with it, and leaves a picture that another one has', async () => {
+    const id = open();
+    const changes = ['caret', 'stamp'].map((kind) => ({
+      ...{ page: 0, id: markOf(id, kind).id, isRemoved: true },
+    }));
+    const saved = await changed(changes, id);
+    const kinds = annotationsOn(saved).map((one) => one.getType());
+    expect(kinds).not.toContain('StrikeOut');
+    expect(kinds.filter((kind) => kind === 'Stamp')).toHaveLength(1);
+    expect(differ(look(saved), look(file), 595).some(([x, y]) => x >= 142 && y > 300)).toBe(false);
+  });
+
+  test('stays on another page that shows the same one', async () => {
+    const id = open();
+    const saved = await changed([{ page: 1, id: markOf(id, 'oval', 1).id, isRemoved: true }], id);
+    expect(annotationsOn(saved, 1).map((one) => one.getType())).toEqual(['Text']);
+    expect(annotationsOn(saved, 2).map((one) => one.getType())).toEqual(['Circle']);
+    expect(differ(look(saved, 2), look(file, 2), 595)).toEqual([]);
+  });
+
+  test('can stand in the list itself, and links and fields stay', async () => {
+    const id = open();
+    const saved = await changed([{ page: 0, id: markOf(id, 'arrow').id, isRemoved: true }], id);
+    expect(annotationsOn(saved).map((one) => one.getType())).not.toContain('Line');
+    const page = new mupdf.PDFDocument(saved).loadPage(0);
+    expect(page.getLinks()).toHaveLength(1);
+    expect(page.getWidgets()).toHaveLength(1);
+  });
+});
+
+describe('a mark that is changed', () => {
+  test('moves with its picture, its points and its replies', async () => {
+    const id = open();
+    const box = markOf(id, 'box');
+    const ink = markOf(id, 'ink');
+    const arrow = markOf(id, 'arrow');
+    const saved = await changed(
+      [box, ink, arrow].map((mark) => ({ page: 0, id: mark.id, by: [-20, 30] as const })),
+      id,
+    );
+    const after = open(saved);
+    for (const [kind, before] of [
+      ['box', box],
+      ['ink', ink],
+      ['arrow', arrow],
+    ] as const) {
+      const now = markOf(after, kind);
+      expect(now.box.x).toBeCloseTo(before.box.x - 20, 1);
+      expect(now.box.y).toBeCloseTo(before.box.y + 30, 1);
+      expect(now.lines?.[0]?.[0]?.[0]).toBe(
+        before.lines?.[0]?.[0] === undefined ? undefined : before.lines[0][0][0] - 20,
+      );
+    }
+    expect(markOf(after, 'box')).toMatchObject({ author: markAuthors.second, text: markWords.box });
+  });
+
+  test('moves as it is seen, on a turned page', async () => {
+    const id = open();
+    const note = markOf(id, 'note', 1);
+    const saved = await changed([{ page: 1, id: note.id, by: [15, 40] }], id);
+    const now = markOf(open(saved), 'note', 1);
+    expect([now.box.x - note.box.x, now.box.y - note.box.y].map(Math.round)).toEqual([15, 40]);
+  });
+
+  test('gets another colour and keeps its dashes, its fill and how it is seen through', async () => {
+    const id = open();
+    const blue = [0.1, 0.2, 0.9] as const;
+    const saved = await changed(
+      [markOf(id, 'box'), markOf(id, 'highlight'), markOf(id, 'ink')].map((mark) => ({
+        ...{ page: 0, id: mark.id, color: blue },
+      })),
+      id,
+    );
+    const all = plainly(saved);
+    expect(all).toContain('0.9 0.9 1 rg 0.1 0.2 0.9 RG 2 w [6 3] 0 d');
+    expect(all).toContain('0.1 0.2 0.9 rg 48 778 112 14 re f');
+    expect(all).not.toContain('0.898');
+    expect(all).not.toContain('0.819611');
+    const after = open(saved);
+    expect(markOf(after, 'highlight')).toMatchObject({ isInk: true, text: markWords.highlight });
+    expect(markOf(after, 'ink').color?.map((part) => Math.round(part * 10))).toEqual([1, 2, 9]);
+  });
+
+  test('says other words under nobody’s name, and only those', async () => {
+    const id = open();
+    const changes = [{ page: 0, id: markOf(id, 'highlight').id, text: 'Ja, سليم' }];
+    const saved = await changed(changes, id);
+    expect(isIn(saved, markWords.highlight)).toBe(false);
+    const now = markOf(open(saved), 'highlight');
+    expect(now).toMatchObject({ text: 'Ja, سليم', replies: [{ author: markAuthors.second }, {}] });
+    expect(now).not.toHaveProperty('author');
+    expect(now).not.toHaveProperty('date');
+    expect(await lookAgain(saved, undefined, { marks: gone(id, changes) })).toEqual([]);
+    // Without any words it is only a mark.
+    const empty = await changed([{ page: 0, id: markOf(id, 'highlight').id, text: '' }], id);
+    expect(markOf(open(empty), 'highlight').text).toBe('');
+  });
+});
+
+describe('how a changed mark looks', () => {
+  test('the page is drawn without it, and as before the next time', () => {
+    const id = open();
+    const { width, pixels } = engine.renderPage(id, 0, 1);
+    const box = markOf(id, 'box');
+    const without = engine.renderPage(id, 0, 1, [box.id]).pixels;
+    const spots = differ(pixels, without, width);
+    expect(spots.length).toBeGreaterThan(1000);
+    for (const [x, y] of spots) {
+      expect(x).toBeGreaterThanOrEqual(299);
+      expect(y).toBeGreaterThanOrEqual(842 - 661);
+    }
+    expect(engine.renderPage(id, 0, 1).pixels).toEqual(pixels);
+  });
+
+  test('it is drawn alone in its new colour, and the file keeps the old one', () => {
+    const id = open();
+    const before = [engine.marksOn(id, 0), engine.renderPage(id, 0, 1).pixels];
+    const [picture] = engine.drawMarks(
+      ...([id, 0, [{ page: 0, id: markOf(id, 'ink').id, color: [1, 0, 0] as const }], 2] as const),
+    );
+    if (picture === undefined) throw new Error('No picture');
+    expect(picture.width).toBeGreaterThan(190);
+    let seen = 0;
+    for (let at = 0; at < picture.pixels.length; at += 4) {
+      if (picture.pixels[at + 3] !== 255) continue;
+      seen++;
+      expect([...picture.pixels.slice(at, at + 3)]).toEqual([255, 0, 0]);
+    }
+    expect(seen).toBeGreaterThan(300);
+    expect([engine.marksOn(id, 0), engine.renderPage(id, 0, 1).pixels]).toEqual(before);
+  });
+});
+
+describe('the look at the finished file', () => {
+  test('finds a mark that is still there, and its words in a popup', async () => {
+    const id = open();
+    const changes = [{ page: 0, id: markOf(id, 'highlight').id, isRemoved: true }];
+    const marks = gone(id, changes);
+    expect(marks.length).toBeGreaterThan(4);
+    for (const one of marks.filter(({ type }) => type !== 'label'))
+      expect(await lookAgain(file, undefined, { marks: [one] })).toEqual(['marks']);
+  });
+
+  test('finds what was said of a mark that is gone', async () => {
+    const id = open();
+    const marks = gone(id, [{ page: 0, id: markOf(id, 'highlight').id, isRemoved: true }]);
+    const label = marks.filter(({ type }) => type === 'label');
+    expect(label).toMatchObject([{ text: markWords.label }]);
+    const pdf = new mupdf.PDFDocument(file);
+    const list = pdf.findPage(0).get('Annots');
+    const own = list.get(0);
+    list.delete(0);
+    pdf.deleteObject(own);
+    const bytes = pdf.saveToBuffer('garbage').asUint8Array().slice();
+    expect(await lookAgain(bytes, undefined, { marks: label })).toEqual(['marks']);
+  });
+
+  test('lets a twin stay that nobody removed', async () => {
+    const id = open();
+    const changes = [{ page: 0, id: markOf(id, 'note').id, isRemoved: true }];
+    const marks = gone(id, changes);
+    expect(marks.filter(({ text }) => text === markWords.note)).toMatchObject([{ most: 1 }]);
+    expect(await lookAgain(await changed(changes, id), undefined, { marks })).toEqual([]);
+    expect(await lookAgain(file, undefined, { marks })).toEqual(['marks']);
+  });
+});
+
+function gone(id: DocumentId, changes: readonly FileMarkChange[]) {
+  const traces = engine.marksGone(id, changes);
+  const twins = engine.markTwins(id, changes, traces);
+  return traces.map((trace, at) => ({ ...trace, most: twins[at] ?? 0 }));
+}

@@ -24,7 +24,6 @@ const asPdf = (name: string, bytes: Uint8Array) => ({
 });
 /** Two pages in English and two in Arabic. */
 const book = asPdf('book.pdf', readerPdf());
-const arabicLines = readerText.arabic.map((lines) => lines.map(({ source }) => source));
 
 function editor(frame: Frame, locale: Locale) {
   const ui = controls(frame, locale, ID);
@@ -184,6 +183,10 @@ test.describe('the bar', () => {
     const ui = await open(page);
     await select(ui, wordsOn(ui, 1).nth(6), wordsOn(ui, 1).nth(7));
     // On to the next page, whose words follow.
+    await ui.view.evaluate((view) => {
+      view.scrollTop += view.clientHeight * 0.8;
+    });
+    await expect(wordsOn(ui, 2)).toHaveCount(6);
     await wordsOn(ui, 2)
       .nth(2)
       .evaluate((word) => {
@@ -203,10 +206,6 @@ test.describe('the bar', () => {
 
   test('Arabic lines are marked from right to left @cross', async ({ page }) => {
     const ui = await open(page, 'ar');
-    await wordsOn(ui, 3)
-      .first()
-      .scrollIntoViewIfNeeded()
-      .catch(() => undefined);
     await ui.view.evaluate((view) => {
       view.scrollTop = view.scrollHeight * 0.5;
     });
@@ -218,12 +217,11 @@ test.describe('the bar', () => {
     expect(only?.getType()).toBe('StrikeOut');
     const quads = only?.getQuadPoints() ?? [];
     expect(quads).toHaveLength(2);
-    // Read from the right: the first line is marked from its second word to its left end.
+    // The first line from its second word to its left end, and the second one from its right end.
     const [first, second] = quads.map(([a, , b]) => [Math.min(a, b), Math.max(a, b)] as const);
-    const golden = await boxOf(ui.view);
-    expect(golden.width).toBeGreaterThan(0);
-    expect(first?.[0]).toBeLessThan(second?.[1] ?? 0);
-    expect(arabicLines[0]?.[1]).toBeDefined();
+    expect(first?.[0]).toBeCloseTo(60, 0);
+    expect(second?.[0]).toBeGreaterThan(61);
+    expect(second?.[1]).toBeGreaterThan(first?.[1] ?? 0);
   });
 
   test('a note goes with the words, and is chosen and changed by a click @cross', async ({
