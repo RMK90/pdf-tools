@@ -1,0 +1,116 @@
+name: Batch
+# scripts/ci/batch.ts finds a run by this name.
+run-name: Batch ${{ inputs.commit }}
+
+# Before the pull request of a batch: the browser tests that it calls for, once on Linux, in Chromium and the phone
+# profile. Linux has other letters than the computer where the work is done, and that made most first runs of pull
+# requests red (S45). Started by "pnpm check:batch", and by nothing else. It is no check of a pull request: it keeps
+# no passes, and since a pull request shows all checks of its last commit, no job here has the name of one in ci.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The commit to test, which has to be the last one of the branch
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+# A newer commit of the same branch takes the place of this one.
+concurrency:
+  group: batch-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+# GitHub-hosted runners only (D-009).
+jobs:
+  changes:
+    name: batch changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      kind: ${{ steps.files.outputs.kind }}
+      specs: ${{ steps.files.outputs.specs }}
+    steps:
+      - run: test "$COMMIT" = "$GITHUB_SHA"
+        env:
+          COMMIT: ${{ inputs.commit }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # With "main", to see what the branch changes.
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - id: files
+        run: node scripts/ci/changes.ts --since=origin/main
+
+  # As in ci.yml, where it was red for want of memory, which the computer at work does not show (S45).
+  lint:
+    name: batch lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm lint
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+      - run: pnpm i18n:check
+
+  # In as many parts as GitHub runs at a time, since nothing else waits: 20 jobs, with the one above.
+  browsers:
+    name: batch (${{ matrix.project }} ${{ matrix.part }} of ${{ matrix.parts }})
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: chromium, part: 1, parts: 10 }
+          - { project: chromium, part: 2, parts: 10 }
+          - { project: chromium, part: 3, parts: 10 }
+          - { project: chromium, part: 4, parts: 10 }
+          - { project: chromium, part: 5, parts: 10 }
+          - { project: chromium, part: 6, parts: 10 }
+          - { project: chromium, part: 7, parts: 10 }
+          - { project: chromium, part: 8, parts: 10 }
+          - { project: chromium, part: 9, parts: 10 }
+          - { project: chromium, part: 10, parts: 10 }
+          - { project: mobile, part: 1, parts: 8, only: --grep-invert=@once }
+          - { project: mobile, part: 2, parts: 8, only: --grep-invert=@once }
+          - { project: mobile, part: 3, parts: 8, only: --grep-invert=@once }
+          - { project: mobile, part: 4, parts: 8, only: --grep-invert=@once }
+          - { project: mobile, part: 5, parts: 8, only: --grep-invert=@once }
+          - { project: mobile, part: 6, parts: 8, only: --grep-invert=@once }
+          - { project: mobile, part: 7, parts: 8, only: --grep-invert=@once }
+          - { project: mobile, part: 8, parts: 8, only: --grep-invert=@once }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/browsers
+        with:
+          packages: chromium
+      - run: pnpm build
+      - id: tests
+        run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.part }}/${{ matrix.parts }} ${{ matrix.only }}
+        env:
+          # Nothing said means everything.
+          E2E_SPECS: ${{ needs.changes.outputs.specs || 'all' }}
+      # Also of a green run in which a test was unsteady: its cause has to be found (docs/TESTING.md).
+      - if: ${{ failure() || (!cancelled() && steps.tests.outputs.unsteady == 'true') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-${{ matrix.project }}${{ matrix.part }}
+          path: playwright-report/
+          retention-days: 7

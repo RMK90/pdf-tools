@@ -39,7 +39,7 @@ async function inRun({ id, html_url, run_attempt }: Run): Promise<Sighting[]> {
     .flatMap((one) => one.jobs)
     // A later try names the jobs that it did not run again as well.
     .filter(({ id: job, name }, at, all) => {
-      return /^e2e \(/.test(name) && all.findIndex((one) => one.id === job) === at;
+      return /^(e2e|batch) \(/.test(name) && all.findIndex((one) => one.id === job) === at;
     });
   const notes = await Promise.all(
     jobs.map((job) => ask(`check-runs/${String(job.id)}/annotations?per_page=50`)),
@@ -52,7 +52,7 @@ async function inRun({ id, html_url, run_attempt }: Run): Promise<Sighting[]> {
 
 async function onGitHub(since: string): Promise<Sighting[]> {
   const found: Sighting[] = [];
-  for (const workflow of ['ci.yml', 'weekly.yml']) {
+  for (const workflow of ['ci.yml', 'batch.yml', 'weekly.yml']) {
     const { workflow_runs: runs } = (await ask(
       `actions/workflows/${workflow}/runs?per_page=100&created=${encodeURIComponent(`>=${since}`)}`,
     )) as { workflow_runs: readonly Run[] };
