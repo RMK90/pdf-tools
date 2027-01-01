@@ -11,7 +11,7 @@ export const editPdf: LocalContent = {
     howTo: [
       'Haz clic en la página o una línea y escribe, o dibuja en “Dibujar”.',
       'Firma en “Firma”, y añade, mueve, gira, recorta o elimina páginas en “Páginas”.',
-      'Si quieres, pon una contraseña o reduce el archivo en “Más opciones”. Haz clic en Guardar cambios y descarga.',
+      '¿Contraseña o archivo más pequeño? Abre “Más opciones”. Haz clic en Guardar cambios.',
     ],
     faq: [
       {
@@ -43,8 +43,8 @@ export const editPdf: LocalContent = {
     goodToKnow: [
       'Al añadir, mover o eliminar una página, o guardar solo algunas, se pierden los adjuntos, el título, el autor y las etiquetas para lectores de pantalla.',
       'Los enlaces, los marcadores y los campos siguen funcionando, también los de un PDF añadido. Un campo con un nombre ya usado recibe un número.',
-      'Si el PDF necesita contraseña, el archivo nuevo se abre con la misma, salvo que pongas otra. La de un PDF añadido no se conserva. Las firmas digitales dejan de ser válidas.',
-      'Si a la fuente de una línea cambiada le falta una letra, la línea pasa a una parecida. Si no la hay, queda como estaba. Las de debajo no se mueven. Los campos de firma quedan vacíos y los totales no se calculan.',
+      'El archivo nuevo conserva la contraseña del PDF, salvo que pongas otra, pero no la de un PDF añadido. Las firmas digitales dejan de ser válidas.',
+      'Una línea cambiada usa una fuente parecida si le falta una letra. Las de debajo no se mueven. No se rellenan campos de firma ni se calculan totales.',
       'Hasta 500 textos y marcas, 500 dibujos y 500 pasajes resaltados por archivo, y 1000 caracteres por cuadro de texto o nota.',
     ],
   },

@@ -778,6 +778,16 @@
   }
 }
 
+/* On the narrowest phone all buttons of the row above the page are narrower, and a long number of pages breaks it. */
+@media (width < 22.5rem) {
+  [data-editor] .stage-pages {
+    flex-wrap: wrap;
+  }
+  [data-editor] .stage-pages .icon-button {
+    inline-size: 1.9rem;
+  }
+}
+
 /* What a button of the pages opens: where new pages go, or which pages to save. */
 .page-panel-box {
   flex: 1 0 100%;

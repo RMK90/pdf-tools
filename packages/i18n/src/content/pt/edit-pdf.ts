@@ -11,7 +11,7 @@ export const editPdf: LocalContent = {
     howTo: [
       'Clique na página, em uma linha ou campo e digite, ou desenhe em “Desenho”.',
       'Assine em “Assinatura”, e adicione, mova, gire, recorte ou exclua páginas em “Páginas”.',
-      'Se quiser, defina uma senha ou reduza o arquivo em “Mais opções”. Clique em Salvar alterações e baixe.',
+      'Senha ou arquivo menor? Abra “Mais opções”. Clique em Salvar alterações.',
     ],
     faq: [
       {
@@ -43,8 +43,8 @@ export const editPdf: LocalContent = {
     goodToKnow: [
       'Ao adicionar, mover ou excluir uma página, ou salvar só algumas, perdem-se os anexos, o título, o autor e as tags para leitores de tela.',
       'Links, marcadores e campos continuam funcionando, também os de um PDF adicionado. Um campo com nome já usado ganha um número.',
-      'Se o PDF precisa de senha, o arquivo novo abre com a mesma, a menos que você defina outra. A de um PDF adicionado não é mantida. Assinaturas digitais deixam de ser válidas.',
-      'Se falta uma letra na fonte de uma linha alterada, a linha passa para uma fonte parecida. Se não houver, fica como estava. As de baixo não se movem. Campos de assinatura ficam vazios, e os totais não são calculados.',
+      'O arquivo novo mantém a senha do PDF, a menos que você defina outra, mas não a de um PDF adicionado. Assinaturas digitais deixam de ser válidas.',
+      'Uma linha alterada usa uma fonte parecida se faltar uma letra. As de baixo não se movem. Campos de assinatura ficam vazios, e os totais não são calculados.',
       'Até 500 textos e marcas, 500 desenhos e 500 trechos destacados por arquivo, e 1.000 caracteres por caixa de texto ou nota.',
     ],
   },
