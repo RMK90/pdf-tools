@@ -4,7 +4,7 @@ import type { ToolModel } from './model.ts';
 import type { PagesState } from './pages.ts';
 import type { PlacedProps } from './placed-items.tsx';
 import type { Surroundings } from './placement.ts';
-import type { EditorSetup, EditorSheet } from './editor/contract.ts';
+import type { EditorSetup, EditorSheet, ObjectBar } from './editor/contract.ts';
 
 /** What a part of a tool needs to work on the page that is open, in its own tool or in the editor. */
 export interface StageSetup {
@@ -66,7 +66,7 @@ export interface StageView {
   readonly tools?: ComponentChildren;
   /** These four are described at `EditorStageView` in "editor/contract.ts". */
   readonly settings?: ComponentChildren;
-  readonly bar?: ComponentChildren;
+  readonly bar?: ObjectBar | undefined;
   readonly sheet?: EditorSheet | undefined;
   readonly hint?: string;
   readonly problem?: string | undefined;

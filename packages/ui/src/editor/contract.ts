@@ -2,6 +2,7 @@ import type { OutlineEntry } from '@pdf-tools/pdf-core';
 import type { PageGridSetup } from '@pdf-tools/tools';
 import type { ComponentChildren } from 'preact';
 import type { ToolModel } from '../model.ts';
+import type { BarAction } from '../parts/index.ts';
 import type { PageEdit, PagesState } from '../pages.ts';
 import type { StageSetup, StageView } from '../stage-view.ts';
 import type { CropPages } from './crop-state.ts';
@@ -70,13 +71,27 @@ export interface EditorSheet {
 }
 
 /**
+ * What can be done with one thing. As a list and not as elements, so that the floating bar can fold its end into
+ * "More", and the menu of the right mouse button has the same actions.
+ */
+export interface ObjectBar {
+  /** What it acts on, for people who cannot see it: "Signature 2". */
+  readonly label: string;
+  /** Stands first in the bar, and not in the menu: `ColourDots`, a size. */
+  readonly lead?: ComponentChildren;
+  /** In the order of the bar, "duplicate" and "delete" last. The keys for these two call them by these ids. */
+  readonly actions: readonly BarAction[];
+}
+
+/**
  * What a part shows. `things`, `over`, `still`, `pulls`, `onBlank` and `problem` are as before. New, and all of them
  * left out when there is nothing:
  *
  * - `settings`: of the tool that is on, while nothing is chosen. One line, 44 px on a desktop (over the top of
  *   the pages) and 56 px on a phone (above the bottom bar). The frame adds "Done" on a phone.
- * - `bar`: for the chosen thing, in a floating bar. The frame puts it beside the thing, hides it during a drag and
- *   opens the same content for the right mouse button. The thing is found by its `data-placed`.
+ * - `bar`: for the chosen thing. The frame draws the floating bar beside the thing, which it finds by its
+ *   `data-placed`, hides it while `onHold` says that the thing is held, and has the same in the menu of the right
+ *   mouse button.
  * - `sheet`: see `EditorSheet`.
  * - `hint`: what the pill says when the tool is taken up.
  *
