@@ -137,10 +137,11 @@ async function lookAt(name: string): Promise<void> {
       const shows = differing(full.pixels, without.pixels);
       const { x: left, y: top, width, height } = mark.box;
       const isOff =
-        left + width <= 0 ||
-        top + height <= 0 ||
-        left * SCALE >= page.width ||
-        top * SCALE >= page.height;
+        width + height > 0 &&
+        (left + width <= 0 ||
+          top + height <= 0 ||
+          left * SCALE >= page.width ||
+          top * SCALE >= page.height);
       let look = mark.isHidden ? 'hidden' : isOff ? 'off the page' : 'nothing in it';
       // One that stays as it is stays in the picture of the page.
       if (shows > 0 && !mark.can.move && !mark.can.recolour) look = 'right';

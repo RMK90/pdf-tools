@@ -72,7 +72,7 @@ export function WordBar({ root, says, onAct }: Props) {
       const isOnPages = active === scroller || active === document.body;
       if (isOnPages && event.key === 'Tab' && !event.shiftKey && bar.current !== null) {
         event.preventDefault();
-        bar.current.querySelector('button')?.focus({ preventScroll: true });
+        focusBeside(bar.current.querySelector('button'));
       } else if (isOnPages && event.shiftKey && scroller && selectByKey(scroller, event.key)) {
         event.preventDefault();
       }
@@ -123,9 +123,9 @@ export function WordBar({ root, says, onAct }: Props) {
     const onwards = dir === 'rtl' ? -1 : 1;
     const by = { ArrowRight: onwards, ArrowLeft: -onwards }[event.key];
     if (by !== undefined) {
-      buttons[(at + by + buttons.length) % buttons.length]?.focus({ preventScroll: true });
+      focusBeside(buttons[(at + by + buttons.length) % buttons.length]);
     } else if (event.key === 'Escape') {
-      root.current?.querySelector<HTMLElement>('.stage-scroller')?.focus({ preventScroll: true });
+      focusBeside(root.current?.querySelector<HTMLElement>('.stage-scroller'));
     } else return;
     event.preventDefault();
     event.stopPropagation();
@@ -180,4 +180,13 @@ export function WordBar({ root, says, onAct }: Props) {
       )}
     </div>
   );
+}
+
+/** Safari takes the selection back when something else gets the focus. */
+function focusBeside(element: HTMLElement | null | undefined): void {
+  const selection = getSelection();
+  const { anchorNode, anchorOffset, focusNode, focusOffset } = selection ?? {};
+  element?.focus({ preventScroll: true });
+  if (selection?.isCollapsed === true && anchorNode && focusNode)
+    selection.setBaseAndExtent(anchorNode, anchorOffset ?? 0, focusNode, focusOffset ?? 0);
 }
