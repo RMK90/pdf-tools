@@ -5,6 +5,7 @@ import {
   type DrawnStamp,
   type EngineSession,
   type FontSet,
+  type LineFontSet,
   type LineChange,
   type OnProgress,
   type PicturePixels,
@@ -170,6 +171,11 @@ export interface WorkspaceSetup {
   };
   /** For tools that write text into documents. A file is ready once these are loaded. */
   readonly textFonts?: () => Promise<FontSet<Blob>>;
+  /**
+   * Fonts that changed lines can be set in. The tool works without them and never waits for them. They are asked
+   * for when it is ready, or with the first file if somebody is faster, and not again once a file is there.
+   */
+  readonly lineFonts?: (mayAskAgain: () => boolean) => Promise<LineFontSet<Blob>>;
   /** For tools whose options say what goes on the pages. */
   readonly planStamps?: StampPlanner | undefined;
   /** Decodes a picture to put on pages, without its paper if asked. */
@@ -277,6 +283,8 @@ export class Workspace implements ToolModel {
   #session: EngineSession | undefined;
   /** Settles once the engine of the session can write text. */
   #fontsReady = Promise.resolve();
+  #lineFonts: LineFontSet<Blob> | undefined;
+  #hasAskedForLineFonts = false;
   /** What the tool waits for, before it can do anything. */
   #loading: Promise<unknown> | undefined;
   /** Files open one after another, so that the first ones can be seen early. */
@@ -427,6 +435,7 @@ export class Workspace implements ToolModel {
       return;
     }
 
+    this.#askForLineFonts();
     this.#endJob();
     const areTogether = picturesToPdf !== undefined && accepted.every(isPicture);
     const count = multiFile || areTogether ? accepted.length : Math.min(accepted.length, 1);
@@ -1239,8 +1248,25 @@ export class Workspace implements ToolModel {
       // Whoever needs them waits for them, and hears of a failure there.
       this.#fontsReady.catch(ignore);
     }
-    this.#waitFor(Promise.all([session.engine.memoryBytes(), this.#fontsReady]));
+    const loading = Promise.all([session.engine.memoryBytes(), this.#fontsReady]);
+    this.#waitFor(loading);
+    if (this.#lineFonts !== undefined) session.engine.useLineFonts(this.#lineFonts).catch(ignore);
+    loading.then(() => {
+      this.#askForLineFonts();
+    }, ignore);
     return session;
+  }
+
+  #askForLineFonts(): void {
+    const { lineFonts } = this.#setup;
+    if (this.#hasAskedForLineFonts || lineFonts === undefined) return;
+    this.#hasAskedForLineFonts = true;
+    lineFonts(() => this.#state.files.length === 0)
+      .then((files) => {
+        this.#lineFonts = files;
+        return this.#session?.engine.useLineFonts(files);
+      })
+      .catch(ignore);
   }
 
   /** Says so when it takes long enough for people to wonder. A file says itself that it is opening. */

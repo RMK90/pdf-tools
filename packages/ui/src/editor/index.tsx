@@ -384,7 +384,12 @@ export function editorMode(
                   {isBeside && itemTools}
                 </EditorBar>
                 {/* As high in every tab, since a press on the page can open another one. */}
-                <p class="hint editor-note" data-room={says('only')}>
+                <p
+                  class="hint editor-note"
+                  data-told={lines.isTold}
+                  data-room={says('only')}
+                  aria-live="polite"
+                >
                   <span>{lines.note}</span>
                 </p>
                 <div role="alert">{problem !== undefined && <p class="problem">{problem}</p>}</div>

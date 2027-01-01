@@ -44,7 +44,7 @@ export const editPdf: LocalContent = {
       'Al añadir, mover o eliminar una página, o guardar solo algunas, se pierden los adjuntos, el título, el autor y las etiquetas para lectores de pantalla.',
       'Los enlaces, los marcadores y los campos siguen funcionando, también los de un PDF añadido. Un campo con un nombre ya usado recibe un número.',
       'El archivo nuevo conserva la contraseña del PDF, salvo que pongas otra, pero no la de un PDF añadido. Las firmas digitales dejan de ser válidas.',
-      'Una línea cambiada solo admite letras de su fuente, y las de debajo no se mueven. Los campos de firma quedan vacíos y los totales no se calculan.',
+      'Una línea cambiada usa una fuente parecida si le falta una letra. Las de debajo no se mueven. No se rellenan campos de firma ni se calculan totales.',
       'Hasta 500 textos y marcas, 500 dibujos y 500 pasajes resaltados por archivo, y 1000 caracteres por cuadro de texto o nota.',
     ],
   },
@@ -132,6 +132,10 @@ export const editPdf: LocalContent = {
       lineUnfinished: 'Termina primero la línea abierta o conserva la antigua.',
       lineMissing:
         'La fuente de esta línea no tiene {letters}. Escríbelo de otra forma o conserva la línea antigua.',
+      ownFontShown:
+        'La fuente de esta línea no tiene {letters}. Toda la línea pasa a una fuente parecida, como ves al lado.',
+      ownFontEarly:
+        'Nuestras fuentes aún no se habían cargado cuando abriste el archivo. Vuelve a cargar la página y quizá funcione.',
       lineLong: 'La parte subrayada no cabe aquí. Acórtala o conserva la línea antigua.',
       lineFont: 'Esta línea no se puede cambiar porque no se pudo comprobar el resultado.',
       lineScript: 'Solo se pueden cambiar las líneas en letras latinas, griegas o cirílicas.',

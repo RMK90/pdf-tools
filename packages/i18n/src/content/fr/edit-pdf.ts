@@ -44,7 +44,7 @@ export const editPdf: LocalContent = {
       "Ajouter, déplacer ou supprimer une page, ou n'en enregistrer que certaines, fait perdre les pièces jointes, le titre, l'auteur et les balises pour lecteurs d'écran.",
       "Les liens, les signets et les champs fonctionnent encore, aussi ceux d'un PDF ajouté. Un champ dont le nom est déjà pris reçoit un numéro.",
       "Sans nouveau mot de passe, le fichier garde celui du PDF d'origine, mais pas celui d'un PDF ajouté. Les signatures avec certificat ne sont plus valables.",
-      "Une ligne modifiée n'accepte que les lettres de sa police, sans décaler les suivantes. Les champs de signature restent vides et les totaux ne sont pas calculés.",
+      "Une ligne modifiée prend une police proche s'il y manque une lettre. Les suivantes ne bougent pas. Les champs de signature restent vides et les totaux non calculés.",
       "Jusqu'à 500 textes et signes, 500 dessins et 500 passages surlignés par fichier, et 1 000 caractères par zone de texte ou note.",
     ],
   },
@@ -128,6 +128,10 @@ export const editPdf: LocalContent = {
       lineUnfinished: "Terminez d'abord la ligne ouverte, ou gardez l'ancienne.",
       lineMissing:
         "La police de cette ligne ne contient pas {letters}. Écrivez-le autrement ou gardez l'ancienne ligne.",
+      ownFontShown:
+        'La police de cette ligne ne contient pas {letters}. Toute la ligne prend une police proche, comme vous le voyez à côté.',
+      ownFontEarly:
+        "Nos propres polices n'étaient pas encore chargées à l'ouverture du fichier. Rechargez la page, et cela marchera peut-être.",
       lineLong:
         "La partie soulignée ne tient pas ici. Raccourcissez-la ou gardez l'ancienne ligne.",
       lineFont: "Cette ligne ne peut pas être modifiée, car le résultat n'a pas pu être vérifié.",

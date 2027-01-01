@@ -13,6 +13,8 @@ export function writeContents(
   document: mupdf.PDFDocument,
   page: PDFObject,
   edits: ReadonlyMap<Content, readonly Edit[]>,
+  /** Fonts that a piece of content has to know now, by their names. */
+  fonts: ReadonlyMap<Content, ReadonlyMap<string, PDFObject>> = new Map(),
 ): void {
   const all = new Map([...edits].map(([content, own]) => [content, [...own]]));
   /** Forms that a piece of content has to know now, by their names. */
@@ -28,7 +30,7 @@ export function writeContents(
       own.toSorted((a, b) => a.start - b.start),
     );
     const forms = added.get(content);
-    const resources = forms === undefined ? undefined : withForms(document, content, forms);
+    const resources = withAdded(document, content, { XObject: forms, Font: fonts.get(content) });
     const { drawnBy } = content;
     if (drawnBy === undefined) {
       page.put('Contents', document.addStream(bytes, {}));
@@ -78,11 +80,16 @@ const OF_THE_STREAM = new Set(['Length', 'Filter', 'DecodeParms', 'DL']);
 const depthOf = ({ drawnBy }: Content): number =>
   drawnBy === undefined ? 0 : 1 + depthOf(drawnBy.content);
 
-const formsOf = ({ resources }: Content) =>
-  resources.isDictionary() ? resources.get('XObject') : resources;
+const listIn = ({ resources }: Content, kind: string) =>
+  resources.isDictionary() ? resources.get(kind) : resources;
 
-function freeName(content: Content, known: ReadonlyMap<string, PDFObject>): string {
-  const taken = new Set(entriesOf(formsOf(content)).map(([name]) => name));
+/** A name that nothing of this kind has in a piece of content. */
+export function freeName(
+  content: Content,
+  known: ReadonlyMap<string, PDFObject>,
+  kind: 'XObject' | 'Font' = 'XObject',
+): string {
+  const taken = new Set(entriesOf(listIn(content, kind)).map(([name]) => name));
   for (let nth = 1; ; nth++) {
     const name = `Line${String(nth)}`;
     if (!taken.has(name) && !known.has(name)) return name;
@@ -90,19 +97,23 @@ function freeName(content: Content, known: ReadonlyMap<string, PDFObject>): stri
 }
 
 /** Lists can be shared with other pages, so this piece of content gets its own. */
-function withForms(
+function withAdded(
   document: mupdf.PDFDocument,
   content: Content,
-  forms: ReadonlyMap<string, PDFObject>,
-): PDFObject {
+  added: Readonly<Record<'XObject' | 'Font', ReadonlyMap<string, PDFObject> | undefined>>,
+): PDFObject | undefined {
+  const lists = Object.entries(added).filter(([, list]) => list !== undefined && list.size > 0);
+  if (lists.length === 0) return undefined;
   const copy = (from: PDFObject) => {
     const to = document.newDictionary();
     for (const [key, value] of entriesOf(from)) to.put(key, into(document, value));
     return to;
   };
-  const own = copy(formsOf(content));
-  for (const [name, form] of forms) own.put(name, form);
   const resources = copy(content.resources);
-  resources.put('XObject', own);
+  for (const [kind, list] of lists) {
+    const own = copy(listIn(content, kind));
+    for (const [name, one] of list ?? []) own.put(name, one);
+    resources.put(kind, own);
+  }
   return resources;
 }

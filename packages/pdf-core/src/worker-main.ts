@@ -2,6 +2,7 @@ import { provideWasm } from './wasm.ts';
 import type { ByteSource, EngineCalls, RemoteContent, StampContent } from './engine.ts';
 import type { EngineParts } from './more.ts';
 import { serveEngine } from './remote.ts';
+import { mapLineFonts } from './text/line-font-set.ts';
 import { mapFonts } from './text/font-set.ts';
 import { readText } from './text/read-text.ts';
 import { serveThumbnails } from './thumbnail-service.ts';
@@ -89,6 +90,9 @@ async function load(more: Partial<EngineParts> | undefined): Promise<EngineCalls
     },
     useFonts: (files) => {
       engine.useFonts(mapFonts(files, blobSource));
+    },
+    useLineFonts: (files) => {
+      engine.useLineFonts(mapLineFonts(files, blobSource));
     },
     drawStamp: (content, fit) => engine.drawStamp(localContent(content), fit),
     stampPicture: (content, scale) => engine.stampPicture(localContent(content), scale),

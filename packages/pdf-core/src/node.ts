@@ -21,6 +21,7 @@ export {
   type FileText,
   type FlattenSettings,
   type FontSet,
+  type LineFontSet,
   type Forbidden,
   type FormField,
   type FormInfo,
@@ -49,7 +50,7 @@ export const createMupdfEngine = () =>
   });
 export { lookAgain, type Left, type Promised, type Trace } from './look-again/index.ts';
 export { readText } from './text/read-text.ts';
-export { fontFiles } from './text/font-files.ts';
+export { fontFiles, lineFontFiles } from './text/font-files.ts';
 export { protectionOptions } from './protection.ts';
 
 export interface OpenFile {

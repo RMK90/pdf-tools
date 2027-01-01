@@ -44,7 +44,7 @@ export const editPdf: LocalContent = {
       'Attachments, title, author and screen reader tags are lost when you add, move or delete a page, or save only some. Other changes keep them.',
       "Links, bookmarks and form fields still work, also in added PDFs, and go with a deleted page. A field name that's already used gets a number.",
       "The new file keeps the PDF's password unless you set another. An added PDF's password isn't kept. Digital signatures are no longer valid.",
-      "A changed line needs letters that its font has, and lines below it don't move. Signature fields stay empty, and totals in a form aren't calculated.",
+      "A changed line gets a similar font if its own lacks a letter. Lines below it don't move. Signature fields stay empty, and form totals aren't calculated.",
       'Up to 500 texts and marks, 500 drawings and 500 highlighted passages per file, and 1,000 characters per text box or note.',
     ],
   },
@@ -125,6 +125,10 @@ export const editPdf: LocalContent = {
       lineUnfinished: 'Finish the open line first, or keep the old one.',
       lineMissing:
         'The font of this line has no {letters}. Write it differently, or keep the old line.',
+      ownFontShown:
+        'The font of this line has no {letters}. The whole line gets a similar font, as shown next to it.',
+      ownFontEarly:
+        'Our own fonts were still loading when you opened the file. Reload the page, and it may work.',
       lineLong: 'The underlined part has no room here. Shorten it, or keep the old line.',
       lineFont: "This line can't be changed, because the result couldn't be checked.",
       lineScript: 'Only lines in Latin, Greek or Cyrillic letters can be changed.',
