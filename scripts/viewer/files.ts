@@ -15,6 +15,7 @@ import {
 import { controls, download, press, pull, tool } from '../../e2e/pages-ui.ts';
 import { config } from '../../e2e/site.ts';
 import { linePages, linesPdf } from '../../fixtures/letters-invoices.ts';
+import { marksPdf } from '../../fixtures/marks.ts';
 import { photoJpeg } from '../../fixtures/pictures.ts';
 
 /**
@@ -36,11 +37,11 @@ const photo = {
   mimeType: 'image/jpeg',
   buffer: Buffer.from(photoJpeg({ size: [300, 200] })),
 };
-const letter = {
-  name: 'letter.pdf',
-  mimeType: 'application/pdf',
-  buffer: Buffer.from(linesPdf()),
-};
+const asPdf = (name: string, bytes: Uint8Array) => ({
+  ...{ name, mimeType: 'application/pdf' },
+  buffer: Buffer.from(bytes),
+});
+const letter = asPdf('letter.pdf', linesPdf());
 
 function editor(page: Page, frame: Frame) {
   const ui = controls(frame, 'en', ID);
@@ -118,6 +119,34 @@ async function line(ui: Editor, from: string, to: string) {
   await field.press('Enter');
   await expect(field).toHaveCount(0);
 }
+/** Marks along words, each on a line of its own. */
+async function marked(ui: Editor) {
+  const words = ui.frame.locator('.stage-page[data-number="0"] [data-word]');
+  const names = ['highlight', 'underline', 'strike', 'note'];
+  for (const [at, name] of names.entries()) {
+    const [from, to] = [words.nth(at * 14), words.nth(at * 14 + 3)];
+    const [start, end] = [await from.boundingBox(), await to.boundingBox()];
+    if (start === null || end === null) throw new Error('No words there');
+    const middle = start.y + start.height / 2;
+    await pull(
+      ui.page,
+      { x: start.x + 1, y: middle },
+      { x: end.x + end.width * 0.9, y: end.y + end.height / 2 },
+    );
+    await press(ui.frame.locator(`[data-words=${name}]`));
+    await expect(ui.placed).toHaveCount(at + 1);
+  }
+  await ui.page.keyboard.insertText('A note on these words');
+  await ui.page.keyboard.press('Escape');
+}
+/** The marks that a file had: one gets another colour, one goes. */
+async function remarked(ui: Editor) {
+  const mark = (name: string) => ui.frame.locator(`.stage [data-placed][aria-label^="${name}"]`);
+  await mark('Highlight').first().focus();
+  await ui.frame.locator('.item-tools label:has(input[value=blue])').click();
+  await mark('Note').first().focus();
+  await press(ui.frame.locator('[data-item=remove]'));
+}
 async function added(ui: Editor) {
   await ui.open('pages');
   await press(ui.button(ui.says('addPages')));
@@ -135,6 +164,8 @@ const parts: Record<
   text: [pdfFile('report.pdf', 2), (ui) => typed(ui, 'Typed on the page, مرحبا too')],
   sign: [pdfFile('report.pdf', 2), signed],
   draw: [pdfFile('report.pdf', 2), drawn],
+  marks: [pdfFile('report.pdf', 2), marked],
+  'marks-of-the-file': [asPdf('marked.pdf', marksPdf()), remarked],
   line: [letter, (ui) => line(ui, '27 Mill Road', '84 Mill Road')],
   pages: [pdfFile('report.pdf', 2), added],
   form: [
