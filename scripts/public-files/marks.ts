@@ -114,7 +114,7 @@ async function lookAt(name: string): Promise<void> {
     const list = pdf.findPage(at).get('Annots');
     const own: mupdf.PDFObject[] = [];
     for (let nth = 0; nth < list.length; nth++) {
-      const type = list.get(nth).get('Subtype').asName();
+      const type = list.get(nth, 'Subtype').asName();
       if (!['Link', 'Popup', 'Widget'].includes(type)) own.push(list.get(nth));
     }
     const seen = pdf.loadPage(at).getAnnotations().length;
@@ -234,6 +234,12 @@ const table = (by: (row: Row) => string) =>
   );
 console.table(table(({ program }) => program));
 console.table(table(({ mark }) => mark.kind));
+const byFile = [...Map.groupBy(rows, ({ file }) => file).values()];
+const isRight = (own: readonly Row[]) =>
+  own.every(({ look }) => ['right', 'not shown'].includes(look));
+console.log(
+  `${String(byFile.length)} files with marks, all of them right in ${String(byFile.filter(isRight).length)}`,
+);
 console.log(`${String(names.length)} files, ${String(notOpened.length)} do not open`);
 for (const one of notOpened) console.log(`  ${one}`);
 for (const { file, mark, look, program } of rows)

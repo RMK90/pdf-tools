@@ -320,6 +320,29 @@ describe('a mark that is changed', () => {
     expect(markOf(after, 'ink').color?.map((part) => Math.round(part * 10))).toEqual([1, 2, 9]);
   });
 
+  test('has no private copy of itself as it was before', async () => {
+    const pdf = new PdfBuilder();
+    const annots = pdf.add('');
+    pdf.addPage({ text: ['A page'], entries: `/Annots ${annots}` });
+    // As one program writes its marks, for itself.
+    const box = '/Subtype /Square /C [1 0 0] /Rect [50 50 70 70]';
+    pdf.set(
+      annots,
+      `[<< ${box} /AAPL:AKExtras << /AAPL:AKPDFAnnotationDictionary << ${box} >> >> >>]`,
+    );
+    const id = open(pdf.build());
+    for (const change of [
+      { by: [5, 5] as const },
+      { color: [0, 0, 1] as const },
+      { text: 'New' },
+    ]) {
+      const changes = [{ page: 0, id: 0, ...change }];
+      const saved = await changed(changes, id);
+      expect(isIn(saved, 'AAPL')).toBe(false);
+      expect(await lookAgain(saved, undefined, { marks: gone(id, changes) })).toEqual([]);
+    }
+  });
+
   test('says other words under nobody’s name, and only those', async () => {
     const id = open();
     const changes = [{ page: 0, id: markOf(id, 'highlight').id, text: 'Ja, سليم' }];

@@ -677,6 +677,8 @@ class Changing {
     toSeen: Matrix,
   ): void {
     const own = this.#ownMark(list, found.own);
+    // Preview keeps a copy of the whole mark for itself, which would show it as it was.
+    own.delete('AAPL:AKExtras');
     if (by !== undefined) {
       const way = inverse(toSeen, by);
       for (const one of [own, own.get('Popup'), ...found.replies]) this.#move(one, way);

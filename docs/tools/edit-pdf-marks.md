@@ -15,7 +15,7 @@ Code: `packages/ui/src/editor/marks/`, `packages/pdf-core/src/annotate/` with `i
 - One selection is one step for undo, over lines, columns and pages alike. Each page has a mark of its own, and they are coloured and removed together.
 - A note on words is a highlight with a text, as other programs write it. It is not a yellow sign beside them.
 - **Nothing of it hides a word.** A highlight is multiplied with the page, in the light colours of `HIGHLIGHTS`. A line through words
-  is thin: 1 point at a letter of 12. So nobody can take it for `redact`.
+  is thin: 6 in 100 of the height of the words, and 2 points at most. So nobody can take it for `redact`.
 - A mark is not moved, since it belongs to its words, and a click goes through it: the first one chooses it, the next one
   opens the line below (`edit-pdf-line.md`).
 - At most 500 of them, and a note holds 1,000 characters.
@@ -53,6 +53,8 @@ opens. Links and fields are no marks. Neither are sounds, films, 3D and what pri
 | The other half of a pair (`RT /Group`) | | | goes |
 | Words with layout (`RC`, `DS`) | stay | go, so that they say nothing else than `Contents` | go |
 | Name and dates | the name stays, the date of the change goes | **both go** | go |
+| The copy of the whole mark that Preview adds for itself | goes | goes | goes |
+| An older copy of it that no page shows any more | goes | goes | goes |
 | A picture that another mark uses as well | each has its own afterwards | stays | stays for the other one |
 | A mark that stands on two pages | moves on its own page alone | | stays on the other one |
 | Its layer (`OC`) | stays | stays | the layer stays, which others can use |
@@ -71,7 +73,7 @@ its own picture. It appears there only when the new picture of the page is there
 
 While one is chosen it lies over the others, and so does a changed one until the file is saved. In the file each stays where it was among them.
 
-A click finds a mark by its shape: by the areas of a mark along words, by the line of a drawing or an empty box, 20 pixels wide.
+A click finds a mark by its shape: by the areas of a mark along words, by the line of a drawing or an empty box, 5 points to each side.
 
 ## Gone from the file
 
