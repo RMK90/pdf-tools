@@ -23,6 +23,13 @@ import type { SizedParts } from './parts-by-size.ts';
 import type { PictureLayout, PicturePixels } from './pictures/index.ts';
 import type { FlattenSettings, FormInfo, FormValues } from './forms/index.ts';
 import type { PageAnnotation } from './annotate/index.ts';
+import type {
+  FileMarkChange,
+  FileMarkOnPage,
+  FileMarkPicture,
+  FileMarksFrom,
+  MarkTrace,
+} from './annotate/in-file/report.ts';
 import type { StampContent, StampPlace } from './stamp/index.ts';
 import type { FontSet } from './text/font-set.ts';
 import type { ReaderCalls } from './reader/index.ts';
@@ -319,6 +326,8 @@ export interface Engine extends ReaderCalls {
     id: DocumentId,
     index: number,
     scale: number | { readonly fit: number },
+    /** Marks of the page that are left out, with their replies: they are drawn elsewhere, or are to go. */
+    without?: readonly number[],
   ) => RenderedPage;
   /** A small picture of a page, as JPEG bytes. "fit" is the longest side in pixels. */
   readonly renderThumbnail: (id: DocumentId, index: number, fit: number) => Uint8Array;
@@ -443,6 +452,27 @@ export interface Engine extends ReaderCalls {
   ) => (SeenBox | undefined)[];
   /** The lines of a page, and which of them can be changed (docs/tools/edit-pdf-line.md). */
   readonly textLines: (id: DocumentId, page: number) => TextLines;
+  /** The marks that a page has in the file, and what can be changed on each (docs/tools/edit-pdf-marks.md). */
+  readonly marksOn: (id: DocumentId, page: number) => readonly FileMarkOnPage[];
+  /** What the marks say, page by page from one on, for as long as "time" lasts, in milliseconds. */
+  readonly marksFrom: (id: DocumentId, from: number, time: number) => FileMarksFrom;
+  /** Marks of a page alone, as the saved file will show them but for their place. */
+  readonly drawMarks: (
+    id: DocumentId,
+    page: number,
+    changes: readonly FileMarkChange[],
+    scale: number,
+  ) => readonly FileMarkPicture[];
+  /** A copy in which marks of the file are changed, or gone with all that hangs on them. */
+  readonly changeMarks: (id: DocumentId, changes: readonly FileMarkChange[]) => DocumentId;
+  /** What of the marks as they were must not be in the finished file any more. */
+  readonly marksGone: (id: DocumentId, changes: readonly FileMarkChange[]) => readonly MarkTrace[];
+  /** How many that stay in the file look just like each of those, or say the same. */
+  readonly markTwins: (
+    id: DocumentId,
+    changes: readonly FileMarkChange[],
+    traces: readonly MarkTrace[],
+  ) => readonly number[];
   /** Whether a line can say something else, beside the other changes of its page. */
   readonly tryLine: (id: DocumentId, change: LineChange, others: readonly LineChange[]) => LineTry;
   /** The changed lines of a page as the saved file will show them. */

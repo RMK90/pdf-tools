@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { HIDDEN, hiddenCases, manyHiddenPdf } from '../../../../fixtures/hidden.ts';
 import { fixture } from '../../../../fixtures/index.ts';
 import { linePages, linesPdf } from '../../../../fixtures/letters-invoices.ts';
+import { marksPdf, markWords } from '../../../../fixtures/marks.ts';
 import type { Task } from '../workspace.ts';
 import { finishing } from './finish.ts';
 import { orRefusal } from './lines.ts';
@@ -91,11 +92,14 @@ function seen(bytes: Uint8Array | undefined, password?: string) {
       : Array.from({ length: pdf.countPages() }, (_, page) =>
           pdf.loadPage(page).toStructuredText('').asText(),
         ),
+    /** What each mark on the pages says. */
     notes: !opens
-      ? 0
+      ? []
       : Array.from({ length: pdf.countPages() }, (_, page) =>
           (pdf.loadPage(page) as mupdf.PDFPage).getAnnotations(),
-        ).flat().length,
+        )
+          .flat()
+          .map((one) => one.getContents()),
     /** All that the file holds, unpacked and without its password. */
     raw: () => pdf.saveToBuffer('decompress,encrypt=none').asString(),
   };
@@ -290,6 +294,44 @@ describe('with changed lines', () => {
       }),
     });
     expect(output).toEqual({ report: { type: 'lines', outcome: 'refused' } });
+  });
+});
+
+describe('marks of the file', () => {
+  const highlight = async () => {
+    const engine = nodeEngine();
+    const marks = await engine.marksOn(await engine.open(new Blob([marksPdf().slice()])), 0);
+    const found = marks.find(({ kind }) => kind === 'highlight');
+    if (found === undefined) throw new Error('No highlight');
+    return { page: 0, id: found.id, isRemoved: true } as const;
+  };
+  const finish = { size: 'smaller', hidden: true, keep: ['comments'] } as const;
+  const crops = [{ page: 0, share: { x: 0, y: 0, width: 1, height: 0.9 } }];
+
+  test('one that was removed is gone from the finished file, and the others stay', async () => {
+    const input = { fileMarks: [await highlight()], crops };
+    const { made } = await saved(marksPdf(), {
+      finish,
+      input: { ...input, newPassword: PASSWORD },
+    });
+    expect(seen(marksPdf()).notes).toContain(markWords.highlight);
+    const { opens, notes } = seen(made, PASSWORD);
+    expect(opens).toBe(true);
+    expect(notes).not.toContain(markWords.highlight);
+    expect(notes).toContain(markWords.note);
+  });
+
+  test('there is no file when a later step brings it back', async () => {
+    const input = { fileMarks: [await highlight()] };
+    const back = new Blob([marksPdf().slice()]);
+    await expect(
+      saved(marksPdf(), {
+        ...{ finish: { size: 'smaller' }, input },
+        instead: () => ({
+          compress: () => Promise.resolve({ file: back, unchanged: false, preview: undefined }),
+        }),
+      }),
+    ).rejects.toMatchObject({ code: 'still-there' });
   });
 });
 

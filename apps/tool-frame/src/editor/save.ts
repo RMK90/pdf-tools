@@ -15,6 +15,7 @@ import type { NamedBlob, Task } from '../workspace.ts';
 import { answersOf } from './added-fields.ts';
 import { isFinished, type Finish } from './finish.ts';
 import { changeLines, linesOf, lookAtLines, lookAtLinesAgain } from './lines.ts';
+import { lookAtMarks } from './marks.ts';
 
 const SUFFIX = '-edited.pdf';
 /** The work on the finished file takes about as long as so many kinds of work on its pages. */
@@ -59,6 +60,11 @@ const steps: readonly Step[] = [
     isNeeded: ({ input }) => (input.stamps?.places.length ?? 0) > 0,
     run: (engine, source, { input }, onProgress) =>
       engine.stamp(source, input.stamps?.contents ?? [], input.stamps?.places ?? [], onProgress),
+  },
+  // The marks that the file has. Before new ones come, which would change their places in the list of a page.
+  {
+    isNeeded: ({ input }) => (input.fileMarks?.length ?? 0) > 0,
+    run: (engine, source, { input }) => engine.changeMarks(source, input.fileMarks ?? []),
   },
   // What is drawn over them, which stays something of its own that other programs can change.
   {
@@ -123,6 +129,7 @@ function sourcesOf(task: Task, kept: readonly PageItem[]): readonly Source[] {
         crops: thoseIn(crops, source, numbers),
         input: {
           lines: thoseIn(task.input.lines ?? [], source, numbers),
+          fileMarks: thoseIn(task.input.fileMarks ?? [], source, numbers),
           stamps: stampsIn(task.input.stamps, source, numbers),
           drawn: drawnIn(task.input.drawn, source, numbers),
           formValues: answersOf(task.input.formValues, key),
@@ -236,7 +243,10 @@ export async function saveEdited(
         isIn({ first, count: own }, page) ? page - first : undefined,
       ),
     }));
-    /** The finished file, once the lines in it were looked at. */
+    const withMarks = sources.map(({ id: opened, task: { input } }) => ({
+      ...{ id: opened, changes: input.fileMarks ?? [], drawn: input.drawn },
+    }));
+    /** The finished file, once the marks and the lines in it were looked at. */
     const finished = async (suffix: string, edited: Blob): Promise<NamedBlob> => {
       const named = resultName(name, suffix);
       const work =
@@ -245,7 +255,10 @@ export async function saveEdited(
           : await lookAtLines(engine, { blob: edited, isMoved: isNew, looks }, (nth, share) => {
               partOf(works + nth)(share);
             });
-      if (isLast === undefined) return { name: named, blob: edited, ...(work && { report: work }) };
+      if (isLast === undefined) {
+        await lookAtMarks(engine, withMarks, edited, id);
+        return { name: named, blob: edited, ...(work && { report: work }) };
+      }
       // Their memory is needed for what comes now.
       for (const { id: opened, first } of sources) await close(first, opened);
       const done = await isLast(engine, task, { blob: edited, like: id }, (share) => {
@@ -253,6 +266,7 @@ export async function saveEdited(
       });
       const { blob, report, opened } = done;
       try {
+        await lookAtMarks(engine, withMarks, blob, opened);
         if (work !== undefined) await lookAtLinesAgain(engine, { edited, like: id, looks }, done);
         return { name: named, blob, report: { ...report, ...(work && { work }) } };
       } finally {

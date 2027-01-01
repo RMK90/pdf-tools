@@ -9,6 +9,7 @@ import type {
   Elsewhere,
   FormInfo,
   FormValues,
+  FileMarkChange,
   LineChange,
   OutlineEntry,
   PageAnnotation,
@@ -75,6 +76,8 @@ export interface WorkInput {
   readonly lines?: readonly LineChange[];
   /** Of the editor: what stays of its pages. */
   readonly crops?: readonly PageCropInput[];
+  /** Of the editor: marks that the file has, and that are changed or removed. */
+  readonly fileMarks?: readonly FileMarkChange[];
   /** Of the editor: the only pages of the new file, by their numbers. */
   readonly only?: readonly number[];
   /** Of the editor: what becomes of the finished file before it is handed over. */

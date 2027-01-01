@@ -25,7 +25,10 @@ export const countOf = ({ isLocked, size, hidden }: FinishState): number =>
   [isLocked, size !== 'same', hidden].filter(Boolean).length;
 
 /** Whether there is anything on the pages that leaving out comments would take away again. */
-export const hasMarks = ({ draw }: PartStates): boolean => draw.items.some(isSaved);
+export const hasMarks = ({ draw, mark }: PartStates): boolean =>
+  draw.items.some(isSaved) ||
+  mark.added.length > 0 ||
+  mark.changed.some(({ isRemoved }) => isRemoved !== true);
 
 export const keepsNotes = ({ keepsNotes: chosen }: FinishState, parts: PartStates): boolean =>
   chosen ?? hasMarks(parts);
