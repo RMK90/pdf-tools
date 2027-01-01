@@ -24,7 +24,7 @@ import { Letters } from './letters.ts';
 import { nearestOf, type Near } from './near.ts';
 import { hasLetter, OurFonts, widthInOurs, type InOurs, type Stands } from './ours.ts';
 import { ownFonts, type OwnFont, type OwnFontFiles } from './own-fonts.ts';
-import { isBlank, linesOf, type LineLetter, type PageLine } from './page-lines.ts';
+import { isBlank, linesOf, lookOfLetters, type LineLetter, type PageLine } from './page-lines.ts';
 import { alignmentOf, spaceOf, gapsOf, type Alignment } from './paragraph.ts';
 import { plainText } from './plain.ts';
 import type {
@@ -110,6 +110,7 @@ export class PdfLines {
         box: this.#boxOf(line, line.left, line.right, toSeen, frame),
         turn: ((((360 - line.turn + frame.rotation) % 360) + 360) % 360) as TextLine['turn'],
         size: line.size,
+        ...lookOfLetters(line.letters),
         ...(line.why === undefined ? {} : { why: line.why }),
       })),
       isScan: lines.length === 0 && this.#isPicture(at),

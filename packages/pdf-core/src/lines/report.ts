@@ -13,6 +13,9 @@ export interface TextLine {
   readonly turn: 0 | 90 | 180 | 270;
   /** Of its letters, in points. */
   readonly size: number;
+  /** How most of its letters look, for the field in which it is typed. */
+  readonly isBold?: true;
+  readonly isItalic?: true;
   readonly why?: LineRefusal;
 }
 

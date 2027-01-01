@@ -89,6 +89,9 @@ export const editPdf: LocalContent = {
         'Este PDF no tiene campos para rellenar. Con “Texto” puedes escribir en cualquier lugar de la página.',
       formKeys: 'En un formulario, Tab va al campo siguiente y Espacio marca una casilla.',
       permanent: 'Fijar las respuestas',
+      // In “Text”, where the line above the page says what to do.
+      lineHow: 'Haz clic en una línea para cambiar su texto.',
+      lineHowTap: 'Toca una línea para cambiar su texto.',
       // Lines that are in the file already.
       lines: 'Líneas de esta página',
       lineKeys:

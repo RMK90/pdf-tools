@@ -6,6 +6,7 @@ import type { ToolModel } from './model.ts';
 import { PageStage, placeStyle } from './page-stage.tsx';
 import type { PagesState } from './pages.ts';
 import { firstPlace, type Box } from './placement.ts';
+import { seenPart } from './seen-part.ts';
 import {
   addBoxes,
   changeBox,
@@ -141,8 +142,10 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
               class="button"
               data-kind="plain"
               onClick={() => {
-                const others = here.map(({ box }) => box);
-                const box = firstPlace(ADDED, shape, others, true);
+                const taken = here.map(({ box }) => box);
+                const scroller = layer.current?.closest('.stage-scroller');
+                const view = seenPart(scroller?.parentElement, shape);
+                const box = firstPlace(ADDED, shape, { taken, view }, true);
                 takesFocus.current = true;
                 addedByButton.current = true;
                 onChange((before) => addBoxes(before, [{ page, box }]));

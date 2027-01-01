@@ -90,6 +90,9 @@ export const editPdf: LocalContent = {
       formKeys:
         'Im Formular führt Tab zum nächsten Feld, und die Leertaste kreuzt ein Kästchen an.',
       permanent: 'Antworten fest einfügen',
+      // In “Text”, where the line above the page says what to do.
+      lineHow: 'Klicken Sie auf eine Zeile, um ihren Text zu ändern.',
+      lineHowTap: 'Tippen Sie auf eine Zeile, um ihren Text zu ändern.',
       // Lines that are in the file already.
       lines: 'Zeilen dieser Seite',
       lineKeys:

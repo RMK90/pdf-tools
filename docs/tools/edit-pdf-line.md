@@ -21,7 +21,8 @@ the golden cases `change-lines-*`, `e2e/edit-pdf-line.spec.ts`, `e2e/edit-pdf-ow
 - Where no font of ours looks like it, the letters are marked and named, and so is the part that has no
   room. Such a line stays open and nothing can be saved, until its text fits or "Keep the old line" is pressed.
 - Enter, a click elsewhere and "Done" keep the new words, Escape the old ones. One line is one step for undo.
-- The field shows the typed words in a font of ours, since no browser can show the one of the file. As soon as it closes, a picture takes its
+- The field shows the typed words in a font of ours, since no browser can show the one of the file, bold and slanted as most letters of the line are. Bold is what
+  its font calls so, what is drawn with an edge, and what is drawn twice. As soon as it closes, a picture takes its
   place that the engine has drawn from the page as it will be saved.
 - An empty text takes the line away.
 - With the keyboard: the lines are one stop of the Tab key, and arrows go from line to line.

@@ -561,6 +561,8 @@ export const fr = typeset({
   'stage.name': 'Page',
   'stage.help': 'Aide',
   'stage.page': 'Page {page} sur {total}',
+  // The same on a phone, between the two arrows.
+  'stage.pageShort': '{page}/{total}',
   'stage.previous': 'Page précédente',
   'stage.next': 'Page suivante',
   'stage.larger': 'Zoom avant',
