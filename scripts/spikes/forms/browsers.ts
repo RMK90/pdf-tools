@@ -17,7 +17,7 @@ const VIEWERS = {
   chrome: { left: 306, top: 59, scale: 689 / 595 },
   msedge: { left: 103, top: 48, scale: 794 / 595 },
 } as const;
-/** As fast as a person types. At full speed the scripts of Firefox lose letters, which nobody would see in life. */
+/** About as fast as a person types, so that nothing is blamed on a viewer that nobody would meet in life. */
 const KEYS = { delay: 90 };
 let viewer: { readonly left: number; readonly top: number; readonly scale: number } =
   VIEWERS[channel as keyof typeof VIEWERS];
