@@ -144,12 +144,27 @@ The first script works in the editor itself, as a visitor does, and saves one fi
 a picture of each page. It saves nothing, changes no setting, and closes what Acrobat puts up unread, as with "Cancel". It asks Acrobat whether the file counts as changed once it is open, which
 would mean that it was mended. It clicks on each mark, then gives it another colour and another place in memory alone. It never clicks on a page with a link, which would ask for the network.
 
-VIEWER-TABLE
+| Saved with | What Acrobat shows | Marks there |
+| --- | --- | --- |
+| Text, with an Arabic word in it | As here | It is part of the page |
+| A signature | As here | Part of the page |
+| Pen, arrow, rectangle, circle, note, stamp, picture | As here, and each in its list of comments | Each is chosen with a click, and can be moved and given another colour. Stamps and pictures keep their own |
+| A QR code | As here, a stamp in the list | Can be moved. Not clicked, since it has an address below it |
+| Highlight, line under, line through, a highlight with a note | As here, in the list | Each is chosen with a click and can have another colour |
+| Marks of other people, one changed and one removed | The changed one is changed, the removed one is gone, the other 14 are there, with their writers | All can be changed. Only the one on page 3 was clicked: page 1 has links, page 2 is turned |
+| A changed line | Not to be told from its neighbours | |
+| A changed line in a font of ours ("27 Żółw Road") | Close to its neighbours, all letters there | |
+| A PDF, a photo and an empty page added | 5 pages, the note and the fields of the added file work | The note can be changed |
+| A form | The answers are in the fields, also the Arabic one | |
+| A form, made permanent | No field is left, the answers are on the page | |
+| Cropped pages | Only what was kept | |
+| Saved for passing on, without hidden data | As here | |
+| Saved with a password | It asks for the password. None was typed, so its pages were not seen | |
+| A changed line, a text, an arrow and a deleted page in one file | As here | The arrow is chosen with a click, and can be moved and given another colour |
 
-- No file was mended, and none brought up a message.
+- No file was mended, and none brought up a message but the one with a password.
 - Acrobat shows a note with its own sign and lets go of ours. It draws ticks and points in fields in its own way. Once they are permanent they look as the file has them.
 - It cannot move a highlight, a line under or a line through words, whoever made it: they belong to the words.
-- Marks have neither a name nor a date. Once somebody changes one there, Acrobat writes the time.
 
 ## Not on the public site
 

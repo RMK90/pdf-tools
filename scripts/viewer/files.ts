@@ -223,9 +223,15 @@ const parts: Record<
       await typed(ui, 'Typed beside it');
       await ui.open('draw');
       await ui.choose('arrow');
-      await ui.drag([0.5, 0.5], [0.8, 0.56]);
+      await ui.drag([0.35, 0.2], [0.6, 0.24]);
+      // The text and the arrow.
+      await expect(ui.placed).toHaveCount(2);
       await ui.open('pages');
-      await ui.cells.nth(linePages.invoice).press('Delete');
+      // The grid goes by clicks and arrow keys, not by where the focus was put.
+      await press(ui.cells.nth(linePages.invoice));
+      await ui.page.keyboard.press('Delete');
+      await expect(ui.cells).toHaveCount(6);
+      await press(ui.cells.first());
     },
   ],
 };
