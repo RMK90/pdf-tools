@@ -23,7 +23,7 @@
               "text": "المكتبة",
               "box": [439.86, 76.32, 477.66, 88.56],
               "direction": "rtl",
-              "confidence": 0.92
+              "confidence": 0.91
             },
             {
               "text": "يوم",
@@ -41,7 +41,7 @@
               "text": "وزارها",
               "box": [325.04, 76.32, 353.47, 89.28],
               "direction": "rtl",
-              "confidence": 0.9
+              "confidence": 0.91
             },
             {
               "text": "٣٤٨٢",
@@ -57,7 +57,7 @@
             },
             {
               "text": "في",
-              "box": [230.73, 75.6, 244.77, 91.8],
+              "box": [230.37, 75.6, 244.77, 91.8],
               "direction": "rtl",
               "confidence": 0.93
             },
@@ -77,7 +77,7 @@
               "text": "وحده",
               "box": [147.58, 79.2, 176.02, 89.28],
               "direction": "rtl",
-              "confidence": 0.92
+              "confidence": 0.91
             }
           ]
         },
