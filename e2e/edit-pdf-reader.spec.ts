@@ -181,6 +181,11 @@ test('what lies on other pages is seen there, and can be used with the first pre
 
   // Taken hold of and dragged at once, although its page was not the open one.
   const middle = { x: seen.x + seen.width / 2, y: seen.y + seen.height / 2 };
+  // A finger on another page may be about to scroll, so its tap opens the page and chooses the thing.
+  if (await hasFinger(ui)) {
+    await page.touchscreen.tap(middle.x, middle.y);
+    await expect(ui.placed).toBeFocused();
+  }
   await pull(page, middle, { x: middle.x + 60, y: middle.y - 40 });
   await expect(ui.sheet(1)).toHaveClass(/\bstage\b/);
   await expect(ui.tab('text')).toHaveAttribute('aria-selected', 'true');
@@ -352,33 +357,78 @@ async function spotIn(word: Locator, share = 0.5) {
 }
 /** What a person gets who copies now. */
 async function copied(ui: Reader): Promise<string> {
-  const text = ui.frame.evaluate(
-    () =>
-      new Promise<string>((resolve) => {
-        addEventListener(
-          'copy',
-          (event) => {
-            resolve(event.clipboardData?.getData('text/plain') ?? '');
-          },
-          { once: true },
-        );
-      }),
-  );
+  // Somebody listens before the keys are pressed, which go another way than this.
+  const text = await ui.frame.evaluateHandle(() => ({
+    now: new Promise<string>((resolve) => {
+      addEventListener(
+        'copy',
+        (event) => {
+          resolve(event.clipboardData?.getData('text/plain') ?? '');
+        },
+        { once: true },
+      );
+    }),
+  }));
   await ui.frame.page().keyboard.press('ControlOrMeta+c');
-  return text;
+  return text.evaluate(({ now }) => now);
 }
+const hasFinger = (ui: Reader) => ui.frame.evaluate(() => matchMedia('(pointer: coarse)').matches);
+/** A place between two letters of a word: where the mouse goes, and which one that is. */
+interface LetterAt {
+  readonly word: Locator;
+  /** Of the width of the word, from the left. */
+  readonly share: number;
+  readonly letter: number;
+}
+/** What a finger meets there has to be the word itself, or its device selects nothing. */
+async function meetsFinger(word: Locator) {
+  const isMet = word.evaluate((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    const met = document.elementFromPoint(x + width / 2, y + height / 2);
+    const style = getComputedStyle(element);
+    // Safari has only the older name.
+    const names = ['user-select', '-webkit-user-select'];
+    return met === element && names.some((name) => style.getPropertyValue(name) === 'text');
+  });
+  expect(await isMet).toBe(true);
+}
+/**
+ * Selects with what this device has: by pulling the mouse, or by a held finger and the two handles after it.
+ * No browser on a computer has those, so what they do to the selection is done here.
+ */
+async function select(ui: Reader, from: LetterAt, to: LetterAt) {
+  if (!(await hasFinger(ui))) {
+    const [start, end] = [await spotIn(from.word, from.share), await spotIn(to.word, to.share)];
+    await pull(ui.frame.page(), start, end);
+    return;
+  }
+  await from.word.scrollIntoViewIfNeeded();
+  await meetsFinger(from.word);
+  await ui.view.focus();
+  await from.word.evaluate((word, at) => {
+    getSelection()?.collapse(word.firstChild, at);
+  }, from.letter);
+  await extend(to);
+}
+/** Moves the end of the selection, as the handle on a phone does. */
+const extend = ({ word, letter }: LetterAt) =>
+  word.evaluate((element, at) => {
+    if (element.firstChild !== null) getSelection()?.extend(element.firstChild, at);
+  }, letter);
 
 test.describe('text', () => {
-  test('is selected with the mouse and copied, from one letter to another @cross', async ({
-    page,
-  }) => {
+  test('is selected and copied, from one letter to another @cross', async ({ page }) => {
     await page.setViewportSize(WIDE);
     const ui = await open(page, 'en', book);
     await expect(wordsOn(ui, 1)).toHaveCount(13);
     // From the middle of "this" into the next line.
-    const from = await spotIn(wordsOn(ui, 1).nth(1), 0.4);
-    await pull(page, from, await spotIn(wordsOn(ui, 1).nth(7), 0.95));
+    const start = { word: wordsOn(ui, 1).nth(1), share: 0.4, letter: 2 };
+    await select(ui, start, { word: wordsOn(ui, 1).nth(7), share: 0.95, letter: 4 });
     expect(await copied(ui)).toBe('is page takes a minute.\nEvery word');
+    await expect(ui.typing).toHaveCount(0);
+    // On a phone the device decides where its handles go.
+    if (await hasFinger(ui)) return;
+    const from = await spotIn(start.word, start.share);
     // Beside all words, it goes to the nearest one.
     const last = await boxOf(wordsOn(ui, 1).nth(12));
     await pull(page, from, { x: last.x + 200, y: last.y + 150 });
@@ -394,8 +444,8 @@ test.describe('text', () => {
     const ui = await open(page, 'ar', book);
     await scrollTo(ui, 3, 10);
     await expect(wordsOn(ui, 3)).toHaveCount(13);
-    const first = await spotIn(wordsOn(ui, 3).first(), 0.98);
-    await pull(page, first, await spotIn(wordsOn(ui, 3).nth(4), 0.02));
+    const start = { word: wordsOn(ui, 3).first(), share: 0.98, letter: 0 };
+    await select(ui, start, { word: wordsOn(ui, 3).nth(4), share: 0.02, letter: 2 });
     expect(await copied(ui)).toBe(
       `${arabicLines[0]?.[0] ?? ''}\n${arabicLines[0]?.[1]?.split(' ').slice(0, 2).join(' ') ?? ''}`,
     );
@@ -403,11 +453,8 @@ test.describe('text', () => {
     await scrollTo(ui, 3, -20);
     await expect(wordsOn(ui, 4)).toHaveCount(16);
     // Letters are two pixels wide now, so the ends are beside the words, where nothing else is.
-    await pull(
-      page,
-      await spotIn(wordsOn(ui, 3).first(), 1.2),
-      await spotIn(wordsOn(ui, 4).last(), -0.2),
-    );
+    const end = { word: wordsOn(ui, 4).last(), share: -0.2, letter: 4 };
+    await select(ui, { ...start, share: 1.2 }, end);
     expect(await copied(ui)).toBe(arabicLines.flat().join('\n'));
   });
 
@@ -415,17 +462,21 @@ test.describe('text', () => {
     await page.setViewportSize(WIDE);
     const ui = await open(page, 'en', book);
     await expect(wordsOn(ui, 1)).toHaveCount(13);
-    await pull(
-      page,
-      await spotIn(wordsOn(ui, 1).nth(6), 0.02),
-      await spotIn(wordsOn(ui, 1).nth(8), 0.9),
+    await select(
+      ui,
+      { word: wordsOn(ui, 1).nth(6), share: 0.02, letter: 0 },
+      { word: wordsOn(ui, 1).nth(8), share: 0.9, letter: 2 },
     );
     await scrollTo(ui, 4, 10);
     await expect(wordsOn(ui, 4)).toHaveCount(16);
-    await page.keyboard.down('Shift');
-    const { x, y } = await spotIn(wordsOn(ui, 4).nth(5), 0.02);
-    await page.mouse.click(x, y);
-    await page.keyboard.up('Shift');
+    const end = { word: wordsOn(ui, 4).nth(5), share: 0.02, letter: 5 };
+    if (await hasFinger(ui)) await extend(end);
+    else {
+      await page.keyboard.down('Shift');
+      const { x, y } = await spotIn(end.word, end.share);
+      await page.mouse.click(x, y);
+      await page.keyboard.up('Shift');
+    }
     await expect
       .poll(() => copied(ui))
       .toBe(
@@ -448,15 +499,22 @@ test.describe('text', () => {
       await spotIn(wordsOn(ui, 1).first(), 0.1),
       await spotIn(wordsOn(ui, 1).nth(3), 0.9),
     ];
-    await pull(page, from, to);
-    await page.mouse.click(to.x, to.y + 200);
+    await select(
+      ui,
+      { word: wordsOn(ui, 1).first(), share: 0.1, letter: 1 },
+      { word: wordsOn(ui, 1).nth(3), share: 0.9, letter: 5 },
+    );
+    const isTouch = await hasFinger(ui);
+    const click = (x: number, y: number) =>
+      isTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
+    await click(to.x, to.y + 200);
     await expect(ui.typing).toHaveCount(0);
     expect(await ui.frame.evaluate(() => getSelection()?.isCollapsed ?? true)).toBe(true);
-    await page.mouse.click(to.x, to.y + 200);
+    await click(to.x, to.y + 200);
     await expect(ui.typing).toBeFocused();
     // On words that are there already, it opens their line.
     await page.keyboard.press('Escape');
-    await page.mouse.click(from.x, from.y);
+    await click(from.x, from.y);
     await expect(ui.typing).toHaveCount(0);
     await expect(ui.frame.locator('.line-field input')).toBeFocused();
   });
@@ -574,10 +632,10 @@ test('pages of another file are read, copied, searched and linked like all other
   await makeSmall(ui);
   await scrollTo(ui, 1);
   // From the page of the file into the one that was added.
-  await pull(
-    page,
-    await spotIn(wordsOn(ui, 1).first(), -0.2),
-    await spotIn(wordsOn(ui, 4).nth(5), 1.2),
+  await select(
+    ui,
+    { word: wordsOn(ui, 1).first(), share: -0.2, letter: 0 },
+    { word: wordsOn(ui, 4).nth(5), share: 1.2, letter: 7 },
   );
   expect(await copied(ui)).toMatch(/page 1 line[^]*\nReading this page takes a minute\.$/);
 
@@ -717,6 +775,24 @@ test('the whole page or all of the width, with the same place in view @cross', a
   expect((at.y - after.y) / after.height).toBeCloseTo((at.y - before.y) / before.height, 1);
 });
 
+test('a page opens by itself only while it is still in view', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const ui = await open(page);
+  await ui.view.evaluate(async (view) => {
+    view.scrollTop = view.scrollHeight;
+    await new Promise((resolve) => {
+      view.addEventListener('scroll', resolve, { once: true });
+    });
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    // Back to the start, and so busy that the page at the end would open before anybody hears of it.
+    view.scrollTop = 0;
+    const until = performance.now() + 200;
+    while (performance.now() < until);
+  });
+  await expect(ui.at).toHaveText('Page 1 of 4');
+  await expect(ui.sheet(1)).toHaveClass(/\bstage\b/);
+});
+
 test('the keys go through the file, and leave alone what fields and texts need @cross', async ({
   page,
 }) => {
@@ -815,14 +891,16 @@ test.describe('390, with two fingers', () => {
     const ui = await open(page, 'en', book);
     await expect(wordsOn(ui, 1)).toHaveCount(13);
     await putAway(ui);
-    const { x, y } = await spotIn(wordsOn(ui, 1).nth(2));
-    await ui.view.focus();
-    // As the device does it. No browser on a computer selects with a finger that is held.
-    await wordsOn(ui, 1)
-      .nth(2)
-      .evaluate((word) => getSelection()?.setBaseAndExtent(word, 0, word, 1));
+    const word = wordsOn(ui, 1).nth(2);
+    const { x, y } = await spotIn(word);
+    // A held finger chooses one word, in the tab that is open at first too.
+    await select(ui, { word, share: 0, letter: 0 }, { word, share: 1, letter: 4 });
     expect(await copied(ui)).toBe('page');
-    await page.touchscreen.tap(x, y + 150);
+    await page.touchscreen.tap(x, y);
     await expect(ui.typing).toHaveCount(0);
+    await expect(ui.frame.locator('.line-field')).toHaveCount(0);
+    // The next tap on the same word opens its line.
+    await page.touchscreen.tap(x, y);
+    await expect(ui.frame.locator('.line-field input')).toBeFocused();
   });
 });

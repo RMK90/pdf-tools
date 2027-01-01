@@ -218,6 +218,8 @@ export function PagesView({
     else if (was === undefined || (isNew && !isFollowed)) {
       scrollTo(topOf(sheet, to?.page === page ? to : { page, share: 0 }) ?? 0);
     } else if (was.sheet !== sheet) {
+      // Another page was about to open, because it is in view. It still is.
+      const opensNext = held.current === undefined && seen.most !== page;
       const isCut = element.scrollTop >= element.scrollHeight - element.clientHeight - 1;
       const top = isCut ? Math.max(lastTop.current, element.scrollTop) : element.scrollTop;
       if (zoomed !== undefined) {
@@ -228,6 +230,10 @@ export function PagesView({
           element.scrollLeft = start + zoomed.across * place.width - zoomed.at.x;
         }
       } else scrollTo(topAfter(was.sheet, sheet, top, room.height, page) ?? 0);
+      if (opensNext) {
+        held.current = undefined;
+        look(element.scrollTop);
+      }
     } else if (isFollowed) look();
     const pressed = press.current;
     if (isFollowed && pressed?.waits === true) {
@@ -276,13 +282,16 @@ export function PagesView({
     const [box, view] = [worked.getBoundingClientRect(), element.getBoundingClientRect()];
     return box.bottom > view.top && box.top < view.bottom;
   };
-  const latest = useRef({ page, follow, isWorkedOn });
-  latest.current = { page, follow, isWorkedOn };
+  const mostNow = () => mostSeen(sheet, scroller.current?.scrollTop ?? 0, room.height, page);
+  const latest = useRef({ page, follow, isWorkedOn, mostNow });
+  latest.current = { page, follow, isWorkedOn, mostNow };
   useEffect(() => {
     if (seen.most === page || held.current !== undefined) return undefined;
     const timer = setTimeout(() => {
       const now = latest.current;
-      if (seen.most !== now.page && !now.isWorkedOn()) now.follow(seen.most);
+      // As the view stands now. It may have moved since, which Safari tells later.
+      const most = now.mostNow();
+      if (most !== undefined && most !== now.page && !now.isWorkedOn()) now.follow(most);
     }, OPEN_AFTER);
     return () => {
       clearTimeout(timer);

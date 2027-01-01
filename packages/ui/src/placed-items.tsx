@@ -244,6 +244,11 @@ export function PlacedItems({
           {item.key === selected && (
             <span
               class="placed-corner"
+              // The keys go on with the thing. And Chrome gives the press of a finger to what is made for clicks:
+              // without this it took the button beside the corner, and moved the thing.
+              onMouseDown={(event) => {
+                event.preventDefault();
+              }}
               onPointerDown={(event) => {
                 begin(event, item, true);
               }}

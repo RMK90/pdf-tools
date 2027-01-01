@@ -115,7 +115,10 @@ export function addDrawing(
   return change(state, [...state.items, { ...shape, key, page, ...placedOn(on) }]);
 }
 
-/** A stroke that begins this near to the drawing before it goes on with that one, in points. */
+/**
+ * A stroke that begins this near to the drawing before it goes on with that one, in points. On a page that is shown
+ * smaller than that, it is as many pixels: a hand writes as large on a phone.
+ */
 const NEAR = 24;
 /** The curve is worked out in units this small, so that small letters keep their form. */
 const FINE = 4;
@@ -130,6 +133,8 @@ export function addStroke(
   on: TurnedPage,
   points: readonly Spot[],
   { colour, line }: LineStyle,
+  /** How many points of the page a pixel of the screen shows. */
+  pixel = 1,
 ): DrawState {
   const way = smoothWay(points);
   const last = state.items.at(-1);
@@ -139,7 +144,7 @@ export function addStroke(
     (last.on?.by ?? 0) === on.by &&
     last.colour === colour &&
     last.line === line &&
-    distance(last.box, areaOf([way])) <= NEAR;
+    distance(last.box, areaOf([way])) <= NEAR * Math.max(1, pixel);
   if (!goesOn) {
     return addDrawing(state, page, on, { kind: 'pen', colour, line, ...penOf([way]) });
   }

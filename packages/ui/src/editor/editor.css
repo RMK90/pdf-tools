@@ -365,6 +365,12 @@
   cursor: text;
   pointer-events: auto;
 }
+/* A finger that is held selects the words below. Its tap finds the line by its place ("selecting.ts"). */
+@media (pointer: coarse) {
+  .line {
+    pointer-events: none;
+  }
+}
 .line[aria-disabled='true'] {
   cursor: not-allowed;
 }

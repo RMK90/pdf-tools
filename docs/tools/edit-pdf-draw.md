@@ -47,7 +47,8 @@ The saved page was looked at in the viewers of Chrome and Edge (S45). Both show 
 ## Strokes
 
 - A stroke that begins within 24 points of the last drawing, in the same colour and thickness, goes on with it. So a word is one thing to move. Each
-  stroke is a step of its own for undo.
+  stroke is a step of its own for undo. Where a pixel shows more than a point, as on a phone, it is 24 pixels: with points alone, a word written there
+  fell apart into its letters.
 - The places are shares of the box of the drawing. Making it larger moves the lines apart, and they stay as thick as they were.
 - Safari drags a selected drawing like a picture at the next stroke, which then ends. So the layer prevents what the browser does at `mousedown`, as the pad for signatures does.
 - A second finger ends a stroke without a trace: it makes the pages larger.
@@ -60,6 +61,8 @@ The saved page was looked at in the viewers of Chrome and Edge (S45). Both show 
 - **While something draws, pulling draws, and selects no words, on every page** (`pulls` in `stage-view.ts`). With "Select", and with images, stamps and codes, words
   can be selected as in the other tabs (`edit-pdf-reader.md`, "Text").
 - The mouse draws on a page that is not open with the first press, which opens it. A finger scrolls there, and a tap opens the page.
+- The corner that resizes listens to `mousedown` too, which does nothing. Chrome gives the press of a finger to the nearest thing that is made for
+  clicks. Without it that was the button beside the corner, and the thing was moved.
 - On a phone the first stroke puts the options away. To scroll the open page with one finger, choose "Select".
 - Choosing a drawing from another tab opens this one with "Select", so that the next press does not draw.
 - The pen needs a pointer. All else has "Add to the middle of the page" for the keyboard, then the arrows, plus, minus and Delete.

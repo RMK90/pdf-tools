@@ -54,6 +54,16 @@ describe('strokes of a pen', () => {
     expect(addStroke(one, 0, turned, stroke(55, 55), style).items).toHaveLength(2);
   });
 
+  test('on a small page, near is what looks near', () => {
+    const one = drawn(emptyDrawn, [50, 50]);
+    // 40 points apart: 20 pixels on a phone, where a pixel is two points wide.
+    const next = stroke(110, 50);
+    expect(addStroke(one, 0, page, next, style).items).toHaveLength(2);
+    expect(addStroke(one, 0, page, next, style, 2).items).toHaveLength(1);
+    // A page that is shown larger does not part what was one word.
+    expect(addStroke(one, 0, page, stroke(75, 52), style, 0.25).items).toHaveLength(1);
+  });
+
   test('the first stroke stays where it was when another makes the drawing larger', () => {
     const before = drawnInput(drawn(emptyDrawn, [50, 50])).annotations[0];
     const after = drawnInput(drawn(drawn(emptyDrawn, [50, 50]), [70, 30])).annotations[0];

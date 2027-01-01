@@ -267,10 +267,14 @@ export function useDrawing({
   };
   const open = (key: number) => {
     if (items.find((one) => one.key === key)?.kind !== 'note') return;
-    typesIn.current = key;
-    setSelected(key);
-    // What is chosen already does not change by it.
-    root.current?.querySelector<HTMLElement>('.note-box textarea')?.focus();
+    const words = root.current?.querySelector<HTMLElement>('.note-box textarea');
+    // What is chosen already is not drawn again by this. So nothing may wait for that: the words would
+    // take the focus at the next change, whatever that is, and a phone would shut the options again.
+    if (key === selected && words) words.focus();
+    else {
+      typesIn.current = key;
+      setSelected(key);
+    }
   };
 
   /** For what is chosen, and for whatever comes next. */
@@ -531,10 +535,10 @@ export function useDrawing({
               setProblem(undefined);
               setSelected(undefined);
             }}
-            onStroke={(points) => {
+            onStroke={(points, pixel) => {
               if (isFull(state)) setProblem(says('drawTooMany', { count: MAX_DRAWN }));
               else {
-                onChange((before) => addStroke(before, page, shape, points, style));
+                onChange((before) => addStroke(before, page, shape, points, style, pixel));
                 say();
               }
             }}

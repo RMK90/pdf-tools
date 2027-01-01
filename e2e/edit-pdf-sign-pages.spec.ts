@@ -334,8 +334,9 @@ for (const quarters of [1, 2, 3]) {
       .toBeGreaterThan(1.1);
 
     // The box to type in lies where the text lay, and turned as it was.
-    const large = await boxOf(ui.placed);
     await ui.placed.focus();
+    // Only now, since the browser brings what gets the focus into view.
+    const large = await boxOf(ui.placed);
     await page.keyboard.press('Enter');
     await expect(ui.typing).toBeFocused();
     const typed = await boxOf(ui.typing);

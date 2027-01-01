@@ -4,6 +4,7 @@ import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
 import * as mupdf from 'mupdf';
 import { photoJpeg } from '../fixtures/pictures.ts';
 import { readQr } from '../fixtures/qr-reader.ts';
+import { draw } from './draw.ts';
 import {
   chooseFiles,
   fixtureFile,
@@ -80,6 +81,8 @@ async function choose(ui: Editor, value: string, of = ui.strip.locator('.chips')
 /** Pixels from the top left corner of the page that is open. */
 async function drag(page: Page, ui: Editor, from: Spot, to: Spot) {
   await putAway(ui);
+  // To choose one of many options, the browser of a test scrolls the whole site.
+  await draw(ui.stage);
   const { x, y } = await boxOf(ui.paper);
   await pull(page, { x: x + from[0], y: y + from[1] }, { x: x + to[0], y: y + to[1] });
 }
@@ -271,19 +274,23 @@ test('a shape is moved, made larger and removed, by mouse and by keys @cross', a
   expect(moved.y - first.y).toBeCloseTo(50, -1);
   expect(moved.width).toBeCloseTo(first.width, 0);
 
-  // The corner gives it another form.
+  // The corner gives it another form, narrower here: on a phone the page ends beside it.
   // Its handle reaches out of the box. What lies inside, up to the edge itself, moves the box.
   const corner = { x: moved.x + moved.width + 6, y: moved.y + moved.height + 6 };
-  await pull(page, corner, { x: corner.x + 60, y: corner.y });
-  const wider = await boxOf(ui.placed);
-  expect(wider.width - moved.width).toBeCloseTo(60, -1);
-  expect(wider.height).toBeCloseTo(moved.height, 0);
-
+  // Safari gives a button no focus when it is pressed.
   await ui.placed.focus();
+  await pull(page, corner, { x: corner.x - 40, y: corner.y });
+  const narrower = await boxOf(ui.placed);
+  expect(narrower.width - moved.width).toBeCloseTo(-40, -1);
+  expect(narrower.height).toBeCloseTo(moved.height, 0);
+  expect(narrower.x).toBeCloseTo(moved.x, 0);
+
+  // The corner took no focus away, so the keys go on with it.
+  await expect(ui.placed).toBeFocused();
   await page.keyboard.press('Shift+ArrowDown');
-  expect((await boxOf(ui.placed)).y).toBeGreaterThan(wider.y);
+  expect((await boxOf(ui.placed)).y).toBeGreaterThan(narrower.y);
   await page.keyboard.press('+');
-  expect((await boxOf(ui.placed)).width).toBeGreaterThan(wider.width);
+  expect((await boxOf(ui.placed)).width).toBeGreaterThan(narrower.width);
   await page.keyboard.press('Delete');
   await expect(ui.placed).toHaveCount(0);
   await press(ui.undo);
@@ -300,6 +307,12 @@ test('everything but the pen works with the keyboard alone @cross', async ({ pag
   await page.keyboard.press('Enter');
   await expect(ui.placed).toBeFocused();
   await page.keyboard.press('ArrowLeft');
+  // On a phone the options have made room for the box, and the tab opens them again.
+  if ((await ui.strip.count()) === 0) {
+    await ui.frame.locator('[data-tab=draw]').focus();
+    await page.keyboard.press('Enter');
+  }
+  // The choice is about the box that was placed, so the tool is still the same.
   await ui.strip.locator('input[value=box]').focus();
   for (let step = 0; step < 2; step++) await page.keyboard.press('ArrowRight');
   await ui.act('add-shape').focus();
@@ -338,22 +351,31 @@ test('what lies inside of a box can still be reached, and its line opens the tab
 }) => {
   const ui = await open(page);
   await choose(ui, 'box');
-  await drag(page, ui, [80, 80], [450, 260]);
+  const { width } = await boxOf(ui.paper);
+  // The lines of the file end before the middle of the page.
+  const INSIDE = 0.6;
+  await drag(page, ui, [80, 80], [width * 0.8, 260]);
   await expect(ui.placed).toHaveCount(1);
   await openTab(ui.frame, 'text');
-  const { x, y } = await boxOf(ui.paper);
+  /** Shares of the width, and pixels from the top. What stands above the page may take more room now. */
+  const click = async (across: number, down: number) => {
+    await putAway(ui);
+    const paper = await boxOf(ui.paper);
+    await page.mouse.click(paper.x + paper.width * across, paper.y + down);
+  };
   // Beside the lines of the page: a click on one of them opens it.
-  await page.mouse.click(x + 390, y + 170);
+  await click(INSIDE, 170);
   await expect(ui.typing).toBeFocused();
   await page.keyboard.type('Inside');
   await page.keyboard.press('Escape');
   await expect(ui.placed).toHaveCount(2);
-  await page.mouse.click(x + 200, y + 80);
+  await click(0.5, 80);
   await expect(ui.frame.locator('[data-tab=draw]')).toHaveAttribute('aria-selected', 'true');
   await expect(ui.item('larger')).toBeVisible();
   // The next click beside it draws nothing.
+  await openTab(ui.frame, 'draw');
   await expect(ui.strip.locator('input[value=select]')).toBeChecked();
-  await page.mouse.click(x + 520, y + 200);
+  await click(0.95, 200);
   await expect(ui.placed).toHaveCount(2);
   await expect(ui.item('larger')).toHaveCount(0);
 });
@@ -459,6 +481,11 @@ test('a finger draws, and the options get out of its way', async ({ browser }) =
   await putAway(ui);
   await page.touchscreen.tap(x + 120, y + 200);
   await expect(ui.note).toBeFocused();
+  // Opened again from its sign, as the tap itself may do. One press still opens the options then.
+  await page.keyboard.press('Escape');
+  await expect(ui.placed.last()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(ui.note).toBeFocused();
   await choose(ui, 'stamp');
   await context.close();
 });
@@ -480,6 +507,8 @@ test('what is drawn goes with its page', async ({ page }) => {
 const sheet = (ui: Editor, number: number) =>
   ui.frame.locator(`.stage-page[data-number="${String(number - 1)}"]`);
 const wordsOn = (ui: Editor, number: number) => sheet(ui, number).locator('[data-word]');
+const opened = (ui: Editor, number: number) =>
+  ui.frame.locator(`.stage[data-number="${String(number - 1)}"]`);
 const selected = (ui: Editor) => ui.frame.evaluate(() => getSelection()?.toString() ?? '');
 /** Scrolls until the next page begins in the lower part of the view, and the first one is still open. */
 async function showNext(ui: Editor) {
@@ -490,7 +519,7 @@ async function showNext(ui: Editor) {
     view.scrollTop += open.getBoundingClientRect().bottom - top - height * 0.6;
   });
   await expect(wordsOn(ui, 2).first()).toBeVisible(WORK);
-  await expect(sheet(ui, 1)).toHaveClass(/\bstage\b/);
+  await expect(opened(ui, 1)).toBeVisible();
 }
 const middleOf = async (locator: Locator) => {
   const { x, y, width, height } = await boxOf(locator);
@@ -499,7 +528,8 @@ const middleOf = async (locator: Locator) => {
 
 test('the mouse draws on another page with the first press, also over its words @cross', async ({
   page,
-}) => {
+}, info) => {
+  test.skip(info.project.name === 'mobile', 'A mouse. For a finger: "a tap opens another page"');
   await page.setViewportSize(WIDE);
   const ui = await open(page, 'en', 3);
   await drag(page, ui, [200, 200], [300, 230]);
@@ -507,7 +537,7 @@ test('the mouse draws on another page with the first press, also over its words 
   await showNext(ui);
   const from = await middleOf(wordsOn(ui, 2).first());
   await pull(page, from, { x: from.x + 160, y: from.y + 30 });
-  await expect(sheet(ui, 2)).toHaveClass(/\bstage\b/);
+  await expect(opened(ui, 2)).toBeVisible();
   await expect(ui.placed).toHaveCount(1);
   expect(await selected(ui)).toBe('');
   // It begins where the button was pressed, and what is on the other page is still seen there.
@@ -517,7 +547,7 @@ test('the mouse draws on another page with the first press, also over its words 
   // A note is typed in at once as well.
   await choose(ui, 'note');
   await press(ui.cell(1));
-  await expect(sheet(ui, 1)).toHaveClass(/\bstage\b/);
+  await expect(opened(ui, 1)).toBeVisible();
   await showNext(ui);
   const spot = await middleOf(wordsOn(ui, 2).nth(3));
   await page.mouse.click(spot.x + 200, spot.y);
@@ -530,7 +560,8 @@ test('the mouse draws on another page with the first press, also over its words 
 
 test('words are selected while nothing draws, and not while something does @cross', async ({
   page,
-}) => {
+}, info) => {
+  test.skip(info.project.name === 'mobile', 'A mouse. For a finger: "a finger that is held"');
   await page.setViewportSize(WIDE);
   const ui = await open(page);
   await expect(wordsOn(ui, 1).first()).toBeVisible(WORK);
@@ -578,12 +609,100 @@ test.describe('390, by a finger', () => {
     const before = await top();
     await swipe(page, { x: x + 150, y: next.y + 90 }, { x: x + 150, y: next.y - 60 });
     await expect.poll(top).toBeGreaterThan(before + 50);
+    // The page that fills the view then is open, also when something was chosen while it still moved.
     await choose(ui, 'select');
     await putAway(ui);
+    await expect(opened(ui, 1)).toHaveCount(0);
     await press(ui.frame.locator('[data-page=earlier]'));
     const start = await top();
     await swipe(page, ...up);
     await expect.poll(top).toBeGreaterThan(start + 50);
+  });
+
+  test('a page that is about to open opens, also when the view gets another height', async ({
+    page,
+  }) => {
+    const ui = await open(page, 'en', 3);
+    await putAway(ui);
+    await expect(opened(ui, 1)).toBeVisible();
+    await ui.stage.evaluate(async (view) => {
+      const frames = () =>
+        new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const second = view.querySelector<HTMLElement>('[data-number="1"]');
+      view.scrollTop = second?.offsetTop ?? 0;
+      await frames();
+      // As when the words above the pages take one line more.
+      view.style.marginBlockStart = '1.5rem';
+      await frames();
+    });
+    await expect(opened(ui, 2)).toBeVisible();
+    await expect(ui.frame.getByText(ui.t('stage.page', { page: 2, total: 3 }))).toBeVisible();
+  });
+
+  test('a tap opens another page, and then a finger draws and writes there', async ({ page }) => {
+    const ui = await open(page, 'en', 3);
+    await putAway(ui);
+    await showNext(ui);
+    const word = await middleOf(wordsOn(ui, 2).first());
+    await page.touchscreen.tap(word.x, word.y);
+    await expect(opened(ui, 2)).toBeVisible();
+    // The tap was for the page alone.
+    await expect(ui.placed).toHaveCount(0);
+    const from = await middleOf(wordsOn(ui, 2).first());
+    await swipe(page, from, { x: from.x + 160, y: from.y + 30 });
+    await expect(ui.placed).toHaveCount(1);
+    expect((await boxOf(ui.placed)).width).toBeGreaterThan(155);
+    expect(await selected(ui)).toBe('');
+
+    await choose(ui, 'note');
+    await putAway(ui);
+    const spot = await middleOf(wordsOn(ui, 2).nth(3));
+    await page.touchscreen.tap(spot.x + 150, spot.y);
+    await expect(ui.note).toBeFocused();
+    await page.keyboard.type('Here');
+    // What is on it is still seen when another page is open.
+    await press(ui.frame.locator('[data-page=earlier]'));
+    await expect(opened(ui, 1)).toBeVisible();
+    await expect(ui.placed).toHaveCount(0);
+    await expect(sheet(ui, 2).locator('.draw-still').first()).toBeVisible();
+    const pdf = openPdf((await save(page, ui)).bytes);
+    expect([0, 1, 2].map((at) => typesOf(pdf, at))).toEqual([[], ['Ink', 'Text'], []]);
+  });
+
+  test('a finger that is held meets the words while nothing draws, and else the paper', async ({
+    page,
+  }) => {
+    const ui = await open(page);
+    await expect(wordsOn(ui, 1).first()).toBeVisible(WORK);
+    for (const [name, draws] of [
+      ...([
+        ['select', false],
+        ['stamp', false],
+      ] as const),
+      ...([
+        ['pen', true],
+        ['box', true],
+      ] as const),
+    ] as const) {
+      await choose(ui, name);
+      await putAway(ui);
+      // No browser on a computer selects with a finger, so this is what the one of a phone asks.
+      const meets = await wordsOn(ui, 1)
+        .nth(1)
+        .evaluate((word) => {
+          const { x, y, width, height } = word.getBoundingClientRect();
+          const isMet = document.elementFromPoint(x + width / 2, y + height / 2) === word;
+          return [isMet, getComputedStyle(word).userSelect];
+        });
+      expect(meets, name).toEqual(draws ? [false, 'none'] : [true, 'text']);
+    }
+    const [first, last] = [
+      await middleOf(wordsOn(ui, 1).nth(1)),
+      await middleOf(wordsOn(ui, 1).nth(8)),
+    ];
+    await swipe(page, first, { x: last.x + 100, y: last.y + 30 });
+    await expect(ui.placed).toHaveCount(1);
+    expect(await selected(ui)).toBe('');
   });
 
   test('two fingers make the page larger, and leave no trace on it', async ({ page }) => {
@@ -626,7 +745,7 @@ test('one save has what is drawn on the file itself and on an added page, moved 
     .setInputFiles([fixtureFile('collision-first')]);
   await expect(ui.cells).toHaveCount(4, WORK);
   // The first added page is open now.
-  await expect(sheet(ui, 3)).toHaveClass(/\bstage\b/);
+  await expect(opened(ui, 3)).toBeVisible();
   await expect(ui.frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
   await choose(ui, 'oval');
   await drag(page, ui, [100, 100], [200, 140]);
