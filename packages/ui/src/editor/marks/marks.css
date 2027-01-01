@@ -67,6 +67,7 @@
   max-block-size: 16rem;
   overflow: auto;
   border-radius: var(--radius-small);
+  background: var(--color-surface);
 }
 .mark-written,
 .mark-replies {
@@ -145,6 +146,7 @@
   background: var(--color-surface-pressed);
 }
 .comments .mark-replies {
+  display: block;
   padding-inline-start: var(--space-4);
   background: none;
 }
