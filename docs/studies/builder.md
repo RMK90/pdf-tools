@@ -1,5 +1,7 @@
 # A builder for the documents people make again and again
 
+> **Decided after this study** (D-263, `docs/EDITOR_PLAN.md`): the builder is the editor started from a layout, not a second tool. One way keeps editable data in a PDF, where the study advises a file beside it. The kit carries signature and stamps too. What the study found about the risks of both still holds.
+
 S45, 31 December 2026. A study. There is no page and no tool. People make the same few documents over and over: a letter, an invoice, a receipt, a CV. The question: what would a builder for them need, how could such a document be opened again without an account, and where should we begin?
 
 **Answer:** it can be built, in the browser and without a new library. We have the parts that set text, write fonts and make Word files. What is missing is one part that puts blocks on pages, and a trial of it in about 110 lines set letters and invoices of up to four pages in English and Arabic. To open a document again, the person keeps **a file beside the PDF**, not data inside it. The same kind of file, without the content, is the kit with logo and address. **Begin with the letter on one's own letterhead:** it has no table, no sums and no tax law, and needs the kit. Quotation, delivery note and receipt come next. The invoice comes after them, with a plain limit in its first answer: in several countries a PDF is no longer enough between businesses. Never "compliant", never "legally valid".
@@ -255,7 +257,7 @@ Notices, memos and sign-up sheets need no step: they are layouts of step 1 and a
 - No interface was drawn. How the fields of an invoice fit a phone is the hardest open question of the first tool with a table.
 - Nobody was asked. Whether people keep a kit file and find it again is a guess, and the only honest test is to publish a first step.
 - Bold words in a line, lists, two columns and pictures were not tried, so no CV was set.
-- Nothing was timed. Whether a page can follow while somebody types is open: `time.ts` is written for a quiet computer. `SPECS.md` has no budget for it. We propose 100 ms for a letter of one page.
+- Time was taken later, on 2027-01-01, alone on the computer, with our own blocks: a page takes 35 to 62 ms, a letter of 30 paragraphs on four pages 495 to 516 ms, an invoice with 200 lines on ten pages 923 to 965 ms. The layout of MuPDF needs 2 to 38 ms for the same. `SPECS.md` has no budget for it. We propose 100 ms for a letter of one page, which holds, and to set only the page at hand while somebody types.
 
 ## The scripts
 
@@ -268,7 +270,7 @@ In `scripts/spikes/builder/`. The fonts are only for `fonts.ts` and `pair.ts`: f
 | `node scripts/spikes/builder/to-word.ts <folder>` | The same as Word files |
 | `node scripts/spikes/builder/fonts.ts <picture.png>` | Sizes and letters of the fonts |
 | `node scripts/spikes/builder/pair.ts amiri noto-serif <picture.png>` | Arabic documents in another pair of fonts |
-| `node scripts/spikes/builder/time.ts` | **Not run yet.** Time of one setting, on a computer that does nothing else |
+| `node scripts/spikes/builder/time.ts` | Time of one setting, on a computer that does nothing else. Run on 2027-01-01 |
 ## Sources
 
 All read on 31 December 2026.

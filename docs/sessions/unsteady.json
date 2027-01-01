@@ -1,6 +1,83 @@
 {
   "tests": [
     {
+      "test": "edit-pdf-draw.spec.ts › 390, by a finger › one finger draws on the open page, and scrolls with \"Select\" or on another page",
+      "seen": [
+        {
+          "session": "S45",
+          "project": "chromium",
+          "where": "here, 2026-12-31"
+        }
+      ],
+      "mended": {
+        "session": "S45",
+        "cause": "The tool: a page that was about to open stayed shut if the view got another height just then"
+      }
+    },
+    {
+      "test": "edit-pdf-form.spec.ts › a form of three pages is filled in with the keyboard alone @cross",
+      "seen": [
+        {
+          "session": "S45",
+          "project": "webkit",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53051856985"
+        }
+      ],
+      "mended": {
+        "session": "S45",
+        "cause": "The tool, in Safari: the view moved to a wrong place when a field got the focus right after its page was shown"
+      }
+    },
+    {
+      "test": "edit-pdf-line.spec.ts › what is found and copied are the new words of a line, and no longer the old ones @cross",
+      "seen": [
+        {
+          "session": "S45",
+          "project": "mobile",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53082820708"
+        },
+        {
+          "session": "S45",
+          "project": "dark",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53082820708"
+        }
+      ],
+      "mended": {
+        "session": "S45",
+        "cause": "It selected a line while the words of the page were being read again, and now waits for them"
+      }
+    },
+    {
+      "test": "edit-pdf-reader.spec.ts › text › stays selected while its page is out of view, with the pages between",
+      "seen": [
+        {
+          "session": "S45",
+          "project": "dark",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53051856985"
+        }
+      ]
+    },
+    {
+      "test": "edit-pdf-reader.spec.ts › the keys go through the file, and leave alone what fields and texts need @cross",
+      "seen": [
+        {
+          "session": "S45",
+          "project": "webkit",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53051856985"
+        }
+      ]
+    },
+    {
+      "test": "ocr.spec.ts › cancelling before a page is read gives the file back, to start again @cross",
+      "seen": [
+        {
+          "session": "S45",
+          "project": "webkit",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53065478542"
+        }
+      ]
+    },
+    {
       "test": "scan-to-word.spec.ts › a file waits for a language that is still on its way, and for a second try",
       "seen": [
         {
