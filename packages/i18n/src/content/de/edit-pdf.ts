@@ -7,7 +7,7 @@ export const editPdf: LocalContent = {
       'PDF online bearbeiten: Text einfügen, unterschreiben, Formulare ausfüllen, Seiten verschieben, drehen oder löschen. Kostenlos, nichts wird hochgeladen.',
     h1: 'PDF bearbeiten',
     intro:
-      'Ändern Sie Text, fügen Sie Text und Seiten ein, zeichnen und unterschreiben Sie, füllen Sie Formulare aus und ordnen Sie die Seiten. Gespeichert wird alles in einer Datei.',
+      'Ändern Sie Text, fügen Sie Text und Seiten ein, markieren Sie Wörter, zeichnen und unterschreiben Sie, füllen Sie Formulare aus und ordnen Sie die Seiten. Gespeichert wird alles in einer Datei.',
     howTo: [
       'Klicken Sie auf Seite oder Zeile und schreiben Sie, oder zeichnen Sie unter „Zeichnen“.',
       'Unterschreiben Sie unter „Unterschrift“. Unter „Seiten“ können Sie Seiten einfügen, verschieben, drehen oder löschen.',
@@ -45,7 +45,7 @@ export const editPdf: LocalContent = {
       'Links, Lesezeichen und Felder funktionieren weiter, auch die einer eingefügten PDF. Ein Feld, dessen Name schon vorkommt, bekommt eine Nummer dazu.',
       'Ist die PDF mit einem Passwort geschützt, gilt es auch für die neue Datei, das einer eingefügten PDF nicht. Digitale Signaturen werden ungültig.',
       'Eine geänderte Zeile nimmt nur Buchstaben an, die ihre Schrift enthält, und die Zeilen darunter rücken nicht nach. Unterschriftsfelder bleiben leer, Summen im Formular werden nicht berechnet.',
-      'Höchstens 500 Texte und Zeichen und 500 Zeichnungen je Datei und 1.000 Zeichen je Textfeld oder Notiz.',
+      'Höchstens 500 Texte und Zeichen, 500 Zeichnungen und 500 markierte Stellen je Datei und 1.000 Zeichen je Textfeld oder Notiz.',
     ],
   },
   name: 'PDF bearbeiten',

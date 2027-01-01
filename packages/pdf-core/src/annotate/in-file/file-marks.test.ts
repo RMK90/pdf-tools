@@ -130,6 +130,31 @@ describe('what a file holds', () => {
     expect(engine.drawMarks(id, 0, [{ page: 0, id: 0 }], 1)).toHaveLength(1);
   });
 
+  test('stays where it is and as it is, if it mixes with the page in a way of its own', () => {
+    const pdf = new PdfBuilder();
+    const annots = pdf.add('');
+    pdf.addPage({ text: ['A page'], entries: `/Annots ${annots}` });
+    const box = '/Subtype /Square /C [1 0 0] /Rect [50 50 70 70]';
+    const look = (mode: string) =>
+      pdf.add(
+        `/Type /XObject /Subtype /Form /BBox [0 0 20 20] /Resources << /ExtGState << /G << /BM ${mode} >> >> >>`,
+        Buffer.from('/G gs 1 0 0 RG 1 1 18 18 re S'),
+      );
+    const looks = ['/Multiply', '/Normal', '/Difference', '[/Darken /Multiply]'].map(look);
+    pdf.set(
+      annots,
+      `[${looks.map((form) => `<< ${box} /AP << /N ${form} >> >>`).join(' ')} << ${box} /BM /Exclusion >>]`,
+    );
+    const marks = engine.marksOn(open(pdf.build()), 0);
+    expect(marks.map(({ isInk, can }) => [isInk, can.move, can.recolour, can.note])).toEqual([
+      [true, true, true, true],
+      [false, true, true, true],
+      [false, false, false, true],
+      [false, false, false, true],
+      [false, false, false, true],
+    ]);
+  });
+
   test('can be far larger than its page, or nothing at all', () => {
     const pdf = new PdfBuilder();
     const annots = pdf.add('');

@@ -39,6 +39,8 @@ opens. Links and fields are no marks. Neither are sounds, films, 3D and what pri
 
 - **Colour is changed inside the picture that the mark has**, and only where its old colour is found there. Dashes, cloudy edges, fills and how it
   mixes with the page stay. Where the old colour is not found the tool offers none, and says nothing of it: a mark that looked otherwise afterwards would be a surprise.
+- **One that mixes with the page in a way of its own** (any blend but the plain one and the one of a highlighter) keeps its place and its colour. Alone it would look
+  like something else: a yellow mark that is blue on white paper is yellow then.
 - **None can be made larger.** That would need a new picture, which could not show everything that the old one has.
 - Words that are drawn in the picture itself (the caption of a line) cannot be changed, since the picture would still say the old ones.
 
@@ -66,6 +68,8 @@ A mark that its author locked can be changed and removed. The lock is a wish to 
 
 The picture of a page holds all its marks. When one is chosen or changed, the page is drawn again without it, and the mark is shown by itself, from
 its own picture. It appears there only when the new picture of the page is there, so nobody sees it twice, or in its old place.
+
+While one is chosen it lies over the others, and so does a changed one until the file is saved. In the file each stays where it was among them.
 
 A click finds a mark by its shape: by the areas of a mark along words, by the line of a drawing or an empty box, 20 pixels wide.
 
@@ -95,3 +99,12 @@ were chosen there.
 ignores. `marks.ts` lays each mark over its page without it and compares that with the page as it was, then removes all and changes all, and looks at both files.
 
 PUBLIC-TABLE
+
+## In Acrobat
+
+Looked at in Acrobat Pro on 2027-01-01, by a script that opened copies read-only, asked what it found, and saved nothing. Files: one with marks of the editor, `fixtures/marks.ts` before and
+after changes, and `issue13447.pdf` of pdf.js before and after all its 18 marks were changed.
+
+- Every mark of the editor is a comment there, of its own kind, with its words and its colour: highlight, underline, line through words, arrow, box and note, also on turned words. Its words can be changed there.
+- What was moved, recoloured and given other words in the editor is so in Acrobat, at the same place, and has no name any more.
+- It finds the same marks in those files as the editor does. It lists replies as comments of their own, and the editor shows them with their mark.

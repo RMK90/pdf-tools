@@ -1,7 +1,6 @@
 import type * as mupdf from 'mupdf';
 import { latin, numberOf, readOperators } from '../../redact/content.ts';
 import type { Color } from '../../stamp/index.ts';
-import { number } from '../../text/font-sheet.ts';
 
 /**
  * Gives a mark another colour without drawing it anew, since nobody but the program that made it knows how: its
@@ -54,6 +53,8 @@ export function recoloured(content: Uint8Array, from: Color, to: Color): Uint8Ar
   return joined([...pieces, content.subarray(kept)]);
 }
 
+/** The one of "font-sheet.ts" comes with the engine, for which the worker has to wait first. */
+const number = (value: number) => String(Number(value.toFixed(3)));
 const bytesOf = (text: string) => new TextEncoder().encode(text);
 function joined(pieces: readonly Uint8Array[]): Uint8Array {
   const all = new Uint8Array(pieces.reduce((sum, { length }) => sum + length, 0));

@@ -25,7 +25,7 @@ const other = { page: 1, areas: [area], words: 'and more' };
 const yellow = { kind: 'highlight', colour: 'yellow' } as const;
 const mark: FileMarkOnPage = {
   ...{ id: 3, kind: 'ink', box: area, text: 'Old', author: 'Anna', isHidden: false, replies: [] },
-  ...{ isInk: false, can: { move: true, recolour: true, note: true } },
+  ...{ isInk: false, isHollow: false, can: { move: true, recolour: true, note: true } },
 };
 const key = fileKey(2, 3);
 const inFile = { page: 2, mark };

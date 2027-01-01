@@ -7,7 +7,7 @@ export const editPdf: LocalContent = {
       'Edita un PDF online: añade texto, fírmalo, rellena formularios y mueve, gira o elimina páginas. Gratis, sin registro y sin subir tu archivo.',
     h1: 'Editar un PDF',
     intro:
-      'Cambia o añade texto en un PDF, añade páginas, dibuja, firma, rellena formularios y ordena las páginas, y guárdalo todo en un solo archivo.',
+      'Cambia o añade texto en un PDF, añade páginas, resalta palabras, dibuja, firma, rellena formularios y ordena las páginas, y guárdalo todo en un solo archivo.',
     howTo: [
       'Haz clic en la página o una línea y escribe, o dibuja en “Dibujar”.',
       'Firma en “Firma”, y añade, mueve, gira o elimina páginas en “Páginas”.',
@@ -45,7 +45,7 @@ export const editPdf: LocalContent = {
       'Los enlaces, los marcadores y los campos siguen funcionando, también los de un PDF añadido. Un campo con un nombre ya usado recibe un número.',
       'Si el PDF necesita contraseña, el archivo nuevo se abre con la misma. La de un PDF añadido no se conserva. Las firmas digitales dejan de ser válidas.',
       'Una línea cambiada solo admite letras de su fuente, y las de debajo no se mueven. Los campos de firma quedan vacíos y los totales no se calculan.',
-      'Hasta 500 textos y marcas y 500 dibujos por archivo, y 1000 caracteres por cuadro de texto o nota.',
+      'Hasta 500 textos y marcas, 500 dibujos y 500 pasajes resaltados por archivo, y 1000 caracteres por cuadro de texto o nota.',
     ],
   },
   name: 'Editar PDF',

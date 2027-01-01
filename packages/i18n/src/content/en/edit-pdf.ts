@@ -7,7 +7,7 @@ export const editPdf: LocalContent = {
       "Edit a PDF online: add text, sign it, fill in forms, and move, rotate or delete pages. Free, no sign-up, and your file isn't uploaded.",
     h1: 'Edit a PDF',
     intro:
-      'Change or add text, draw, sign, fill in forms, and add or arrange the pages of a PDF, then save it all as one file.',
+      'Change or add text, highlight words, draw, sign, fill in forms, and add or arrange the pages of a PDF, then save it all as one file.',
     howTo: [
       'Click the page, a line or a field and type, or draw under “Draw”.',
       'Sign under “Sign”, and add, move, rotate or delete pages under “Pages”.',
@@ -45,7 +45,7 @@ export const editPdf: LocalContent = {
       "Links, bookmarks and form fields still work, also in added PDFs, and go with a deleted page. A field name that's already used gets a number.",
       "If the PDF needs a password, the new file opens with the same one. An added PDF's password isn't kept. Digital signatures are no longer valid.",
       "A changed line needs letters that its font has, and lines below it don't move. Signature fields stay empty, and totals in a form aren't calculated.",
-      'Up to 500 texts and marks and 500 drawings per file, and 1,000 characters per text box or note.',
+      'Up to 500 texts and marks, 500 drawings and 500 highlighted passages per file, and 1,000 characters per text box or note.',
     ],
   },
   name: 'Edit PDF',

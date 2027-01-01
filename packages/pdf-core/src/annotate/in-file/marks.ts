@@ -164,26 +164,36 @@ function shown(own: mupdf.PDFObject): { readonly form: mupdf.PDFObject; readonly
   return { form: normal.get(state), state };
 }
 
-/** It lies on the page like ink, so that what is below it stays as dark as it is. */
-function isInk(kind: FileMarkKind, { form }: ReturnType<typeof shown>): boolean {
-  if (!form.isStream()) return kind === 'highlight';
-  const look = (one: mupdf.PDFObject, depth: number): boolean => {
-    let isFound = false;
+/**
+ * How it mixes with the page: "ink" leaves what is below it as dark as it is. Alone, one that mixes in "another" way
+ * would look like something else, so it stays a part of the picture of its page.
+ */
+function mixOf(
+  kind: FileMarkKind,
+  own: mupdf.PDFObject,
+  { form }: ReturnType<typeof shown>,
+): 'plain' | 'ink' | 'another' {
+  const modes = new Set([own.get('BM').asName()]);
+  const look = (one: mupdf.PDFObject, depth: number): void => {
     // By the whole way, since nothing can be asked of what is not there.
     const [states, forms] = [one.get('Resources', 'ExtGState'), one.get('Resources', 'XObject')];
     if (states.isDictionary()) {
       states.forEach((state) => {
-        isFound ||= state.get('BM').asName() === 'Multiply';
+        const mode = state.get('BM');
+        modes.add((mode.isArray() ? mode.get(0) : mode).asName());
       });
     }
     if (forms.isDictionary() && depth < 3) {
       forms.forEach((inner) => {
-        isFound ||= inner.isStream() && look(inner, depth + 1);
+        if (inner.isStream()) look(inner, depth + 1);
       });
     }
-    return isFound;
   };
-  return look(form, 0);
+  if (form.isStream()) look(form, 0);
+  else if (kind === 'highlight') modes.add('Multiply');
+  for (const plain of ['', 'Normal', 'Compatible']) modes.delete(plain);
+  if (modes.size === 0) return 'plain';
+  return modes.size === 1 && modes.has('Multiply') ? 'ink' : 'another';
 }
 
 const HUGE = 1e9;
@@ -210,6 +220,7 @@ function onPage(
   const look = shown(own);
   const isOwn = OWN.includes(kind) && parts.length === 0;
   const mark = markOf(found, annotations, sheet);
+  const mix = mixOf(kind, own, look);
   const color = colorIn(own, 'C');
   const areas = [own, ...parts].flatMap((one) => areasOf(one, toSeen));
   const lines = ['ink', 'line', 'arrow', 'shape'].includes(kind) ? linesOf(own, toSeen) : [];
@@ -218,14 +229,19 @@ function onPage(
     ...(color === undefined ? {} : { color }),
     ...(areas.length === 0 ? {} : { areas }),
     ...(lines.length === 0 ? {} : { lines }),
-    isInk: isInk(kind, look),
+    isInk: mix === 'ink',
     isHollow: (kind === 'box' || kind === 'oval') && colorIn(own, 'IC') === undefined,
     can: {
       // Words stay where they are, and so does what belongs to them.
-      move: isOwn && !ON_WORDS.includes(kind) && mark.box.width + mark.box.height > 0,
+      move:
+        isOwn &&
+        mix !== 'another' &&
+        !ON_WORDS.includes(kind) &&
+        mark.box.width + mark.box.height > 0,
       // Without a picture, every program draws it by what it says of itself.
       recolour:
         isOwn &&
+        mix !== 'another' &&
         kind !== 'stamp' &&
         color !== undefined &&
         (!look.form.isStream() || hasColour(look.form, color)),

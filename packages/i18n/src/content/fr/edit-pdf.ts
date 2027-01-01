@@ -7,7 +7,7 @@ export const editPdf: LocalContent = {
       'Modifiez un PDF en ligne : ajoutez du texte, signez, remplissez un formulaire, déplacez ou supprimez des pages. Gratuit, sans rien envoyer.',
     h1: 'Modifier un PDF',
     intro:
-      'Modifiez ou ajoutez du texte dans un PDF, ajoutez des pages, dessinez, signez, remplissez un formulaire et réorganisez les pages, puis enregistrez le tout dans un seul fichier.',
+      'Modifiez ou ajoutez du texte dans un PDF, ajoutez des pages, surlignez des mots, dessinez, signez, remplissez un formulaire et réorganisez les pages, puis enregistrez le tout dans un seul fichier.',
     howTo: [
       'Cliquez sur la page ou une ligne et tapez, ou dessinez sous « Dessin ».',
       'Signez sous « Signature ». Ajoutez, déplacez, pivotez ou supprimez des pages sous « Pages ».',
@@ -45,7 +45,7 @@ export const editPdf: LocalContent = {
       "Les liens, les signets et les champs fonctionnent encore, aussi ceux d'un PDF ajouté. Un champ dont le nom est déjà pris reçoit un numéro.",
       "Le nouveau fichier garde le mot de passe du PDF d'origine, mais pas celui d'un PDF ajouté. Les signatures avec certificat ne sont plus valables.",
       "Une ligne modifiée n'accepte que les lettres de sa police, sans décaler les suivantes. Les champs de signature restent vides et les totaux ne sont pas calculés.",
-      "Jusqu'à 500 textes et signes et 500 dessins par fichier, et 1 000 caractères par zone de texte ou note.",
+      "Jusqu'à 500 textes et signes, 500 dessins et 500 passages surlignés par fichier, et 1 000 caractères par zone de texte ou note.",
     ],
   },
   name: 'Modifier un PDF',

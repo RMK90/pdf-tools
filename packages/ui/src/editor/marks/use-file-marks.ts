@@ -86,9 +86,9 @@ export function useFileMarks(
 const fresh = (page: number, mark: FileMarkOnPage): ChangedMark => ({
   ...{ key: fileKey(page, mark.id), page, mark },
 });
-const nameOf = ({ key, colour = '' }: ChangedMark) => `${String(key)} ${colour}`;
+const nameOf = ({ key, colour }: ChangedMark) => `${String(key)} ${colour ?? ''}`;
 
-/** Those that need a picture of their own: what was changed, and what is chosen. */
+/** Those that need a picture of their own: what was changed, and what is chosen and can be. */
 function wantedOf(
   known: ReadonlyMap<number, readonly FileMarkOnPage[]>,
   { page, changed }: MarkState,
@@ -98,7 +98,9 @@ function wantedOf(
   const chosen = changed.some(({ key }) => key === selected)
     ? undefined
     : known.get(page)?.find(({ id }) => fileKey(page, id) === selected);
-  return chosen === undefined ? kept : [...kept, fresh(page, chosen)];
+  // One that keeps its place and its colour stays a part of the page.
+  const isAlone = ({ mark: { can } }: ChangedMark) => can.move || can.recolour;
+  return [...kept, ...(chosen === undefined ? [] : [fresh(page, chosen)])].filter(isAlone);
 }
 
 /** The marks of the open page, and then of the two beside it. They stay the same for as long as the file is open. */

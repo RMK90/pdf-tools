@@ -7,7 +7,7 @@ export const editPdf: LocalContent = {
       'Modifica un PDF online: aggiungi testo, firma, compila moduli e sposta, ruota o elimina pagine. Gratis, senza registrazione e senza caricare il file.',
     h1: 'Modificare un PDF',
     intro:
-      'Cambia o aggiungi testo in un PDF, aggiungi pagine, disegna, firma, compila moduli e riordina le pagine, poi salva tutto in un solo file.',
+      'Cambia o aggiungi testo in un PDF, aggiungi pagine, evidenzia parole, disegna, firma, compila moduli e riordina le pagine, poi salva tutto in un solo file.',
     howTo: [
       'Fai clic su pagina, riga o campo e scrivi, oppure disegna in “Disegno”.',
       'Firma in “Firma”, e aggiungi, sposta, ruota o elimina pagine in “Pagine”.',
@@ -45,7 +45,7 @@ export const editPdf: LocalContent = {
       'Link, segnalibri e campi funzionano ancora, anche quelli di un PDF aggiunto. Un campo con un nome già usato riceve un numero.',
       'Se il PDF richiede una password, il nuovo file si apre con la stessa. Quella di un PDF aggiunto non resta. Le firme digitali perdono la validità.',
       'Una riga cambiata accetta solo lettere del suo font, e quelle sotto non si spostano. I campi per la firma restano vuoti e i totali non vengono calcolati.',
-      'Fino a 500 testi e segni e 500 disegni per file, e 1000 caratteri per riquadro di testo o nota.',
+      'Fino a 500 testi e segni, 500 disegni e 500 passaggi evidenziati per file, e 1000 caratteri per riquadro di testo o nota.',
     ],
   },
   name: 'Modificare PDF',
