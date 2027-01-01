@@ -72,7 +72,7 @@ test('scans are read first, and once for the tables and the whole pages', async 
   const output = await work(task());
   expect(output).toMatchObject({
     name: 'scan.xlsx',
-    report: { type: 'excel', reading: { read: [0, 2], notReached: [], doubtful: [] } },
+    report: { type: 'excel', reading: { read: [0, 2], givenUp: [], notReached: [], doubtful: [] } },
   });
   expect(givenAt(0)).toEqual([0, 2]);
   await work(task({ what: 'rows' }));

@@ -94,7 +94,7 @@ describe('shaping', () => {
     expect(side === 'left' ? x : width - x).toBeLessThan(15);
   });
 
-  test.each(['日本語', 'ไทย', '😀', 'a\u0007b'])(
+  test.each(['日本語', 'ไทย', '😀', 'a\u0007b', '\u200e'])(
     'says so when it has no letters for %s',
     (text) => {
       expect(() => shape(text)).toThrow('unsupported-text');

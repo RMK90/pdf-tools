@@ -375,6 +375,31 @@ function between({ width, height, pixels }: Pixels, u: number, v: number, colour
   );
 }
 
+/** A sheet with nothing but specks, some hundred thousand of them, as from a copy of a copy. */
+export function speckled(width: number, height: number): Pixels {
+  const pixels = new Uint8ClampedArray(4 * width * height).fill(255);
+  const specks = new Uint32Array(pixels.buffer);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) if (x % 5 < 2 && y % 5 < 2) specks[y * width + x] = 0xff000000;
+  return { width, height, pixels };
+}
+
+/** That sheet as a PDF file. Reading it would take for ever, so no tool does (docs/tools/recognition.md). */
+export function speckledPdf(): Blob {
+  const engine = createMupdfEngine();
+  try {
+    const document = engine.newDocument();
+    engine.addPicture(
+      document,
+      { ...speckled(2480, 3508), isPhoto: false },
+      { page: 'a4', orientation: 'portrait', margin: 'none' },
+    );
+    return engine.save(document, { pack: true });
+  } finally {
+    engine.closeAll();
+  }
+}
+
 /** How pale the ink of a page is, how grey its paper, and how much noise a scanner put over both. */
 export interface Paleness {
   readonly ink: number;

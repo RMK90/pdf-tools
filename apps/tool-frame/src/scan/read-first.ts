@@ -1,5 +1,5 @@
 import type { DocumentId, RemoteEngine } from '@pdf-tools/pdf-core';
-import { isHardToRead, type RecognisedPage } from '@pdf-tools/reading';
+import { isGivenUp, isHardToRead, type RecognisedPage } from '@pdf-tools/reading';
 import type { ReadForWord } from '@pdf-tools/ui';
 import type { Recogniser } from '../recognise/index.ts';
 import type { Signals } from '../workspace.ts';
@@ -66,13 +66,15 @@ export async function readFirst(
 
 function whatBecameOf(wanted: readonly number[], pages: readonly RecognisedPage[]) {
   const numbersOf = (some: readonly RecognisedPage[]) => some.map(({ page }) => page);
-  const unread = numbersOf(pages.filter(isHardToRead));
+  const givenUp = numbersOf(pages.filter(isGivenUp));
+  const unread = numbersOf(pages.filter((page) => isHardToRead(page) && !isGivenUp(page)));
   const empty = numbersOf(pages.filter(({ lines }) => lines.length === 0));
   return {
     read: numbersOf(pages.filter(({ lines }) => lines.length > 0)),
     unread,
     // One that lies on its side has words, only none that could be read.
-    withoutWords: empty.filter((page) => !unread.includes(page)),
+    withoutWords: empty.filter((page) => !unread.includes(page) && !givenUp.includes(page)),
+    givenUp,
     notReached: wanted.filter((page) => !pages.some((one) => one.page === page)),
   };
 }

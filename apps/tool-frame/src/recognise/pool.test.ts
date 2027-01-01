@@ -1,6 +1,6 @@
-import type { RecognisedPage } from '@pdf-tools/reading';
+import { recognisedProblems, type RecognisedPage } from '@pdf-tools/reading';
 import { describe, expect, test } from 'vitest';
-import { poolSize, readPages, type Reader } from './pool.ts';
+import { mostTime, PageTakesTooLong, poolSize, readPages, type Reader } from './pool.ts';
 import type { PageToRead } from './read-page.ts';
 
 describe('poolSize', () => {
@@ -47,6 +47,16 @@ function readers(read: (page: number) => Promise<RecognisedPage>) {
   };
   return { seen, start };
 }
+
+test('how long a page may take follows the pages before it, and is never short', () => {
+  const minute = 60_000;
+  // Nothing is known of this device yet.
+  expect(mostTime([])).toBe(10 * minute);
+  expect(mostTime([500, 900, 700])).toBe(2 * minute);
+  // A slow phone, and one page that took long.
+  expect(mostTime([9_000, 300_000, 10_000])).toBe(5 * minute);
+  expect(mostTime([60_000])).toBe(10 * minute);
+});
 
 describe('readPages', () => {
   test('gives pages in order, whichever is done first, and tells of each', async () => {
@@ -116,6 +126,34 @@ describe('readPages', () => {
     const signal = AbortSignal.abort();
     await expect(readPages({ pages, size: 4, start, draw, signal })).rejects.toThrow();
     expect(seen.started).toBe(0);
+  });
+
+  test('a page that takes too long is given up, and a new reader goes on with the rest', async () => {
+    const { seen, start } = readers((page) =>
+      page === 2 || page === 19
+        ? Promise.reject(new PageTakesTooLong())
+        : Promise.resolve(readAs(page)),
+    );
+    const draw = (page: number) => Promise.resolve(drawnAs(page));
+    const told: number[] = [];
+    const read = await readPages({
+      pages,
+      size: 1,
+      start,
+      draw,
+      onPage: (done) => told.push(done),
+    });
+    expect(read.map(({ page }) => page)).toEqual(pages);
+    expect(read.filter(({ nothing }) => nothing === 'given-up')).toMatchObject([
+      { page: 2, lines: [], unread: 1, width: 1, height: 1 },
+      { page: 19, lines: [], unread: 1 },
+    ]);
+    expect(recognisedProblems({ languages: ['ar'], pages: [read[2] as RecognisedPage] })).toEqual(
+      [],
+    );
+    expect(told).toHaveLength(20);
+    // No third one for a list that is at its end.
+    expect(seen).toMatchObject({ started: 2, ended: 2 });
   });
 
   test('one reader that fails ends all', async () => {

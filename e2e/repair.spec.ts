@@ -100,8 +100,11 @@ for (const locale of both) {
     const hint = page.locator('[data-damaged]');
     await expect(hint).toBeHidden();
     await chooseFiles(frame, [damaged('truncated-in-dictionary')]);
-    const link = hint.getByRole('link', { name: toolContent['repair']?.page[locale].h1 ?? '' });
+    const name = toolContent['repair']?.page[locale].h1 ?? '';
+    const link = hint.getByRole('link', { name });
     await expect(link).toBeVisible();
+    // The words come with the failure. They are not in the page before.
+    await expect(hint).toHaveText(createTranslator(locale)('tool.tryRepair', { page: name }));
     // A file that is sound takes the hint away.
     await frame.locator('input[type=file]').setInputFiles([pdfFile('good.pdf', 1)]);
     await expect(hint).toBeHidden();

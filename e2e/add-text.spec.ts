@@ -3,7 +3,7 @@ import { expect, test, type Frame, type Locator, type Page } from '@playwright/t
 import { createTranslator, longDate, toolContent, type Locale } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
 import { fixture } from '../fixtures/index.ts';
-import { writtenFonts, writtenLines } from '../fixtures/written-text.ts';
+import { shownLines, writtenFonts, writtenLines } from '../fixtures/written-text.ts';
 import { chooseFiles, fixtureFile, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { download, openPdf, press, pull, tick } from './pages-ui.ts';
@@ -170,6 +170,26 @@ for (const locale of both) {
       expect(Math.abs(start - (stage.x + stage.width / 2))).toBeLessThan(3);
     });
 }
+
+test('a number stands the same way round wherever a line of Arabic breaks', async ({ page }) => {
+  const { frame, ui } = await open(page, 'ar');
+  await clickPage(page, ui, 0.9, 0.2);
+  // So many that some begin a line, whatever the letters measure.
+  const text = Array.from({ length: 24 }, (_, at) => `${'كلمة '.repeat(1 + (at % 3))}2026-17`).join(
+    ' ',
+  );
+  await ui.typing.fill(text);
+  await page.keyboard.press('Escape');
+  await expect(ui.placed.locator('canvas')).toBeVisible();
+  const { bytes } = await save(page, frame, ui);
+  const own = added(bytes);
+  expect(own.join(' ')).toBe(text);
+  expect(own.some((line) => line.startsWith('2026-17'))).toBe(true);
+  // As the browser shows it ("mixed-lines.spec.ts").
+  const shown = shownLines(openPdf(bytes).loadPage(0)).join(' ');
+  expect(shown.match(/17-2026/g)).toHaveLength(24);
+  expect(shown).not.toContain('2026-17');
+});
 
 test('what was placed follows the pointer, three times in a row', async ({ page }) => {
   const { ui } = await open(page, 'en');

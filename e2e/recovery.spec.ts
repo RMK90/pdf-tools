@@ -1,8 +1,10 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { createTranslator } from '@pdf-tools/i18n';
+import { catalogues, createTranslator } from '@pdf-tools/i18n';
 import { mergePages, openTool, toolOrigin } from './frame.ts';
-import { config } from './site.ts';
+import { config, pages } from './site.ts';
 
 /** What a visitor sees when the tool does not start, whichever of its files was lost on the way. */
 
@@ -88,7 +90,11 @@ for (const { path, locale } of mergePages) {
       }),
     );
     expect(delays).toEqual([10_000]);
-    await expect(message).toHaveText(t('tool.notStarted'));
+    // No script wrote it, so the styles say it.
+    await expect(message).toBeVisible();
+    const said = await message.evaluate((own) => getComputedStyle(own, '::before').content);
+    expect(JSON.parse(said)).toBe(t('tool.notStarted'));
+    expect(await message.ariaSnapshot()).toContain(t('tool.notStarted'));
     reconnect();
     await retry.click();
     await expect(inputOf(page)).toBeAttached();
@@ -118,4 +124,37 @@ test('a tool that started shows no message', async ({ page }) => {
   await page.clock.fastForward(30_000);
   await expect(page.locator('#tool-frame iframe')).toHaveAttribute('data-status', 'idle');
   await expect(page.locator('[data-recovery]')).toBeHidden();
+});
+
+/** As a program that runs no script gets it, such as the crawler of an assistant. */
+function builtFile(app: string, pathname: string): string {
+  const html = readFileSync(path.join('apps', app, 'dist', pathname, 'index.html'), 'utf8');
+  const signs: Readonly<Record<string, string>> = { amp: '&', lt: '<', gt: '>', quot: '"' };
+  return html.replace(
+    /&(?:#(\d+)|(\w+));/g,
+    (whole, code: string | undefined, name: string | undefined) =>
+      code === undefined ? (signs[name ?? ''] ?? whole) : String.fromCodePoint(Number(code)),
+  );
+}
+
+test('no page of a tool says in its file that something failed', () => {
+  test.skip(test.info().project.name !== 'chromium', 'it reads files, in no browser');
+  const toolPages = pages.filter(({ tool }) => tool !== undefined);
+  expect(toolPages.length).toBeGreaterThan(100);
+  for (const { path: pathname, locale } of toolPages) {
+    const failures = Object.entries<string | object>(catalogues[locale])
+      .filter(([key]) => /^error\.|^tool\.(?:notStarted|retry|tryRepair)$/.test(key))
+      .flatMap(([key, text]) =>
+        (typeof text === 'string' ? [text] : Object.values<string>({ ...text })).flatMap((one) =>
+          // Each part that is long enough to be the sentence itself.
+          one.split(/\{\w+\}/).flatMap((part) => (part.length > 5 ? [[key, part] as const] : [])),
+        ),
+      );
+    expect(failures.map(([key]) => key)).toContain('tool.notStarted');
+    for (const app of ['web', 'tool-frame']) {
+      const html = builtFile(app, pathname);
+      const said = failures.filter(([, part]) => html.includes(part)).map(([key]) => key);
+      expect(said, `${app}: ${pathname}`).toEqual([]);
+    }
+  }
 });

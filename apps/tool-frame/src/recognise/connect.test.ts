@@ -2,6 +2,7 @@ import type { RecognisedPage } from '@pdf-tools/reading';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { connectReader } from './connect.ts';
 import type { ReaderAnswer, ReaderStart } from './messages.ts';
+import { PageTakesTooLong } from './pool.ts';
 import type { PageToRead } from './read-page.ts';
 
 beforeEach(() => {
@@ -83,6 +84,32 @@ test('a worker that is gone without a word is an error after two minutes, not a 
   await minutes(1);
   await failed;
   expect(isEnded()).toBe(true);
+});
+
+test('a page that takes too long is given up alone, as soon as it may not take longer', async () => {
+  const { reader, says, isEnded } = connected();
+  let most = Infinity;
+  const failed = expect(reader.read(wanted(), () => most)).rejects.toBeInstanceOf(PageTakesTooLong);
+  // Getting ready is no part of the page.
+  await minutes(1.5);
+  says({ type: 'ready' });
+  for (let at = 0; at < 20; at++) {
+    await minutes(1);
+    says({ type: 'alive' });
+  }
+  expect(isEnded()).toBe(false);
+  most = 20.5 * 60_000;
+  await minutes(1);
+  await failed;
+  expect(isEnded()).toBe(true);
+});
+
+test('a page on which the engine says nothing for two minutes is given up alone', async () => {
+  const { reader, says } = connected();
+  says({ type: 'ready' });
+  const failed = expect(reader.read(wanted())).rejects.toBeInstanceOf(PageTakesTooLong);
+  await minutes(2.5);
+  await failed;
 });
 
 test('one that has nothing to do may be silent', async () => {

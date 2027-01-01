@@ -7,10 +7,11 @@ import {
   type RecognisedPage,
 } from '@pdf-tools/reading';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { pale, scanPdf, scans, tablePdf, tables } from '../../../../fixtures/scans.ts';
+import { pale, scanPdf, scans, speckled, tablePdf, tables } from '../../../../fixtures/scans.ts';
 import { drawnLines } from './drawn-lines.ts';
 import { nodeTesseract } from './node.ts';
-import { darkened, DPI, evenLight, greyOf, type Drawn } from './picture.ts';
+import { darkened, DPI, evenLight, greyOf, type Drawn, type Grey } from './picture.ts';
+import { piecesOf } from './pieces.ts';
 import { readAgain, readPage } from './read-page.ts';
 import type { Tesseract } from './tesseract.ts';
 
@@ -34,6 +35,16 @@ const read = (picture: Drawn): RecognisedPage => {
 };
 const textOf = ({ lines }: RecognisedPage) =>
   lines.map(({ words }) => words.map(({ text }) => text).join(' ')).join('\n');
+
+/** An engine that finds nothing and says what it was given. */
+const watchedBy = (sees: (picture: Grey, isNoisy: boolean | undefined) => void) =>
+  ({
+    canReadNumbers: false,
+    read: (picture: Grey, _dpi: number, how?: { readonly isNoisy?: boolean }) => {
+      sees(picture, how?.isNoisy);
+      return { slant: 0, lines: [] };
+    },
+  }) as unknown as Tesseract;
 
 /** Turned by half a turn, or by a quarter clockwise. */
 function turned({ width, height, pixels }: Drawn, quarters: 1 | 2): Drawn {
@@ -224,6 +235,30 @@ describe('readPage', () => {
     const [first, second] = [usual, large].map(({ lines }) => lines.map(({ box }) => box).flat());
     for (const [at, side] of (first ?? []).entries())
       expect(Math.abs(side - (second?.[at] ?? 0))).toBeLessThan(2);
+  });
+
+  test('on a page full of specks the cleaner picture is read first, and no specks for words', async () => {
+    const seen: { readonly pieces: number; readonly isNoisy: boolean | undefined }[] = [];
+    const watched = watchedBy((picture, isNoisy) => {
+      seen.push({ pieces: piecesOf(picture), isNoisy });
+    });
+    const page = pale(await drawn('arabic', DPI * 1.5), { ink: 170, paper: 232, noise: 6 });
+    readPage(watched, { page: 0, size: [595, 842], drawn: page }, 'ar');
+    // After these two it looks whether the page lies on its side.
+    expect(seen.slice(0, 2)).toMatchObject([{ isNoisy: false }, { isNoisy: true }]);
+    expect(seen[0]?.pieces).toBeLessThan(1000);
+  });
+
+  test('a page with nothing but specks is not given to the engine, and says why', () => {
+    const page = readPage(
+      watchedBy(() => {
+        throw new Error('It was given to the engine');
+      }),
+      { page: 4, size: [595, 842], drawn: speckled(2480, 3508) },
+      'ar',
+    );
+    expect(page).toMatchObject({ page: 4, lines: [], unread: 1, nothing: 'given-up' });
+    expect(recognisedProblems({ languages: ['ar'], pages: [page] })).toEqual([]);
   });
 
   test('an empty page has nothing left out', () => {

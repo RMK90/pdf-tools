@@ -87,6 +87,7 @@ test('gives the PDF and its text, and says what became of each page', async () =
       unread: [2],
       hadText: [1, 3],
       withoutWords: [4],
+      givenUp: [],
       notReached: [],
       wasSigned: true,
       text: 'one two\nthree\n\nown 1\n\nlate\n\nown 3',
@@ -153,7 +154,24 @@ test('a page that lies on its side was read badly, and is not called empty', asy
       unread: [0],
       hadText: [],
       withoutWords: [],
+      givenUp: [],
       notReached: [],
+    },
+  });
+});
+
+test('a page that was given up is named as that alone, and the others are read', async () => {
+  states = ['none', 'none', 'none'];
+  layer = done({ pages: [0, 2], withoutWords: [1] });
+  const given = { ...page(1, '', 1), nothing: 'given-up' } as const;
+  expect(await work(reads(page(0), given, page(2)))).toMatchObject({
+    blob: file,
+    report: {
+      outcome: 'done',
+      added: [0, 2],
+      givenUp: [1],
+      ...{ unread: [], withoutWords: [], notReached: [] },
+      text: 'one two\nthree\n\none two\nthree',
     },
   });
 });
@@ -190,6 +208,7 @@ test('a copy that does not pass its check is kept back, and its text is not', as
       unread: [],
       hadText: [],
       withoutWords: [],
+      givenUp: [],
       notReached: [],
       text: 'one two\nthree',
       textName: 'scan.txt',

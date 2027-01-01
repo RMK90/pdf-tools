@@ -1,4 +1,5 @@
 import { listen, parseFrameMessage, send } from '@pdf-tools/frame-protocol';
+import type { Locale } from '@pdf-tools/i18n';
 import { photoLink } from '../lib/photo-link.ts';
 import { showPage } from './show-page.ts';
 
@@ -8,6 +9,24 @@ const START_LIMIT = 10_000;
 const box = document.querySelector<HTMLElement>('#tool-frame');
 const frame = box?.querySelector('iframe');
 const recovery = box?.querySelector('form');
+
+/** The language may change with the tool, so it is looked up each time. */
+const failureWords = () => __FAILURE_WORDS__[frame?.dataset.locale as Locale];
+
+/** Empty, the message is read out once it is written. */
+function sayNotStarted(isLate: boolean): void {
+  const { notStarted = '', retry = '' } = failureWords() ?? {};
+  const [message, button] = [recovery?.querySelector('p'), recovery?.querySelector('button')];
+  if (message) message.textContent = isLate ? notStarted : '';
+  if (button) button.textContent = retry;
+}
+
+/** Writes the sentence about a damaged file around the link to the tool that repairs it. */
+function sayDamaged(damaged: HTMLElement): void {
+  const [before = '', after = ''] = failureWords()?.tryRepair.split('{page}') ?? [];
+  const link = damaged.querySelector('a');
+  if (link) damaged.replaceChildren(before, link, after);
+}
 
 if (box && frame?.dataset.src !== undefined) {
   const { origin } = new URL(frame.dataset.src);
@@ -29,9 +48,11 @@ if (box && frame?.dataset.src !== undefined) {
   /** Loads the tool, for the first time or again. */
   const start = () => {
     box.dataset.frame = 'waiting';
+    sayNotStarted(false);
     clearTimeout(timer);
     timer = window.setTimeout(() => {
       box.dataset.frame = 'late';
+      sayNotStarted(true);
     }, START_LIMIT);
     frame.src = frame.dataset.src ?? '';
   };
@@ -65,7 +86,10 @@ if (box && frame?.dataset.src !== undefined) {
         if (message.status === 'done') void remember(frame.dataset.tool);
         // Looked up each time, since going on with another tool replaces it.
         const damaged = document.querySelector<HTMLElement>('[data-damaged]');
-        if (damaged) damaged.hidden = !(message.status === 'error' && message.code === 'corrupt');
+        if (damaged) {
+          damaged.hidden = !(message.status === 'error' && message.code === 'corrupt');
+          if (!damaged.hidden) sayDamaged(damaged);
+        }
       }
     },
   });

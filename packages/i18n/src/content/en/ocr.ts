@@ -105,6 +105,11 @@ export const ocr: LocalContent = {
         one: "Page {pages} wasn't read because you stopped.",
         other: "Pages {pages} weren't read because you stopped.",
       },
+      givenUp: {
+        one: 'Page {pages} would take too long to read, so it was skipped. A cleaner scan may help.',
+        other:
+          'Pages {pages} would take too long to read, so they were skipped. A cleaner scan may help.',
+      },
       check: 'Check the text before you rely on it, especially names and numbers.',
       save: 'Save as TXT',
       hasTextTitle: 'This file already has text',

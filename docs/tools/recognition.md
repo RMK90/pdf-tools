@@ -36,7 +36,7 @@ We use `tesseract.js-core`, not its wrapper `tesseract.js`: the wrapper loads fr
 Pale grey ink on grey paper with noise gave a page without a single line, and `unread` said 0: whatever looks for ink takes only what is darker than 140 for it. So `darkened` in `picture.ts` looks how dark the ink of the page with even light is, in squares of a twelfth of an inch, and how rough its paper is. If the ink is paler than 140, it becomes dark and the paper white, and noise is smoothed first. Everything after that looks at this picture, and the page is read from it as soon as 6% of its print is outside of every word.
 
 - A page with dark ink is left exactly as it was. That is every page of the scans and books that we have, and every page of the study made worse as a poor scan: their ink is at 135 at most.
-- Where ink stands out of the noise by less than twelve times its strength nothing is done: the engine takes the noise for letters, and one page took minutes.
+- Where ink stands out of the noise by less than twelve times its strength nothing is done: the engine takes the noise for letters, and one page took minutes. What happens to such a page now: "Pages full of noise".
 
 Words missing in per cent, before and after (`scripts/spikes/ocr/pale.mjs`: nine made pages and seven pages of books, whose ink was made paler):
 
@@ -76,7 +76,23 @@ A page on its head gives words too, all of them nonsense, and the engine is unsu
 - Pages are drawn, read and forgotten one by one, one for each reader. Memory does not grow with the file.
 - `poolSize` chooses how many readers there are: one on a phone, elsewhere half of the processors, at most six, fewer with little memory.
 - Every reader compiles the engine for itself. They shared one compiled engine until S46, and Safari's engine then lost the whole page now and then when a job was cancelled and started again: in 14 of 88 runs with six readers and the old ones still at work, and in none of 120 without sharing. `e2e/ocr.spec.ts` had been unsteady for that.
-- Cancelling ends every worker at once. A reader that fails, dies or says nothing for two minutes is `engine-failure`. No message of the engine is passed on.
+- Cancelling ends every worker at once. A reader that fails, or does not get ready within two minutes, is `engine-failure`. No message of the engine is passed on.
+
+### Pages full of noise
+
+Until S46 one noisy page could hold the tool for half an hour: among specks Tesseract looks for words, and the time for that grows without an end, before it reads anything and without a word of progress. So the specks are counted before (`pieces.ts`: pieces of ink that do not touch, in the picture as it is and in the one with even light), on every page.
+
+| Pieces | What happens |
+| --- | --- |
+| Up to 60,000 | As always |
+| More | The cleaner of the two pictures is read first, and mostly that is enough. No scattered words are looked for |
+| More than 250,000 in both pictures | The engine does not get the page. `nothing` is `given-up` |
+
+- **How far normal pages are from that:** on 637 pages of public files half have 2,600 pieces or fewer, 99% at most 8,900, and the most is 16,000. Made poor as a bad scan, 27 of the same 637 pages have more than 60,000 in one picture, and none more than 186,000 in both. So none of these pages is given up.
+- **What it changes:** these 27 pages give the same words as before. Four of them had taken from two and a half minutes to half an hour and now take 7 to 11 seconds of the processor.
+- **The clock is the last resort.** A page may take 30 times as long as the page in the middle of those read before on this device, at least two minutes and at most ten, and ten while none is done (`mostTime` in `pool.ts`). It is counted in looks of ten seconds, so a phone that was put away loses nothing. A reader that says nothing for two minutes ends its page too, and no longer the whole work.
+- **A page that is given up** stays in the file as it was. Its reader is gone with it, and a new one starts from the files in memory, without a request. The result names the page by itself, not among those that were hard to read, and says what may help.
+- Measure again with `node scripts/spikes/ocr/noisy-pages.ts` after a change of the limits.
 
 ## Numbers
 

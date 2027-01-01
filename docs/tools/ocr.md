@@ -40,6 +40,7 @@ Several pictures become one PDF first, with the code of `images-to-pdf` and its 
 | `unread` above `UNREAD_LIMIT` on a page | Its number, and that much of it may be missing |
 | Pages with text of their own | Their numbers, and that they were left as they were |
 | Pages without a word | Their numbers |
+| Pages too full of specks to be read in a reasonable time (`recognition.md`, "Pages full of noise") | Their numbers, that they were left as they were, and that a cleaner scan may help |
 | Every page has text | Nothing was read, and no copy |
 | No word on any page | No copy, and that no text was found |
 | The same, and Arabic was chosen for letters that look Latin, or another language for words that make no sense in it | That the pages may be in another language. A button leads back to the choice of it, which is only there without a file |

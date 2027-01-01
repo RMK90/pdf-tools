@@ -106,6 +106,10 @@ export const ocr: LocalContent = {
         'La pagina {pages} non è stata letta, perché hai fermato la lettura.',
         'Le pagine {pages} non sono state lette, perché hai fermato la lettura.',
       ),
+      givenUp: plural(
+        "Leggere la pagina {pages} richiederebbe troppo tempo, quindi è rimasta com'era. Una scansione più pulita può aiutare.",
+        "Leggere le pagine {pages} richiederebbe troppo tempo, quindi sono rimaste com'erano. Una scansione più pulita può aiutare.",
+      ),
       check: 'Controlla il testo prima di usarlo, soprattutto nomi e numeri.',
       save: 'Salva come TXT',
       hasTextTitle: 'Questo file ha già del testo',
