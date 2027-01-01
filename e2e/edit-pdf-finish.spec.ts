@@ -257,11 +257,13 @@ test('what somebody has drawn stays when hidden data goes, unless they say other
 }) => {
   const ui = await open(page, 'en', hiding());
   await openTab(ui.frame, 'draw');
-  await tick(ui.frame.locator('.editor-strip input[value=box]'));
+  await press(ui.frame.locator('.editor-strip label:has(input[value=box])'));
   await putAway(ui);
   const { x, y } = await boxOf(ui.frame.locator('.stage'));
-  await pull(page, { x: x + 60, y: y + 120 }, { x: x + 160, y: y + 180 });
+  // The comment that the file has is there already, and can be chosen like a drawing.
   await expect(ui.frame.locator('[data-placed]')).toHaveCount(1);
+  await pull(page, { x: x + 60, y: y + 120 }, { x: x + 160, y: y + 180 });
+  await expect(ui.frame.locator('[data-placed]')).toHaveCount(2);
   await openMore(ui);
   await tick(ui.option('hidden'));
   await expect(ui.option('notes')).toBeChecked();
@@ -403,7 +405,9 @@ test('what is added to a cropped page lies on the part that stays', async ({ pag
   const share = (kept.x - paper.x) / paper.width;
   expect(share).toBeGreaterThan(0.5);
   await openTab(ui.frame, 'draw');
-  await tick(ui.frame.locator('.editor-strip input[value=box]'));
+  await press(ui.frame.locator('.editor-strip label:has(input[value=box])'));
+  // On a phone the options made room for drawing.
+  await openTab(ui.frame, 'draw');
   await press(ui.frame.locator('[data-action=add-shape]'));
   const added = ui.frame.locator('[data-placed]');
   await expect(added).toHaveCount(1);

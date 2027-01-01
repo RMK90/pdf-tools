@@ -105,17 +105,25 @@
     flex: none;
   }
 }
-/* Beside the choice for a form there is no room left for the sentence, so it stands below. */
+/*
+ * Beside the choice for a form there is no room left for the sentence. So it stands below, between this row and the
+ * tabs, and takes nothing from the height of the page.
+ */
 @media (width >= 64rem) and (width < 96rem) {
-  .tool[data-fills]:has(> [data-editor]) > .start:has(> .finish):has(> .at-save) {
-    flex-wrap: wrap;
-    row-gap: var(--space-1);
-    max-inline-size: 36rem;
+  [data-fills]:has(> [data-editor]) > .start:has(> .finish):has(> .at-save) {
+    position: relative;
   }
-  .tool[data-fills]:has(> [data-editor]) > .start:has(> .finish):has(> .at-save) > .start-says {
-    order: 1;
-    flex: 1 0 100%;
-    text-align: end;
+  [data-fills]:has(> [data-editor]) > .start:has(> .finish):has(> .at-save) > .start-says {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-end: 0;
+    white-space: nowrap;
+  }
+  /* What went wrong is said at the same height. */
+  .tool[data-fills]:has(> [data-editor]):has(> .says :is(.problem, .notice))
+    > .start
+    > .start-says {
+    visibility: hidden;
   }
 }
 
