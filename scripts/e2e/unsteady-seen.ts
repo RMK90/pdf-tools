@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { isOnMain } from '../ci/github-run.ts';
 import { git } from '../git/git.ts';
 import { unsteadyHere } from './unsteady-here.ts';
 import { readLines, sightingsIn, UNSTEADY_TITLE, type Sighting } from './unsteady-list.ts';
@@ -52,7 +53,7 @@ async function inRun({ id, html_url, run_attempt }: Run): Promise<Sighting[]> {
 
 async function onGitHub(since: string): Promise<Sighting[]> {
   const found: Sighting[] = [];
-  for (const workflow of ['ci.yml', 'batch.yml', 'weekly.yml']) {
+  for (const workflow of ['ci.yml', 'batch.yml', 'weekly.yml'].filter(isOnMain)) {
     const { workflow_runs: runs } = (await ask(
       `actions/workflows/${workflow}/runs?per_page=100&created=${encodeURIComponent(`>=${since}`)}`,
     )) as { workflow_runs: readonly Run[] };

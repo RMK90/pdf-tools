@@ -16,6 +16,10 @@ function gh(...args: string[]): string | undefined {
   return status === 0 ? stdout : undefined;
 }
 
+/** GitHub knows a workflow once its file is on "main". Before that it has no runs, and asking for them is an error. */
+export const isOnMain = (workflow: string): boolean =>
+  spawnSync('git', ['cat-file', '-e', `origin/main:.github/workflows/${workflow}`]).status === 0;
+
 /** The last runs of a workflow, newest first. */
 export function lastRuns(workflow: string): readonly Run[] {
   const list = gh(

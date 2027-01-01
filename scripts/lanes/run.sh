@@ -3,6 +3,7 @@
 # for a place: three for heavy work (builds, browsers, whole suites, runs over many files), four for the rest.
 #   bash run.sh <lane> <command and its arguments>
 #   bash run.sh <lane> -c "<several commands>"
+#   bash run.sh <lane> --heavy <command>   for a script of your own that builds, or opens browsers
 # The output also goes into tmp-<lane>/logs. The last line names the exit code, and the exit code is that of the command.
 S="$(cd "$(dirname "$0")" && pwd)"; lane=$1; shift
 . "$S/session.env"; . "$S/places.sh"
@@ -12,8 +13,10 @@ for one in $LANES; do at=$((at+100)); [ "$one" = "$lane" ] && n=$at; done
 cd "$WORKTREES/$lane" || exit 2
 export E2E_PORTS=$n SHELL_ORIGIN=http://localhost:$((4321+n)) TOOL_ORIGIN=http://localhost:$((4322+n))
 export E2E_WORKERS=${E2E_WORKERS:-1} PDF_TOOLS_FILES=${PDF_TOOLS_FILES:-$FILES}
-all="$*"; kind=light; places=4
-if [[ "$all" =~ playwright|test:e2e|build|bench|public-files|scripts/word|spikes|test:sizes|typecheck|"pnpm test"|"pnpm lint"|"vitest run"$|heavy ]]; then
+kind=light; places=4; is_heavy=""
+[ "$1" = "--heavy" ] && { is_heavy=1; shift; }
+all="$*"
+if [[ -n "$is_heavy" || "$all" =~ playwright|test:e2e|build|bench|public-files|scripts/word|spikes|test:sizes|typecheck|"pnpm test"|"pnpm lint"|"vitest run"$|heavy ]]; then
   kind=heavy; places=3
 fi
 mkdir -p "$S/$kind" "$S/tmp-$lane/logs"

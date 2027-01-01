@@ -93,10 +93,10 @@ test('three heavy commands run at a time, never four', async () => {
   const count = `${root}/count`;
   mkdirSync(count);
   // Each says how many are inside with it.
-  const work = `mkdir "${count}/$$"; ls "${count}" | wc -l; sleep 0.3; rmdir "${count}/$$"; : heavy`;
+  const work = `mkdir "${count}/$$"; ls "${count}" | wc -l; sleep 0.3; rmdir "${count}/$$"`;
   const all = await Promise.all(
     Array.from({ length: 9 }, () => {
-      const one = spawn(bash, [`${session}/run.sh`, 'c', '-c', work], { env });
+      const one = spawn(bash, [`${session}/run.sh`, 'c', '--heavy', '-c', work], { env });
       let said = '';
       one.stdout.on('data', (part: Buffer) => (said += part.toString()));
       return new Promise<number>((resolve) => {
