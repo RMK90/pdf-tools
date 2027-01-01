@@ -10,8 +10,8 @@ export const editPdf: LocalContent = {
       'Ändern Sie Text, fügen Sie Text und Seiten ein, markieren Sie Wörter, zeichnen und unterschreiben Sie, füllen Sie Formulare aus und ordnen Sie die Seiten. Gespeichert wird alles in einer Datei.',
     howTo: [
       'Klicken Sie auf Seite oder Zeile und schreiben Sie, oder zeichnen Sie unter „Zeichnen“.',
-      'Unterschreiben Sie unter „Unterschrift“. Unter „Seiten“ können Sie Seiten einfügen, verschieben, drehen, zuschneiden oder löschen.',
-      'Ein Passwort oder eine kleinere Datei wählen Sie unter „Weitere Optionen“. Klicken Sie auf „Änderungen speichern“ und laden Sie das Ergebnis herunter.',
+      'Unterschreiben Sie unter „Unterschrift“. Unter „Seiten“ können Sie einfügen, verschieben, drehen, zuschneiden oder löschen.',
+      'Passwort oder kleinere Datei? Öffnen Sie „Weitere Optionen“. Klicken Sie dann auf „Änderungen speichern“.',
     ],
     faq: [
       {
@@ -43,7 +43,7 @@ export const editPdf: LocalContent = {
     goodToKnow: [
       'Wenn Sie Seiten einfügen, verschieben, löschen oder nur einige speichern, gehen Anhänge, Titel, Verfasser und die Tags für Screenreader verloren. Sonst bleiben sie erhalten.',
       'Links, Lesezeichen und Felder funktionieren weiter, auch die einer eingefügten PDF. Ein Feld, dessen Name schon vorkommt, bekommt eine Nummer dazu.',
-      'Ist die PDF mit einem Passwort geschützt, gilt es auch für die neue Datei, wenn Sie kein neues festlegen. Das einer eingefügten PDF gilt nicht. Digitale Signaturen werden ungültig.',
+      'Das Passwort der PDF gilt auch für die neue Datei, außer Sie legen ein neues fest. Das einer eingefügten PDF gilt nicht. Digitale Signaturen werden ungültig.',
       'Eine geänderte Zeile nimmt nur Buchstaben an, die ihre Schrift enthält, und die Zeilen darunter rücken nicht nach. Unterschriftsfelder bleiben leer, Summen im Formular werden nicht berechnet.',
       'Höchstens 500 Texte und Zeichen, 500 Zeichnungen und 500 markierte Stellen je Datei und 1.000 Zeichen je Textfeld oder Notiz.',
     ],

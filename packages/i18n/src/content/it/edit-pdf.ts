@@ -11,7 +11,7 @@ export const editPdf: LocalContent = {
     howTo: [
       'Fai clic su pagina, riga o campo e scrivi, oppure disegna in “Disegno”.',
       'Firma in “Firma”, e aggiungi, sposta, ruota, ritaglia o elimina pagine in “Pagine”.',
-      'Se vuoi, imposta una password o riduci il file in “Altre opzioni”. Fai clic su Salva le modifiche e scarica.',
+      'Password o file più piccolo? Apri “Altre opzioni”. Fai clic su Salva le modifiche.',
     ],
     faq: [
       {
@@ -43,7 +43,7 @@ export const editPdf: LocalContent = {
     goodToKnow: [
       "Se aggiungi, sposti o elimini una pagina, o ne salvi solo alcune, si perdono gli allegati, il titolo, l'autore e i tag per gli screen reader.",
       'Link, segnalibri e campi funzionano ancora, anche quelli di un PDF aggiunto. Un campo con un nome già usato riceve un numero.',
-      'Se il PDF richiede una password, il nuovo file si apre con la stessa, se non ne imposti una nuova. Quella di un PDF aggiunto non resta. Le firme digitali perdono la validità.',
+      "Il nuovo file conserva la password del PDF, se non ne imposti un'altra, ma non quella di un PDF aggiunto. Le firme digitali perdono la validità.",
       'Una riga cambiata accetta solo lettere del suo font, e quelle sotto non si spostano. I campi per la firma restano vuoti e i totali non vengono calcolati.',
       'Fino a 500 testi e segni, 500 disegni e 500 passaggi evidenziati per file, e 1000 caratteri per riquadro di testo o nota.',
     ],

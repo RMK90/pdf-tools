@@ -96,6 +96,14 @@ const boxOf = async (locator: Locator) => {
   return box;
 };
 
+/** In "Draw". On a phone the options fold away by themselves then, a moment later. */
+async function chooseBox(ui: Editor) {
+  const strip = ui.frame.locator('.editor-strip');
+  const isOver = (await strip.locator('[data-close]').count()) > 0;
+  await press(strip.locator('label:has(input[value=box])'));
+  if (isOver) await expect(strip).toHaveCount(0);
+}
+
 /** On a phone the options lie over the page until they are closed. */
 async function putAway(ui: Editor) {
   const close = ui.frame.locator('.editor-strip [data-close]');
@@ -257,7 +265,7 @@ test('what somebody has drawn stays when hidden data goes, unless they say other
 }) => {
   const ui = await open(page, 'en', hiding());
   await openTab(ui.frame, 'draw');
-  await press(ui.frame.locator('.editor-strip label:has(input[value=box])'));
+  await chooseBox(ui);
   await putAway(ui);
   const { x, y } = await boxOf(ui.frame.locator('.stage'));
   // The comment that the file has is there already, and can be chosen like a drawing.
@@ -405,7 +413,7 @@ test('what is added to a cropped page lies on the part that stays', async ({ pag
   const share = (kept.x - paper.x) / paper.width;
   expect(share).toBeGreaterThan(0.5);
   await openTab(ui.frame, 'draw');
-  await press(ui.frame.locator('.editor-strip label:has(input[value=box])'));
+  await chooseBox(ui);
   // On a phone the options made room for drawing.
   await openTab(ui.frame, 'draw');
   await press(ui.frame.locator('[data-action=add-shape]'));
