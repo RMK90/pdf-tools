@@ -40,6 +40,15 @@ describe('small raised signs', () => {
     );
   });
 
+  test('of one group stay together, where they stand a little higher or lower', () => {
+    const group = [
+      ...at('(', 105, 195.9, 7),
+      ...at('i', 108.5, 196.2, 7),
+      ...at(')', 112, 195.9, 7),
+    ];
+    expect(read(at('H', 100, 200), group, at('is', 120, 200))).toBe('H(i) is');
+  });
+
   test('stand at the left of an Arabic word', () => {
     const word = [...at('ملك', 100, 200)].reverse().map((one, nth) => ({
       ...{ ...one, left: 100 + nth * 5, right: 105 + nth * 5 },
@@ -54,6 +63,9 @@ test('a raised number after a number stays apart from it, so that no other numbe
   expect(read(line)).toBe('made 400 5 in all');
   const signs = [...at('5', 100, 200), ...at('*', 105, 196.2, 7), ...at('m', 112, 200)];
   expect(read(signs)).toBe('5* m');
+  // In a poor scan every letter has a size and a height of its own.
+  const scan = [...at('3', 100, 200), ...at('1', 105, 197, 7), ...at('8', 108.5, 199, 8)];
+  expect(read(scan)).toBe('318');
 });
 
 describe('small text that is no raised sign', () => {
@@ -71,6 +83,13 @@ describe('small text that is no raised sign', () => {
     expect(read(at('SEX', 125, 195.5, 7), at('00-00', 100, 200), at('MALE', 137, 200))).toContain(
       'SEX\n',
     );
+  });
+
+  test('a label in spaced letters does not get in between the figures below it', () => {
+    const spread = (text: string, left: number, baseline: number, size: number) =>
+      Array.from(text).flatMap((letter, nth) => at(letter, left + nth * 9, baseline, size, nth === 0));
+    const seen = read(spread('NUMBER', 105.2, 195.5, 7), spread('0000000', 100, 200, 10));
+    expect(seen.replaceAll(/[ \t]/g, '')).toBe('NUMBER\n0000000');
   });
 
   test('a small sign over a longer one below the line does not part that', () => {

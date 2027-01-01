@@ -15,6 +15,10 @@ const TOGETHER = 0.35;
 /** In letters, as in "142,143,144,145". Longer ones, and words, stand there for themselves, such as a label. */
 const MOST = 16;
 const WORD = /\p{L}{3}/u;
+/** Letters of a label that is set in spaced letters, in shares of their size. */
+const SPACED = 1;
+/** Signs of one group differ by less in height, as the brackets around a small letter do. */
+const LEVEL = 0.1;
 /** A letter this many times as large is decoration, and no line (see "lines.ts"). */
 const LARGEST = 6;
 
@@ -30,13 +34,7 @@ export function withRaised(clusters: readonly Cluster[]): Cluster[] {
   const ink = clusters.filter(isInk);
   const sizes = new Set(ink.map(({ size }) => size));
   if (sizes.size < 2) return [...clusters];
-  const lines = new Map<number, Cluster[]>();
-  for (const one of ink) {
-    const line = lines.get(one.baseline);
-    if (line === undefined) lines.set(one.baseline, [one]);
-    else line.push(one);
-  }
-  for (const line of lines.values()) line.sort((a, b) => a.left - b.left);
+  const lines = linesOf(ink);
   const largest = Math.max(...sizes);
   const raised = new Map<Cluster, number>();
   for (const [baseline, line] of lines) {
@@ -45,7 +43,9 @@ export function withRaised(clusters: readonly Cluster[]): Cluster[] {
       ([other]) => other > baseline && other - baseline < largest * HIGHEST,
     );
     if (below.length === 0) continue;
+    const words = new Set(runsOf(line, SPACED).filter(hasWord).flat());
     for (const run of runsOf(line)) {
+      if (run.some((one) => words.has(one))) continue;
       const own = below
         .filter(
           ([other, letters]) =>
@@ -63,13 +63,29 @@ export function withRaised(clusters: readonly Cluster[]): Cluster[] {
       });
 }
 
+function linesOf(ink: readonly Cluster[]): Map<number, Cluster[]> {
+  const lines = new Map<number, Cluster[]>();
+  let [line, baseline]: [Cluster[], number] = [[], -Infinity];
+  for (const one of ink.toSorted((a, b) => a.baseline - b.baseline)) {
+    if (one.baseline - baseline > one.size * LEVEL) {
+      [line, baseline] = [[], one.baseline];
+      lines.set(baseline, line);
+    }
+    line.push(one);
+  }
+  for (const one of lines.values()) one.sort((a, b) => a.left - b.left);
+  return lines;
+}
+
+const hasWord = (run: readonly Cluster[]) => WORD.test(run.map(({ text }) => text).join(''));
+
 /** Letters of one line and one size without a space between them. */
-function runsOf(line: readonly Cluster[]): Cluster[][] {
+function runsOf(line: readonly Cluster[], space = TOGETHER): Cluster[][] {
   const runs: Cluster[][] = [];
   let last: Cluster | undefined;
   for (const one of line) {
     const goesOn =
-      last !== undefined && last.size === one.size && one.left - last.right < one.size * TOGETHER;
+      last !== undefined && last.size === one.size && one.left - last.right < one.size * space;
     if (!goesOn) runs.push([]);
     runs.at(-1)?.push(one);
     last = one;
@@ -81,7 +97,6 @@ function runsOf(line: readonly Cluster[]): Cluster[][] {
 function standsIn(run: readonly Cluster[], line: readonly Cluster[], height: number): boolean {
   const [first, last] = [run[0], run.at(-1)];
   if (first === undefined || last === undefined || run.length > MOST) return false;
-  if (WORD.test(run.map(({ text }) => text).join(''))) return false;
   const isLarger = ({ size }: Cluster) =>
     first.size < size * SMALLER &&
     size < first.size * LARGEST &&
@@ -127,13 +142,27 @@ const isDigit = ({ text }: Cluster) => kindOf(text) === 'number';
 const OFF_LINE = 0.15;
 
 /** The number of a note, or a power, beside a number: "400" and a raised 5 are not "4005". */
-export const withNotesApart = (part: Part): Part =>
-  part.flatMap((one, at) => {
+export function withNotesApart(part: Part): Part {
+  if (!part.some((_, at) => isNote(part, at))) return part;
+  return part.flatMap((one, at) => {
     const before = part[at - 1];
-    if (before === undefined || !isDigit(before) || !isDigit(one)) return [one];
-    const [small, large] = [before.size, one.size].sort((a, b) => a - b) as [number, number];
-    const height = Math.abs(before.letter.baseline - one.letter.baseline);
-    return small < large * SMALLER && height > large * OFF_LINE
+    return before !== undefined && isNote(part, at)
       ? [{ ...one, text: ' ', left: before.right, right: one.left }, one]
       : [one];
   });
+}
+
+/** Whether a raised number ends before this letter, or begins with it. */
+function isNote(part: Part, at: number): boolean {
+  const [before, one] = [part[at - 1], part[at]];
+  if (before === undefined || one === undefined || !isDigit(before) || !isDigit(one)) return false;
+  const [small, large] = before.size < one.size ? [before, one] : [one, before];
+  const height = large.letter.baseline - small.letter.baseline;
+  if (small.size >= large.size * SMALLER || height <= large.size * OFF_LINE) return false;
+  // In a poor scan every letter has a size of its own.
+  let [from, to] = [at - 1, at];
+  while (from > 0 && isDigit(part[from - 1] as Cluster)) from--;
+  while (to + 1 < part.length && isDigit(part[to + 1] as Cluster)) to++;
+  const sizes = part.slice(from, to + 1).map(({ size }) => size);
+  return sizes.every((size) => size === small.size || size === large.size);
+}
