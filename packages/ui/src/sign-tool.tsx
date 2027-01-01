@@ -21,10 +21,11 @@ import {
   placeInFile,
   seenBox,
   seenPage,
-  turnBetween,
-  turnShape,
+  onPage,
+  turnedFor,
   type OnPage,
 } from './turned.ts';
+import type { Change } from './use-holding.ts';
 import { Workspace } from './workspace.tsx';
 
 /** Something that was drawn, typed or chosen, and can go on any number of pages. */
@@ -235,14 +236,19 @@ export function useSigning({
     link.click();
   };
 
-  const change = (key: number, seen: Box) => {
-    if (shape === undefined) return;
+  const change = (key: number, seen: Box, { page: to = page }: Change) => {
+    const there = seenPage(pages, to);
+    if (shape === undefined || there === undefined) return;
+    const moved = (one: Placement): Placement => {
+      if (to === page) return { ...one, box: ownBox(one, seen, shape) };
+      // Put down on another page, upright as it was seen on this one.
+      const after = onPage(one, to, there, seenBox(one, one.box, shape).turn);
+      return { ...after, box: ownBox(after, seen, there) };
+    };
     onChange((current) => ({
       ...changePlaced(
         current,
-        current.placed.map((one) =>
-          one.key === key ? { ...one, box: ownBox(one, seen, shape) } : one,
-        ),
+        current.placed.map((one) => (one.key === key ? moved(one) : one)),
         `place ${String(key)}`,
       ),
       hasMoved: true,
@@ -276,7 +282,7 @@ export function useSigning({
   const resize = (by: number) => {
     if (current === undefined || shape === undefined) return;
     const { box } = seenBox(current, current.box, shape);
-    change(current.key, scaleBox(box, box.width * by, shape));
+    change(current.key, scaleBox(box, box.width * by, shape), {});
   };
   const onEveryPage = () => {
     if (current === undefined || shape === undefined) return;
@@ -294,8 +300,7 @@ export function useSigning({
         const x = Math.min(box.x, other.width - width);
         const y = Math.min(box.y, other.height - height);
         // As seen, it stands there as it stands here, however the two pages are turned.
-        const by = turnBetween(turn, other.by);
-        const on = placedOn({ by, ...turnShape(other, turnBetween(other.by, by)) });
+        const on = placedOn(turnedFor(other, turn));
         const own = ownBox(on, { x, y, width, height }, other);
         return [{ key: newKey(), made: current.made, page: at, box: own, ...on }];
       });

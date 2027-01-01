@@ -60,6 +60,8 @@ export interface TextBox extends Item {
   readonly hasPaper: boolean;
   /** Longer lines are broken, in points. */
   readonly wrap: number;
+  /** Pulled to this width at a side, in points. Without it the box is as wide as its words. */
+  readonly width?: number;
 }
 
 export interface MarkItem extends Item {
@@ -124,6 +126,11 @@ export function sideOf({ text, align }: Pick<TextBox, 'text' | 'align'>): 0 | 0.
 /** Text with all the room there is up to the edge of the page, and never too little. */
 export function fitted(item: TextBox, { width }: PageShape): TextBox {
   const side = sideOf(item);
+  if (item.width !== undefined) {
+    const own = Math.min(item.width, width);
+    const x = between(item.at.x, own * side, width - own * (1 - side));
+    return { ...item, at: { ...item.at, x }, width: own, wrap: own };
+  }
   const least = Math.min(LEAST_ROOM, width);
   const x = between(item.at.x, least * side, width - least * (1 - side));
   const room = side === 0.5 ? 2 * Math.min(x, width - x) : side === 1 ? x : width - x;
@@ -131,10 +138,30 @@ export function fitted(item: TextBox, { width }: PageShape): TextBox {
 }
 
 export function boxOf(item: TextItem, extent: Extent | undefined): Box {
+  const words = wordsOf(item, extent);
+  if (item.kind !== 'text' || item.width === undefined) return words;
+  return { ...words, x: item.at.x - sideOf(item) * item.width, width: item.width };
+}
+
+/** What is drawn. In a box with a width of its own, the words can take less of it. */
+export function wordsOf(item: TextItem, extent: Extent | undefined): Box {
   const { at, size } = item;
   if (item.kind !== 'text') return { ...at, width: size, height: size };
   const [width, height] = (extent ?? [0, 0]).map((part) => part * size) as [number, number];
   return { x: at.x - sideOf(item) * width, y: at.y, width, height };
+}
+
+/** Pulled at a side: the letters stay as large as they are, and the lines break elsewhere. */
+export function widened(item: TextBox, { x, y, width }: Box): TextBox {
+  return { ...item, at: { x: x + sideOf(item) * width, y }, width, wrap: width };
+}
+
+/** Other words, which can begin at the other side. A box with a width of its own stays where it is. */
+export function retyped(item: TextBox, text: string): TextBox {
+  const after = { ...item, text };
+  if (item.width === undefined) return after;
+  const x = item.at.x + (sideOf(after) - sideOf(item)) * item.width;
+  return { ...after, at: { ...item.at, x } };
 }
 
 /** Where a box was dragged to, or how large it was made. The letters grow with their box. */
@@ -147,7 +174,8 @@ export function resized<Kind extends TextItem>(
   const size = item.size * scale;
   if (item.kind !== 'text') return { ...item, size, at: { x: box.x, y: box.y } };
   const at = { x: box.x + sideOf(item) * box.width, y: box.y };
-  return { ...item, size, wrap: item.wrap * scale, at };
+  const width = item.width === undefined ? {} : { width: item.width * scale };
+  return { ...item, size, wrap: item.wrap * scale, ...width, at };
 }
 
 export function realigned(item: TextBox, align: Alignment, extent: Extent | undefined): TextBox {

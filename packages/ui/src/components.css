@@ -1551,6 +1551,24 @@ html:has(.files-sheet[open]) {
 .placed-item:focus-visible {
   outline: none;
 }
+/* Text whose side is pulled is as high as its lines, which the browser breaks anew at every step. */
+:is(.placed, .placed-frame)[data-widens='true'] {
+  /* Over the height that the state of the tool still has. */
+  block-size: var(--words-height) !important;
+}
+.words {
+  display: block;
+  font-family: 'Page Latin', 'Page Arabic', sans-serif;
+  font-synthesis: none;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+  pointer-events: none;
+}
+.words[data-paper='true'] {
+  background: var(--color-paper);
+}
 /* While a hand moves something, it is a layer of its own, which the device moves without drawing it again. */
 :is(.placed, .placed-frame)[data-held='true'] {
   will-change: transform;

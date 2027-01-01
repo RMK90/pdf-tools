@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useId, useRef } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { TurnedPicture } from './picture.tsx';
 import type { Thumbnail } from './model.ts';
 import { placeStyle } from './page-stage.tsx';
@@ -273,6 +273,17 @@ export function PlacedItems({
     };
   }, [canPlace]);
 
+  const isWidening = (key: number) => held?.key === key && held.isWidth;
+  // Text gets higher while it gets narrower, and only the browser knows by how much.
+  useLayoutEffect(() => {
+    if (held?.isWidth !== true || layer.current === null) return undefined;
+    const parts = layer.current.querySelectorAll<HTMLElement>(`[data-at="${String(held.key)}"]`);
+    const height = layer.current.querySelector<HTMLElement>('[data-held] .words')?.offsetHeight;
+    for (const part of parts) part.style.setProperty('--words-height', `${String(height)}px`);
+    return () => {
+      for (const part of parts) part.style.removeProperty('--words-height');
+    };
+  }, [held]);
   const chosen = isStill ? undefined : itemOf(selected);
   const boxNow = (item: PlacedItem) => (held?.key === item.key ? held.box : undefined) ?? item.box;
   return (
@@ -297,6 +308,7 @@ export function PlacedItems({
           data-at={item.key}
           data-selected={item.key === selected}
           data-held={held?.key === item.key || undefined}
+          data-widens={isWidening(item.key) || undefined}
           data-problem={item.hasProblem}
           data-hollow={item.isHollow}
           data-stays={item.stays}
@@ -317,8 +329,8 @@ export function PlacedItems({
               onKeyDown(event, item);
             }}
           >
-            {held?.key === item.key && held.isWidth && held.box !== undefined
-              ? item.widened?.(held.box)
+            {item.widened !== undefined && (item.picture === undefined || isWidening(item.key))
+              ? item.widened(boxNow(item))
               : pictureOf(item)}
           </button>
           {item.drawing !== undefined && (
@@ -336,6 +348,7 @@ export function PlacedItems({
           box={boxNow(chosen)}
           page={page}
           isHeld={held?.key === chosen.key}
+          isWidening={isWidening(chosen.key)}
         />
       )}
       {!isStill && (
@@ -358,17 +371,20 @@ function Frame({
   box,
   page,
   isHeld,
+  isWidening,
 }: {
   readonly item: PlacedItem;
   readonly box: Box;
   readonly page: PageShape;
   readonly isHeld: boolean;
+  readonly isWidening: boolean;
 }) {
   return (
     <div
       class="placed-frame"
       data-at={key}
       data-held={isHeld || undefined}
+      data-widens={isWidening || undefined}
       style={placeStyle(box, page)}
       aria-hidden="true"
     >

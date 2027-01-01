@@ -13,6 +13,7 @@ import { ItemTools, PlacedItems, StillItems } from './placed-items.tsx';
 import { freePlace, middleOf, moveBox, newKey, scaleBox, type Box } from './placement.ts';
 import { seenPart } from './seen-part.ts';
 import type { StageSetup, StageView } from './stage-view.ts';
+import type { Change } from './use-holding.ts';
 import {
   alignments,
   amend,
@@ -27,11 +28,14 @@ import {
   pictureOf,
   realigned,
   resized,
+  retyped,
   sideOf,
   SIZES,
   TEXT_COLOURS,
   undoText,
   upsert,
+  widened,
+  wordsOf,
   type Extent,
   type ItemStyle,
   type Spot,
@@ -42,7 +46,16 @@ import {
 } from './text-items.ts';
 import { turnedStyle } from './picture.tsx';
 import { useLanguage } from './text.tsx';
-import { ownBox, pageOf, placedOn, seenBox, seenPage, turnShape } from './turned.ts';
+import {
+  onPage,
+  ownBox,
+  pageOf,
+  placedOn,
+  seenBox,
+  seenPage,
+  turnShape,
+  type TurnedPage,
+} from './turned.ts';
 import { Workspace } from './workspace.tsx';
 
 interface Props {
@@ -116,6 +129,8 @@ export function useTexts({
   const { drawn, failed, ask, stills } = usePictures(model, state, draft?.key, pages, onChange);
 
   const focusPlaced = useFocusPlaced(root, isOpen);
+  /** Of a text whose side is pulled, in multiples of the size of its letters. */
+  const pulledHeight = useRef<number>(undefined);
 
   const extentOf = (item: TextItem) => drawn.get(pictureOf(item).name)?.extent;
   /** On the page that is open, unless another is given. */
@@ -130,9 +145,24 @@ export function useTexts({
         const { picture, extent, hasFailed } = drawn.get(pictureOf(item).name) ?? {};
         if (item.kind === 'text' && extent === undefined) return [];
         const isBad = hasFailed === true ? { hasProblem: true } : {};
-        return [
-          { key: item.key, ...seen(item, extent, on), picture, name: nameOf(item), ...isBad },
-        ];
+        const { box, turn } = seen(item, extent, on);
+        const own = { key: item.key, box, turn, picture, name: nameOf(item), ...isBad };
+        if (item.kind !== 'text' || on === undefined) return [own];
+        const pictureBox =
+          item.width === undefined ? undefined : seenBox(item, wordsOf(item, extent), on).box;
+        // On a page that was turned since, its sides are no longer left and right.
+        const sides = {
+          widened: (wide: Box) => (
+            <Words
+              item={widened(item, wide)}
+              page={on}
+              onMeasured={(height) => {
+                pulledHeight.current = height / item.size;
+              }}
+            />
+          ),
+        };
+        return [{ ...own, pictureBox, ...(turn === 0 ? sides : {}) }];
       });
   const current = items.find(({ key }) => key === selected);
   const shownStyle: ItemStyle = { ...style, ...current, ...draft };
@@ -191,7 +221,7 @@ export function useTexts({
   const type = (text: string) => {
     if (draft === undefined || shape === undefined) return;
     // Until it has a letter, a box has no direction, and grows from where the page was clicked.
-    const typed = fitted({ ...draft, text }, pageOf(draft, shape));
+    const typed = fitted(retyped(draft, text), pageOf(draft, shape));
     setDraft({ ...typed, at: text.trim() === '' ? draft.at : typed.at });
     const isEmpty = text.trim() === '';
     onChange((before) => {
@@ -222,10 +252,31 @@ export function useTexts({
   const alter = (item: TextItem, group?: string) => {
     onChange((before) => change(before, upsert(before.items, item), group));
   };
-  const place = (key: number, box: Box) => {
+  const place = (key: number, box: Box, { page: to = page, isWidth = false }: Change) => {
     const item = items.find((one) => one.key === key);
     if (item === undefined || shape === undefined) return;
+    if (to !== page) {
+      const on = seenPage(pages, to);
+      if (on !== undefined) moveTo(item, box, to, on);
+      return;
+    }
+    if (isWidth && item.kind === 'text') {
+      const after = widened(item, box);
+      const { name } = pictureOf(after);
+      // Shown as the browser has it until the engine has drawn it.
+      const height = pulledHeight.current ?? box.height / item.size;
+      if (!drawn.has(name)) drawn.set(name, { extent: [box.width / item.size, height] });
+      alter(after, `place ${String(key)}`);
+      return;
+    }
     alter(resized(item, ownBox(item, box, shape), extentOf(item)), `place ${String(key)}`);
+  };
+  /** Put down on another page, upright as it was seen on this one. */
+  const moveTo = (item: TextItem, box: Box, to: number, on: TurnedPage) => {
+    if (shape === undefined) return;
+    const { turn } = seen(item);
+    const there = onPage(item, to, on, turn);
+    alter(resized(there, ownBox(there, box, on), extentOf(item)), `place ${String(item.key)}`);
   };
   const scale = (by: number) => {
     if (current === undefined || shape === undefined) return;
@@ -683,6 +734,43 @@ function inside(item: TextItem, extent: Extent, name: string, shape: PageShape):
   return { ...item, at: { x: item.at.x + moved.x - box.x, y: moved.y } };
 }
 
+/** The words of a box as the browser sets them, in the letters that the file will have. */
+function Words({
+  item: { text, size, align, isBold, hasPaper, colour },
+  page,
+  onMeasured,
+}: {
+  readonly item: TextBox;
+  readonly page: PageShape;
+  /** Its height, in points. */
+  readonly onMeasured: (height: number) => void;
+}) {
+  const own = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const width = own.current?.closest('.placed-layer')?.clientWidth ?? 0;
+    if (own.current !== null && width > 0)
+      onMeasured((own.current.offsetHeight * page.width) / width);
+  });
+  return (
+    <span
+      ref={own}
+      class="words"
+      data-paper={hasPaper}
+      style={{
+        fontSize: `${String((size / page.width) * 100)}cqi`,
+        textAlign: align,
+        fontWeight: isBold ? 700 : 400,
+        color: cssOf(colour),
+      }}
+    >
+      {text}
+    </span>
+  );
+}
+
+const cssOf = (colour: TextColour) =>
+  `rgb(${TEXT_COLOURS[colour].map((part) => Math.round(part * 255)).join(' ')})`;
+
 interface TypingProps {
   readonly item: TextBox;
   /** As it was turned when the box was put there. */
@@ -720,10 +808,11 @@ function Typing({ item, page, turn, onText, onBold, onMeasured, onDone }: Typing
           : { insetInlineStart: share(item.at.x, page.width) }),
         insetBlockStart: share(item.at.y, page.height),
         maxInlineSize: share(item.wrap, page.width),
+        ...(item.width === undefined ? {} : { inlineSize: share(item.width, page.width) }),
         fontSize: `${String((item.size / page.width) * 100)}cqi`,
         textAlign: item.align,
         fontWeight: item.isBold ? 700 : 400,
-        color: `rgb(${TEXT_COLOURS[item.colour].map((part) => Math.round(part * 255)).join(' ')})`,
+        color: cssOf(item.colour),
       }}
     >
       {/* Gives the box its size. The mark at the end keeps an empty last line. */}

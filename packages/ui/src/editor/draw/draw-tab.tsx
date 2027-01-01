@@ -27,7 +27,8 @@ import { seenPart } from '../../seen-part.ts';
 import type { StageSetup, StageView } from '../../stage-view.ts';
 import { TEXT_COLOURS, type TextColour } from '../../text-items.ts';
 import { useLanguage } from '../../text.tsx';
-import { ownBox, pageOf, seenBox, seenPage, type TurnedPage } from '../../turned.ts';
+import { onPage, ownBox, pageOf, seenBox, seenPage, type TurnedPage } from '../../turned.ts';
+import type { Change } from '../../use-holding.ts';
 import { DrawLayer, type Drawable } from './draw-layer.tsx';
 import {
   addDrawing,
@@ -151,6 +152,10 @@ export function useDrawing({
   const style = { colour, line, fill };
   const madeOf = (item: NewDrawing) =>
     item.kind === 'stamp' ? made.find((one) => one.id === item.made) : undefined;
+  const leastOf = (item: Drawing) => {
+    const content = madeOf(item)?.content;
+    return content === undefined ? 0 : leastWidth(content);
+  };
   const seen = (item: Drawing, on: TurnedPage) => seenBox(item, boxAround(item), on);
 
   const say = () => {
@@ -272,19 +277,20 @@ export function useDrawing({
       ),
     );
   };
-  const place = (key: number, wanted: Box, group?: string) => {
-    const item = items.find((one) => one.key === key);
-    if (item === undefined || shape === undefined) return;
-    const box = ownBox(item, wanted, shape);
-    const content = madeOf(item)?.content;
-    const least = content === undefined ? 0 : leastWidth(content);
-    const wide = Math.max(box.width, least);
+  const place = (key: number, wanted: Box, { page: to = page }: Change, group?: string) => {
+    const before = items.find((one) => one.key === key);
+    const there = seenPage(pages, to);
+    if (before === undefined || shape === undefined || there === undefined) return;
+    // Put down on another page, upright as it was seen on this one.
+    const item = to === page ? before : onPage(before, to, there, seen(before, shape).turn);
+    const box = ownBox(item, wanted, there);
+    const wide = Math.max(box.width, leastOf(item));
     alter(placedAt(item, { ...box, width: wide, height: (box.height * wide) / box.width }), group);
   };
   const resize = (by: number) => {
     if (current === undefined || shape === undefined) return;
     const { box } = seen(current, shape);
-    place(current.key, scaleBox(box, box.width * by, shape));
+    place(current.key, scaleBox(box, box.width * by, shape), {});
   };
   const remove = (key: number) => {
     onChange((before) =>
@@ -556,15 +562,26 @@ export function useDrawing({
               ...{ key: item.key, box, turn, picture, name: nameOf(item) },
               ...(item.kind === 'stamp'
                 ? {}
-                : { drawing: <TurnedLines item={item} turn={turn} box={box} /> }),
+                : {
+                    // Its lines stay as thick as they are while it is pulled, so it is drawn anew for that.
+                    drawing: (now: Box) => (
+                      <TurnedLines
+                        item={placedAt(item, ownBox(item, now, shape))}
+                        turn={turn}
+                        box={now}
+                      />
+                    ),
+                  }),
               isHollow: isShape && !('fill' in item),
               isFree: isShape && item.kind !== 'pen',
+              ...(item.kind === 'note' ? { stays: 'size' as const } : {}),
+              leastWidth: leastOf(item),
               hasProblem: !isSaved(item) && item.key !== selected,
             },
           ];
         }),
-      onChange: (key, box) => {
-        place(key, box, `place ${String(key)}`);
+      onChange: (key, box, how) => {
+        place(key, box, how, `place ${String(key)}`);
       },
       onSettle: settle,
       onRemove: remove,
