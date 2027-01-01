@@ -257,6 +257,16 @@ describe('a mark that is removed', () => {
     expect(isIn(told, 'As it')).toBe(false);
   });
 
+  test('can have empty places beside it in the list', async () => {
+    const pdf = new PdfBuilder();
+    const box = '/Subtype /Square /C [1 0 0] /Rect [50 50 70 70]';
+    pdf.addPage({ text: ['A page'], entries: `/Annots [null << ${box} >> null]` });
+    const id = open(pdf.build());
+    const [mark] = engine.marksOn(id, 0);
+    const saved = await changed([{ page: 0, id: mark?.id ?? -1, isRemoved: true }], id);
+    expect(annotationsOn(saved)).toEqual([]);
+  });
+
   test('can stand in the list itself, and links and fields stay', async () => {
     const id = open();
     const saved = await changed([{ page: 0, id: markOf(id, 'arrow').id, isRemoved: true }], id);

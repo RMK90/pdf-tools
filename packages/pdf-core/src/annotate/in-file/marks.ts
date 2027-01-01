@@ -586,7 +586,8 @@ class Changing {
     const page = this.#document.findPage(at);
     const list = this.#document.newArray();
     page.get('Annots').forEach((one) => {
-      list.push(one);
+      // Some lists have empty places.
+      if (one.isDictionary()) list.push(one);
     });
     page.put('Annots', list);
     return page.get('Annots');

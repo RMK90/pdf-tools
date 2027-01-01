@@ -246,6 +246,7 @@ test.describe('the bar', () => {
     await expect(ui.item('remove')).toHaveCount(0);
     await click(words.x + 10, words.y + words.height / 2);
     await expect(ui.note).toHaveValue('Is it?');
+    await expect(ui.frame.locator('.item-tools strong')).toHaveText(ui.says('commentHighlight'));
     await ui.frame.locator('.item-tools label:has(input[value=green])').click();
     const pdf = await save(page, ui);
     const [only] = marksOn(pdf, 1);

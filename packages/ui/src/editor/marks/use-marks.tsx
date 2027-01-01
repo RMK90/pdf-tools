@@ -349,6 +349,8 @@ export function useMarks({
       ),
       tools: chosen !== undefined && (
         <>
+          {/* The open tab can have colours of its own beside these. */}
+          <strong>{says(KIND_LABELS['mark' in chosen ? chosen.mark.kind : chosen.kind])}</strong>
           {palette !== undefined && (
             <Chips<MarkColour>
               label={t('text.colour')}

@@ -87,9 +87,11 @@ interface Row {
   readonly file: string;
   readonly program: string;
   readonly mark: FileMarkOnPage;
-  /** "right", "not shown", or how much is not right. */
+  /** "right", why it is not seen, or how much is not right. */
   readonly look: string;
 }
+/** Why no viewer shows a mark. */
+const UNSEEN = ['hidden', 'off the page', 'nothing in it'];
 const rows: Row[] = [];
 const faults: string[] = [];
 const notOpened: string[] = [];
@@ -114,7 +116,10 @@ async function lookAt(name: string): Promise<void> {
     const list = pdf.findPage(at).get('Annots');
     const own: mupdf.PDFObject[] = [];
     for (let nth = 0; nth < list.length; nth++) {
-      const type = list.get(nth, 'Subtype').asName();
+      // Some lists have empty places.
+      const subtype = list.get(nth, 'Subtype');
+      if (!subtype.isName()) continue;
+      const type = subtype.asName();
       if (!['Link', 'Popup', 'Widget'].includes(type)) own.push(list.get(nth));
     }
     const seen = pdf.loadPage(at).getAnnotations().length;
@@ -122,13 +127,24 @@ async function lookAt(name: string): Promise<void> {
       faults.push(
         `${name} ${String(at + 1)}: ${String(own.length)} marks, the engine has ${String(seen)}`,
       );
-    const full = engine.renderPage(id, at, SCALE);
+    const page = engine.renderPage(id, at, SCALE);
     for (const mark of marks) {
-      const without = engine.renderPage(id, at, SCALE, [mark.id]);
+      // A chosen mark lies over the others, so those above it are left out of both pictures.
+      const above = marks.filter((other) => other.id > mark.id).map((other) => other.id);
+      const full = engine.renderPage(id, at, SCALE, above);
+      const without = engine.renderPage(id, at, SCALE, [mark.id, ...above]);
       const [picture] = engine.drawMarks(id, at, [{ page: at, id: mark.id }], SCALE);
       const shows = differing(full.pixels, without.pixels);
-      let look = 'not shown';
-      if (shows > 0 && picture !== undefined) {
+      const { x: left, y: top, width, height } = mark.box;
+      const isOff =
+        left + width <= 0 ||
+        top + height <= 0 ||
+        left * SCALE >= page.width ||
+        top * SCALE >= page.height;
+      let look = mark.isHidden ? 'hidden' : isOff ? 'off the page' : 'nothing in it';
+      // One that stays as it is stays in the picture of the page.
+      if (shows > 0 && !mark.can.move && !mark.can.recolour) look = 'right';
+      else if (shows > 0 && picture !== undefined) {
         const [x, y] = [Math.round(picture.box.x * SCALE), Math.round(picture.box.y * SCALE)];
         const over = laidOver(without, picture, x, y, mark.isInk);
         const wrong = differing(over, full.pixels);
@@ -222,8 +238,8 @@ const table = (by: (row: Row) => string) =>
           files: new Set(own.map(({ file }) => file)).size,
           marks: own.length,
           right: sum(own, ({ look }) => look === 'right'),
-          'not shown': sum(own, ({ look }) => look === 'not shown'),
-          'not right': sum(own, ({ look }) => !['right', 'not shown'].includes(look)),
+          ...Object.fromEntries(UNSEEN.map((why) => [why, sum(own, ({ look }) => look === why)])),
+          'not right': sum(own, ({ look }) => look !== 'right' && !UNSEEN.includes(look)),
           moves: sum(own, ({ mark }) => mark.can.move),
           recolours: sum(own, ({ mark }) => mark.can.recolour),
           'new words': sum(own, ({ mark }) => mark.can.note),
@@ -236,7 +252,7 @@ console.table(table(({ program }) => program));
 console.table(table(({ mark }) => mark.kind));
 const byFile = [...Map.groupBy(rows, ({ file }) => file).values()];
 const isRight = (own: readonly Row[]) =>
-  own.every(({ look }) => ['right', 'not shown'].includes(look));
+  own.every(({ look }) => look === 'right' || UNSEEN.includes(look));
 console.log(
   `${String(byFile.length)} files with marks, all of them right in ${String(byFile.filter(isRight).length)}`,
 );
