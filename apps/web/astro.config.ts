@@ -2,11 +2,14 @@ import { glob, readFile, rename, rm, rmdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { isAdTest, isHiddenFromSearch, loadSiteConfig } from '@pdf-tools/config';
 import tailwindcss from '@tailwindcss/vite';
+import { isLocale } from '@pdf-tools/i18n';
 import { defineConfig } from 'astro/config';
+import { FAILURE_STYLES, failureStyles, failureWords } from './src/lib/failure-words.ts';
 import { headersFile, redirectsFile } from './src/lib/headers.ts';
 import { withStarter } from './src/lib/starter.ts';
 
 const config = loadSiteConfig(process.env);
+const wordsOfFailure = failureWords(config.locales.filter(isLocale));
 
 /** Starts the scripts of every page in the way that the policy with ads trusts. */
 async function startScripts(dir: URL): Promise<string[]> {
@@ -36,9 +39,17 @@ export default defineConfig({
   // The policy of the pages allows script files only, so none may be written into the page.
   build: { inlineStylesheets: 'never' },
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [
+      tailwindcss(),
+      {
+        name: 'failure-words',
+        resolveId: (id) => (id === FAILURE_STYLES ? id : undefined),
+        load: (id) => (id === FAILURE_STYLES ? failureStyles(wordsOfFailure) : undefined),
+      },
+    ],
     build: { assetsInlineLimit: 0 },
     define: {
+      __FAILURE_WORDS__: JSON.stringify(wordsOfFailure),
       __DIAGNOSTICS__: JSON.stringify(config.siteEnv !== 'production'),
       __ADS__: JSON.stringify({
         publisher: config.ads.provider.publisher,
