@@ -4,7 +4,8 @@
 #   bash join.sh <lane> <branch>
 # The file joins/<branch> says who meets there, in its first line, and how it is tested, in the second:
 #   a b c d
-#   pnpm typecheck && pnpm build && pnpm exec playwright test --project=chromium --project=mobile e2e/edit-pdf
+#   pnpm lint && pnpm test && pnpm typecheck && pnpm build && pnpm exec playwright test --project=chromium --project=mobile e2e/edit-pdf
+# Name all unit tests and not those of some folders: a test of the texts was red through three joins of S46, unseen.
 # One lane at a time. The branch moves forward only, and only to a commit whose tests were green here.
 S="$(cd "$(dirname "$0")" && pwd)"; lane=$1; branch=$2
 . "$S/session.env"; . "$S/places.sh"

@@ -138,6 +138,31 @@ test('the main session waits for every place, and works alone', () => {
   expect([...held('heavy'), ...held('light')]).toEqual([]);
 });
 
+test('no lane begins anything while the main session waits for its places', async () => {
+  const [order, release] = [`${root}/order`, `${root}/release-all`];
+  const long = `. "${session}/places.sh"; for i in 1 2 3; do take "${session}/heavy/$i" long; done; until [ -f "${release}" ]; do sleep 0.05; done; for i in 1 2 3; do give_back "${session}/heavy/$i"; done`;
+  const run = (command: string, look: string) =>
+    new Promise<number | null>((done) => {
+      // The lane looks for a place far more often, so it would be the first.
+      spawn(bash, ['-c', command], { env: { ...env, GATE_LOOK: look }, stdio: 'ignore' }).on(
+        'close',
+        done,
+      );
+    });
+  const until = async (isSo: () => boolean) => {
+    while (!isSo()) await new Promise((again) => setTimeout(again, 50));
+  };
+  const ended = [run(long, '0.05')];
+  await until(() => held('heavy').length === 3);
+  ended.push(run(`bash "${session}/quiet.sh" bash -c 'echo main >> "${order}"'`, '1'));
+  await until(() => held('light').length === 4);
+  ended.push(run(`bash "${session}/run.sh" a --heavy -c 'echo lane >> "${order}"'`, '0.05'));
+  await new Promise((later) => setTimeout(later, 500));
+  writeFileSync(release, '');
+  expect(await Promise.all(ended)).toEqual([0, 0, 0]);
+  expect(readFileSync(order, 'utf8')).toBe('main\nlane\n');
+});
+
 test('the main session takes whatever place is free, while a long command still holds another', async () => {
   const release = `${root}/release`;
   const ended = Promise.all(
