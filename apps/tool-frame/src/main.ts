@@ -314,6 +314,7 @@ function waitForShell(): void {
         for (const tell of askedListeners) tell(message);
         return;
       }
+      if (message.type === 'back') return;
       const { locale } = message;
       const tool = findTool(message.tool);
       // Once a tool is in use, a script on the shell page must not be able to reset it.

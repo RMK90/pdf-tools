@@ -2,6 +2,7 @@ import { listen, parseFrameMessage, send } from '@pdf-tools/frame-protocol';
 import type { Locale } from '@pdf-tools/i18n';
 import { photoLink } from '../lib/photo-link.ts';
 import { showPage } from './show-page.ts';
+import { ToolWindow } from './tool-window.ts';
 
 /** How long the tool may take to say that it is there. The same time is in "global.css". */
 const START_LIMIT = 10_000;
@@ -45,8 +46,14 @@ if (box && frame?.dataset.src !== undefined) {
     }
   };
 
+  const whole = new ToolWindow(box, () => {
+    if (frame.contentWindow !== null) send(frame.contentWindow, origin, { type: 'back' });
+  });
+  let isLost = ToolWindow.takeLost();
+
   /** Loads the tool, for the first time or again. */
   const start = () => {
+    void whole.leave();
     box.dataset.frame = 'waiting';
     sayNotStarted(false);
     clearTimeout(timer);
@@ -68,10 +75,16 @@ if (box && frame?.dataset.src !== undefined) {
       box.dataset.frame = 'ready';
       kept ??= import('../lib/kept-tools.ts');
       // Zero stands for the empty tool, whose height the page knows from the design tokens.
-      if (message.type === 'height') {
+      if (message.type === 'window') {
+        delete box.dataset.fills;
+        frame.style.height = '';
+        whole.enter();
+      } else if (message.type === 'height') {
+        void whole.leave();
         delete box.dataset.fills;
         frame.style.height = message.height === 0 ? '' : `${String(message.height)}px`;
       } else if (message.type === 'fill') {
+        void whole.leave();
         frame.style.height = '';
         // The styles give it the height of the window. All of the tool is then in view.
         box.dataset.fills = '';
@@ -80,7 +93,13 @@ if (box && frame?.dataset.src !== undefined) {
         // Only a tool that this page names itself can follow.
         const onward = JSON.parse(frame.dataset.onward ?? '{}') as Record<string, string>;
         const path = Object.hasOwn(onward, message.tool) ? onward[message.tool] : undefined;
-        if (path !== undefined) void showPage(path).then(setUpIntro);
+        if (path !== undefined)
+          void whole
+            .leave()
+            .then(() => showPage(path))
+            .then(setUpIntro);
+      } else if (message.type === 'home') {
+        location.assign(`/${frame.dataset.locale ?? ''}/`);
       } else {
         frame.dataset.status = message.status;
         if (message.status === 'done') void remember(frame.dataset.tool);
@@ -112,7 +131,9 @@ if (box && frame?.dataset.src !== undefined) {
       ...(__DIAGNOSTICS__ && new URLSearchParams(location.search).get('perf') === '1'
         ? { perf: true as const }
         : {}),
+      ...(isLost ? { lost: true as const } : {}),
     });
+    isLost = false;
     choose(location.hash);
   });
 

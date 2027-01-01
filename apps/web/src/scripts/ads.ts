@@ -1,3 +1,5 @@
+import { isCovered, WINDOW_EVENT } from './tool-window.ts';
+
 /**
  * Google AdSense on a page of the shell (D-102 to D-105). In builds with ads only. Loads the one
  * script of Google that the site admits, after the page is drawn, and puts an ad unit into each
@@ -29,6 +31,8 @@ const { publisher, isTest } = __ADS__;
  * of screen gets no unit: Google forbids hidden ones.
  */
 function fill(space: HTMLElement): void {
+  // A file is open over the page. What changed meanwhile is looked at when it is closed.
+  if (isCovered()) return;
   const { offsetWidth: width, offsetHeight: height } = space;
   const size = `${String(width)}x${String(height)}`;
   const { adUnit, filled } = space.dataset;
@@ -77,7 +81,11 @@ function start(): void {
   const watch = new ResizeObserver((changes) => {
     for (const { target } of changes) fill(target as HTMLElement);
   });
-  for (const space of document.querySelectorAll('[data-ad-space]')) watch.observe(space);
+  const spaces = document.querySelectorAll<HTMLElement>('[data-ad-space]');
+  for (const space of spaces) watch.observe(space);
+  document.addEventListener(WINDOW_EVENT, () => {
+    for (const space of spaces) fill(space);
+  });
 
   const script = document.createElement('script');
   script.async = true;
