@@ -165,7 +165,7 @@ function drawingOf(page: mupdf.PDFPage, [left, top]: readonly [number, number], 
         (matrix[0] * x + matrix[2] * y + matrix[4]) / SCALE,
         (matrix[1] * x + matrix[3] * y + matrix[5]) / SCALE,
       ] as const;
-let start: readonly [number, number] = [0, 0];
+    let start: readonly [number, number] = [0, 0];
     let at = start;
     let box: Box | undefined;
     let isRound = false;
