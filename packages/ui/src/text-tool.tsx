@@ -10,7 +10,8 @@ import { NumberInput } from './number-input.tsx';
 import { PageStage } from './page-stage.tsx';
 import type { PageShape, PagesState, Rotation } from './pages.ts';
 import { ItemTools, PlacedItems, StillItems } from './placed-items.tsx';
-import { moveBox, newKey, scaleBox, type Box } from './placement.ts';
+import { freePlace, middleOf, moveBox, newKey, scaleBox, type Box } from './placement.ts';
+import { seenPart } from './seen-part.ts';
 import type { StageSetup, StageView } from './stage-view.ts';
 import {
   alignments,
@@ -18,6 +19,7 @@ import {
   boxOf,
   change,
   fitted,
+  LINE_HEIGHT,
   MAX_ITEMS,
   MAX_LETTERS,
   newItem,
@@ -62,6 +64,8 @@ const NAMES = {
 const colourNames = Object.keys(TEXT_COLOURS) as TextColour[];
 /** Longest side of the pictures on the stage, sharp at the largest zoom of most screens. */
 const PIXELS = { text: 900, mark: 160 } as const;
+/** Room for a text of a few words, which has none yet. In shares of the size of its letters. */
+const FIRST_EXTENT = [10, LINE_HEIGHT] as const;
 /** Pictures kept of things on other pages. */
 const MAX_PICTURES = 60;
 
@@ -83,6 +87,7 @@ export function useTexts({
   isOpen,
   positionOf,
   say: setSaid,
+  surroundings,
   state,
   onChange,
 }: TextsSetup): StageView & {
@@ -163,16 +168,23 @@ export function useTexts({
     setSaid(t('sign.placed', { page: positionOf(page) + 1 }));
   };
   const addInTheMiddle = () => {
-    const [scroller, stage] = ['.stage-scroller', '.stage'].map((name) =>
-      root.current?.querySelector(name)?.getBoundingClientRect(),
+    if (shape === undefined) return;
+    const view = seenPart(root.current, shape);
+    const { taken = [], around } = surroundings?.() ?? {};
+    // The one that is typed in lies with none of the parts.
+    const own = items.filter((item) => item.page === page).map((item) => seen(item).box);
+    const at = middleOf(view ?? { x: 0, y: 0, ...shape });
+    const box = boxOf(
+      newItem(kind === 'date' ? 'text' : kind, 0, page, at, style, shape),
+      FIRST_EXTENT,
     );
-    if (scroller === undefined || stage === undefined || shape === undefined) return;
-    const middle = (from: number, to: number, start: number, length: number) =>
-      ((Math.max(from, start) + Math.min(to, start + length)) / 2 - start) / length;
-    add({
-      x: middle(scroller.left, scroller.right, stage.left, stage.width) * shape.width,
-      y: middle(scroller.top, scroller.bottom, stage.top, stage.height) * shape.height,
-    });
+    const wanted = { ...box, x: at.x - box.width / 2 };
+    const free = freePlace(wanted, shape, { taken: [...own, ...taken], around, view });
+    add(
+      kind === 'text' || kind === 'date'
+        ? { x: free.x + sideOf({ text: '', align: style.align }) * free.width, y: middleOf(free).y }
+        : middleOf(free),
+    );
   };
 
   const type = (text: string) => {

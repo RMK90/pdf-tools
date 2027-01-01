@@ -40,8 +40,46 @@
   gap: var(--space-2) var(--space-4);
   min-inline-size: 0;
 }
+.draw-tools {
+  display: contents;
+}
+/* The options in one line, below the page of a phone. */
+.editor-brief {
+  display: flex;
+  grid-area: brief;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  min-block-size: var(--size-control);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-button);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-small);
+  text-align: start;
+  cursor: pointer;
+}
+.editor-brief:focus-visible {
+  outline: var(--focus-ring);
+}
+.editor-brief > .icon {
+  flex: none;
+  transform: scaleY(-1);
+}
 .editor-note {
+  display: grid;
   grid-area: note;
+}
+.editor-note > span,
+.editor-note::after {
+  grid-area: 1 / 1;
+}
+.editor-note::after {
+  content: attr(data-room);
+  visibility: hidden;
 }
 [data-editor] .stage-box {
   grid-template:
@@ -50,6 +88,15 @@
     'first' auto
     'note' auto
     'page' minmax(0, 1fr) / minmax(0, 1fr);
+}
+[data-editor] .stage-box:has(> .editor-brief) {
+  grid-template:
+    'tabs' auto
+    'moves' auto
+    'first' auto
+    'note' auto
+    'page' minmax(0, 1fr)
+    'brief' auto / minmax(0, 1fr);
 }
 /* A problem takes the place of the note, and the line keeps its height, so that the page stays where it is. */
 [data-editor] .stage-box > [role='alert'] {

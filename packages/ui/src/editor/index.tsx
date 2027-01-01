@@ -7,6 +7,7 @@ import { HistoryIcons, useUndoKeys, type HistoryEdit } from '../history-tools.ts
 import { useIsBeside } from '../media.ts';
 import type { PageEdit } from '../pages.ts';
 import { ItemTools, PlacedItems } from '../placed-items.tsx';
+import type { Surroundings } from '../placement.ts';
 import { useSigning } from '../sign-tool.tsx';
 import type { StageSetup, StageView } from '../stage-view.ts';
 import { useTexts } from '../text-tool.tsx';
@@ -68,8 +69,15 @@ export function editorMode(
     const [size, setSize] = useState<Size>({ fit: 'reading', zoom: 1 });
     const order = pages.items.map((item) => item.page);
 
+    const surroundings = useRef<Surroundings>({ taken: [] });
     const common: StageSetup = {
       ...{ model, pages, root, selected },
+      surroundings: () => surroundings.current,
+      onChosen: () => {
+        if (isBeside || !isUp) return;
+        setIsUp(false);
+        root.current?.querySelector<HTMLElement>(`[data-tab="${tab}"]`)?.focus();
+      },
       onSelect: setSelected,
       positionOf: (at) => order.indexOf(at),
       say: setSaid,
@@ -214,6 +222,12 @@ export function editorMode(
     useUndoKeys(undo);
 
     const all = TABS.map((name) => ({ name, view: views[name] }));
+    const things = all.flatMap(({ view }) => view.things?.items ?? []);
+    const inTurn = things.toSorted((one, other) => one.key - other.key);
+    surroundings.current = {
+      taken: inTurn.filter((one) => one.isHollow !== true).map(({ box }) => box),
+      around: inTurn.filter((one) => one.isHollow === true).map(({ box }) => box),
+    };
     const ownerOf = (key: number) =>
       all.find(({ view }) => view.things?.items.some((item) => item.key === key) === true);
     const { options, onBlank, first = textView.first, help, pulls = false } = views[tab];
@@ -281,12 +295,16 @@ export function editorMode(
                   isUp={isUp}
                   onUp={setIsUp}
                   closeLabel={t('viewer.close')}
+                  chosenIn={(name) => views[name].chosen}
                   leastHeight={stripHeight}
                 >
                   {options}
                   {isBeside && itemTools}
                 </EditorBar>
-                {lines.note !== '' && <p class="hint editor-note">{lines.note}</p>}
+                {/* As high in every tab, since a press on the page can open another one. */}
+                <p class="hint editor-note" data-room={says('only')}>
+                  <span>{lines.note}</span>
+                </p>
                 <div role="alert">{problem !== undefined && <p class="problem">{problem}</p>}</div>
               </>
             }
@@ -311,7 +329,7 @@ export function editorMode(
                 }
                 isStill={!isOpen}
                 selected={selected}
-                items={isOpen ? all.flatMap(({ view }) => view.things?.items ?? []) : []}
+                items={isOpen ? things : []}
                 {...(help === undefined ? {} : { hint: help })}
                 onSelect={(key) => {
                   if (key !== selected) keepPlace();

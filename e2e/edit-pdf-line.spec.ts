@@ -351,7 +351,7 @@ test('says in “Text” to press a line, and in every other tab where that is',
   await openTab(frame, 'text');
   await expect(ui.note).toHaveText(how);
   await press(ui.strip.locator('input[value=tick]'));
-  await expect(ui.note).toHaveCount(0);
+  await expect(ui.note).toHaveText('');
 });
 
 test('a bold line is typed in bold letters', async ({ page }) => {

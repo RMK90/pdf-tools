@@ -12,6 +12,8 @@ interface Props<Name extends string> {
   readonly isUp: boolean;
   readonly onUp: (isUp: boolean) => void;
   readonly closeLabel: string;
+  /** What is chosen in a tab, for those whose options are one line until they are asked for. */
+  readonly chosenIn: (name: Name) => string | undefined;
   /** In pixels: the strip is at least as high, so that the page below it stays where it is. */
   readonly leastHeight: number | undefined;
   /** The options of the open tab. */
@@ -27,6 +29,7 @@ export function EditorBar<Name extends string>({
   isUp,
   onUp,
   closeLabel,
+  chosenIn,
   leastHeight,
   children,
 }: Props<Name>) {
@@ -34,6 +37,7 @@ export function EditorBar<Name extends string>({
   const isBeside = useIsBeside();
   const list = useRef<HTMLDivElement>(null);
   const isShown = isBeside || isUp;
+  const chosen = chosenIn(open);
   const focusTab = (name: Name) =>
     list.current?.querySelector<HTMLElement>(`[data-tab="${name}"]`)?.focus();
   const onKeyDown = (event: KeyboardEvent) => {
@@ -72,7 +76,7 @@ export function EditorBar<Name extends string>({
             aria-controls={isShown ? `${id}-options` : undefined}
             aria-expanded={isBeside ? undefined : name === open && isUp}
             onClick={() => {
-              onUp(name !== open || !isUp);
+              onUp(name === open ? !isUp : chosenIn(name) === undefined);
               onOpen(name);
             }}
           >
@@ -80,6 +84,21 @@ export function EditorBar<Name extends string>({
           </button>
         ))}
       </div>
+      {!isShown && chosen !== undefined && (
+        <button
+          type="button"
+          class="editor-brief"
+          data-brief=""
+          aria-expanded="false"
+          onClick={() => {
+            onUp(true);
+            focusTab(open);
+          }}
+        >
+          {chosen}
+          <Icon name="down" />
+        </button>
+      )}
       {isShown && (
         <div
           id={`${id}-options`}
