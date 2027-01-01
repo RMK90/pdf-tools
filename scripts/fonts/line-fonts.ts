@@ -76,7 +76,11 @@ if (import.meta.main) {
   const sizes = lineFonts.map(({ path: to, make }) => {
     const bytes = make();
     writeFileSync(to, bytes);
-    return { font: path.basename(to), KB: bytes.length / 1000, packed: brotliCompressSync(bytes).length / 1000 };
+    return {
+      font: path.basename(to),
+      KB: bytes.length / 1000,
+      packed: brotliCompressSync(bytes).length / 1000,
+    };
   });
   console.table(sizes);
   const all = (of: 'KB' | 'packed') => sizes.reduce((sum, one) => sum + one[of], 0).toFixed(0);

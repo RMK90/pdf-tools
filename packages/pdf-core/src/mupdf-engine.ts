@@ -35,6 +35,7 @@ import { pageFrame, seenSize } from './page-frame.ts';
 import { lockOptions, preparedPassword, protectionOptions } from './protection.ts';
 import { annotatePages } from './annotate/index.ts';
 import { drawStamp, stampPages, stampPicture } from './stamp/index.ts';
+import { mapLineFonts, type LineFontSet } from './text/line-font-set.ts';
 import { mapFonts } from './text/font-set.ts';
 import { loadFonts, type TextFonts } from './text/fonts.ts';
 import { namedLettersOf } from './text/letters.ts';
@@ -62,6 +63,7 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
   const lineReadings = new Map<DocumentId, PdfLines>();
   let lastId = 0;
   let fonts: TextFonts | undefined;
+  let lineFonts: LineFontSet<Uint8Array> | undefined;
   const textFonts = (): TextFonts => {
     if (fonts === undefined) throw new EngineError('engine-failure');
     return fonts;
@@ -101,7 +103,10 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
   const linesOf = (id: DocumentId): PdfLines => {
     const known = lineReadings.get(id);
     if (known !== undefined) return known;
-    const lines = new (part('PdfLines'))(mupdf, get(id));
+    const lines = new (part('PdfLines'))(mupdf, get(id), () => ({
+      ...(fonts === undefined ? {} : { text: fonts }),
+      ...(lineFonts === undefined ? {} : { lines: lineFonts }),
+    }));
     lineReadings.set(id, lines);
     return lines;
   };
@@ -374,6 +379,11 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
         fonts = loadFonts(() => mapFonts(files, read));
       });
     },
+    useLineFonts: (files) => {
+      guard(() => {
+        lineFonts = mapLineFonts(files, (source) => source.read(0, source.size).slice());
+      });
+    },
     measureText: (text, style) =>
       guard(() => {
         const { width, height } = shapeText(textFonts(), text, style);
@@ -412,7 +422,13 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
       });
     },
     textLines: (id, page) => guard(() => linesOf(id).linesOn(page)),
-    tryLine: (id, change, others) => guard(() => linesOf(id).tryLine(change, others)),
+    tryLine: (id, change, others) =>
+      guard(() => {
+        const answer = linesOf(id).tryLine(change, others);
+        return answer.outcome === 'missing' && lineFonts === undefined
+          ? { ...answer, isEarly: true }
+          : answer;
+      }),
     drawLines: (id, page, changes, scale) =>
       guard(() => linesOf(id).drawLines(page, changes, scale)),
     changeLines: (id, changes, onProgress) =>

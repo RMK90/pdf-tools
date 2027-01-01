@@ -25,6 +25,7 @@ import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
 import { printedPages, printedPdf } from '../../../fixtures/printed-page.ts';
 import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
 import { layerCases as textLayers } from '../../../fixtures/text-layer.ts';
+import { namedFontPdf } from '../../../fixtures/office.ts';
 import { linePages, linesPdf } from '../../../fixtures/letters-invoices.ts';
 import { excelPdf } from '../../../fixtures/excel.ts';
 import { tableEdgesPdf } from '../../../fixtures/table-edges.ts';
@@ -482,6 +483,31 @@ export const goldenCases: readonly GoldenCase[] = [
     },
     inputs: () => [{ bytes: linesPdf(style) }],
   })),
+  // Lines whose font lacks a letter, in one of ours: from a file, and from inside the engine.
+  {
+    name: 'change-lines-own-font',
+    operation: {
+      type: 'change-lines',
+      changes: [
+        { page: linePages.letter, from: '27 Mill Road', to: '27 Żółw Road', inOurs: true },
+        {
+          page: linePages.turned,
+          from: 'The page is turned in the file',
+          to: 'The żółty page is turned',
+          inOurs: true,
+        },
+      ],
+    },
+    inputs: () => [{ bytes: linesPdf() }],
+  },
+  {
+    name: 'change-lines-built-in-font',
+    operation: {
+      type: 'change-lines',
+      changes: [{ page: 0, from: 'Invoice of March', to: 'Invoice of Март', inOurs: true }],
+    },
+    inputs: () => [{ bytes: namedFontPdf('Invoice of March') }],
+  },
   {
     name: 'crop-turned',
     operation: { type: 'crop', crops: [{ page: 0, box: [40, 30, 300, 200] }] },

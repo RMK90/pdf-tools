@@ -41,6 +41,7 @@ export {
   type StampPlace,
   type Stroke,
   type FontSet,
+  type LineFontSet,
   type TextStyle,
   type UnlockedFile,
 } from './engine.ts';
@@ -113,6 +114,7 @@ export type {
   LineChange,
   LinePicture,
   LineRefusal,
+  LinePreview,
   LineTry,
   LooksAtLines,
   PromisedPage,

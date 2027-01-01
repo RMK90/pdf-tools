@@ -19,6 +19,7 @@ import type {
   FileText,
   FlattenSettings,
   FontSet,
+  LineFontSet,
   FormInfo,
   FormValues,
   RemoteContent,
@@ -136,6 +137,7 @@ export interface SuiteEngine {
     format: PictureFormat,
   ) => Blob | Promise<Blob>;
   readonly useFonts: (files: FontSet<Blob>) => unknown;
+  readonly useLineFonts: (files: LineFontSet<Blob>) => unknown;
   readonly stamp: (
     id: DocumentId,
     contents: readonly RemoteContent[],
@@ -247,6 +249,8 @@ export type Operation =
         readonly page: number;
         readonly from: string;
         readonly to: string;
+        /** In a font of ours, since its own lacks a letter. */
+        readonly inOurs?: boolean;
       }[];
     }
   | { readonly type: 'crop'; readonly crops: readonly PageCrop[] }
@@ -270,7 +274,9 @@ export async function runOperation(
   inputs: readonly SuiteInput[],
   fonts: () => Promise<FontSet<Blob>>,
 ): Promise<CaseResult> {
-  if (['stamp', 'annotate', 'fill-form', 'flatten'].includes(operation.type)) {
+  const isInOurs =
+    operation.type === 'change-lines' && operation.changes.some(({ inOurs }) => inOurs === true);
+  if (isInOurs || ['stamp', 'annotate', 'fill-form', 'flatten'].includes(operation.type)) {
     await engine.useFonts(await fonts());
   }
   if (operation.type === 'pictures')
@@ -530,10 +536,10 @@ async function resultOf(
       return engine.flatten(first, operation.settings);
     case 'change-lines': {
       const changes: LineChange[] = [];
-      for (const { page, from, to } of operation.changes) {
+      for (const { page, from, to, inOurs = false } of operation.changes) {
         const found = (await engine.textLines(first, page)).lines.find(({ text }) => text === from);
         if (found === undefined) throw new Error('The case names a line that is not there');
-        changes.push({ page, line: found.line, text: to });
+        changes.push({ page, line: found.line, text: to, inOurs });
       }
       const changed = await engine.changeLines(first, changes);
       const finished = await engine.save(changed, { protectLike: first });

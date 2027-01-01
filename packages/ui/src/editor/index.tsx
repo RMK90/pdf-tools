@@ -285,7 +285,9 @@ export function editorMode(
                   {options}
                   {isBeside && itemTools}
                 </EditorBar>
-                <p class="hint editor-note">{lines.note}</p>
+                <p class="hint editor-note" data-told={lines.isTold} aria-live="polite">
+                  {lines.note}
+                </p>
                 <div role="alert">{problem !== undefined && <p class="problem">{problem}</p>}</div>
               </>
             }

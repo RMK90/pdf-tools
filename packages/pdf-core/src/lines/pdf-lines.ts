@@ -18,15 +18,19 @@ import {
   type Standing,
 } from './check.ts';
 import { writeContents } from './contents.ts';
-import { Fonts } from './font.ts';
-import { layoutOf, piecesOf, type Layout } from './layout.ts';
+import { Fonts, type PageFont } from './font.ts';
+import { layoutOf, piecesOf, type Layout, type Order } from './layout.ts';
 import { Letters } from './letters.ts';
+import { nearestOf, type Near } from './near.ts';
+import { hasLetter, OurFonts, widthInOurs, type InOurs, type Stands } from './ours.ts';
+import { ownFonts, type OwnFont, type OwnFontFiles } from './own-fonts.ts';
 import { isBlank, linesOf, type LineLetter, type PageLine } from './page-lines.ts';
 import { alignmentOf, spaceOf, gapsOf, type Alignment } from './paragraph.ts';
 import { plainText } from './plain.ts';
 import type {
   LineChange,
   LinePicture,
+  LinePreview,
   LineTry,
   PromisedPage,
   TextLine,
@@ -59,6 +63,8 @@ interface Ready {
   readonly layout: Laid;
   /** As the file will say it: "’" can stand for "'". */
   readonly text: string;
+  /** Where the font of the file lacks a letter. */
+  readonly stands?: Stands;
 }
 type Refused = Exclude<LineTry, { outcome: 'fits' }>;
 
@@ -66,6 +72,8 @@ type Refused = Exclude<LineTry, { outcome: 'fits' }>;
 const [HIGH, LOW, WIDE] = [1.1, 0.62, 0.35];
 /** Pages that are kept. A person looks at a few at a time. */
 const MOST_PAGES = 6;
+/** Pixels for a point, in the picture of a line that is set in a font of ours. */
+const SHARP = 3;
 
 /** Reads and changes the lines of one open file (docs/tools/edit-pdf-line.md). */
 export class PdfLines {
@@ -73,11 +81,21 @@ export class PdfLines {
   readonly #document: mupdf.PDFDocument;
   readonly #fonts: Fonts;
   readonly #pages = new Map<number, Known>();
+  readonly #files: () => OwnFontFiles;
+  /** A font of ours that was chosen once stays, since somebody has seen it. */
+  readonly #near = new Map<PageFont, Near>();
+  /** How many fonts of ours none was found among. More can have come since. */
+  readonly #looked = new Map<PageFont, number>();
   #isSigned: boolean | undefined;
   #look: { readonly at: number; readonly look: Look } | undefined;
 
-  constructor(mu: typeof mupdf, document: mupdf.PDFDocument) {
+  constructor(
+    mu: typeof mupdf,
+    document: mupdf.PDFDocument,
+    files: () => OwnFontFiles = () => ({}),
+  ) {
     this.#mu = mu;
+    this.#files = files;
     this.#fonts = new Fonts(mu);
     this.#document = document;
   }
@@ -103,10 +121,20 @@ export class PdfLines {
   tryLine(change: LineChange, others: readonly LineChange[] = []): LineTry {
     const before = others.filter(({ line }) => line !== change.line);
     const ready = this.#readyAll(change.page, before);
-    const own = this.#ready(change, ready);
-    if ('outcome' in own) return own;
-    return this.#isRight(change.page, [...ready, own])
-      ? { outcome: 'fits' }
+    const own = this.#ready({ ...change, inOurs: false }, ready);
+    if (!('outcome' in own))
+      return this.#isRight(change.page, [...ready, own])
+        ? { outcome: 'fits' }
+        : { outcome: 'unsure' };
+    if (own.outcome !== 'missing' || own.letters.length === 0) return own;
+    const inOurs = this.#ready({ ...change, inOurs: true }, ready);
+    if ('outcome' in inOurs) return inOurs;
+    let preview: LinePreview | undefined;
+    const isRight = this.#isRight(change.page, [...ready, inOurs], (drawn) => {
+      preview = this.#previewOf(drawn, inOurs);
+    });
+    return isRight && preview !== undefined
+      ? { outcome: 'fits', ours: { letters: own.letters, preview } }
       : { outcome: 'unsure' };
   }
 
@@ -133,17 +161,17 @@ export class PdfLines {
   }
 
   /** The same checks as at the end, so that nobody hears only then that a line cannot be changed. */
-  #isRight(at: number, ready: readonly Ready[]): boolean {
+  #isRight(at: number, ready: readonly Ready[], onDrawn?: (drawn: mupdf.PDFPage) => void): boolean {
     const { frame, toSeen } = this.#know(at);
     const boxes = ready.map((one) => this.#areaOf(one, toSeen, frame));
     const before = this.#lookOf(at);
-    return this.#withLines(
-      at,
-      ready,
-      (drawn) =>
+    return this.#withLines(at, ready, (drawn) => {
+      onDrawn?.(drawn);
+      return (
         ready.every((one) => saysLine(this.#mu, drawn, this.#promiseOf(one, ready))) &&
-        isSameLook(before, lookOf(this.#mu, drawn), boxes),
-    );
+        isSameLook(before, lookOf(this.#mu, drawn), boxes)
+      );
+    });
   }
 
   /**
@@ -192,11 +220,16 @@ export class PdfLines {
   /** Changes a copy of the file, and looks at every page that it touched and at those beside them. */
   change(copy: mupdf.PDFDocument, changes: readonly LineChange[], onProgress?: OnProgress): void {
     const pages = Map.groupBy(changes, ({ page }) => page);
+    // Before the first page is written, so that each font is in the file once.
+    const inOurs = [...pages].flatMap(([at, own]) =>
+      own.some((one) => one.inOurs === true) ? this.#readyAll(at, own).flatMap(inOursOf) : [],
+    );
+    const fonts = new OurFonts(this.#mu, copy, inOurs);
     let done = 0;
     for (const [at, own] of pages) {
       const ready = this.#readyAll(at, own);
       if (ready.length !== own.length) throw new EngineError('still-there');
-      this.#write(copy, at, ready, { withLinks: true });
+      this.#write(copy, at, ready, { withLinks: true, fonts });
       this.#compare(copy, at, ready);
       onProgress?.(++done / pages.size);
     }
@@ -296,21 +329,97 @@ export class PdfLines {
         return found?.letter ?? '';
       })
       .join('');
-    if (missing.size > 0) return { outcome: 'missing', letters: [...missing] };
-    const gaps = gapsOf(line).toSorted((a, b) => a - b);
-    const layout = layoutOf({
-      words,
-      to: text,
+    if (missing.size > 0)
+      return change.inOurs === true
+        ? this.#readyInOurs(change, line, words, others)
+        : { outcome: 'missing', letters: [...missing] };
+    const layout = this.#layoutOf(change, line, words, text, others, {
       widthOf: (letter, beside) => {
         const found = letters.find(letter, beside);
         return found === undefined ? 0 : letters.widthOf(found.code, beside);
       },
+    });
+    return layout.fits
+      ? { change, line, layout, text }
+      : { outcome: 'too-long', fitting: layout.fitting };
+  }
+
+  /** The whole line in a font of ours, so that no word of it stands out from the others. */
+  #readyInOurs(
+    change: LineChange,
+    line: PageLine,
+    words: readonly (readonly LineLetter[])[],
+    others: readonly Ready[],
+  ): Ready | Refused {
+    const { letters } = this.#know(change.page);
+    const text = plainText(change.text);
+    const fonts = new Set(words.flat().map(({ glyph }) => glyph.show.font));
+    const stands = new Map(
+      [...fonts].flatMap((font) => {
+        const near = this.#nearTo(font, letters);
+        return near === undefined ? [] : [[font, near] as const];
+      }),
+    );
+    const missing = new Set<string>();
+    for (const piece of piecesOf(words, text)) {
+      if (piece.kind === 'gap') continue;
+      const [own, beside] =
+        piece.kind === 'kept'
+          ? [piece.from.letter ?? '', piece.from]
+          : [piece.letter, piece.beside];
+      const near = stands.get(beside.glyph.show.font);
+      // A sign in a font that has no like one stays as it is.
+      if (near === undefined && piece.kind === 'kept') continue;
+      if (near === undefined && letters.find(own, beside) !== undefined) continue;
+      for (const letter of own)
+        if (near === undefined || !hasLetter(near, letter)) missing.add(letter);
+    }
+    if (missing.size > 0) return { outcome: 'missing', letters: [...missing] };
+    const layout = this.#layoutOf(change, line, words, text, others, {
+      widthOf: (letter, beside) => {
+        const { show } = beside.glyph;
+        const near = stands.get(show.font);
+        if (near !== undefined) return widthInOurs(near, letter, show);
+        const found = letters.find(letter, beside);
+        return found === undefined ? 0 : letters.widthOf(found.code, beside);
+      },
+      widthOfKept: ({ letter = '', glyph: { show }, left, right }) => {
+        const near = stands.get(show.font);
+        return near === undefined ? right - left : widthInOurs(near, letter, show);
+      },
+    });
+    return layout.fits
+      ? { change, line, layout, text, stands }
+      : { outcome: 'too-long', fitting: layout.fitting };
+  }
+
+  #layoutOf(
+    { page }: LineChange,
+    line: PageLine,
+    words: readonly (readonly LineLetter[])[],
+    to: string,
+    others: readonly Ready[],
+    widths: Pick<Order<LineLetter>, 'widthOf' | 'widthOfKept'>,
+  ): Layout<LineLetter> {
+    const known = this.#know(page);
+    const gaps = gapsOf(line).toSorted((a, b) => a - b);
+    return layoutOf({
+      ...{ words, to, ...widths },
       space: gaps[Math.floor(gaps.length / 2)] ?? spaceOf(line) ?? line.size * 0.25,
       alignment: this.#alignmentOf(known, line),
-      room: this.#roomOf(known, change.page, line, others),
+      room: this.#roomOf(known, page, line, others),
     });
-    if (!layout.fits) return { outcome: 'too-long', fitting: layout.fitting };
-    return { change, line, layout, text };
+  }
+
+  #nearTo(font: PageFont, letters: Letters): Near | undefined {
+    const known = this.#near.get(font);
+    if (known !== undefined) return known;
+    const all: readonly OwnFont[] = ownFonts(this.#mu, this.#files());
+    if (this.#looked.get(font) === all.length) return undefined;
+    this.#looked.set(font, all.length);
+    const near = nearestOf(this.#mu, font, letters.codesOf(font), all);
+    if (near !== undefined) this.#near.set(font, near);
+    return near;
   }
 
   #alignmentOf(known: Known, line: PageLine): Alignment {
@@ -348,17 +457,21 @@ export class PdfLines {
     document: mupdf.PDFDocument,
     at: number,
     ready: readonly Ready[],
-    { withLinks }: { readonly withLinks: boolean },
+    {
+      withLinks,
+      fonts = new OurFonts(this.#mu, document, ready.flatMap(inOursOf)),
+    }: { readonly withLinks: boolean; readonly fonts?: OurFonts },
   ): void {
     const { shapes, letters } = this.#know(at);
     const page = document.findPage(at);
     const rewriting = new Rewriting();
-    for (const { line, layout } of ready) rewriting.add(line, layout, letters);
+    for (const { line, layout, stands } of ready)
+      rewriting.add(line, layout, letters, stands && { stands, fonts });
     const edits = rewriting.edits();
     const moving: Moving[] = ready.map(({ line, layout }) => ({ line, newPlace: layout.newPlace }));
     for (const { content, edit } of movedShapes(shapes, moving))
       edits.set(content, [...(edits.get(content) ?? []), edit]);
-    writeContents(document, page, edits);
+    writeContents(document, page, edits, fonts.names());
     if (withLinks) moveLinks(page, moving);
   }
 
@@ -432,6 +545,28 @@ export class PdfLines {
     };
   }
 
+  /** A changed line, upright however it stands on the page. */
+  #previewOf(page: mupdf.PDFPage, { line, layout }: Ready): LinePreview {
+    const { Matrix } = this.#mu;
+    const [left, right] = [
+      Math.min(line.left, layout.left) - line.size * WIDE,
+      Math.max(line.right, layout.right) + line.size * WIDE,
+    ];
+    const [top, bottom] = [-line.across - line.size * HIGH, -line.across + line.size * 0.4];
+    const along = Matrix.concat(Matrix.invert(page.getTransform()), [
+      ...alongLine(line),
+    ] as mupdf.Matrix);
+    const [width, height] = [right - left, bottom - top];
+    return {
+      png: this.#drawn(
+        page,
+        [0, 0, Math.ceil(width * SHARP), Math.ceil(height * SHARP)],
+        Matrix.concat(along, [SHARP, 0, 0, SHARP, -left * SHARP, -top * SHARP]),
+      ),
+      ...{ left: left - line.left, width, height },
+    };
+  }
+
   #pictureOf(page: mupdf.PDFPage, box: ShareBox, scale: number): Blob {
     const [x0, y0, x1, y1] = page.getBounds();
     const [width, height] = [(x1 - x0) * scale, (y1 - y0) * scale];
@@ -441,11 +576,15 @@ export class PdfLines {
       Math.ceil((box.x + box.width) * width),
       Math.ceil((box.y + box.height) * height),
     ];
+    return this.#drawn(page, area, [scale, 0, 0, scale, -x0 * scale, -y0 * scale]);
+  }
+
+  #drawn(page: mupdf.PDFPage, area: mupdf.Rect, matrix: mupdf.Matrix): Blob {
     const pixmap = new this.#mu.Pixmap(this.#mu.ColorSpace.DeviceRGB, area, false);
     const device = new this.#mu.DrawDevice(this.#mu.Matrix.identity, pixmap);
     try {
       pixmap.clear(255);
-      page.run(device, [scale, 0, 0, scale, -x0 * scale, -y0 * scale]);
+      page.run(device, matrix);
       device.close();
       return blobOf(pixmap.asPNG(), 'image/png');
     } finally {
@@ -468,6 +607,15 @@ export class PdfLines {
     return isFull;
   }
 }
+
+/** What has to be in the fonts of ours for a line. */
+const inOursOf = ({ layout, stands }: Ready): InOurs[] =>
+  layout.placed.flatMap(({ piece }) => {
+    const [text, { glyph }] =
+      piece.kind === 'kept' ? [piece.from.letter ?? '', piece.from] : [piece.letter, piece.beside];
+    const near = stands?.get(glyph.show.font);
+    return near === undefined ? [] : [{ near, text }];
+  });
 
 /** The result is checked with what the engine reads. Where it reads something else now, it could not be. */
 function readable(seen: readonly SeenLetter[], lines: readonly PageLine[]): PageLine[] {

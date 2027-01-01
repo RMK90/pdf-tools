@@ -167,7 +167,11 @@ function withoutInstructions(drawing: Buffer, numberOf: (part: number) => number
   }
   const at = 10 + lines * 2;
   const length = drawing.readUInt16BE(at);
-  return Buffer.concat([drawing.subarray(0, at), Buffer.alloc(2), drawing.subarray(at + 2 + length)]);
+  return Buffer.concat([
+    drawing.subarray(0, at),
+    Buffer.alloc(2),
+    drawing.subarray(at + 2 + length),
+  ]);
 }
 
 /** Runs of letters whose signs follow each other, in the form that every reader of fonts knows. */

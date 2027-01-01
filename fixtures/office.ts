@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { deflateSync } from 'node:zlib';
 import { fontFiles } from '@pdf-tools/pdf-core/node';
 import * as mupdf from 'mupdf';
@@ -39,8 +40,56 @@ export interface OfficePage {
 }
 
 const SIZE = 11;
-const files = [fontFiles.latin, fontFiles.latinBold].map((path) => readFileSync(path));
-const drawn = files.map((file, at) => new mupdf.Font(`Office${String(at)}`, file));
+/** A usual and a bold one. */
+type Pair = readonly [regular: string, bold: string];
+const loaded = new Map<string, { readonly file: Buffer; readonly font: mupdf.Font }>();
+const load = (path: string) => {
+  const known = loaded.get(path);
+  if (known !== undefined) return known;
+  const file = readFileSync(path);
+  const own = { file, font: new mupdf.Font(`Office${path}`, file) };
+  loaded.set(path, own);
+  return own;
+};
+let files: readonly Buffer[] = [];
+let drawn: readonly mupdf.Font[] = [];
+const choose = (pair: Pair) => {
+  const own = pair.map(load);
+  [files, drawn] = [own.map(({ file }) => file), own.map(({ font }) => font)];
+};
+const USUAL: Pair = [fontFiles.latin, fontFiles.latinBold];
+choose(USUAL);
+
+/** One line in a font that the file names and does not hold, as many simple programs write it. */
+export function namedFontPdf(text: string): Uint8Array {
+  const document = new mupdf.PDFDocument();
+  const [fonts, resources] = [document.newDictionary(), document.newDictionary()];
+  fonts.put('F', document.addSimpleFont(new mupdf.Font('Helvetica')));
+  resources.put('Font', fonts);
+  const content = `BT /F 12 Tf 50 100 Td (${text}) Tj ET`;
+  document.insertPage(-1, document.addPage([0, 0, 300, 200], 0, resources, content));
+  return document.saveToBuffer('').asUint8Array().slice();
+}
+
+const packaged = (name: string): Pair => {
+  const { resolve } = createRequire(new URL('../packages/pdf-core/package.json', import.meta.url));
+  const from = (file: string) =>
+    resolve(`@expo-google-fonts/${name.toLowerCase()}/${file}/${name}_${file}.ttf`);
+  return [from('400Regular'), from('700Bold')];
+};
+/** As wide as Calibri and as Georgia. */
+export const officeFonts = { carlito: packaged('Carlito'), gelasio: packaged('Gelasio') };
+
+/** What is made meanwhile is set in other fonts, by the paths of their TrueType files. */
+export function inFonts<Result>(pair: Pair, work: () => Result): Result {
+  choose(pair);
+  try {
+    return work();
+  } finally {
+    choose(USUAL);
+  }
+}
+
 const fontOf = (isBold = false) => drawn[isBold ? 1 : 0] as mupdf.Font;
 const advance = (letter: string, isBold?: boolean) => {
   const font = fontOf(isBold);
