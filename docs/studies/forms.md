@@ -232,7 +232,7 @@ In `scripts/spikes/forms/`. `<folder>` is any folder for the results.
 | --- | --- |
 | `node scripts/spikes/forms/make.ts <folder>/made` | Writes the ten forms, and a picture of each |
 | `node scripts/spikes/forms/browsers.ts chrome\|msedge\|firefox <folder> [<form>]` | Fills them in with an installed browser and saves them |
-| `powershell -File scripts/spikes/forms/in-acrobat.ps1 -Folder <folder>` | The same in Acrobat, read-only, where it is installed |
+| `powershell -File scripts/spikes/forms/in-desktop-reader.ps1 -Folder <folder>` | The same in Acrobat, read-only, where it is installed |
 | `node scripts/spikes/forms/our-tool.ts <folder>` | The same in `fill-form` as built, in three browsers. `pnpm build` first |
 | `node scripts/spikes/forms/read.ts <pdf>…` | Values, and the words that are drawn, of saved forms |
 | `node scripts/spikes/forms/dates-in-firefox.ts <folder>` | The date picker of Firefox |

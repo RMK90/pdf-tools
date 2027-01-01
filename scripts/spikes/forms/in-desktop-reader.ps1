@@ -2,7 +2,7 @@
   Fills the made forms in Acrobat and reads back what it makes of them (docs/studies/forms.md). A test tool for a
   computer that has Acrobat, like scripts/word/open-in-word.ps1: nothing of the product uses it.
 
-    powershell -File scripts/spikes/forms/in-acrobat.ps1 -Folder <folder with made/> [-Only <form>]
+    powershell -File scripts/spikes/forms/in-desktop-reader.ps1 -Folder <folder with made/> [-Only <form>]
 
   By the owner's rule: copies with the read-only mark, nothing saved, no setting changed, closed afterwards. It
   refuses to start while Acrobat is open. A window that Acrobat puts up is written down and closed.
@@ -14,7 +14,7 @@ if (Get-Process Acrobat, AcroRd32 -ErrorAction SilentlyContinue) { throw 'Acroba
 
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
 using System; using System.Collections.Generic; using System.Drawing; using System.Runtime.InteropServices; using System.Text; using System.Threading;
-public static class AcroWindows {
+public static class ReaderWindows {
   public delegate bool Each(IntPtr window, IntPtr data);
   [DllImport("user32.dll")] static extern bool EnumWindows(Each each, IntPtr data);
   [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr parent, Each each, IntPtr data);
@@ -68,7 +68,7 @@ public static class AcroWindows {
   }
 }
 '@
-[void][AcroWindows]::SetProcessDPIAware()
+[void][ReaderWindows]::SetProcessDPIAware()
 
 function Invoke-Member($object, [string]$name, $arguments) {
   [System.__ComObject].InvokeMember($name, [Reflection.BindingFlags]::InvokeMethod, $null, $object, $arguments)
@@ -80,7 +80,7 @@ function Set-Member2($object, [string]$name, $value) {
   [void][System.__ComObject].InvokeMember($name, [Reflection.BindingFlags]::SetProperty, $null, $object, @($value))
 }
 
-$out = Join-Path $Folder 'acrobat'
+$out = Join-Path $Folder 'desktop'
 New-Item -ItemType Directory -Force $out | Out-Null
 $plan = Get-Content (Join-Path $Folder 'plan.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $result = [ordered]@{}
@@ -88,7 +88,7 @@ $app = New-Object -ComObject AcroExch.App
 try {
   Start-Sleep -Seconds 2
   $process = (Get-Process Acrobat | Sort-Object StartTime -Descending | Select-Object -First 1).Id
-  [AcroWindows]::Watch($process)
+  [ReaderWindows]::Watch($process)
   $result['version'] = (Get-Process -Id $process).MainModule.FileVersionInfo.ProductVersion
   foreach ($form in $plan) {
     if ($Only -ne '' -and $form.name -ne $Only) { continue }
@@ -100,20 +100,20 @@ try {
     if (-not $view.Open($copy, '')) { $result[$form.name] = 'did not open'; continue }
     try {
       Start-Sleep -Seconds 2
-      $main = [AcroWindows]::Frame($process)
-      [AcroWindows]::Behind($main, 1100, 1400)
+      $main = [ReaderWindows]::Frame($process)
+      [ReaderWindows]::Behind($main, 1100, 1400)
       Start-Sleep -Seconds 1
       $script = $view.GetPDDoc().GetJSObject()
       $said = [ordered]@{}
       if ($form.keys) {
         # From outside of every field, so that the first place is found with the Tab key too.
-        $target = [AcroWindows]::PageView($main)
+        $target = [ReaderWindows]::PageView($main)
         $said['window'] = "$target"
         for ($at = 1; $at -le $form.keys; $at++) {
-          [AcroWindows]::Key($target, 9); Start-Sleep -Milliseconds 250
-          [AcroWindows]::Letter($target, [char](48 + $at)); Start-Sleep -Milliseconds 250
+          [ReaderWindows]::Key($target, 9); Start-Sleep -Milliseconds 250
+          [ReaderWindows]::Letter($target, [char](48 + $at)); Start-Sleep -Milliseconds 250
         }
-        [AcroWindows]::Key($target, 9); Start-Sleep -Milliseconds 400
+        [ReaderWindows]::Key($target, 9); Start-Sleep -Milliseconds 400
       }
       foreach ($one in $form.values) {
         $field = Invoke-Member $script 'getField' @($one.name)
@@ -128,7 +128,7 @@ try {
         try { $shown = Get-Member2 $field 'valueAsString' } catch {}
         $said[$name] = @("$value", "$shown")
       }
-      $said['picture'] = [AcroWindows]::Picture($main, (Join-Path $out "$($form.name).png"))
+      $said['picture'] = [ReaderWindows]::Picture($main, (Join-Path $out "$($form.name).png"))
       $result[$form.name] = $said
     } finally {
       [void]$view.Close($true)
@@ -144,6 +144,6 @@ try {
   for ($wait = 0; $wait -lt 20 -and (Get-Process Acrobat -ErrorAction SilentlyContinue); $wait++) { Start-Sleep -Seconds 1 }
   $left = @(Get-Process Acrobat -ErrorAction SilentlyContinue)
   if ($left.Count -gt 0) { $left | Stop-Process -Force; $result['ended by force'] = $left.Count }
-  $result['windows closed'] = @([AcroWindows]::Seen)
+  $result['windows closed'] = @([ReaderWindows]::Seen)
   [IO.File]::WriteAllText((Join-Path $out 'said.json'), ($result | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding $false))
 }

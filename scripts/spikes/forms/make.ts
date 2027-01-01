@@ -18,7 +18,7 @@ for (const [name, { pages, rtl = false }] of Object.entries(forms)) {
   );
 }
 
-/** What in-acrobat.ps1 types and reads back. Set through Acrobat's own interface for scripts, not with keys. */
+/** What in-desktop-reader.ps1 types and reads back. Set through Acrobat's own interface for scripts, not with keys. */
 const typed = (name: string) => {
   const words = forms[name]?.pages[0]?.fields ?? [];
   const nameOf = (id: string) => words.find((field) => field.id === id)?.name ?? id;
