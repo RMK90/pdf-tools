@@ -65,7 +65,7 @@ const rules: readonly Rule[] = [
   { files: /^(CLAUDE|DECISIONS|PROJECT_STATE|README|ROADMAP|SPECS)\.md$/, needs: 'nothing' },
   {
     files:
-      /^docs\/(COMPETITOR_TEST|GUIDES|LANGUAGES|LAUNCH|PHONE_TEST|SESSION_REPORT_TEMPLATE|TESTING|TEST_LIBRARY|THREAT_MODEL)\.md$/,
+      /^docs\/(COMPETITOR_TEST|EDITOR_PLAN|GUIDES|LANGUAGES|LAUNCH|PHONE_TEST|SESSION_REPORT_TEMPLATE|TESTING|TEST_LIBRARY|THREAT_MODEL)\.md$/,
     needs: 'nothing',
   },
   // Made by scripts/i18n/text-changes.ts, for people to read.

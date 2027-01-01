@@ -11,6 +11,7 @@ describe('what a change needs', () => {
     ['the other project documents', ['ROADMAP.md', 'SPECS.md', 'docs/LAUNCH.md']],
     ['a new study', ['docs/spikes/S99-something.md']],
     ['the list of changed texts', ['docs/texts-s43.md']],
+    ['the plan of the editor', ['docs/EDITOR_PLAN.md']],
   ])('nothing: %s', (_name, files) => {
     expect(kindOf(files)).toBe('none');
   });
