@@ -23,7 +23,7 @@ const SCALE = 2;
 const TICK = { least: 5, most: 20, off: 1.45 };
 const COMB = { widest: 27, highest: 34, gap: 4 };
 const CELL = { width: 18, height: 8 };
-const LINE = { least: 18, room: 7, touch: 1.5, join: 3 };
+const LINE = { least: 18, typed: 9, room: 9, touch: 1.5, join: 3 };
 /** Lighter than this is paper, of 255. */
 const LIGHT = 200;
 
@@ -48,18 +48,22 @@ export function findFields(page: mupdf.PDFPage): Found[] {
   const { areas, level, upright } = drawingOf(page, [x0, y0], size);
   const isRtl = letters.filter(({ text }) => /\p{Script=Arabic}/u.test(text)).length * 2 > letters.filter(({ text }) => /\p{L}/u.test(text)).length;
 
-  const ticks = [...boxesToTick(areas, words), ...signsToTick(letters), ...brackets(letters)];
+  const signs = signsToTick(letters);
+  const isSign = (box: Box) => signs.some((sign) => shared(sign.box, box) > 0.5 * width(box) * height(box));
+  const ticks = [...boxesToTick(areas, words).filter(({ box }) => !isSign(box)), ...signs, ...brackets(letters)];
   const isTaken = (box: Box, by: readonly { readonly box: Box }[]) =>
     by.some((one) => shared(one.box, box) > 0.5 * Math.min(width(box) * height(box), width(one.box) * height(one.box)));
-  const combs = combsOf(areas.filter(({ box }) => !words.some((word) => shared(word.box, box) > 0)), ticks);
+  const combs = combsOf(areas.filter(({ box }) => !words.some((word) => isIn((word.box[0] + word.box[2]) / 2, (word.box[1] + word.box[3]) / 2, box))), ticks);
   const free = ticks.filter((tick) => !isTaken(tick.box, combs));
   const cells = cellsOf(areas, words, size, isRtl).filter((cell) => !isTaken(cell.box, combs) && !free.some((tick) => isIn((tick.box[0] + tick.box[2]) / 2, (tick.box[1] + tick.box[3]) / 2, cell.box)));
   const blanks = [...dotsOf(letters), ...linesOf(level, upright, areas)];
   const lines = joined(blanks)
     .filter(({ box }) => hasRoom(box, words))
     .map(({ box, by }) => ({ kind: 'text', by, box: [box[0], Math.max(0, box[3] - 14), box[2], box[3]] as Box }) as const)
-    .filter(({ box }) => !isTaken(box, [...combs, ...cells]));
-  const all: Omit<Found, 'label'>[] = [...free, ...combs, ...cells, ...lines];
+    .filter(({ box }) => !isTaken(box, combs));
+  // A cell with lines to write on is no answer itself, but the lines are.
+  const whole = cells.filter(({ box }) => !lines.some((line) => isIn((line.box[0] + line.box[2]) / 2, line.box[3], box)));
+  const all: Omit<Found, 'label'>[] = [...free, ...combs, ...whole, ...lines];
   return all
     .map((found) => ({ ...found, label: labelOf(found, words, isRtl) }))
     .sort((a, b) => a.box[1] - b.box[1] || a.box[0] - b.box[0]);
@@ -105,26 +109,37 @@ function drawingOf(page: mupdf.PDFPage, [left, top]: readonly [number, number], 
   const draw = new mupdf.DrawDevice(mupdf.Matrix.identity, picture);
   const level: Box[] = [];
   const upright: Box[] = [];
+  /** Where a round corner begins and ends. */
+  const corners: (readonly [number, number])[] = [];
   const straight = (path: mupdf.Path, matrix: mupdf.Matrix, isFilled: boolean) => {
     const to = (x: number, y: number) =>
       [(matrix[0] * x + matrix[2] * y + matrix[4]) / SCALE, (matrix[1] * x + matrix[3] * y + matrix[5]) / SCALE] as const;
     let [start, at]: (readonly [number, number])[] = [[0, 0], [0, 0]];
     let box: Box | undefined;
+    let isRound = false;
+    let own: { level: Box[]; upright: Box[] } = { level: [], upright: [] };
     const end = () => {
       // A line can be a thin shape that is filled.
       if (isFilled && box !== undefined) {
-        if (height(box) < 2 && width(box) > 4) level.push(box);
-        else if (width(box) < 2 && height(box) > 4) upright.push(box);
+        if (height(box) < 2 && width(box) > 4) own.level.push(box);
+        else if (width(box) < 2 && height(box) > 4) own.upright.push(box);
+      }
+      // The straight parts of a frame with round corners are no lines to write on.
+      if (!isRound) {
+        level.push(...own.level);
+        upright.push(...own.upright);
       }
       box = undefined;
+      isRound = false;
+      own = { level: [], upright: [] };
     };
     const line = (next: readonly [number, number]) => {
-      const own: Box = [Math.min(at![0], next[0]), Math.min(at![1], next[1]), Math.max(at![0], next[0]), Math.max(at![1], next[1])];
+      const part: Box = [Math.min(at![0], next[0]), Math.min(at![1], next[1]), Math.max(at![0], next[0]), Math.max(at![1], next[1])];
       if (!isFilled) {
-        if (height(own) < 0.7 && width(own) > 1) level.push(own);
-        else if (width(own) < 0.7 && height(own) > 1) upright.push(own);
+        if (height(part) < 0.7 && width(part) > 1) own.level.push(part);
+        else if (width(part) < 0.7 && height(part) > 1) own.upright.push(part);
       }
-      box = box === undefined ? own : around(box, own);
+      box = box === undefined ? part : around(box, part);
       at = next;
     };
     path.walk({
@@ -136,6 +151,8 @@ function drawingOf(page: mupdf.PDFPage, [left, top]: readonly [number, number], 
         line(to(x, y));
       },
       curveTo(_a, _b, _c, _d, x, y) {
+        isRound = true;
+        if (!isFilled) corners.push(at!, to(x, y));
         at = to(x, y);
       },
       closePath() {
@@ -158,6 +175,19 @@ function drawingOf(page: mupdf.PDFPage, [left, top]: readonly [number, number], 
     },
     clipStrokePath(path, stroke, matrix) {
       draw.clipStrokePath(path, stroke, matrix);
+    },
+    // A sign that stands at a number of its own font can be a box. Only its drawing says so.
+    fillText(text, matrix, space, colour, alpha) {
+      const signs = new mupdf.Text();
+      let count = 0;
+      text.walk({
+        showGlyph(font, place, glyph, letter) {
+          if (letter < 0xe000 || letter > 0xf8ff) return;
+          signs.showGlyph(font, place, glyph, letter, 0);
+          count++;
+        },
+      });
+      if (count > 0) draw.fillText(signs, matrix, space, colour, alpha);
     },
     // A cut by letters is ended like every other, so something has to begin it.
     clipText() {
@@ -187,7 +217,9 @@ function drawingOf(page: mupdf.PDFPage, [left, top]: readonly [number, number], 
   draw.close();
   const areas = areasOf(picture.getPixels(), picture.getStride(), across, down);
   picture.destroy();
-  return { areas, level, upright };
+  const meetsCorner = ([x0, y0, x1, y1]: Box) =>
+    corners.some(([x, y]) => Math.abs(y - (y0 + y1) / 2) < 1 && (Math.abs(x - x0) < 1 || Math.abs(x - x1) < 1));
+  return { areas, level: level.filter((line) => !meetsCorner(line)), upright };
 }
 
 function whole([, , right, bottom]: Box): mupdf.Path {
@@ -263,6 +295,8 @@ function brackets(letters: readonly Letter[]): Omit<Found, 'label'>[] {
     const next = own[at + 1];
     if (next === undefined || !'()'.includes(one.text) || !'()'.includes(next.text) || one.text === next.text) continue;
     if (Math.abs(one.baseline - next.baseline) > 1) continue;
+    // Of two brackets one after the other, ")" and "(", the room between them is a space.
+    if (one.left < next.left && one.text === ')') continue;
     const [left, right] = one.left < next.left ? [one, next] : [next, one];
     const gap = right.left - left.right;
     if (gap < one.size * 0.2) continue;
@@ -322,7 +356,9 @@ function cellsOf(areas: readonly Area[], words: readonly Word[], page: Box, isRt
     // Or after them, on their last line. A heading in the middle of its cell has as much room on both sides.
     const last = own.filter((word) => word.box[3] > text[3] - size * 0.5).map((word) => word.box).reduce(around);
     const [before, after] = isRtl ? [box[2] - last[2], last[0] - box[0]] : [last[0] - box[0], box[2] - last[2]];
-    if (after < 30 || after < 0.25 * width(box) || before > 0.5 * after) return [];
+    // A paragraph that ends in the middle of a line leaves room too, and asks for nothing.
+    if (text[3] - text[1] > size * 3) return [];
+    if (after < 18 || after < 0.25 * width(box) || before > 0.5 * after) return [];
     return [{ kind: 'text', by: 'cell', box: isRtl ? [box[0], box[1], last[0], box[3]] : [last[2], box[1], box[2], box[3]] } as const];
   });
 }
@@ -347,7 +383,8 @@ function dotsOf(letters: readonly Letter[]): Blank[] {
       last.count += count;
     }
   }
-  return found.filter(({ count, sign }) => count >= (sign === '_' ? 2 : sign === '.' ? 6 : 9));
+  // One stroke alone can be the piece between two lines that are drawn.
+  return found.filter(({ count, sign }) => count >= (sign === '_' ? 1 : sign === '.' ? 6 : 9));
 }
 
 /** Level lines that no upright one meets, and that are not the edge of an area. */
@@ -357,7 +394,7 @@ function linesOf(level: readonly Box[], upright: readonly Box[], areas: readonly
     const [left, top, right, bottom] = box;
     const meets = upright.some(([x0, y0, x1, y1]) => x1 > left - LINE.touch && x0 < right + LINE.touch && y1 > top - LINE.touch && y0 < bottom + LINE.touch);
     if (meets) return false;
-    return !areas.some(({ box: area, share, light }) => share > 0.9 && light < 250 && Math.abs(area[0] - left) < 2 && Math.abs(area[2] - right) < 2 && (Math.abs(area[1] - top) < 2 || Math.abs(area[3] - bottom) < 2));
+    return !areas.some(({ box: area, share, light }) => share > 0.9 && light < 250 && height(area) > 4 && Math.abs(area[0] - left) < 2 && Math.abs(area[2] - right) < 2 && (Math.abs(area[1] - top) < 2 || Math.abs(area[3] - bottom) < 2));
   });
 }
 
@@ -370,9 +407,8 @@ function joined(blanks: readonly Blank[]): Blank[] {
     if (row === undefined) rows.push(blank);
     else rows[at] = { by: row.by, box: around(row.box, blank.box) };
   }
-  return rows.filter(({ box }) => width(box) >= LINE.least || blankIsTyped(blanks, box));
+  return rows.filter(({ by, box }) => width(box) >= (by === 'dots' ? LINE.typed : LINE.least));
 }
-const blankIsTyped = (blanks: readonly Blank[], box: Box) => blanks.some((one) => one.by === 'dots' && shared(one.box, box) > 0);
 
 /** Nothing may stand on the line, or it is drawn under words. */
 function hasRoom([left, , right, bottom]: Box, words: readonly Word[]): boolean {
