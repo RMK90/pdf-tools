@@ -18,8 +18,8 @@ Live since 24 December 2026 at https://www.unseenkit.com. See `PROJECT_STATE.md`
 | Sign and fill in | Sign with a drawn, typed or uploaded signature, add text, marks and dates anywhere, fill in a form, flatten |
 | Edit pages | Watermark, page numbers, Bates numbers, header and footer, crop a PDF or an image, repair a damaged file |
 
-Tools for scans and Office files are planned, see `ROADMAP.md`. They will run
-on servers of this project, never on services of others.
+Every tool runs in the browser, those for scans and for Word and Excel too. No
+server that takes files is planned, see `ROADMAP.md`.
 
 ## How privacy is enforced
 

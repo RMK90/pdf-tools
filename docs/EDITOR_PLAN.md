@@ -4,14 +4,14 @@ From the owner, 2027-01-01 (D-263). Follow it when a choice of structure comes u
 
 ## Phases
 
-| Phase | What | Where it stands after S45, all on staging |
+| Phase | What | Where it stands after S46, all on staging |
 | --- | --- | --- |
 | 1 | Fill, sign, pages | Done |
-| 2 | A reader | Built in S45: `docs/tools/edit-pdf-reader.md`. Missing: printing, and web links that open |
-| 3 | Marks and notes | Begun in S45: `docs/tools/edit-pdf-draw.md`. Missing: marks along words |
-| 4 | Pages and file complete, with password, compressing and hidden data at the save | Begun in S45 with pages of other files: `docs/tools/edit-pdf-add-pages.md` |
-| 5 | Changing text and images of the file | Begun in S45 with one line at a time: `docs/tools/edit-pdf-line.md` |
-| 6 | Building forms | |
+| 2 | A reader | Built in S45: `docs/tools/edit-pdf-reader.md`. Printing waits (`docs/studies/printing.md`), and web links do not open (D-265) |
+| 3 | Marks and notes | Drawing: `docs/tools/edit-pdf-draw.md`. Marks along words, marks that a file has, and the list "Comments": `docs/tools/edit-pdf-marks.md` |
+| 4 | Pages and file complete, with password, compressing and hidden data at the save | Pages of other files: `docs/tools/edit-pdf-add-pages.md`. Password, size, hidden data and cropping: `docs/tools/edit-pdf-finish.md` |
+| 5 | Changing text and images of the file | One line at a time, in a font of ours where a letter is missing: `docs/tools/edit-pdf-line.md`. Images: a study, `docs/studies/edit-images.md` |
+| 6 | Building forms | A study: `docs/studies/forms.md` |
 | 7 | Certificate signatures, search-and-redact, compare | |
 | 8 | Office to PDF, PDF to PowerPoint, PDF/A | |
 | 9 | Accessibility | |

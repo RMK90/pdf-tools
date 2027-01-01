@@ -1,83 +1,107 @@
 # ROADMAP.md
 
-Six phases. Each ends at a quality gate, not on a date. A phase opens only when the one before it passes its gate.
+Rewritten in S46 by decision of the owner (D-264) to say what is true now. The roadmap of before had six phases, and its phases 2 and 3 were servers and AI of our own. **Every tool that exists runs in the browser. No server and no AI of ours is planned at present.** What became of each item stands below, and nothing was struck without a trace. The old text is in Git: `git show 07421218:ROADMAP.md`.
+
+Two plans go on from here:
+
+- **The editor and the builder:** `docs/EDITOR_PLAN.md`, in eleven phases (D-263). Most new work follows it.
+- **The public site:** the gates of Phase 0 and Phase 1 below, which are still open.
 
 ## Phase 0: Foundations
 
 **Goal:** a working bilingual skeleton, proven engines, and evidence that the target gaps are real.
 
-| Session | Scope | Output |
-| --- | --- | --- |
-| S00 | Repo bootstrap | Public repo with documents, licence, ignore rules |
-| S01 | Scaffold | pnpm monorepo, TypeScript strict, lint, format, Vitest, Playwright, CI on GitHub-hosted runners, licence check script, stack validated with versions pinned and licences recorded |
-| S02 | Shell | Astro site, `en` and `ar` routing, RTL layout, i18n catalogues with missing-key check, tool registry, generated tool pages and sitemap, placeholder tool |
-| S03 | Spikes | MuPDF WASM in a worker: open, render, merge, save at 1, 10, 100 MB with time and memory measured. Cross-origin tool frame with strict CSP, plus a test proving shell scripts cannot read tool-frame data |
-| S04 | Test harness | Fixture generators (synthetic EN and AR PDFs, forms, images, encrypted files), golden-file helpers, `corpus:run` with pass-rate report |
-
-Owner tasks in parallel: collect the test library; run the competitor test.
+S00 to S04: repository, scaffold, site shell in English and Arabic, the spikes for the engine and the frame, and the test harness. All built.
 
 **Gate:** competitor test recorded and showing real gaps; skeleton deployed; Q-001 and Q-002 answered.
 
+**Open:** the competitor test, by the owner (`docs/COMPETITOR_TEST.md`). The rest of the gate is met.
+
 ## Phase 1: Browser tools and launch
 
-**Status:** begun in S05 with the owner's approval, while the gate of Phase 0 is still open: the competitor test is missing. The skeleton was deployed to staging in S06. Batch 1 is built: `merge` in S05, and `split`, `extract-pages`, `delete-pages`, `reorder` and `rotate` in S07. Batch 2 is built: `compress` and `compress-to-size` with six size pages in S08. In S09, split was rebuilt around parts that people build, reorder around dragging the pages themselves, and every single-file tool keeps the password of its input. In S10, batches 3 to 6 were built, so all 21 browser tools of `SPECS.md` section 12 are on staging, with related tools linked and the home page in groups. S11 did most of batch 8: drafts of the privacy page and the terms, a 404 page, and the way to production, tested but not used. S12 gave the site and the tools their visual design and prepared the places for ads of batch 9, with ads off. The corpus criterion of every tool is pending. S13 finished batch 7 with titles and addresses from the keyword research, and S14 gave each page for an exact need content of its own, measured with the tools. S15 added a 22nd browser tool, `add-text`, by decision of the owner (D-084). S16 set the public name, UnseenKit, its domain and the operator, and recorded the owner's approval of the legal pages. Open are the rest of batch 8 (going live; the service worker follows after launch, D-080) and the rest of batch 9: the provider, consent and turning ads on.
+**Status:** begun in S05 with the owner's approval, while the gate of Phase 0 was open. The site is public since 2026-12-24 (S18), in seven languages since S31. All tools of `SPECS.md` section 12, Phase 1, are built and public.
 
 **Goal:** all tier 1 tools in `SPECS.md` section 12, public launch, ads enabled.
 
-Suggested batches, one or two sessions each:
-
-1. Page operations: `merge`, `split`, `extract-pages`, `delete-pages`, `reorder`, `rotate`
-2. Size: `compress`, `compress-to-size` with variants
-3. Images: `images-to-pdf`, `pdf-to-images`, `resize-image`
-4. Protection and marks: `protect`, `unlock`, `watermark`, `page-numbers`, `header-footer`
-5. Forms and signing: `fill-form`, `sign`, `flatten`, `add-text`
-6. Remaining: `crop`, `metadata`
-7. Content: how-to and FAQ text for every tool page in EN and AR
-8. Launch: privacy page, terms, source link, performance pass, deployment. Service worker caching after launch (D-080)
-9. Ads: consent flow and ad placements on the shell origin
+| Batch | State |
+| --- | --- |
+| 1 to 6: pages, size, images, protection and marks, forms and signing, the rest | Public |
+| 7: texts for every tool page | Public, in seven languages |
+| 8: legal pages, source link, performance, deployment | Done. The service worker waits (D-080) |
+| 9: ads | Built and off on the public site. Waits for Google and for the owner |
 
 **Gate:** every tool meets the definition of done on Chromium, Firefox, WebKit and mobile viewports, with files up to 100 MB on desktop.
 
-## Phase 2: Server tools and Arabic rules, no AI
+**Open:** the corpus run of every tool, which waits for the owner's test library (`docs/TEST_LIBRARY.md`), and ads.
 
-**Goal:** tier 2 pipeline and the rule-based Arabic layer.
+## What became of Phase 2: server tools and Arabic rules, no AI
 
-**Batch before the gateway: browser tools (D-111, D-112).** Built in S22 while the gates of Phase 0 and Phase 1 are still open, since they need no server: `repair`; `convert-image` and `compress-image`; the Arabic text library and `pdf-to-text`; `crop-image`; `bates`; `compare`; `redact`, public since the owner checked it (D-114, D-123).
+Its goal was "tier 2 pipeline and the rule-based Arabic layer". The studies S21 and S38 showed that the tools can run on the device, and so they were built there.
 
-1. Gateway, queue, sandboxed CPU worker, proof-of-work, rate limits, deletion guarantees
-2. `office-to-pdf`
-3. Arabic text rules library with ground-truth tests on the corpus (the library itself: see the batch above)
-4. `pdf-to-word`, `pdf-to-excel` for digital files
-5. `edit-text`
-6. `pdfa`, `ocr-latin`
-7. Public results page comparing Arabic conversion quality against named competitors
+| Item | What became of it |
+| --- | --- |
+| Batch before the gateway: `repair`, `convert-image`, `compress-image`, `pdf-to-text`, `crop-image`, `bates`, `compare`, `redact` | Built in S22 and public, in the browser |
+| 1. Gateway, queue, sandboxed CPU worker, proof-of-work, rate limits, deletion guarantees | Not built. Nothing that exists needs it. See "Later" |
+| 2. `office-to-pdf` | Not built. Two ways to do it in the browser were studied in S38 (`docs/studies/office-to-pdf.md`) and neither was good enough in Arabic (D-190). Now phase 8 of the editor plan, in the browser |
+| 3. Arabic text rules library with ground-truth tests on the corpus | Built: `packages/reading`, used by `pdf-to-text`, `compare`, PDF to Word and PDF to Excel, and `repair-arabic` besides. Measured on public files, since the corpus is empty |
+| 4. `pdf-to-word`, `pdf-to-excel` for digital files | Public since S41 and S42, in the browser |
+| 5. `edit-text` | A part of the editor and no tool of its own (D-251). On staging since S45, one line at a time. Adding text is public as `add-text` |
+| 6. `pdfa` | Not built. Phase 8 of the editor plan |
+| 6. `ocr-latin` | Public since S43, in the browser, as a part of `ocr` |
+| 7. Public results page comparing Arabic conversion quality against named competitors | Not built. It needs the competitor test of Phase 0 |
 
-**Gate:** Arabic digital files convert measurably better than on the top five competitor sites, on the corpus, with results published.
+**Its gate:** "Arabic digital files convert measurably better than on the top five competitor sites, on the corpus, with results published." Not met and not failed: nobody has measured it, because the corpus and the competitor test are missing.
 
-## Phase 3: Own AI, kept private
+## What became of Phase 3: own AI, kept private
 
-**Goal:** tier 3 on self-hosted open models.
+Its goal was "tier 3 on self-hosted open models".
 
-1. OCR model benchmark on the corpus; licence review of each candidate
-2. GPU worker, scale-to-zero deployment, budget guard
-3. `ocr-arabic`, `scan-to-word`, `scan-to-excel`, `table-extract`
-4. `bank-statement` with templates, fallback and reconciliation
-5. External security review
+| Item | What became of it |
+| --- | --- |
+| 1. OCR model benchmark on the corpus; licence review of each candidate | Done another way: engines that run in the browser were compared on public pages in S38 (`docs/studies/ocr.md`), and Tesseract was chosen (D-191). No model for a GPU was tried |
+| 2. GPU worker, scale-to-zero deployment, budget guard | Not built. See "Later" |
+| 3. `ocr-arabic` | Public since S43, in the browser, as a part of `ocr`. Numbers in ٠ to ٩ are often misread, and the tool says so |
+| 3. `scan-to-word` | Public since S43, as a page of `pdf-to-word` |
+| 3. `scan-to-excel` | On staging since S44, as a page of `pdf-to-excel`. Stays there until the owner says otherwise, and waits for a person's count of its tables (D-243) |
+| 3. `table-extract` | No tool of its own. Tables with and without lines are found in PDF to Word and PDF to Excel, and those without lines often are not |
+| 4. `bank-statement` with templates, fallback and reconciliation | Not built, and not planned. Templates and sums could be done in the browser, the fallback to a model could not. See "Later" |
+| 5. External security review | Not done. It costs money. See "Later" |
 
-**Gate:** published Arabic OCR accuracy ahead of competitors on the corpus; GPU cost inside the configured budget.
+**Its gate:** "published Arabic OCR accuracy ahead of competitors on the corpus; GPU cost inside the configured budget." The first half has not been measured against others. The second has no object.
 
-## Phase 4: Pro depth
+## What became of Phase 4: Pro depth
 
-`edit-full`, `form-builder`, `sign-request`, `a11y-check`, `a11y-fix`, `batch`, `preflight`.
+| Item | What became of it |
+| --- | --- |
+| `edit-full` | Phase 5 of the editor plan. Text that flows on to the next line is not planned |
+| `form-builder` | Phase 6 of the editor plan. Studied in S46: `docs/studies/forms.md` |
+| `sign-request` | Needs a server that holds a file. See "Later". Signatures with a certificate are phase 7 of the editor plan, on the device |
+| `a11y-check`, `a11y-fix` | Phase 9 of the editor plan |
+| `batch` | No tool of its own. Several tools take many files at once |
+| `preflight` | Not planned, as a tool for print shops (D-263) |
 
-**Gate:** tool list matches the main tools of commercial PDF suites; every tool meets the definition of done.
+**Its gate:** "tool list matches the main tools of commercial PDF suites; every tool meets the definition of done." It lives on as the goal of the editor: every feature that Acrobat sells, on the device (D-252).
 
-## Phase 5: Expansion
+## What became of Phase 5: expansion
 
-Ongoing. Order decided later.
+| Item | What became of it |
+| --- | --- |
+| More file types | Images and ZIP files: public. Office files: phase 8 of the editor plan. E-books and scanning with a phone: not begun |
+| More languages: Urdu and Persian first | Spanish, Portuguese (Brazil), French, German and Italian came first and are public. Persian is postponed, Urdu not begun |
+| Installable offline app, browser extension, desktop app, mobile apps | The site can be installed, without offline use (D-132). The installed app is phase 10 of the editor plan. The others are not begun |
+| Paid products: self-hosted business edition, developer API, bulk processing | Not begun. See "Later" |
+| Specialist packs: upload portals, legal, accessibility for organisations, e-invoices | Pages for photos and sizes of upload portals are public. The others are not begun |
 
-- More file types: image tools, Office file tools, e-book formats, phone scan-to-PDF
-- More languages: Urdu and Persian first, then others
-- More surfaces: installable offline app, browser extension, desktop app, mobile apps
-- Paid products beside the free site: self-hosted business edition, developer API, bulk processing
-- Specialist packs: upload-portal helper, legal pack, accessibility for organisations, e-invoices
+## Later, for the owner to decide
+
+Each of these needs a server or money, and none is planned. What one of them would bring back into force is named with it.
+
+| What | What it needs | What is affected |
+| --- | --- | --- |
+| Gateway, queue and CPU workers | Rented servers, and files that leave the device | Hard rules 4 and 5, the privacy page, `docs/THREAT_MODEL.md`. Q-004 |
+| Office to PDF with the full LibreOffice | A server. Or 50 MB and 2 GB of memory in the browser | As above. `docs/studies/office-to-pdf.md` |
+| GPU worker and models of our own | A GPU by the hour: P-002 names a budget | As above. Q-005 |
+| `bank-statement` with a model for unknown banks | The same | As above |
+| `sign-request` | A server that holds encrypted files for seven days | The promise that no file leaves the device |
+| External security review | Money | |
+| Paid products | The operator must be named (D-093), and terms of their own | D-003, D-093 |
