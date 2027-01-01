@@ -155,7 +155,7 @@ function Cover({ kept: { x, y, width, height } }: { readonly kept: Box }) {
   return (
     <div
       class="crop-cover"
-      data-cropped=""
+      data-cropped={[x, y, width, height].join(' ')}
       style={{ clipPath: `polygon(evenodd, ${[...around, ...hole].join(', ')})` }}
     />
   );

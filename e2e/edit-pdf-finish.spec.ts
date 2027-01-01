@@ -394,6 +394,23 @@ test('on a phone, a finger pulls a handle, and a page that was cropped can be sh
   await expect(ui.start).toBeDisabled();
 });
 
+test('what is added to a cropped page lies on the part that stays', async ({ page }) => {
+  const ui = await open(page);
+  await openCrop(ui);
+  await pullGrip(page, ui, 'left', [0.6, 0]);
+  const kept = await boxOf(ui.frame.locator('.box-kept'));
+  const paper = await boxOf(ui.frame.locator('.stage'));
+  const share = (kept.x - paper.x) / paper.width;
+  expect(share).toBeGreaterThan(0.5);
+  await openTab(ui.frame, 'draw');
+  await tick(ui.frame.locator('.editor-strip input[value=box]'));
+  await press(ui.frame.locator('[data-action=add-shape]'));
+  const added = ui.frame.locator('[data-placed]');
+  await expect(added).toHaveCount(1);
+  const [box, whole] = [await boxOf(added), await boxOf(ui.frame.locator('.stage'))];
+  expect((box.x - whole.x) / whole.width).toBeGreaterThan(share - 0.01);
+});
+
 test('with the keyboard, each press is one step, and a turned page keeps its crop', async ({
   page,
 }) => {
