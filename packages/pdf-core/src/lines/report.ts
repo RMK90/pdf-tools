@@ -27,15 +27,27 @@ export interface TextLines {
   readonly isSigned: boolean;
 }
 
+/** A font of ours as a line is set in it. */
+export interface LineFont {
+  readonly name: string;
+  /** Of the size of the letters in the file. */
+  readonly size: number;
+  /** How wide the letters are set: 1 is as the font was made. */
+  readonly stretch: number;
+}
+/** For each font that a line has in the file, in the order in which they come. Null: that one stays. */
+export type LineFonts = readonly (LineFont | null)[];
+
 export interface LineChange {
   readonly page: number;
   readonly line: number;
   readonly text: string;
   /**
-   * The line may be set in a font of ours, since that was shown to whoever typed it. Without it, a letter that the
-   * font of the file lacks is a reason to refuse.
+   * The fonts of ours that were shown to whoever typed it. The line is set in these and in no others, also by an
+   * engine that started anew and would choose otherwise. Without them, a letter that the font of the file lacks is
+   * a reason to refuse.
    */
-  readonly inOurs?: boolean;
+  readonly inOurs?: LineFonts;
 }
 
 /** A line as it will look in a font of ours, upright. Lengths are in points. */
@@ -52,7 +64,12 @@ export type LineTry =
   | {
       readonly outcome: 'fits';
       /** The font in the file lacks these letters, so the whole line is set in one of ours that looks like it. */
-      readonly ours?: { readonly letters: readonly string[]; readonly preview: LinePreview };
+      readonly ours?: {
+        readonly letters: readonly string[];
+        readonly preview: LinePreview;
+        /** For the change, if this is kept. */
+        readonly fonts: LineFonts;
+      };
     }
   /** The font in the file lacks these letters, and no font of ours with them looks like it. */
   | {

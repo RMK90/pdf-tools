@@ -46,9 +46,12 @@ type Wish = readonly [page: number, from: string, to: string];
 /** Changes lines, saves the file and opens it again. */
 function changed(bytes: Uint8Array, wishes: readonly Wish[]) {
   const lines = new PdfLines(mupdf, opened(bytes), () => files);
-  const changes = wishes.map(([page, from, text]) => ({
-    ...{ page, line: numberOf(lines, page, from), text, inOurs: true },
-  }));
+  const changes = wishes.map(([page, from, text]) => {
+    const change = { page, line: numberOf(lines, page, from), text };
+    const answer = lines.tryLine(change);
+    if (answer.outcome !== 'fits' || answer.ours === undefined) throw new Error('Not in ours');
+    return { ...change, inOurs: answer.ours.fonts };
+  });
   const copy = opened(bytes);
   lines.change(copy, changes);
   const after = opened(copy.saveToBuffer('garbage').asUint8Array().slice());
@@ -163,6 +166,42 @@ it.each([
   const { after, isAsPromised } = changed(file, [[0, '27 Mill Road', '27 Żółw Road']]);
   expect(isAsPromised).toBe(true);
   expect(fontsOf(after, 0, '27 Żółw Road')).toEqual([title]);
+});
+
+describe('an engine that starts anew and has more fonts of ours', () => {
+  const file = inFonts(officeFonts.carlito, () => linesPdf('word'));
+  const [from, to] = ['27 Mill Road', '27 Żółw Road'];
+  const shown = () => {
+    const answer = tried(file, from, to, 0, files.text === undefined ? {} : { text: files.text });
+    if (answer.outcome !== 'fits' || answer.ours === undefined) throw new Error('Not in ours');
+    return answer.ours.fonts;
+  };
+  const again = (own: OwnFontFiles) => {
+    const lines = new PdfLines(mupdf, opened(file), () => own);
+    const change = { page: 0, line: numberOf(lines, 0, from), text: to, inOurs: shown() };
+    return { lines, change };
+  };
+
+  it('writes a line in the font that was shown, as large and as wide', () => {
+    const { lines, change } = again(files);
+    const copy = opened(file);
+    lines.change(copy, [change]);
+    expect(fontsOf(copy, 0, to)).toEqual(['NotoSans-Regular']);
+    // Somebody types on in it.
+    expect(lines.tryLine({ ...change, text: `${to}s` })).toMatchObject({
+      ours: { fonts: change.inOurs },
+    });
+    expect(lines.isAsPromised(copy, [{ page: 0, from: 0, changes: [change] }])).toBe(true);
+  });
+
+  it('refuses it when that font is not there, and takes no other one', () => {
+    const { lines, change } = again(files.lines === undefined ? {} : { lines: files.lines });
+    expect(lines.tryLine(change).outcome).toBe('missing');
+    expect(() => {
+      lines.change(opened(file), [change]);
+    }).toThrow();
+    expect(lines.drawLines(0, [change], 1)).toEqual([]);
+  });
 });
 
 it('writes with a font inside the engine where the file names one and does not hold it', () => {

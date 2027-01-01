@@ -107,8 +107,9 @@ stood. The font is put into the file once, with no more letters than are used (a
 
 **When it is loaded.** The eight files weigh 386 KB, 206 KB on the way. They are asked for when the tool is ready, so nothing waits for them, or with the
 first file if somebody is faster than that. Nothing is asked for again once a file is there. If they did not come, the
-tool has the fonts of the engine and Noto Sans, and a refused line says that the fonts were still loading (`ownFontEarly`). A change that was kept never loses its font, since the
-font that was shown is remembered for as long as the file is open.
+tool has the fonts of the engine and Noto Sans, and a refused line says that the fonts were still loading (`ownFontEarly`). A change that was kept never changes
+its font: it holds the names of the fonts that were shown, with their size and width (`inOurs`). The engine starts anew after a save that was cancelled or that failed, and can
+have more fonts then. It writes the line in those very fonts, and if one is not there, it refuses the line. It never takes another one that is like it.
 
 ## What is refused, and with which words
 
