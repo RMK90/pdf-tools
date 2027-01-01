@@ -14,7 +14,16 @@ import { useFocusPlaced } from '../../focus-placed.ts';
 import { placeStyle } from '../../page-stage.tsx';
 import { Picture, TurnedPicture } from '../../picture.tsx';
 import { PicturePicker } from '../../picture-picker.tsx';
-import { firstPlace, newKey, scaleBox, type Box } from '../../placement.ts';
+import {
+  firstPlace,
+  freePlace,
+  middleOf,
+  newKey,
+  scaleBox,
+  type Box,
+  type Surroundings,
+} from '../../placement.ts';
+import { seenPart } from '../../seen-part.ts';
 import type { StageSetup, StageView } from '../../stage-view.ts';
 import { TEXT_COLOURS, type TextColour } from '../../text-items.ts';
 import { useLanguage } from '../../text.tsx';
@@ -110,6 +119,8 @@ export function useDrawing({
   isOpen = true,
   positionOf,
   say: setSaid,
+  surroundings,
+  onChosen,
   state,
   onChange,
   says,
@@ -122,6 +133,7 @@ export function useDrawing({
   const [fill, setFill] = useState<Fill>();
   const [link, setLink] = useState('');
   const [problem, setProblem] = useState<string>();
+  const isPressed = useRef(false);
   /** The note whose words are about to be typed. */
   const typesIn = useRef<number>(undefined);
   const { made, items, page } = state;
@@ -143,42 +155,61 @@ export function useDrawing({
   const say = () => {
     setSaid(t('sign.placed', { page: positionOf(page) + 1 }));
   };
-  const add = (drawing: NewDrawing, from = document.activeElement) => {
+  const add = (
+    drawn: NewDrawing | ((before: DrawState) => NewDrawing),
+    from = document.activeElement,
+    kind = typeof drawn === 'function' ? undefined : drawn.kind,
+  ) => {
     if (shape === undefined) return;
     if (isFull(state)) {
       setProblem(says('drawTooMany', { count: MAX_DRAWN }));
       return;
     }
     const key = newKey();
-    onChange((before) => addDrawing(before, page, shape, drawing, key));
+    const drawingFor = typeof drawn === 'function' ? drawn : () => drawn;
+    onChange((before) => addDrawing(before, page, shape, drawingFor(before), key));
     setSelected(key);
-    if (drawing.kind === 'note') typesIn.current = key;
+    if (kind === 'note') typesIn.current = key;
     else focusPlaced(key, from);
     say();
   };
+  /** What lies on the page already. Called with the newest drawings, of which two can come in one moment. */
+  const surroundingsOf = (before: DrawState, on: TurnedPage): Surroundings => {
+    const { taken = [], around = [] } = surroundings?.() ?? {};
+    const own = before.items.filter((item) => item.page === page);
+    const boxesOf = (isSolid: boolean) =>
+      own
+        .filter((item) => (item.kind === 'stamp' || item.kind === 'note') === isSolid)
+        .map((item) => seen(item, on).box);
+    return {
+      taken: [...boxesOf(true), ...taken],
+      around: [...boxesOf(false), ...around],
+      view: seenPart(root.current, on),
+    };
+  };
   const addInTheMiddle = () => {
-    const [scroller, stage] = ['.stage-scroller', '.stage'].map((name) =>
-      root.current?.querySelector(name)?.getBoundingClientRect(),
+    if (!canDraw(tool) || tool === 'pen' || shape === undefined) return;
+    const { x, y } = middleOf(seenPart(root.current, shape) ?? { x: 0, y: 0, ...shape });
+    const wanted = shapeAt(tool, [x, y], shape, style);
+    if (wanted === undefined) return;
+    add(
+      (before) => {
+        const box = boxAround(wanted);
+        const free = freePlace(box, shape, surroundingsOf(before, shape));
+        return shapeAt(tool, [x + free.x - box.x, y + free.y - box.y], shape, style) ?? wanted;
+      },
+      document.activeElement,
+      tool,
     );
-    if (!canDraw(tool) || tool === 'pen') return;
-    if (scroller === undefined || stage === undefined || shape === undefined) return;
-    const middle = (from: number, to: number, start: number, length: number) =>
-      ((Math.max(from, start) + Math.min(to, start + length)) / 2 - start) / length;
-    const at = [
-      middle(scroller.left, scroller.right, stage.left, stage.width) * shape.width,
-      middle(scroller.top, scroller.bottom, stage.top, stage.height) * shape.height,
-    ] as const;
-    const drawing = shapeAt(tool, at, shape, style);
-    if (drawing !== undefined) add(drawing);
   };
 
   const put = (one: Made, from = document.activeElement) => {
     if (shape === undefined) return;
-    const others = items
-      .filter((item) => item.page === page && item.kind === 'stamp')
-      .map((item) => seen(item, shape).box);
-    const box = firstPlace(one.size, shape, others, one.name !== 'Image');
-    add({ kind: 'stamp', made: one.id, box }, from);
+    add((before) => {
+      const around = surroundingsOf(before, shape);
+      const box = firstPlace(one.size, shape, around, one.name !== 'Image');
+      return { kind: 'stamp', made: one.id, box };
+    }, from);
   };
   const make = async (name: StampName, content: RemoteContent, sentence?: string) => {
     setProblem(undefined);
@@ -320,19 +351,42 @@ export function useDrawing({
     return { box, turn, picture: madeOf(item)?.picture };
   };
 
+  const chosen = [
+    says(TOOLS[current?.kind !== 'stamp' ? kind : isPlacing ? tool : 'image']),
+    ...(hasColour ? [t(`colour.${shown.colour}`)] : []),
+    ...(hasLine ? [says(LINE_LABELS[shown.line])] : []),
+  ];
+
   return {
+    chosen: `${says('drawWith')}: ${new Intl.ListFormat(locale, { type: 'unit' }).format(chosen)}`,
     options: (
       <>
-        <Chips
-          label={says('drawWith')}
-          chips={toolNames.map((one) => ({ value: one, label: says(TOOLS[one]) }))}
-          value={tool}
-          onChange={(one) => {
-            setTool(one);
-            setProblem(undefined);
-            setSelected(undefined);
+        {/* With a finger or the mouse, a tool is chosen once. The arrow keys go through all of them. */}
+        <div
+          class="draw-tools"
+          onPointerDown={() => {
+            isPressed.current = true;
           }}
-        />
+          onKeyDown={() => {
+            isPressed.current = false;
+          }}
+          onClick={({ target }) => {
+            if (!isPressed.current || !(target instanceof HTMLInputElement)) return;
+            // What is put on the page with a button of its own still needs that.
+            if (!['image', 'stamp', 'code'].includes(target.value)) setTimeout(() => onChosen?.());
+          }}
+        >
+          <Chips
+            label={says('drawWith')}
+            chips={toolNames.map((one) => ({ value: one, label: says(TOOLS[one]) }))}
+            value={tool}
+            onChange={(one) => {
+              setTool(one);
+              setProblem(undefined);
+              setSelected(undefined);
+            }}
+          />
+        </div>
         {hasFill && <p class="hint draw-says">{says('drawHides')}</p>}
         {canDraw(tool) && tool !== 'pen' && (
           <button

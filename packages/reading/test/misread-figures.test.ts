@@ -36,6 +36,29 @@ const read = (...rows: readonly (readonly Cell[])[]) =>
   );
 
 describe('a sign that was misread in a table', () => {
+  test('is the first figure of a row of names that go on from it, whatever it was taken for', () => {
+    for (const sign of ['l', 'f', 'T', '|'])
+      expect(
+        read([
+          ['Year 2026', 60],
+          [`Q${sign} Q2 Q3 Q4`, 200],
+        ]),
+      ).toEqual(['Year 2026 Q1 Q2 Q3 Q4']);
+    // Nothing goes on from these.
+    for (const row of ['Qf Q3 Q4', 'Qf Q2', 'Of A2 A3', 'Q1 Qf Q2 Q3'])
+      expect(read([[row, 200]])).toEqual([row]);
+  });
+
+  test('also where the recogniser made a line of each cell', () => {
+    const page = pageOf([['Item', 'Ql', 'Q2', 'Q3'].map((text, at): Cell => [text, 60 + at * 80])]);
+    const [line] = page.lines;
+    if (line === undefined) throw new Error('There is no line');
+    const lines = line.words.map((word) => ({ ...line, box: word.box, words: [word] }));
+    expect(
+      withFiguresOfColumns({ ...page, lines }).lines.map(({ words }) => words[0]?.text),
+    ).toEqual(['Item', 'Q1', 'Q2', 'Q3']);
+  });
+
   test('is a figure where the others of its column say so', () => {
     expect(
       read(

@@ -69,6 +69,9 @@ const legalTexts = {
   // The fonts for text that is written into documents. They are dependencies of the engine package.
   'licences/vazirmatn.txt': fromEngine('@expo-google-fonts/vazirmatn/LICENSE_FONT'),
   'licences/noto-sans.txt': fromEngine('@expo-google-fonts/noto-sans/LICENSE_FONT'),
+  // Those that changed lines are set in, cut down and with another name (docs/THIRD_PARTY.md).
+  'licences/carlito.txt': fromEngine('@expo-google-fonts/carlito/LICENSE_FONT'),
+  'licences/gelasio.txt': fromEngine('@expo-google-fonts/gelasio/LICENSE_FONT'),
   'licences/noto-sans-arabic.txt': createRequire(import.meta.url).resolve(
     '@fontsource-variable/noto-sans-arabic/LICENSE',
   ),

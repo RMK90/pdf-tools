@@ -57,6 +57,12 @@ The search tries the first and the last step, then halves the steps between, so 
 five versions. Decoded pictures are kept between versions, up to 192 MB. The result is the largest
 version at or below the target, and the same input and target give the same file.
 
+**Memory.** The engine's own `loadImage` takes hold of a picture twice and gives back one of the two,
+so `own-image.ts` gives back the other. Without it every picture of a file stayed in memory, once more
+for each version. The survey holds 64 MB of pictures at a time, and looks at the pages again for the
+next 64 MB. After each picture the engine's store is emptied, which keeps up to 256 MB that nobody
+draws again. Together the engine takes 429 MB for a file of 200 MB, where it took 1,247 MB (S46).
+
 **When the floor is above the target**, the tool reports the smallest size it reached and offers that
 file. Only if the person then chooses the last resort, which is clearly labelled, does it turn every
 page into one picture, from 150 dpi at 70 down to 50 dpi at 35, searched the same way. That loses

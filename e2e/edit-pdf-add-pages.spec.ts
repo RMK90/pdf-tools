@@ -141,8 +141,24 @@ for (const locale of toolLocales) {
       const { frame, ui } = await open(page, locale);
       await expect(ui.start).toBeDisabled();
       await openPanel(ui, 'addPages');
+      // The line of the file says how many pages it has now.
+      const pages = frame.locator('.files .hint > span');
+      await expect(pages).toHaveText(ui.t('files.pages', { count: 3 }));
       await ui.picker.setInputFiles([fixtureFile('collision-first')]);
       await expect(ui.cells).toHaveCount(5, WORK);
+      await expect(pages).toHaveText(ui.t('files.pages', { count: 5 }));
+      // Between its arrows, also where the words are long.
+      const [before, at, after] = await Promise.all(
+        [
+          '[data-page=earlier]',
+          size === PHONE ? '.stage-at-short' : '.stage-at',
+          '[data-page=later]',
+        ].map((one) => frame.locator(one).first().boundingBox()),
+      );
+      if (!before || !at || !after) throw new Error('Not visible');
+      const [first, last] = [before, after].toSorted((a, b) => a.x - b.x) as [typeof at, typeof at];
+      expect(first.x + first.width).toBeLessThanOrEqual(at.x + 0.5);
+      expect(at.x + at.width).toBeLessThanOrEqual(last.x + 0.5);
       await expect(ui.start).toBeEnabled();
       await expect(ui.start).toBeInViewport({ ratio: 1 });
       const violations = async () =>

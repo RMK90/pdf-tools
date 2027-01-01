@@ -76,6 +76,11 @@ export function DrawLayer({ tool, style, page, onBegin, onStroke, onShape }: Pro
       onMouseDown={(event) => {
         event.preventDefault();
       }}
+      // Or the browser adds the press of a mouse to a tap, at the same place, but after the buttons for a new note
+      // have come up below the page. The press then meets what has moved there, and the note loses the keyboard.
+      onTouchEnd={(event) => {
+        if (event.cancelable) event.preventDefault();
+      }}
       onPointerDown={(event) => {
         // A second finger makes the pages larger. The first was no stroke then, and neither is this one.
         if (event.pointerType === 'touch' && !event.isPrimary) {

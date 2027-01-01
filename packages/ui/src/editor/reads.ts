@@ -24,6 +24,8 @@ export class PageReads {
   /** In the order in which they were last wanted. */
   readonly #known = new Map<number, ReadPage>();
   readonly #coming = new Map<number, Promise<ReadPage | undefined>>();
+  /** Pages that the engine could not read the last time. */
+  readonly #failed = new Set<number>();
   /** Where a selection begins and ends. Never let go while it lasts. */
   #ends = new Map<number, ReadPage>();
   /** The words of the pages between, which are copied too. */
@@ -56,6 +58,9 @@ export class PageReads {
   get(page: number): ReadPage | undefined {
     return this.#known.get(page) ?? this.#ends.get(page);
   }
+
+  /** There is nothing to wait for. */
+  hasFailed = (page: number): boolean => this.#failed.has(page);
 
   /** Keeps what a selection needs, and lets go of what the one before it did. */
   async hold(ends: readonly number[], between: readonly number[]): Promise<void> {
@@ -100,7 +105,11 @@ export class PageReads {
     // These are the words from before a line was changed.
     if (edition !== this.editionOf(page)) return this.load(page);
     this.#coming.delete(page);
-    if (found === undefined) return undefined;
+    if (found === undefined) {
+      this.#failed.add(page);
+      return undefined;
+    }
+    this.#failed.delete(page);
     const read = { ...found, words: placedWords(found.text), written: textOfPage(found.text) };
     this.#known.set(page, read);
     for (const oldest of this.#known.keys()) {

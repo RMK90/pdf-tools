@@ -52,6 +52,8 @@ export interface PageStrip {
   readonly keys: string;
   /** Of the page at a position from 0, if its number in the document would mean nothing to people. */
   readonly nameOf?: (position: number) => string | undefined;
+  /** Lies over a small page, and turns with it. */
+  readonly cover?: (page: number) => ComponentChildren;
   /** Small pages can be chosen too, each with a box of its own, so that a click on it still opens it. */
   readonly choice?: {
     readonly has: (page: number) => boolean;
@@ -738,6 +740,7 @@ export function PageGrid({
             shape={pages.shapes[item.page]}
             url={images.get(item.page)}
             box={layout.box}
+            cover={strip?.cover?.(item.page)}
           />
           <span class="page-number" aria-hidden="true">
             {setup.canMove ? (
@@ -1317,9 +1320,10 @@ interface SheetProps {
   readonly url: string | undefined;
   /** The room for it, in pixels. */
   readonly box: PageShape;
+  readonly cover?: ComponentChildren;
 }
 
-function Sheet({ item, shape, url, box }: SheetProps) {
+function Sheet({ item, shape, url, box, cover }: SheetProps) {
   const { width = 1, height = 1 } = shape ?? {};
   // As large as fits, the way it is turned. Sizes are exact, because percentages of a box sized by its
   // aspect ratio are read differently by each browser.
@@ -1342,6 +1346,7 @@ function Sheet({ item, shape, url, box }: SheetProps) {
         ) : (
           <img src={url} alt="" draggable={false} decoding="async" />
         )}
+        {cover}
       </div>
     </div>
   );

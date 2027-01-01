@@ -95,6 +95,23 @@ test('pages with a number that was read with doubt are named, and those with suc
   expect(doubtfulNumbers([page(0), lost])).toEqual([4]);
 });
 
+test('a second language on a page is named as that', async () => {
+  const lines = [
+    ...['The total amount of the year', 'Sales by quarter', 'Date of the first price'],
+    ...['Ausgaben der Bibliothek', 'Monat Einnahmen', 'Januar', 'Februar', 'Marz'],
+  ].map((text) => ({
+    words: text.split(' ').map((word) => ({ text: word, confidence: 0.9, box: [0, 0, 20, 8] })),
+  }));
+  read.mockImplementationOnce((_engine, _document, { onPage }) => {
+    const one = { ...page(0), lines } as unknown as RecognisedPage;
+    onPage?.(1, 1, one);
+    return Promise.resolve({ languages: ['en'], pages: [one] });
+  });
+  expect(await started(scan)(task())).toMatchObject({
+    report: { reading: { better: 'de', isPart: true } },
+  });
+});
+
 test('a scan in another language than the one that was read is named', async () => {
   const words = ['Monat', 'Umsatz', 'Ergebnis', 'Januar', 'Februar', 'Mérz', '23,1'];
   read.mockImplementationOnce((_engine, _document, { onPage }) => {

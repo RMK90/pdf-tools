@@ -87,6 +87,78 @@ describe('the answer of the engine', () => {
   });
 });
 
+describe('a line that goes into another font', () => {
+  const preview = { png: new Blob(), left: -2, width: 90, height: 18 };
+  const fonts = [{ name: 'One', size: 1, stretch: 1 }];
+  const ours = { letters: ['ż'], preview, fonts };
+  const other: LineTry = { outcome: 'fits', ours };
+  const text = '27 Mżll Road';
+  const inOurs = { lines: [{ ...at(street), text, inOurs: fonts }] };
+
+  it('says so in the change, once it was shown', () => {
+    const state = typed(emptyLines, street, text, other);
+    expect(state.open?.told).toBe(ours);
+    expect(isUnfinished(state)).toBe(false);
+    expect(linesInput(leaveLine(state))).toEqual(inOurs);
+  });
+  it('stays open when somebody was gone before it was shown, and closes with the next time', () => {
+    const left = leaveLine(typeInLine(openLine(emptyLines, street), text));
+    const shown = answerLine(left, { ...street, text }, other);
+    expect(shown.open).toMatchObject({ told: ours, isLeft: false });
+    expect(shown.changes).toEqual([]);
+    expect(leaveLine(shown)).toMatchObject({ open: undefined, changes: inOurs.lines });
+  });
+  it('shows the last picture until the next text was looked at, and that closes by itself', () => {
+    const later = typeInLine(typed(emptyLines, street, text, other), `${text}s`);
+    expect(later.open?.told).toBe(ours);
+    const after = answerLine(leaveLine(later), { ...street, text: `${text}s` }, other);
+    expect(after.open).toBeUndefined();
+  });
+  it('is in the font of the file again once its letters are enough', () => {
+    const state = typeInLine(typed(emptyLines, street, text, other), '27 Mall Road');
+    const back = answerLine(state, { ...street, text: '27 Mall Road' }, fits);
+    expect(back.open?.told).toBeUndefined();
+    expect(linesInput(leaveLine(back))).toEqual({
+      lines: [{ ...at(street), text: '27 Mall Road' }],
+    });
+  });
+  it('is looked at again when it is opened again, which is no step', () => {
+    const state = leaveLine(typed(emptyLines, street, text, other));
+    const again = openLine(state, street);
+    expect(again.open?.answer).toBeUndefined();
+    const after = answerLine(leaveLine(again), { ...street, text }, other);
+    expect(after).toMatchObject({ open: undefined, past: state.past, changes: state.changes });
+  });
+});
+
+describe('an engine that started anew and shows another font', () => {
+  const inFont = (name: string): LineTry => ({
+    outcome: 'fits',
+    ours: {
+      letters: ['ż'],
+      preview: { png: new Blob(), left: -2, width: 90, height: 18 },
+      fonts: [{ name, size: 1, stretch: 1 }],
+    },
+  });
+  const text = '27 Mżll Road';
+  const kept = changed(emptyLines, street, text);
+  const one = leaveLine(typed(emptyLines, street, text, inFont('One')));
+
+  it('has the line stay open until that was shown as well', () => {
+    const again = leaveLine(openLine(one, street));
+    expect(again.open?.inOurs).toEqual(one.changes[0]?.inOurs);
+    const shown = answerLine(again, { ...street, text }, inFont('Other'));
+    expect(shown.open).toMatchObject({ isLeft: false, inOurs: [{ name: 'Other' }] });
+    // The same words in another font are a change as well.
+    expect(leaveLine(shown).changes).toMatchObject([{ text, inOurs: [{ name: 'Other' }] }]);
+    expect(leaveLine(shown).past).toHaveLength(2);
+  });
+  it('leaves a line that was kept in its font', () => {
+    expect(one.changes).toMatchObject([{ text, inOurs: [{ name: 'One' }] }]);
+    expect(kept.changes[0]?.inOurs).toBeUndefined();
+  });
+});
+
 it('saves a line that is still typed in, once its text fits', () => {
   const state = typed(emptyLines, street, '27 Mill Row');
   expect(state.open).toBeDefined();

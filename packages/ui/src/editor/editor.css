@@ -1,4 +1,6 @@
 @import './draw/draw.css';
+@import './finish.css';
+@import './marks/marks.css';
 
 /*
  * Several kinds of work on one file (docs/tools/edit-pdf.md): the tabs, the options of the open one in a
@@ -40,12 +42,61 @@
   gap: var(--space-2) var(--space-4);
   min-inline-size: 0;
 }
+.draw-tools {
+  display: contents;
+}
+/*
+ * The options in one line on a phone. It stands above the page: below it, it would move whenever the buttons for
+ * what is chosen on the page come and go.
+ */
+.editor-brief {
+  display: flex;
+  grid-area: brief;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  min-block-size: var(--size-control);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-button);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-small);
+  text-align: start;
+  cursor: pointer;
+}
+.editor-brief:focus-visible {
+  outline: var(--focus-ring);
+}
+.editor-brief > .icon {
+  flex: none;
+}
 .editor-note {
+  display: grid;
   grid-area: note;
+}
+.editor-note > span,
+.editor-note::after {
+  grid-area: 1 / 1;
+}
+.editor-note::after {
+  content: attr(data-room);
+  visibility: hidden;
 }
 [data-editor] .stage-box {
   grid-template:
     'tabs' auto
+    'moves' auto
+    'first' auto
+    'note' auto
+    'page' minmax(0, 1fr) / minmax(0, 1fr);
+}
+[data-editor] .stage-box:has(> .editor-brief) {
+  grid-template:
+    'tabs' auto
+    'brief' auto
     'moves' auto
     'first' auto
     'note' auto
@@ -61,8 +112,15 @@
 [data-editor] .stage-box:has(> [role='alert'] > .problem) > .editor-note {
   visibility: hidden;
 }
+[data-editor] .editor-note[data-told='true'] {
+  color: var(--color-text);
+  font-weight: 600;
+}
 [data-editor] .stage-pages {
   grid-area: moves;
+}
+.stage-at-short {
+  display: none;
 }
 [data-editor] .first-step {
   grid-area: first;
@@ -409,6 +467,17 @@
   font: inherit;
   white-space: pre;
 }
+/* On paper as the page is, whatever the colours of the tool are. */
+.line-field > .line-preview {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  max-inline-size: none;
+  background: var(--color-paper);
+  outline: 1px dashed var(--color-paper-mark);
+}
+.line-field > .line-preview[data-side='above'] {
+  inset-block: auto calc(100% + 6px);
+}
 .line-field > input {
   /* Never wider than the text: a field has a width of its own. */
   inline-size: 0;
@@ -476,7 +545,17 @@
   [data-editor] .stage-pages > .icon-button {
     inline-size: 2.25rem;
   }
-  [data-editor] .stage-pages > span {
+  [data-editor] .stage-pages > .stage-at {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  [data-editor] .stage-pages > .stage-at-short {
+    display: inline;
+    flex: none;
     white-space: nowrap;
   }
   .editor-strip .choice-row span,
@@ -494,6 +573,7 @@
     padding: var(--space-3);
     /* What the main button and its line take, and above it the choice for the save. */
     padding-block-end: 7rem;
+    scroll-padding-block-end: 7rem;
     padding-inline-end: calc(var(--space-3) + var(--size-control));
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -509,6 +589,7 @@
   }
   .tool:has(.at-save) .editor-strip {
     padding-block-end: 10rem;
+    scroll-padding-block-end: 10rem;
   }
   .editor-close {
     position: absolute;
@@ -696,6 +777,20 @@
       'strip strip' auto
       'first note' auto
       'page page' minmax(0, 1fr) / auto minmax(0, 1fr);
+  }
+}
+
+/* On the narrowest phone the buttons of the row above the page give way to the number of the page, in one line. */
+@media (width < 22.5rem) {
+  [data-editor] .stage-pages > :is(.icon-button, .view-menu) {
+    flex: 0 1 2.25rem;
+    min-inline-size: 1.5rem;
+  }
+  [data-editor] .stage-pages .icon-button {
+    padding: 0;
+  }
+  [data-editor] .stage-pages > .view-menu > .icon-button {
+    inline-size: 100%;
   }
 }
 

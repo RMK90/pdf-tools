@@ -26,6 +26,8 @@ if [ -z "$GATE_HELD" ]; then
   trap '[ -n "$mine" ] && give_back "$mine"' EXIT
   trap 'exit 130' INT TERM
   while [ -z "$mine" ]; do
+    # The main session waits for all places, or has them: see quiet.sh.
+    if [ -d "$S/wanted-by-main" ]; then free_if_gone "$S/wanted-by-main"; sleep "${GATE_LOOK:-2}"; continue; fi
     for i in $(seq $places); do
       if take "$S/$kind/$i" "$lane $(date +%H:%M:%S) ${all:0:200}"; then mine="$S/$kind/$i"; break; fi
       free_if_gone "$S/$kind/$i"

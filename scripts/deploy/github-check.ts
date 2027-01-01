@@ -7,6 +7,12 @@ const WORKFLOW = 'live.yml';
 /** The name of a run, as "run-name" in the workflow writes it. */
 export const checkTitle = (site: LiveSite, commit: string) => `smoke of ${site} ${commit}`;
 
+/**
+ * The branch whose workflow checks a site. A version can be published from its commit alone, when "main" has gone on
+ * since staging was checked, and GitHub starts nothing for a commit.
+ */
+export const refFor = (branch: string): string => (branch === 'HEAD' ? 'main' : branch);
+
 /** Why a version must not go public, from the checks of staging, newest first, if at all. */
 export function stagingProblem(
   runs: readonly Run[],

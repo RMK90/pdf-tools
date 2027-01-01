@@ -210,7 +210,153 @@ const editorForm = (flatten: boolean): ToolCase => ({
   },
 });
 
+/** With an author, and white words on every tenth page: something to take out of the file and of its pages. */
+const withUnseen = (folder: string, size: string) =>
+  changed(folder, size, 'unseen', (count) => {
+    const pages = Array.from({ length: Math.ceil(sizeOf(size).pages / 10) }, (_, at) => at * 10);
+    const words = 'q 1 g BT /F 11 Tf 60 30 Td (Nobody sees these words) Tj ET Q';
+    return {
+      objects: new Map([
+        [count, '<< /Author (Somebody) >>'],
+        [count + 1, `<< /Length ${String(words.length)} >>\nstream\n${words}\nendstream`],
+        // The pages are where "generatePdf" puts them.
+        ...pages.map((page): [number, string] => {
+          const id = 4 + page * 3;
+          return [
+            id,
+            `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents [${String(id + 1)} 0 R ${String(count + 1)} 0 R] ` +
+              `/Resources << /Font << /F 3 0 R >> /XObject << /Im ${String(id + 2)} 0 R >> >> >>`,
+          ];
+        }),
+      ]),
+      trailer: `/Info ${String(count)} 0 R `,
+    };
+  });
+
+interface Finishing {
+  readonly size?: 'smaller' | 'email';
+  readonly hidden?: boolean;
+  readonly password?: string;
+}
+
+/**
+ * A mark, a cropped page, and then "More options" at the save. The engine does what "finish.ts" of the tool frame
+ * has it do, in that order, since what it holds at once is what counts. Run "pnpm bench:tools edit-pdf-finish".
+ */
+const editorFinish = ({ size, hidden = false, password }: Finishing): ToolCase => ({
+  page: 'edit-pdf',
+  files: withUnseen,
+  prepare: async (frame) => {
+    await frame.locator('.stage[data-drawn=true]').waitFor();
+    await frame.locator('.choice-row label', { hasText: 'Tick' }).click();
+    await frame.locator('[data-action=add-item]').click();
+    await frame.locator('[data-tab=pages]').click();
+    await frame.locator('[data-panel=crop]').click();
+    await frame.locator('.box-kept').press('Shift+ArrowUp');
+    await frame.locator('[data-action=finish]').click();
+    if (hidden) await frame.locator('[data-option=hidden]').check();
+    if (size !== undefined) await frame.locator(`.finish-panel input[value=${size}]`).check();
+    if (password === undefined) return;
+    await frame.locator('[data-option=password]').check();
+    for (const field of await frame.locator('.new-password .text-input').all())
+      await field.fill(password);
+  },
+  engine: async (engine, [file]) => {
+    if (file === undefined) throw new Error('No file');
+    const sourceOf = async (blob: Blob) => bytesSource(new Uint8Array(await blob.arrayBuffer()));
+    const id = engine.open(file);
+    const like = async (blob: Blob) => engine.openLike(await sourceOf(blob), id);
+    const curves = [[5, 5, 15, 15, 20, 20]] as const;
+    const line = { type: 'strokes', size: [20, 20], color: [0, 0, 0] } as const;
+    const strokes = [{ width: 2, start: [0, 0], curves }] as const;
+    const copy = engine.stamp(
+      id,
+      [{ ...line, strokes }],
+      [{ content: 0, page: 0, at: [100, 100] }],
+    );
+    const cropped = engine.crop(copy, [{ page: 0, box: [0, 0, 600, 700] }]);
+    let blob = engine.save(cropped, { protectLike: id });
+    for (const one of new Set([copy, cropped])) engine.close(one);
+    const gone = ['properties', 'hidden-text'] as const;
+    if (hidden) {
+      const before = await like(blob);
+      engine.inspectFile(before);
+      for (let page = 0; page < engine.pageCount(before);)
+        page = engine.inspectPages(before, page, 250).next;
+      const clean = engine.cleanCopy(before, gone);
+      if (clean.outcome === 'refused') throw new Error('Something is left');
+      engine.close(before);
+      blob = clean.file;
+    }
+    const lock = password === undefined ? {} : { password };
+    const whole = await like(blob);
+    if (size === 'smaller') blob = engine.compress(whole, { preset: 'balanced', ...lock }).file;
+    else if (size === 'email')
+      blob = engine.compressToSize(whole, { target: Math.floor((25 * MB) / 1.37), ...lock }).file;
+    else if (password !== undefined)
+      blob = engine.protect(whole, {
+        password,
+        forbid: { print: false, copy: false, edit: false },
+      });
+    engine.close(whole);
+    const opened =
+      password === undefined ? await like(blob) : engine.open(await sourceOf(blob), password);
+    if (!hidden) return;
+    const promised = { without: ['properties'] } as const;
+    const left = await engine.lookAgain([{ source: await sourceOf(blob), promised }], opened);
+    if (left.length > 0) throw new Error('Something is left');
+    for (let page = 0; page < engine.pageCount(opened); page += 10)
+      engine.extractText(opened, page);
+  },
+});
+
 const withoutLastWord = (text: string) => text.replace(/ \S+$/, '');
+// A line and a moved page: the line is looked at in the file, in the copy and in the finished file.
+const editorLine = (toOther: (text: string) => string): ToolCase => {
+  const isInOurs = toOther('').includes('ż');
+  return {
+    page: 'edit-pdf',
+    files: whole,
+    prepare: async (frame) => {
+      await frame.locator('.stage[data-drawn=true]').waitFor();
+      const line = frame.locator('[data-line]').first();
+      const words = await line.getAttribute('aria-label');
+      await line.click();
+      await frame.locator('.line-field input').fill(toOther(words ?? ''));
+      if (isInOurs) await frame.locator('.line-preview').waitFor();
+      await frame.locator('.line-field input').press('Enter');
+      await frame.locator('[data-line-picture]').waitFor();
+      await frame.locator('[data-tab=pages]').click();
+      await frame.getByRole('button', { name: 'Move forward', exact: true }).click();
+    },
+    engine: async (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      const id = engine.open(file);
+      const [first] = engine.textLines(id, 0).lines;
+      if (first === undefined) throw new Error('No line');
+      const text = toOther(first.text);
+      const typed = { page: 0, line: first.line, text };
+      const answer = engine.tryLine(id, typed, []);
+      if (answer.outcome !== 'fits' || (answer.ours !== undefined) !== isInOurs)
+        throw new Error(answer.outcome);
+      const change = { ...typed, ...(answer.ours && { inOurs: answer.ours.fonts }) };
+      engine.drawLines(id, 0, [change], 2);
+      const copy = engine.changeLines(id, [change]);
+      const order = Array.from({ length: engine.pageCount(id) }, (_, page) => page);
+      const pages = [...order.slice(1), 0].map((page) => ({ document: copy, page }));
+      const all = engine.assemble(pages);
+      const saved = engine.save(all, { protectLike: id });
+      engine.close(all);
+      const { isAsPromised } = engine.lookAtLines(
+        id,
+        bytesSource(new Uint8Array(await saved.arrayBuffer())),
+        [{ page: pages.length - 1, from: 0, changes: [change] }],
+        { document: copy, isMoved: true },
+      );
+      if (!isAsPromised) throw new Error('Not as promised');
+    },
+  };
+};
 /** The file whose pages come into the other one, written beside it. The tool opens with one file alone. */
 let addedPath = '';
 const ADDED = { kind: 'mixed', pages: 40, bytes: 20 * MB } as const;
@@ -372,6 +518,11 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       engine.save(engine.assemble([...pages.slice(1), ...pages.slice(0, 1)]), { protectLike: id });
     },
   },
+  'edit-pdf-finish': editorFinish({ size: 'email', hidden: true, password: 'bench' }),
+  'edit-pdf-finish-locked': editorFinish({ password: 'bench' }),
+  'edit-pdf-finish-smaller': editorFinish({ size: 'smaller' }),
+  'edit-pdf-finish-email': editorFinish({ size: 'email' }),
+  'edit-pdf-finish-hidden': editorFinish({ hidden: true }),
   // Read first: scrolled through, searched to the end and its contents asked for. Then a mark is saved.
   'edit-pdf-read': {
     page: 'edit-pdf',
@@ -468,48 +619,41 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       engine.save(engine.assemble([...pages.slice(1), ...pages.slice(0, 1)]), { protectLike: id });
     },
   },
-  // An answer, a mark and a moved page, so that all three copies are made.
-  'edit-pdf-form': editorForm(false),
-  'edit-pdf-form-permanent': editorForm(true),
-  // A line and a moved page: the line is looked at in the file, in the copy and in the finished file.
-  'edit-pdf-line': {
+  // Marked words with a note on a page that moves. The file has no marks of its own, so those are not looked for.
+  'edit-pdf-marks': {
     page: 'edit-pdf',
     files: whole,
     prepare: async (frame) => {
       await frame.locator('.stage[data-drawn=true]').waitFor();
-      const line = frame.locator('[data-line]').first();
-      const words = await line.getAttribute('aria-label');
-      await line.click();
-      await frame.locator('.line-field input').fill(withoutLastWord(words ?? ''));
-      await frame.locator('.line-field input').press('Enter');
-      await frame.locator('[data-line-picture]').waitFor();
+      await frame.locator('.stage [data-word]').first().waitFor({ state: 'attached' });
+      await frame.locator('.stage-scroller').press('Shift+ArrowRight');
+      await frame.locator('[data-words=note]').click();
+      await frame.locator('.mark-box textarea').fill('Is this right?');
       await frame.locator('[data-tab=pages]').click();
       await frame.getByRole('button', { name: 'Move forward', exact: true }).click();
     },
-    engine: async (engine, [file]) => {
+    engine: (engine, [file]) => {
       if (file === undefined) throw new Error('No file');
       const id = engine.open(file);
-      const [first] = engine.textLines(id, 0).lines;
-      if (first === undefined) throw new Error('No line');
-      const change = { page: 0, line: first.line, text: withoutLastWord(first.text) };
-      const { outcome } = engine.tryLine(id, change, []);
-      if (outcome !== 'fits') throw new Error(outcome);
-      engine.drawLines(id, 0, [change], 2);
-      const copy = engine.changeLines(id, [change]);
-      const order = Array.from({ length: engine.pageCount(id) }, (_, page) => page);
-      const pages = [...order.slice(1), 0].map((page) => ({ document: copy, page }));
-      const all = engine.assemble(pages);
-      const saved = engine.save(all, { protectLike: id });
-      engine.close(all);
-      const { isAsPromised } = engine.lookAtLines(
+      const areas = [{ x: 100, y: 100, width: 120, height: 12 }];
+      const copy = engine.annotate(
         id,
-        bytesSource(new Uint8Array(await saved.arrayBuffer())),
-        [{ page: pages.length - 1, from: 0, changes: [change] }],
-        { document: copy, isMoved: true },
+        [],
+        [{ page: 0, kind: 'highlight', fill: 'yellow', areas, text: 'Is this right?' }],
       );
-      if (!isAsPromised) throw new Error('Not as promised');
+      const pages = Array.from({ length: engine.pageCount(id) }, (_, page) => ({
+        document: copy,
+        page,
+      }));
+      engine.save(engine.assemble([...pages.slice(1), ...pages.slice(0, 1)]), { protectLike: id });
     },
   },
+  // An answer, a mark and a moved page, so that all three copies are made.
+  'edit-pdf-form': editorForm(false),
+  'edit-pdf-form-permanent': editorForm(true),
+  'edit-pdf-line': editorLine(withoutLastWord),
+  // The same with a letter that the font lacks, so that the line goes into a font of ours.
+  'edit-pdf-own-font': editorLine((text) => `${withoutLastWord(text)} ż`),
   'edit-pdf-add': editorAdds,
   'header-footer': {
     files: whole,

@@ -1,0 +1,158 @@
+/* "More options" at the save, and what was done with the file (docs/tools/edit-pdf-finish.md). */
+.finish {
+  position: relative;
+}
+.finish > .button {
+  gap: var(--space-2);
+}
+.finish-count {
+  min-inline-size: 1.5em;
+  padding-inline: 0.4em;
+  border-radius: var(--radius-chip);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-small);
+  text-align: center;
+}
+/* Over the page, so that nothing moves when it opens. */
+.finish-panel {
+  position: absolute;
+  z-index: 6;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-end: 0;
+  display: grid;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  inline-size: 24rem;
+  max-inline-size: calc(100vw - 2 * var(--space-3));
+  max-block-size: calc(100vh - 8rem);
+  padding: var(--space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-row);
+  background: var(--color-surface);
+  text-align: start;
+}
+.finish-panel[hidden] {
+  display: none;
+}
+.finish-panel .hint {
+  margin-block: 0;
+}
+/* A name over its choices, as there is no room for both in a line. */
+.finish-panel .chips-label {
+  flex: 1 0 100%;
+}
+/* What belongs to a choice stands under its words. */
+.finish-panel > :is(.new-password, .finish-notes) {
+  gap: var(--space-2);
+  padding-inline-start: calc(1.25rem + var(--space-2));
+}
+.finish-panel .choice-hint:empty {
+  display: none;
+}
+.finish-done {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+/* A list with one thing in it is a sentence. */
+.finish-done:has(> :only-child) {
+  padding: 0;
+  list-style: none;
+}
+.finish-done:empty {
+  display: none;
+}
+
+/* Where the main button is below the page, it opens upwards, and the button stays in view. */
+@media (width < 64rem) {
+  [data-fills]:has(> [data-editor]) > .start:has(> .finish) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  [data-fills]:has(> [data-editor]) > .start > :not(.finish, [data-action='start']) {
+    grid-column: 1 / -1;
+  }
+  .finish > .button {
+    padding-inline: var(--space-3);
+  }
+  .finish-panel {
+    inset-block: auto calc(100% + var(--space-1));
+  }
+}
+@media (width < 48rem) {
+  .finish {
+    position: static;
+  }
+  .finish-panel {
+    inset-block: auto 100%;
+    inset-inline: 0;
+    inline-size: auto;
+    max-inline-size: none;
+    max-block-size: min(30rem, calc(100vh - 9rem));
+    border-width: 1px 0 0;
+    border-radius: var(--radius-row) var(--radius-row) 0 0;
+  }
+}
+@media (width >= 64rem) {
+  [data-fills]:has(> [data-editor]) > .start:has(> .finish) {
+    flex-wrap: nowrap;
+    max-inline-size: 48rem;
+  }
+  [data-fills]:has(> [data-editor]) > .start > .finish {
+    flex: none;
+  }
+}
+/* On the narrowest phone long names of the two buttons take two lines, and nothing of them is cut off. */
+@media (width < 22.5rem) {
+  [data-fills]:has(> [data-editor]) > .start:has(> .finish) {
+    grid-template-columns: minmax(min-content, 1fr) auto;
+  }
+  [data-fills]:has(> [data-editor]) > .start:has(> .finish) .button {
+    padding-inline: var(--space-2);
+    line-height: 1.2;
+    white-space: normal;
+  }
+}
+/*
+ * Beside the choice for a form there is no room left for the sentence. So it stands below, between this row and the
+ * tabs, and takes nothing from the height of the page.
+ */
+@media (width >= 64rem) and (width < 96rem) {
+  [data-fills]:has(> [data-editor]) > .start:has(> .finish):has(> .at-save) {
+    position: relative;
+  }
+  [data-fills]:has(> [data-editor]) > .start:has(> .finish):has(> .at-save) > .start-says {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-end: 0;
+    white-space: nowrap;
+  }
+  /* What went wrong is said at the same height. */
+  .tool[data-fills]:has(> [data-editor]):has(> .says :is(.problem, .notice))
+    > .start
+    > .start-says {
+    visibility: hidden;
+  }
+}
+
+/* Covers what is cropped off a page. Nothing below it can be pressed. */
+.crop-cover {
+  position: absolute;
+  z-index: 1;
+  inset: -1px;
+  background: var(--color-background);
+}
+.page-sheet:has(> .crop-cover) {
+  position: relative;
+}
+/* A finger on the page scrolls. The edges of the box can be pulled. */
+[data-editor] .box-layer:not(.redact-layer) {
+  z-index: 1;
+}
+[data-editor] .box-layer:has(> .box-kept > .grip),
+[data-editor] .box-kept[data-whole] {
+  touch-action: pan-x pan-y;
+}

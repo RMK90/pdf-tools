@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { checkTitle, stagingProblem } from './github-check.ts';
+import { checkTitle, refFor, stagingProblem } from './github-check.ts';
 
 const commit = 'a'.repeat(40);
 const other = 'b'.repeat(40);
@@ -24,4 +24,10 @@ test.each([
   ['did not pass', [{ ...green, conclusion: 'failure' }, green]],
 ])('refuses when the check of staging %s', (reason, runs) => {
   expect(stagingProblem(runs, [commit])).toContain(reason);
+});
+
+test('a version that is checked out by its commit is checked by the workflow on main', () => {
+  // Git answers so when no branch is checked out.
+  expect(refFor('HEAD')).toBe('main');
+  expect(refFor('s46-batch2')).toBe('s46-batch2');
 });

@@ -26,6 +26,7 @@ const own = toolLocales.filter((locale) =>
 const WORK = { timeout: 30_000 };
 const WIDE = { width: 1280, height: 900 };
 const PHONE = { width: 390, height: 844 };
+const DRAWS = ['pen', 'line', 'arrow', 'box', 'oval', 'note', 'select'];
 type Spot = readonly [x: number, y: number];
 
 function editor(frame: Frame, locale: Locale) {
@@ -36,6 +37,8 @@ function editor(frame: Frame, locale: Locale) {
     frame,
     says: createSays(locale, ui.labels.says),
     strip: frame.locator('.editor-strip'),
+    /** In their place on a phone. */
+    brief: frame.locator('[data-brief]'),
     stage: frame.locator('.stage-scroller'),
     paper: frame.locator('.stage'),
     layer: frame.locator('.draw-layer'),
@@ -75,8 +78,11 @@ async function putAway(ui: Editor) {
 /** Chooses one of a row of choices, by its value. */
 async function choose(ui: Editor, value: string, of = ui.strip.locator('.chips')) {
   await openTab(ui.frame, 'draw');
+  const isOver = (await ui.strip.locator('[data-close]').count()) > 0;
   await of.locator(`label:has(input[value="${value}"])`).click();
-  await expect(of.locator(`input[value="${value}"]`)).toBeChecked();
+  // On a phone, the options are one line again as soon as a tool that draws is chosen.
+  if (isOver && DRAWS.includes(value)) await expect(ui.strip).toHaveCount(0);
+  else await expect(of.locator(`input[value="${value}"]`)).toBeChecked();
 }
 /** Pixels from the top left corner of the page that is open. */
 async function drag(page: Page, ui: Editor, from: Spot, to: Spot) {
@@ -221,6 +227,7 @@ for (const locale of own) {
     const ui = await open(page, locale);
     for (const name of ['pen', 'box', 'note', 'image', 'stamp', 'code', 'select']) {
       await choose(ui, name);
+      await openTab(ui.frame, 'draw');
       const reach = await ui.strip.evaluate((strip) => {
         // Each system draws this field in its own way. On Linux it is wider than a phone.
         const field = strip.querySelector<HTMLElement>('input[type=file]');
@@ -231,6 +238,95 @@ for (const locale of own) {
     }
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map(({ id }) => id)).toEqual([]);
+  });
+}
+
+for (const locale of ['en', 'ar'] as const) {
+  test(`${locale}, 390: the page is free while a tool is chosen, and a tap opens the options again @cross`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    const frame = await openTool(page, tool(ID, locale));
+    const ui = editor(frame, locale);
+    await chooseFiles(frame, [pdfFile('report.pdf', 2)]);
+    await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
+    await press(frame.locator('[data-tab=draw]'));
+    // The pen is chosen, so nothing lies over the page before the first line.
+    await expect(ui.brief).toContainText(ui.says('drawPen'));
+    await expect(ui.strip).toHaveCount(0);
+    await expect(ui.start).toBeInViewport({ ratio: 1 });
+    await draw(ui.stage);
+    const [view, line] = [await boxOf(ui.stage), await boxOf(ui.brief)];
+    expect(line.y + line.height).toBeLessThanOrEqual(view.y);
+    expect(line.height).toBeLessThan(60);
+    // It does not move when something is put on the page, or the end of that tap would press it.
+    await pull(page, { x: view.x + 90, y: view.y + 90 }, { x: view.x + 200, y: view.y + 120 });
+    await expect(ui.placed).toHaveCount(1);
+    expect((await boxOf(ui.brief)).y).toBe(line.y);
+    await press(ui.undo);
+    await expect(ui.placed).toHaveCount(0);
+    await press(ui.brief);
+    await expect(ui.strip).toBeVisible();
+    // Or the page would move under the first stroke, which puts the options away.
+    expect(await boxOf(ui.stage)).toEqual(view);
+    await choose(ui, 'arrow');
+    await expect(ui.strip).toHaveCount(0);
+    await expect(ui.brief).toContainText(ui.says('drawArrow'));
+    // What a button of the options puts on the page still needs them.
+    await choose(ui, 'stamp');
+    await expect(ui.strip).toBeVisible();
+    await press(ui.strip.locator('[data-stamp]').first());
+    await expect(ui.placed).toHaveCount(1);
+    await expect(ui.strip).toHaveCount(0);
+    await expect(ui.brief).toContainText(ui.says('drawStamp'));
+  });
+}
+
+for (const size of [WIDE, PHONE]) {
+  test(`${String(size.width)}: what is put there without a place of its own lies over nothing else, and in view @cross`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    const ui = await open(page);
+    await choose(ui, 'stamp');
+    await press(ui.strip.locator('[data-stamp]').first());
+    await expect(ui.placed).toHaveCount(1);
+    await choose(ui, 'code');
+    await ui.link.fill('example.com');
+    await press(ui.act('add-code'));
+    await expect(ui.placed).toHaveCount(2);
+    for (const name of ['note', 'box'] as const) {
+      await choose(ui, name);
+      await openTab(ui.frame, 'draw');
+      await press(ui.act('add-shape'));
+    }
+    await expect(ui.placed).toHaveCount(4);
+    await choose(ui, 'image');
+    await ui.strip.locator('input[type=file]').setInputFiles({
+      name: 'photo.jpg',
+      mimeType: 'image/jpeg',
+      buffer: Buffer.from(photoJpeg({ size: [300, 200] })),
+    });
+    await expect(ui.placed).toHaveCount(5, WORK);
+    // In "Text" too, and it knows of what another tab has put there.
+    await openTab(ui.frame, 'text');
+    await ui.strip.locator('label:has(input[value=tick])').click();
+    await press(ui.act('add-item'));
+    await expect(ui.placed).toHaveCount(6);
+    const view = await boxOf(ui.stage);
+    const boxes = await Promise.all((await ui.placed.all()).map(boxOf));
+    for (const [at, one] of boxes.entries()) {
+      expect(one.y, String(at)).toBeGreaterThanOrEqual(view.y - 1);
+      expect(one.y + one.height, String(at)).toBeLessThanOrEqual(view.y + view.height + 1);
+      for (const other of boxes.slice(at + 1)) {
+        const isOver =
+          one.x < other.x + other.width &&
+          other.x < one.x + one.width &&
+          one.y < other.y + other.height &&
+          other.y < one.y + one.height;
+        expect(isOver, `${String(at)}: ${JSON.stringify([one, other])}`).toBe(false);
+      }
+    }
   });
 }
 
@@ -388,6 +484,7 @@ test('what lies inside of a box can still be reached, and its line opens the tab
 test('no choice covers what is on the page', async ({ page }) => {
   const ui = await open(page);
   await choose(ui, 'box');
+  await openTab(ui.frame, 'draw');
   const filling = ui.strip.getByRole('group', { name: ui.says('drawFill'), exact: true });
   const fills = await filling
     .locator('input')
@@ -768,13 +865,15 @@ test('one save has what is drawn on the file itself and on an added page, moved 
   await expect(ui.frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
   await choose(ui, 'oval');
   await drag(page, ui, [100, 100], [200, 140]);
-  await expect(ui.placed).toHaveCount(1);
+  // The added page has a note of its own.
+  const oval = ui.frame.locator('.stage [data-placed]:not([aria-label^="Note"])');
+  await expect(oval).toHaveCount(1);
   await openTab(ui.frame, 'pages');
   await ui.frame.locator('.page-cell[aria-current]').focus();
   await page.keyboard.press('Alt+ArrowUp');
   await press(ui.button(ui.t('pages.rotateRight')));
-  await expect(ui.placed).toHaveCount(1);
-  const seen = await boxOf(ui.placed);
+  await expect(oval).toHaveCount(1);
+  const seen = await boxOf(oval);
   expect(seen.height).toBeGreaterThan(seen.width);
   const paper = await boxOf(ui.paper);
   const pdf = openPdf((await save(page, ui)).bytes);

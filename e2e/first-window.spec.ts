@@ -85,8 +85,8 @@ for (const { width, height, toolBy } of windows) {
       }
       // The menu "View" of the editor looks like the help, and is folded away too.
       await expect(frame.locator('.help-text:visible')).toHaveCount(0);
-      // What will happen stands beside the button.
-      await expect(frame.locator('.start .hint, .start .will')).not.toHaveText('');
+      // What will happen stands beside the button. The editor has more options there, folded away, with words of their own.
+      await expect(frame.locator('.start .hint:visible, .start .will:visible')).not.toHaveText('');
       expect((await placeOf(frame.locator('.start'))).end).toBeLessThanOrEqual(height + 1);
     });
   }

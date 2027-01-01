@@ -391,6 +391,25 @@ describe('dates', () => {
     for (const text of ['15/06/1447', '01/13/1900']) expect(one(text)).toBe(text);
   });
 
+  test('are dates with the name of a month, in the language of the page', () => {
+    expect(one('15 Jan 2026')).toBe('46037 | [$-409]dd" "mmm" "yyyy');
+    expect(one('05 January 2026')).toBe('46027 | [$-409]dd" "mmmm" "yyyy');
+    expect(one('Jan. 15, 2026')).toBe('46037 | [$-409]mmm". "dd", "yyyy');
+    expect(one('15-Jan-2026')).toBe('46037 | [$-409]dd"-"mmm"-"yyyy');
+    expect(one('15. März 2026')).toBe('46096 | [$-407]dd". "mmmm" "yyyy');
+    expect(one('1 août 2026')).toBe('46235 | [$-40C]d" "mmmm" "yyyy');
+    expect(one('3 dic 2026')).toBe('46359 | [$-40A]d" "mmm" "yyyy');
+    for (const text of [
+      '15 Jan',
+      'Jan 2026',
+      '31 Feb 2026',
+      '15 Jam 2026',
+      '15 Jan 26',
+      'May 2026',
+    ])
+      expect(one(text)).toBe(text);
+  });
+
   test('another date of the column can make it certain', () => {
     expect(column('03/04/2026', '30/12/2026')?.[0]).toBe('46115 | dd"/"mm"/"yyyy');
     expect(column('03/04/2026', '12/30/2026')?.[0]).toBe('46085 | mm"/"dd"/"yyyy');

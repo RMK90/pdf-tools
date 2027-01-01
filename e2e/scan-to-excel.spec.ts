@@ -10,7 +10,14 @@ import {
 } from '@pdf-tools/i18n';
 import { readXlsx } from '@pdf-tools/pdf-core';
 import { excelPages, excelPdf } from '../fixtures/excel.ts';
-import { speckledPdf, tablePdf, tables, type ScannedTable } from '../fixtures/scans.ts';
+import {
+  mixedTables,
+  speckledPdf,
+  tablePdf,
+  tables,
+  tablesPdf,
+  type ScannedTable,
+} from '../fixtures/scans.ts';
 import { download, openTool, resultLink } from './frame.ts';
 import { expectNoNetwork, isInjectedLocally } from './no-network.ts';
 import { press } from './pages-ui.ts';
@@ -237,6 +244,27 @@ for (const size of [WIDE, PHONE])
     const [sheet] = await sheetsIn(page, frame);
     // English alone reads "Gebuhren".
     expect(heldBy(sheet)).toContain('Gebühren');
+  });
+
+for (const size of [WIDE, PHONE])
+  test(`quarters, dates and a table in another language on one page, ${String(size.width)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    const { frame, ui } = await open(page);
+    await loaded(frame);
+    await ui.file.setInputFiles([await scanFile([tablesPdf(mixedTables)])]);
+    await press(ui.start);
+    await expect(ui.done).toBeFocused(READ);
+    await expect(frame.locator('[data-better=de]')).toContainText(
+      ui.scans('partLanguage', { language: isolate('German') }),
+    );
+    await check(page, frame);
+    const [quarters, dates, german] = await sheetsIn(page, frame);
+    expect(heldBy(quarters)).toEqual(expect.arrayContaining(['Q1', 'Q2', 'Q3', 'Q4']));
+    // 12, 30 and 15 January.
+    expect(heldBy(dates)).toEqual(expect.arrayContaining([46034, 46052, 46037]));
+    expect(heldBy(german)).toContain('Einnahmen');
   });
 
 test('an Arabic page says it too, from right to left', async ({ page }) => {

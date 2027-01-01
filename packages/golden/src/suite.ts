@@ -16,9 +16,13 @@ import type {
   DocumentProperties,
   PageCrop,
   PageTurn,
+  FileMarkChange,
+  FileMarkKind,
+  FileMarkOnPage,
   FileText,
   FlattenSettings,
   FontSet,
+  LineFontSet,
   FormInfo,
   FormValues,
   RemoteContent,
@@ -39,6 +43,7 @@ import type {
   TextLayer,
   TextState,
   LineChange,
+  LineTry,
   LooksAtLines,
   DrawnCopy,
   PromisedPage,
@@ -59,6 +64,7 @@ import { linesOfWord } from './word-lines.ts';
 /** What the suite needs from an engine. Fits the one in a worker and one that is called directly. */
 export interface SuiteEngine {
   readonly open: (file: Blob, password?: string) => Promise<DocumentId>;
+  readonly openLike: (file: Blob, like: DocumentId) => Promise<DocumentId>;
   readonly openDamaged: (file: Blob, password?: string) => Promise<DocumentId>;
   readonly repair: (id: DocumentId) => RepairedFile | Promise<RepairedFile>;
   readonly compare: (before: DocumentId, after: DocumentId) => Comparison | Promise<Comparison>;
@@ -136,6 +142,7 @@ export interface SuiteEngine {
     format: PictureFormat,
   ) => Blob | Promise<Blob>;
   readonly useFonts: (files: FontSet<Blob>) => unknown;
+  readonly useLineFonts: (files: LineFontSet<Blob>) => unknown;
   readonly stamp: (
     id: DocumentId,
     contents: readonly RemoteContent[],
@@ -146,6 +153,14 @@ export interface SuiteEngine {
     contents: readonly RemoteContent[],
     annotations: readonly PageAnnotation[],
   ) => DocumentId | Promise<DocumentId>;
+  readonly marksOn: (
+    id: DocumentId,
+    page: number,
+  ) => readonly FileMarkOnPage[] | Promise<readonly FileMarkOnPage[]>;
+  readonly changeMarks: (
+    id: DocumentId,
+    changes: readonly FileMarkChange[],
+  ) => DocumentId | Promise<DocumentId>;
   readonly formFields: (id: DocumentId) => FormInfo | Promise<FormInfo>;
   readonly fillForm: (
     id: DocumentId,
@@ -154,6 +169,11 @@ export interface SuiteEngine {
   ) => DocumentId | Promise<DocumentId>;
   readonly flatten: (id: DocumentId, settings: FlattenSettings) => DocumentId | Promise<DocumentId>;
   readonly textLines: (id: DocumentId, page: number) => TextLines | Promise<TextLines>;
+  readonly tryLine: (
+    id: DocumentId,
+    change: LineChange,
+    others: readonly LineChange[],
+  ) => LineTry | Promise<LineTry>;
   readonly changeLines: (
     id: DocumentId,
     changes: readonly LineChange[],
@@ -237,6 +257,11 @@ export type Operation =
       readonly contents: readonly Exclude<RemoteContent, { type: 'picture' }>[];
       readonly annotations: readonly PageAnnotation[];
     }
+  /** The first mark of a kind on its page. */
+  | {
+      readonly type: 'change-marks';
+      readonly changes: readonly (Omit<FileMarkChange, 'id'> & { readonly kind: FileMarkKind })[];
+    }
   /** Values by the name of the field. */
   | { readonly type: 'fill-form'; readonly values: FormValues; readonly flatten: boolean }
   | { readonly type: 'flatten'; readonly settings: FlattenSettings }
@@ -247,6 +272,8 @@ export type Operation =
         readonly page: number;
         readonly from: string;
         readonly to: string;
+        /** In a font of ours, since its own lacks a letter. */
+        readonly inOurs?: boolean;
       }[];
     }
   | { readonly type: 'crop'; readonly crops: readonly PageCrop[] }
@@ -270,7 +297,9 @@ export async function runOperation(
   inputs: readonly SuiteInput[],
   fonts: () => Promise<FontSet<Blob>>,
 ): Promise<CaseResult> {
-  if (['stamp', 'annotate', 'fill-form', 'flatten'].includes(operation.type)) {
+  const isInOurs =
+    operation.type === 'change-lines' && operation.changes.some(({ inOurs }) => inOurs === true);
+  if (isInOurs || ['stamp', 'annotate', 'fill-form', 'flatten'].includes(operation.type)) {
     await engine.useFonts(await fonts());
   }
   if (operation.type === 'pictures')
@@ -413,6 +442,7 @@ export async function runOperation(
     [
       'stamp',
       'annotate',
+      'change-marks',
       'fill-form',
       'flatten',
       'crop',
@@ -518,6 +548,16 @@ async function resultOf(
       return engine.stamp(first, operation.contents, operation.places);
     case 'annotate':
       return engine.annotate(first, operation.contents, operation.annotations);
+    case 'change-marks': {
+      const changes: FileMarkChange[] = [];
+      for (const { kind, ...change } of operation.changes) {
+        const marks = await engine.marksOn(first, change.page);
+        const mark = marks.find((one) => one.kind === kind);
+        if (mark === undefined) throw new Error(`No mark ${kind}`);
+        changes.push({ ...change, id: mark.id });
+      }
+      return engine.changeMarks(first, changes);
+    }
     case 'fill-form': {
       const { fields } = await engine.formFields(first);
       const byKey = fields.flatMap(({ key, name }) => {
@@ -530,10 +570,13 @@ async function resultOf(
       return engine.flatten(first, operation.settings);
     case 'change-lines': {
       const changes: LineChange[] = [];
-      for (const { page, from, to } of operation.changes) {
+      for (const { page, from, to, inOurs = false } of operation.changes) {
         const found = (await engine.textLines(first, page)).lines.find(({ text }) => text === from);
         if (found === undefined) throw new Error('The case names a line that is not there');
-        changes.push({ page, line: found.line, text: to });
+        const change = { page, line: found.line, text: to };
+        const answer = inOurs ? await engine.tryLine(first, change, []) : undefined;
+        const fonts = answer?.outcome === 'fits' ? answer.ours?.fonts : undefined;
+        changes.push({ ...change, ...(fonts && { inOurs: fonts }) });
       }
       const changed = await engine.changeLines(first, changes);
       const finished = await engine.save(changed, { protectLike: first });

@@ -180,6 +180,7 @@ describe('with files', () => {
       'unlock',
       'stamp',
       'annotate',
+      'changeMarks',
       'addText',
       'changeLines',
       'fillForm',

@@ -24,7 +24,13 @@
           "project": "mobile",
           "where": "here, 2027-01-01"
         }
-      ]
+      ],
+      "cause": {
+        "session": "S46",
+        "of": "test",
+        "what": "On a phone the options of a drawing tool fold away by themselves a moment after it is chosen, and the test pressed their close button while it was going",
+        "isMended": true
+      }
     },
     {
       "test": "edit-pdf-form.spec.ts › a form of three pages is filled in with the keyboard alone @cross",
@@ -139,8 +145,8 @@
       "cause": {
         "session": "S46",
         "of": "tool",
-        "what": "A click on the choice to read scans was lost in the first moment after it was drawn, since nobody listened yet. Mended in 801a7db0, which goes to staging with batch 2 of S46",
-        "isMended": false
+        "what": "Most likely: a click on the choice to read scans was lost in the first moment after it was drawn, since nobody listened yet. The run says that the click did not change the box, and a test proves the fault, but the trace of that run is gone",
+        "isMended": true
       }
     }
   ]

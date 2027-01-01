@@ -1,6 +1,6 @@
 import type { RecognisedPage } from '@pdf-tools/reading';
 import { describe, expect, test } from 'vitest';
-import { betterLanguage } from './other-language.ts';
+import { betterLanguage, languageOfPart } from './other-language.ts';
 
 /** Pages as they were read: only their words count. */
 const pagesOf = (...texts: readonly string[]) =>
@@ -55,6 +55,30 @@ describe('the language that fits what was read', () => {
       ({ page, lines: [], nothing: 'other-letters' }) as unknown as RecognisedPage;
     expect(betterLanguage([other(0), other(1)], ['ar'])).toBe('other');
     expect(betterLanguage([other(0), ...pagesOf('كتاب', 'كتاب')], ['ar'])).toBeUndefined();
+  });
+});
+
+describe('a second language on a page', () => {
+  const english =
+    'Sales by quarter\nProduct Q1 Q2 Q3 Q4\nPaper 204 316 402 118\nInk 98 85 77 64\nDeliveries of the year\nDate Amount\n12/01/2026 204.00\nThe total amount was paid by the bank in March';
+  const table =
+    'Ausgaben der Bibliothek\nMonat Einnahmen Ausgaben\nJanuar 204.50\nFebruar 987.10\nMarz 450.00';
+
+  test('is named, where the whole page speaks for none', () => {
+    const pages = pagesOf(`${english}\n${table}`);
+    expect(betterLanguage(pages, ['en'])).toBeUndefined();
+    expect(languageOfPart(pages, ['en'])).toBe('de');
+    expect(languageOfPart(pagesOf(english, `${table}\n${english}`), ['en'])).toBe('de');
+  });
+
+  test('is not named for what was chosen, a name, an address or two lines', () => {
+    expect(languageOfPart(pagesOf(`${english}\n${table}`), ['en', 'de'])).toBeUndefined();
+    expect(languageOfPart(pagesOf(english), ['en'])).toBeUndefined();
+    const names =
+      'Banque de France, Rue de la Paix\nDer Spiegel and Die Zeit wrote of it\nEl Banco de la Nación in Lima';
+    expect(languageOfPart(pagesOf(`${english}\n${names}\n${english}`), ['en'])).toBeUndefined();
+    const two = table.split('\n').slice(0, 2).join('\n');
+    expect(languageOfPart(pagesOf(`${english}\n${two}`), ['en'])).toBeUndefined();
   });
 });
 

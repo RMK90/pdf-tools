@@ -25,6 +25,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@expo-google-fonts/carlito": "0.4.1",
+    "@expo-google-fonts/gelasio": "0.4.1",
     "@expo-google-fonts/noto-sans": "0.4.2",
     "@expo-google-fonts/vazirmatn": "0.4.1",
     "@pdf-tools/frame-protocol": "workspace:*",

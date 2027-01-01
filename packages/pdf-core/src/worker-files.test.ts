@@ -49,6 +49,10 @@ test('each worker file holds only the parts of the engine that its tools need', 
     expect(foldersOf('./worker-lines.ts')).toContain(own);
     for (const folders of [small, more, text]) expect(folders).not.toContain(own);
   }
+  // It can leave hidden data out of what it saves, and neither compares files nor reads their layout.
+  expect(foldersOf('./worker-lines.ts')).toContain('inspect');
+  for (const folder of [...reading, 'xlsx'])
+    expect(foldersOf('./worker-lines.ts')).not.toContain(folder);
 });
 
 test('no worker needs the engine before its message with the WebAssembly module comes', () => {

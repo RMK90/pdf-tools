@@ -3,6 +3,8 @@ export interface Named {
   readonly name: string;
   readonly size: number;
   readonly step: 1 | 2;
+  /** How wide its letters are set, where that is not as in the rest of the instruction. */
+  readonly stretch?: number;
 }
 export interface Written {
   readonly code: number;
@@ -34,7 +36,7 @@ export function showText(
   const moveTo = (place: number) => {
     const by = place - pen;
     if (Math.abs(by) <= now.size * LEAST) return;
-    const unit = (now.size * stretch) / 1000;
+    const unit = (now.size * (now.stretch ?? stretch)) / 1000;
     const number = Number((-by / unit).toFixed(3));
     open += String(number);
     // What was rounded is made good by the next one, and does not add up along the line.
@@ -44,6 +46,8 @@ export function showText(
     if (next === now) return;
     close();
     parts.push(`/${next.name} ${String(Number(next.size.toFixed(6)))} Tf`);
+    const [wide, before] = [next.stretch ?? stretch, now.stretch ?? stretch];
+    if (wide !== before) parts.push(`${String(Number((wide * 100).toFixed(6)))} Tz`);
     now = next;
   };
   for (const { code, at, advance, font: own } of letters) {

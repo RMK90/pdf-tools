@@ -20,7 +20,7 @@ const MAX_STEPS = 100;
 /** A box of text always has at least this much room, in points. */
 const LEAST_ROOM = 60;
 /** Lines are this many times as high as their letters, as the engine lays them out. */
-const LINE_HEIGHT = 1.6;
+export const LINE_HEIGHT = 1.6;
 /** Marks are a little larger than the letters beside them. */
 const MARK_SHARE = 1.2;
 

@@ -1,7 +1,9 @@
 import * as mupdf from 'mupdf';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { fixture } from '../../../fixtures/index.ts';
+import { photoPagesPdf } from '../../../fixtures/compress.ts';
 import { photograph } from '../../../fixtures/quality.ts';
+import { surveyImages } from './compress/images.ts';
 import { compressPdf, PRESETS, type CompressPreset } from './compress/index.ts';
 import { bytesSource, type Engine } from './engine.ts';
 import { createMupdfEngine } from './mupdf-engine.ts';
@@ -170,6 +172,47 @@ test('a protected file stays protected, and its result can still be previewed', 
   expect(Math.max(preview?.width ?? 0, preview?.height ?? 0)).toBe(120);
 });
 
+describe('with a password of its own', () => {
+  const PASSWORD = 'a password, "quoted"';
+  const sizeOf = async (made: { readonly file: Blob }) => {
+    const bytes = new Uint8Array(await made.file.arrayBuffer());
+    expect(() => engine.open(bytesSource(bytes))).toThrow();
+    const id = engine.open(bytesSource(bytes), PASSWORD);
+    return { size: bytes.length, pages: engine.pageCount(id) };
+  };
+
+  test('a smaller file is locked as it is written', async () => {
+    const bytes = fixture('images').make();
+    const id = engine.open(bytesSource(bytes));
+    const made = engine.compress(id, { preset: 'balanced', password: PASSWORD });
+    const { size, pages } = await sizeOf(made);
+    expect(made.unchanged).toBe(false);
+    expect(size).toBeLessThan(bytes.length);
+    expect(pages).toBe(engine.pageCount(id));
+  });
+  test('a file that cannot be made smaller is locked all the same', async () => {
+    const small = engine.open(bytesSource(fixture('plain').make()));
+    const packed = new Uint8Array(
+      await engine.compress(small, { preset: 'balanced' }).file.arrayBuffer(),
+    );
+    const id = engine.open(bytesSource(packed));
+    const made = engine.compress(id, { preset: 'balanced', password: PASSWORD });
+    expect(made.unchanged).toBe(false);
+    await sizeOf(made);
+  });
+  test('the target is meant for the file with its password', async () => {
+    const bytes = fixture('images').make();
+    const id = engine.open(bytesSource(bytes));
+    const open = engine.compressToSize(id, { target: bytes.length });
+    expect(open).toMatchObject({ unchanged: true, passes: 0 });
+    for (const target of [bytes.length, Math.round(bytes.length * 0.6)]) {
+      const made = engine.compressToSize(id, { target, password: PASSWORD });
+      expect(made).toMatchObject({ reached: true, unchanged: false });
+      expect((await sizeOf(made)).size).toBeLessThanOrEqual(target);
+    }
+  });
+});
+
 describe('compressToSize', () => {
   const toSize = async (name: string, target: number, rasterise = false) => {
     const input = fixture(name).make();
@@ -259,5 +302,29 @@ describe('compressToSize', () => {
     test('a picture on a part of a page is no scan', async () => {
       expect(await smallest(pageOf(1, 0.5), true)).toEqual({ scanDpi: undefined, width: 298 });
     });
+  });
+});
+
+describe('memory', () => {
+  test('a second and a third time take no more than the first', () => {
+    const id = engine.open(bytesSource(photoPagesPdf(4)));
+    const twice = () => {
+      engine.compress(id, { preset: 'balanced' });
+      engine.compressToSize(id, { target: 300_000 });
+      return engine.memoryBytes();
+    };
+    const first = twice();
+    twice();
+    expect(twice()).toBe(first);
+  });
+
+  test('pictures looked at a few at a time give what all at once give', () => {
+    for (const name of ['photos', 'scan-colour', 'masks', 'mixed']) {
+      const pdf = open(fixture(name).make());
+      const all = surveyImages(pdf);
+      expect(all.length).toBeGreaterThan(0);
+      expect(all.every(({ dpi }) => dpi !== undefined)).toBe(true);
+      expect(surveyImages(pdf, 1)).toEqual(all);
+    }
   });
 });

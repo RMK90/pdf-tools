@@ -125,6 +125,8 @@ interface Props extends BoxRules {
   readonly isRound?: boolean;
   /** Undefined if it only shows something. */
   readonly onBox?: ((box: Box) => void) | undefined;
+  /** One pull at it, or one press of a key, is over. */
+  readonly onEnd?: () => void;
   /** Drawn in the box, over the picture. */
   readonly children?: ComponentChildren;
 }
@@ -133,7 +135,16 @@ interface Props extends BoxRules {
  * The part that stays, with all the rest darkened. Pull its corners or edges, drag it, or draw a new
  * one beside it. The arrow keys move it, and change its size with Shift.
  */
-export function CropBox({ box, label, describedBy, isRound, onBox, children, ...rules }: Props) {
+export function CropBox({
+  box,
+  label,
+  describedBy,
+  isRound,
+  onBox,
+  onEnd,
+  children,
+  ...rules
+}: Props) {
   const { begin, follows } = useBoxDrag(rules);
   const own = useRef<HTMLDivElement>(null);
   const { width, height } = rules.area;
@@ -141,14 +152,14 @@ export function CropBox({ box, label, describedBy, isRound, onBox, children, ...
     if (onBox === undefined) return;
     // The press itself gives no focus, see above. What was typed elsewhere counts from now.
     own.current?.focus({ preventScroll: true });
-    begin(event, how, box, onBox);
+    begin(event, how, box, onBox, onEnd);
   };
   const isWhole = box.width >= width && box.height >= height;
   const drawNew = (event: PointerEvent) => {
-    // Enlarged, a finger moves the page instead. The parts to pull still work.
+    // Enlarged, or one below the other, a finger moves the pages instead. The parts to pull still work.
     const isMoving =
       event.pointerType === 'touch' &&
-      follows.ref.current?.closest('[data-enlarged=true]') !== null;
+      follows.ref.current?.closest('[data-enlarged=true], [data-editor]') !== null;
     if (!isMoving) hold(event, 'draw');
   };
   const pressKey = (event: KeyboardEvent) => {
@@ -169,6 +180,7 @@ export function CropBox({ box, label, describedBy, isRound, onBox, children, ...
         ref={own}
         class="box-kept"
         data-box=""
+        data-whole={isWhole || undefined}
         data-round={isRound}
         style={place}
         {...(onBox === undefined
@@ -179,6 +191,9 @@ export function CropBox({ box, label, describedBy, isRound, onBox, children, ...
               'aria-label': label,
               'aria-describedby': describedBy,
               onKeyDown: pressKey,
+              onKeyUp: ({ key }: KeyboardEvent) => {
+                if (key in ARROWS) onEnd?.();
+              },
               onPointerDown: (event: PointerEvent) => {
                 // Over everything, it cannot move, and leaves no room beside it to draw.
                 if (isWhole) drawNew(event);

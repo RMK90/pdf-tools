@@ -1,5 +1,5 @@
 import { createSays, type Locale, type ToolLabels } from '@pdf-tools/i18n/words';
-import { useEffect, useId, useState } from 'preact/hooks';
+import { useId, useLayoutEffect, useState } from 'preact/hooks';
 import type { ScanLanguageChoice } from './scan-mode.ts';
 import { scanMode } from './scan.tsx';
 import type { ScanChoice, WordScanMode } from './word-scan-mode.ts';
@@ -61,10 +61,10 @@ export function wordScanMode(setup: Setup): WordScanMode {
         text: says(name),
         pages: report[name],
       })),
-    Better: ({ reading: { better }, onAgain }) => (
+    Better: ({ reading: { better, isPart }, onAgain }) => (
       <Better
         language={others.find((one) => one === better)}
-        {...{ says, isOther: better === 'other', nameOf: reading.nameOf }}
+        {...{ says, isOther: better === 'other', isPart, nameOf: reading.nameOf }}
         choose={saysOfReader('addLanguage')}
         onChoose={() => {
           reading.askForLanguage();
@@ -79,11 +79,8 @@ export function wordScanMode(setup: Setup): WordScanMode {
 
 function useChoice(choice: ScanChoice): boolean {
   const [isOn, setIsOn] = useState(choice.isOn);
-  useEffect(() => {
-    // It may have changed before anybody listened.
-    setIsOn(choice.isOn);
-    return choice.subscribe(setIsOn);
-  }, [choice]);
+  // Before anybody can click it, or the box is drawn without its tick once more.
+  useLayoutEffect(() => choice.subscribe(setIsOn), [choice]);
   return isOn;
 }
 
@@ -121,11 +118,12 @@ function Better(props: {
   /** One that can be chosen. */
   readonly language: Locale | undefined;
   readonly isOther: boolean;
+  readonly isPart: true | undefined;
   readonly nameOf: (language: Locale) => string;
   readonly choose: string;
   readonly onChoose: () => void;
 }) {
-  const { says, language, isOther, nameOf, choose, onChoose } = props;
+  const { says, language, isOther, isPart, nameOf, choose, onChoose } = props;
   const id = useId();
   if (language === undefined && !isOther) return null;
   return (
@@ -133,7 +131,7 @@ function Better(props: {
       <span id={id}>
         {language === undefined
           ? says('otherLanguage')
-          : says('betterLanguage', { language: nameOf(language) })}
+          : says(isPart ? 'partLanguage' : 'betterLanguage', { language: nameOf(language) })}
       </span>
       <button
         type="button"

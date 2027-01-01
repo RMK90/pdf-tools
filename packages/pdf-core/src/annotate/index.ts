@@ -7,18 +7,22 @@ import type { TextFonts } from '../text/fonts.ts';
 import {
   areaOf,
   boxWay,
+  cornersOf,
   FILL_OPACITY,
   FILLS,
+  HIGHLIGHTS,
   lineWays,
   MAX_LINE,
   NOTE_LINE,
   NOTE_SIZE,
   noteWays,
   ovalWay,
+  wordLine,
   type Area,
   type Fill,
   type Spot,
   type Way,
+  type WordArea,
 } from './shapes.ts';
 
 /** What a stamp shows, as the file names it. Readers have pictures of their own for the first two. */
@@ -63,6 +67,21 @@ export type PageAnnotation = { readonly page: number } & (
       readonly size: readonly [width: number, height: number];
       readonly rotation?: number;
       readonly name: StampName;
+    }
+  | {
+      readonly kind: 'highlight';
+      /** Its color is in HIGHLIGHTS. */
+      readonly fill: Fill;
+      /** One for each line of words. */
+      readonly areas: readonly WordArea[];
+      /** What somebody says about the words. */
+      readonly text?: string;
+    }
+  | {
+      readonly kind: 'underline' | 'strike';
+      readonly color: Color;
+      readonly areas: readonly WordArea[];
+      readonly text?: string;
     }
 );
 
@@ -133,6 +152,7 @@ class Artist {
   readonly #document: mupdf.PDFDocument;
   readonly #drawn: readonly Drawn[];
   #light: mupdf.PDFObject | undefined;
+  #ink: mupdf.PDFObject | undefined;
 
   constructor(document: mupdf.PDFDocument, drawn: readonly Drawn[]) {
     this.#document = document;
@@ -189,7 +209,47 @@ class Artist {
         return this.#note(annotation, toPage);
       case 'stamp':
         return this.#stamp(annotation, toPage);
+      case 'highlight':
+      case 'underline':
+      case 'strike':
+        return this.#words(annotation, toPage);
     }
+  }
+
+  /** Along words. Readers find them by four corners for each line, in the order that Acrobat writes. */
+  #words(
+    annotation: Extract<PageAnnotation, { kind: 'highlight' | 'underline' | 'strike' }>,
+    toPage: mupdf.Matrix,
+  ): Look {
+    const { kind, areas, text = '' } = annotation;
+    if (areas.length === 0) throw new EngineError('engine-failure');
+    const color = kind === 'highlight' ? HIGHLIGHTS[annotation.fill] : annotation.color;
+    const lines = kind === 'highlight' ? [] : areas.map((area) => wordLine(area, kind));
+    const { x, y, width, height } = areaOf(areas.map(boxWay));
+    const half = Math.max(0, ...lines.map(({ line }) => line)) / 2;
+    const rect = boxOn([x - half, y - half, x + width + half, y + height + half], toPage);
+    const operators = [
+      `${toPage.map(number).join(' ')} cm`,
+      // All lines as one shape, so that it is no darker where two of them meet.
+      ...(kind === 'highlight'
+        ? [`/Ink gs ${colour(color)} rg ${areas.map((area) => pathOf(boxWay(area))).join(' ')} f`]
+        : [
+            `${colour(color)} RG`,
+            ...lines.map(({ way, line }) => `${number(line)} w ${pathOf(way)} S`),
+          ]),
+    ].join('\n');
+    return {
+      type: { highlight: 'Highlight', underline: 'Underline', strike: 'StrikeOut' }[kind],
+      rect,
+      appearance: this.#form(rect, operators, kind === 'highlight' ? this.#seeInk() : {}),
+      entries: {
+        C: color,
+        QuadPoints: areas.flatMap((area) =>
+          cornersOf(area).flatMap((corner) => onPage(corner, toPage)),
+        ),
+        ...(text === '' ? {} : { Contents: this.#document.newString(text) }),
+      },
+    };
   }
 
   /** Lines in the coordinates of the page itself, so that readers find box and picture alike. */
@@ -288,6 +348,12 @@ class Artist {
       CA: FILL_OPACITY,
     });
     return { ExtGState: { Light: this.#light } };
+  }
+
+  /** As ink on paper: what is below it stays as dark as it is. */
+  #seeInk(): object {
+    this.#ink ??= this.#document.addObject({ Type: 'ExtGState', BM: 'Multiply' });
+    return { ExtGState: { Ink: this.#ink } };
   }
 }
 

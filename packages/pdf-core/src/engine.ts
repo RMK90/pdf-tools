@@ -23,8 +23,16 @@ import type { SizedParts } from './parts-by-size.ts';
 import type { PictureLayout, PicturePixels } from './pictures/index.ts';
 import type { FlattenSettings, FormInfo, FormValues } from './forms/index.ts';
 import type { PageAnnotation } from './annotate/index.ts';
+import type {
+  FileMarkChange,
+  FileMarkOnPage,
+  FileMarkPicture,
+  FileMarksFrom,
+  MarkTrace,
+} from './annotate/in-file/report.ts';
 import type { StampContent, StampPlace } from './stamp/index.ts';
 import type { FontSet } from './text/font-set.ts';
+import type { LineFontSet } from './text/line-font-set.ts';
 import type { ReaderCalls } from './reader/index.ts';
 import type { TextStyle } from './text/shape.ts';
 import type { Letter, RecognisedPage, RecognisedText } from '@pdf-tools/reading';
@@ -36,6 +44,7 @@ export type { FlattenSettings, FormField, FormInfo, FormValues } from './forms/i
 export type { PageAnnotation, StampName } from './annotate/index.ts';
 export type { Stroke, StampContent, StampPlace } from './stamp/index.ts';
 export type { FontSet } from './text/font-set.ts';
+export type { LineFontSet } from './text/line-font-set.ts';
 export type { TextStyle } from './text/shape.ts';
 export type { PictureLayout, PicturePixels } from './pictures/index.ts';
 export type { CompressPreset, CompressSettings, SizeSettings } from './compress/presets.ts';
@@ -216,6 +225,8 @@ export type OnProgress = (share: number) => void;
  */
 export interface Engine extends ReaderCalls {
   readonly open: (source: ByteSource, password?: string) => DocumentId;
+  /** Opens a file that was made of an open one, and has its password if that needed one. */
+  readonly openLike: (source: ByteSource, like: DocumentId) => DocumentId;
   /**
    * Opens what is left of a damaged file, for "repair" only. Fails without the password of a file
    * that has one, and for files that never were a PDF. Anything else opens, with no page at worst.
@@ -317,6 +328,8 @@ export interface Engine extends ReaderCalls {
     id: DocumentId,
     index: number,
     scale: number | { readonly fit: number },
+    /** Marks of the page that are left out, with their replies: they are drawn elsewhere, or are to go. */
+    without?: readonly number[],
   ) => RenderedPage;
   /** A small picture of a page, as JPEG bytes. "fit" is the longest side in pixels. */
   readonly renderThumbnail: (id: DocumentId, index: number, fit: number) => Uint8Array;
@@ -389,6 +402,8 @@ export interface Engine extends ReaderCalls {
   readonly unlock: (id: DocumentId) => UnlockedFile;
   /** The fonts that "stamp" writes text with, as TrueType files. Needed once, before text. */
   readonly useFonts: (files: FontSet<ByteSource>) => void;
+  /** More fonts that a changed line can be set in. Needed for that alone, and it also works without them. */
+  readonly useLineFonts: (files: LineFontSet<ByteSource>) => void;
   /** How much room text takes, in points. Fails as "unsupported-text" without letters for it. */
   readonly measureText: (text: string, style: TextStyle) => PageSize;
   /** Content of a stamp by itself, see-through around it. "fit" is the longest side in pixels. */
@@ -441,6 +456,27 @@ export interface Engine extends ReaderCalls {
   ) => (SeenBox | undefined)[];
   /** The lines of a page, and which of them can be changed (docs/tools/edit-pdf-line.md). */
   readonly textLines: (id: DocumentId, page: number) => TextLines;
+  /** The marks that a page has in the file, and what can be changed on each (docs/tools/edit-pdf-marks.md). */
+  readonly marksOn: (id: DocumentId, page: number) => readonly FileMarkOnPage[];
+  /** What the marks say, page by page from one on, for as long as "time" lasts, in milliseconds. */
+  readonly marksFrom: (id: DocumentId, from: number, time: number) => FileMarksFrom;
+  /** Marks of a page alone, as the saved file will show them but for their place. */
+  readonly drawMarks: (
+    id: DocumentId,
+    page: number,
+    changes: readonly FileMarkChange[],
+    scale: number,
+  ) => readonly FileMarkPicture[];
+  /** A copy in which marks of the file are changed, or gone with all that hangs on them. */
+  readonly changeMarks: (id: DocumentId, changes: readonly FileMarkChange[]) => DocumentId;
+  /** What of the marks as they were must not be in the finished file any more. */
+  readonly marksGone: (id: DocumentId, changes: readonly FileMarkChange[]) => readonly MarkTrace[];
+  /** How many that stay in the file look just like each of those, or say the same. */
+  readonly markTwins: (
+    id: DocumentId,
+    changes: readonly FileMarkChange[],
+    traces: readonly MarkTrace[],
+  ) => readonly number[];
   /** Whether a line can say something else, beside the other changes of its page. */
   readonly tryLine: (id: DocumentId, change: LineChange, others: readonly LineChange[]) => LineTry;
   /** The changed lines of a page as the saved file will show them. */
@@ -497,10 +533,12 @@ export type RemoteContent =
 export type EngineCalls = Omit<
   Engine,
   | 'open'
+  | 'openLike'
   | 'openDamaged'
   | 'archive'
   | 'addPicture'
   | 'useFonts'
+  | 'useLineFonts'
   | 'stamp'
   | 'annotate'
   | 'drawStamp'
@@ -512,6 +550,7 @@ export type EngineCalls = Omit<
   /** The text of all pages in reading order (docs/tools/pdf-to-text.md). */
   readonly readText: (id: DocumentId, onProgress?: OnProgress) => FileText;
   readonly useFonts: (files: FontSet<Blob>) => void;
+  readonly useLineFonts: (files: LineFontSet<Blob>) => void;
   readonly drawStamp: (content: RemoteContent, fit: number) => DrawnStamp;
   readonly stampPicture: (content: RemoteContent, scale: number) => Blob;
   readonly stamp: (
@@ -532,6 +571,7 @@ export type EngineCalls = Omit<
     layout: PictureLayout,
   ) => void;
   readonly open: (file: Blob, password?: string) => DocumentId;
+  readonly openLike: (file: Blob, like: DocumentId) => DocumentId;
   readonly openDamaged: (file: Blob, password?: string) => DocumentId;
   readonly archive: (files: readonly { name: string; file: Blob }[]) => Blob;
   readonly lookAgain: (

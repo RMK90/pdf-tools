@@ -49,6 +49,13 @@ describe('where the letters of a changed line go', () => {
     const made = placed('ab cd', 'abb cd', { kind: 'start' });
     expect(made.fits && made.placed.map(({ left }) => left)).toEqual([0, 10, 20, 35, 45]);
   });
+  it('moves what follows letters that are wider in another font, and keeps how close they stand', () => {
+    const made = layoutOf({
+      ...{ words: words('ab cd'), to: 'ab cx', widthOf: () => 12, widthOfKept: () => 12 },
+      ...{ space: 5, alignment: { kind: 'start' }, room: { left: 1000, right: 1000 } },
+    });
+    expect(made.fits && made.placed.map(({ left }) => left)).toEqual([0, 12, 29, 41]);
+  });
   it('leaves the end of a figure where it is', () => {
     const made = placed('85.50', '1185.50', { kind: 'end' });
     expect(made.fits && made.placed[0]?.left).toBe(-20);

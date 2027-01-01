@@ -536,6 +536,8 @@ export const it = {
   'stage.name': 'Pagina',
   'stage.help': 'Aiuto',
   'stage.page': 'Pagina {page} di {total}',
+  // The same on a phone, between the two arrows.
+  'stage.pageShort': '{page}/{total}',
   'stage.previous': 'Pagina precedente',
   'stage.next': 'Pagina successiva',
   'stage.larger': 'Ingrandisci',

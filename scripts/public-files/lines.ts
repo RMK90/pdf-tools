@@ -1,21 +1,28 @@
 import { fork } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import * as mupdf from 'mupdf';
 import { EngineError } from '../../packages/pdf-core/src/engine.ts';
+import type { OwnFontFiles } from '../../packages/pdf-core/src/lines/own-fonts.ts';
 import { PdfLines } from '../../packages/pdf-core/src/lines/pdf-lines.ts';
 import type { LineChange, TextLine } from '../../packages/pdf-core/src/lines/report.ts';
+import { fontFiles, lineFontFiles } from '../../packages/pdf-core/src/text/font-files.ts';
+import { mapLineFonts } from '../../packages/pdf-core/src/text/line-font-set.ts';
 import { officeTexts } from '../../fixtures/letters-invoices.ts';
+import { inFonts } from '../../fixtures/office.ts';
 import { bytesOfFile, listed, type Listed } from '../spikes/edit-text/files.ts';
 
 /**
  * How often a line of a real file can be changed, and why not (docs/tools/edit-pdf-line.md).
  *
  *   PDF_TOOLS_FILES=<main folder> node scripts/public-files/lines.ts [part of a name] [--list]
- *   node scripts/public-files/lines.ts --made [--list]
+ *   node scripts/public-files/lines.ts --made [--list] [--fonts=<usual .ttf>,<bold .ttf>]
  *
  * Of the public files, six pages each and some lines of each page are changed as people change them: a figure,
  * a wrong letter, a word for another one of about its length, a word more and a word less. The words come from
  * the page. Every change goes through the checks of the tool, so "not as promised" has to be 0. "--made" does
- * the changes that people make in letters and invoices, whose fonts hold few letters. Run it after a change of
+ * the changes that people make in letters and invoices, whose fonts hold few letters. They are set in Noto Sans,
+ * which is one of ours as well, so its figure flatters: "--fonts" sets them in others, such as those of Windows,
+ * and nothing of them is kept. "in ours" is a line that is set in a font of ours. Run it after a change of
  * packages/pdf-core/src/lines. About a minute.
  */
 const PROCESSES = 4;
@@ -27,7 +34,7 @@ const part = others.find((one) => !one.startsWith('--')) ?? '';
 
 const wishes = ['figure', 'letter', 'word', 'word more', 'word less'] as const;
 type Wish = (typeof wishes)[number];
-const outcomes = ['fits', 'missing', 'too-long', 'unsure', 'not as promised'] as const;
+const outcomes = ['fits', 'in ours', 'missing', 'too-long', 'unsure', 'not as promised'] as const;
 interface Result {
   readonly name: string;
   readonly set: string;
@@ -36,6 +43,19 @@ interface Result {
 }
 
 const opened = (bytes: Uint8Array) => new mupdf.PDFDocument(bytes);
+
+/** Ours, as the tool has them once they have all arrived. */
+const textFont = (title: string, file: string) => ({
+  ...{ font: new mupdf.Font(title, readFileSync(file)), title, stem: 80 },
+});
+const own: OwnFontFiles = {
+  text: {
+    latin: textFont('NotoSans-Regular', fontFiles.latin),
+    latinBold: textFont('NotoSans-Bold', fontFiles.latinBold),
+  },
+  lines: mapLineFonts(lineFontFiles, (file) => new Uint8Array(readFileSync(file))),
+};
+const linesIn = (document: mupdf.PDFDocument) => new PdfLines(mupdf, document, () => own);
 
 /** What a person could want to write instead, with words of the page. */
 function wished(
@@ -87,8 +107,19 @@ function outcomeOf(
   if (tried.outcome === 'unsure') return { outcome: 'unsure', note: '' };
   const copy = opened(bytes);
   try {
-    lines.change(copy, [change]);
-    return { outcome: 'fits', note: '' };
+    const inOurs = tried.ours?.fonts;
+    const kept = { ...change, ...(inOurs && { inOurs }) };
+    lines.change(copy, [kept]);
+    // As the tool does with the finished file.
+    const after = opened(copy.saveToBuffer('garbage').asUint8Array().slice());
+    const { page } = change;
+    const isAsPromised = lines.isAsPromised(after, [{ page, from: page, changes: [kept] }]);
+    after.destroy();
+    if (!isAsPromised) return { outcome: 'not as promised', note: 'in the file' };
+    return {
+      outcome: inOurs !== undefined ? 'in ours' : 'fits',
+      note: tried.ours?.letters.join('') ?? '',
+    };
   } catch (error) {
     if (!(error instanceof EngineError)) throw error;
     return { outcome: 'not as promised', note: '' };
@@ -100,7 +131,7 @@ function outcomeOf(
 function lookAt(file: Listed): Result {
   const bytes = bytesOfFile(file);
   const document = opened(bytes);
-  const lines = new PdfLines(mupdf, document);
+  const lines = linesIn(document);
   const count = document.countPages();
   const result: Result = {
     name: file.name,
@@ -185,13 +216,19 @@ function made(): void {
   for (const style of ['word', 'writer'] as const)
     for (const { name, make, changes } of officeTexts) {
       const bytes = make(style);
-      const lines = new PdfLines(mupdf, opened(bytes));
+      const lines = linesIn(opened(bytes));
       const own = (rows[`${style} ${name.replace(/-.*/, 's')}`] ??= { changes: 0 });
       for (const [from, text] of changes) {
         const line = lines.linesOn(0).lines.find((one) => one.text === from);
-        if (line === undefined) throw new Error(`${name} has no line "${from}"`);
-        const { outcome, note } = outcomeOf(lines, bytes, { page: 0, line: line.line, text });
         own.changes = (own.changes ?? 0) + 1;
+        if (line === undefined) {
+          // Wider letters can run into the column beside them.
+          if (!others.some((one) => one.startsWith('--fonts=')))
+            throw new Error(`${name} has no line "${from}"`);
+          own['no such line'] = (own['no such line'] ?? 0) + 1;
+          continue;
+        }
+        const { outcome, note } = outcomeOf(lines, bytes, { page: 0, line: line.line, text });
         own[outcome] = (own[outcome] ?? 0) + 1;
         if (isList && outcome !== 'fits')
           console.log(style, name, outcome, note, '|', from, '->', text);
@@ -206,7 +243,11 @@ if (process.send !== undefined) {
   });
   process.send('ready');
 } else if (others.includes('--made')) {
-  made();
+  const [usual, bold = usual] = (others.find((one) => one.startsWith('--fonts=')) ?? '')
+    .replace('--fonts=', '')
+    .split(',');
+  if (usual === undefined || usual === '' || bold === undefined) made();
+  else inFonts([usual, bold], made);
 } else {
   const files = listed().filter(({ name }) => name.includes(part));
   const results: Result[] = [];

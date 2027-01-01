@@ -200,6 +200,25 @@ for (const locale of toolLocales) {
   });
 }
 
+test('a choice that is made as soon as it is there counts', async ({ page }) => {
+  // Before the tool has drawn a second time.
+  await page.addInitScript(() => {
+    const seen = new MutationObserver(() => {
+      const choice = document.querySelector<HTMLInputElement>('[data-choice=scan]');
+      if (choice === null) return;
+      seen.disconnect();
+      choice.click();
+    });
+    seen.observe(document, { childList: true, subtree: true });
+  });
+  const { frame, ui } = await open(page, 'en', TOOL);
+  await expect(ui.choice).toBeChecked();
+  await loaded(frame);
+  await ui.file.setInputFiles([await scanFile([scan('english')])]);
+  await expect(ui.looked).toBeVisible(READ);
+  await expect(ui.start).toBeEnabled();
+});
+
 // The code is the same in every language, but not how much room the words take.
 for (const locale of otherLocales)
   test(`${locale}: the choice and the languages fit above the field for the file`, async ({

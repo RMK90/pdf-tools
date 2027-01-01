@@ -289,7 +289,7 @@ Lanes are agents that work side by side on one computer, each in a worktree and 
 | --- | --- |
 | `run.sh <lane> <command>` | **The one way for a lane to run anything of the repository**, also a small `eslint` behind an edit. It goes to the worktree, sets ports of its own, and waits for a place: three for heavy work, four for light. It knows heavy work by its words. Say `--heavy` before a script of your own that builds or opens browsers |
 | `join.sh <lane> <branch>` | Lanes that change one tool meet on a branch, see below |
-| `quiet.sh <command>` | For the main session: waits for all places and works alone, such as for a benchmark |
+| `quiet.sh <command>` | For the main session: waits for all places and works alone, such as for a benchmark. While it waits, no lane begins anything new |
 | `watch.ts <folder>` | For the main session, every few minutes: names commands that run without a place, and lanes that are silent |
 
 **Why one way** (S45): of 462 commands of lanes that built or tested something, 105 named the gate. The gate was a word that one had to remember. Most others
