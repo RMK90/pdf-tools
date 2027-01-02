@@ -105,7 +105,6 @@ export const editPdf: LocalContent = {
       saving: 'جارٍ الحفظ…',
       pageField: 'رقم الصفحة',
       pageOf: 'من {total}',
-      pageChip: 'الصفحة {page} من {total}، الانتقال إلى صفحة أخرى',
       pageGo: 'الانتقال إلى صفحة',
       pageGoNow: 'انتقال',
       zoomMenu: 'حجم العرض: {percent}',

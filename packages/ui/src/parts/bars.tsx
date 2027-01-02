@@ -211,7 +211,7 @@ export function BottomBarItem(props: ToolButtonProps) {
 interface CountChipProps extends Extra {
   /** What is seen: "1 / 2". */
   readonly children: Children;
-  /** What a press does, with what is seen: "Page 1 of 2. Go to a page". */
+  /** What a press does: "Go to a page". It is read out behind what is seen, which has to be part of the name. */
   readonly label?: string | undefined;
   readonly on?: Ground | undefined;
   /** Without it, it only shows something. */
@@ -225,15 +225,9 @@ export function CountChip({ children, label, on, onPress, ...rest }: CountChipPr
       {children}
     </span>
   ) : (
-    <button
-      {...rest}
-      type="button"
-      class="part-chip"
-      data-ground={on}
-      aria-label={label}
-      onClick={onPress}
-    >
+    <button {...rest} type="button" class="part-chip" data-ground={on} onClick={onPress}>
       {children}
+      {label !== undefined && <span class="part-unseen"> {label}</span>}
     </button>
   );
 }

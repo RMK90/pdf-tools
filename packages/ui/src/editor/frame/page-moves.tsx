@@ -123,12 +123,12 @@ export function PageChip(props: FieldProps) {
         on="floating"
         data-page="chip"
         aria-haspopup="dialog"
+        label={says('pageGo')}
         onPress={() => {
           setIsOpen(true);
         }}
       >
-        <span aria-hidden="true">{t('stage.pageShort', { page: at, total })}</span>
-        <span class="part-unseen">{says('pageChip', { page: at, total })}</span>
+        {t('stage.pageShort', { page: at, total })}
       </CountChip>
       <span class="part-unseen stage-at" aria-live="polite">
         {t('stage.page', { page: at, total })}
