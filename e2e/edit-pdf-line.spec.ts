@@ -83,7 +83,7 @@ for (const locale of own) {
       await expect(ui.field).toBeInViewport({ ratio: 1 });
       await expectWork(frame);
       // Straight from the field to the button.
-      const pdf = await saved(page, frame, ui);
+      const pdf = await saved(page, frame);
       expect(textOf(pdf, 0)).toContain('16 March 2026');
       expect(textOf(pdf, 0)).not.toContain('12 March 2026');
     });
@@ -134,7 +134,7 @@ test('the page looks as it did but for the line, and the line as it is saved @cr
     await ui.line('Dear Mrs Harper,').boundingBox(),
   ];
   expect(shown?.width).toBeCloseTo(line?.width ?? 0, 0);
-  const pdf = await saved(page, frame, ui);
+  const pdf = await saved(page, frame);
   expect(textOf(pdf, 0)).toContain('Dear Mrs Harper,');
   await page.keyboard.press('Escape');
   await expect(ui.line('Dear Mrs Harper,')).toBeVisible();
@@ -222,7 +222,7 @@ test('lines go with their page when it is turned or moved', async ({ page }) => 
   await press(ui.tile(1));
   await page.keyboard.press('Alt+ArrowRight');
   await expect.poll(async () => (await orderOf(ui)).slice(0, 2)).toEqual([1, 0]);
-  const pdf = await saved(page, frame, ui);
+  const pdf = await saved(page, frame);
   expect(textOf(pdf, 1)).toContain('48 Mill Road');
   expect(pdf.loadPage(1).getBounds().slice(2)).toEqual([842, 595]);
 });
@@ -246,7 +246,7 @@ test('lines open where they stand on pages that are turned or cropped in the fil
   await ui.layer.click({ position: { x: 300, y: 300 } });
   await page.keyboard.insertText('Hello');
   await page.keyboard.press('Escape');
-  const pdf = await saved(page, frame, ui);
+  const pdf = await saved(page, frame);
   expect(textOf(pdf, linePages.turned)).toContain('The page is changed in the file');
   expect(textOf(pdf, linePages.cropped)).toContain('Only a part of the page is used');
   expect(textOf(pdf, linePages.fields)).toContain('Name of child');
@@ -534,7 +534,7 @@ test('a line of an added page is changed with one of the file, and in a file of 
   await useTool(frame, 'line');
   await change(ui, '27 Mill Road', '95 Mill Road');
 
-  const pdf = await saved(page, frame, ui);
+  const pdf = await saved(page, frame);
   expect(pdf.countPages()).toBe(14);
   expect(textOf(pdf, 0)).toContain('84 Mill Road');
   expect(textOf(pdf, 1)).toContain('95 Mill Road');
@@ -599,7 +599,7 @@ test('a line is changed and drawn over in one save, and the pen opens no line @c
   await press(ui.redo);
   await expect(ui.placed).toHaveCount(1);
 
-  const pdf = await saved(page, frame, ui);
+  const pdf = await saved(page, frame);
   expect(textOf(pdf, 0)).toContain('84 Mill Road');
   expect(textOf(pdf, 0)).not.toContain('27 Mill Road');
   const drawn = pdf.findPage(0).get('Annots');

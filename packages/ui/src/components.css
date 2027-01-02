@@ -734,10 +734,6 @@
 .tile-actions.page-sticky .hint {
   flex: 1;
 }
-/* What can be done to the chosen item of a page. Without one, the room is there all the same. */
-.item-tools {
-  min-block-size: var(--size-control);
-}
 .text-looks {
   display: flex;
   flex-wrap: wrap;

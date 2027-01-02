@@ -110,7 +110,7 @@ for (const locale of own.filter((one) => ['en', 'ar'].includes(one)))
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(sideways).toBe(0);
-      const pdf = await saved(page, frame, ui);
+      const pdf = await saved(page, frame);
       expect(textOf(pdf, linePages.letter)).toContain(TO);
     });
   }
@@ -254,7 +254,7 @@ test('a line stays in the font that was shown when the engine starts anew and ha
   );
   await expect(ui.frame.locator('[data-saving]')).toHaveCount(0);
   await expect(resultLink(ui.frame)).toHaveCount(0);
-  const pdf = await saved(page, ui.frame, ui);
+  const pdf = await saved(page, ui.frame);
   expect(textOf(pdf, 0)).toContain(TO);
   expect(fontsOf(pdf, 0, TO)).toEqual(['NotoSans-Regular']);
 });

@@ -17,7 +17,7 @@ import {
 import { movePages, openContents, openSearch, withPages, zoomTo } from './editor-ui.ts';
 import { organise, organiser, orderOf } from './organise-ui.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { controls, download, openPdf, press, pull, swipe, tool } from './pages-ui.ts';
+import { download, openPdf, press, pull, swipe, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
 /** The editor as a reader: the pages one under the other. See docs/tools/edit-pdf-reader.md. */

@@ -34,10 +34,9 @@ export const PHONE_TOOLS = [
   { tool: 'highlight', label: 'toolMark' },
 ] as const satisfies readonly { readonly tool: EditorTool; readonly label: string }[];
 
-/** Those behind "More" on a phone. The strip of "Mark" has the pen as well. */
+/** Those behind "More" on a phone. The strip of "Mark" has the pen. */
 export const MORE_TOOLS = [
   'line',
-  'draw',
   'shape',
   'note',
   'stamp',

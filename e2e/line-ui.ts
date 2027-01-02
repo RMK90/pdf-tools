@@ -99,7 +99,7 @@ export async function goTo(frame: Frame, _ui: Editor, pages: number) {
   await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible();
 }
 
-export async function saved(page: Page, frame: Frame, _ui?: Editor) {
+export async function saved(page: Page, frame: Frame) {
   await saveFile(frame);
   return openPdf((await download(page, resultLink(frame))).bytes);
 }

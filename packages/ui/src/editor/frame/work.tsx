@@ -41,7 +41,7 @@ import { SidePanel } from '../panels/side-panel.tsx';
 import { PagesView, type PagesHandle, type SeenNow } from '../pages-view.tsx';
 import { editorParts, type PartName, type PartStates } from '../parts.ts';
 import { useReader } from '../reader.tsx';
-import { useSelecting } from '../selecting.ts';
+import { hasSelection, useSelecting } from '../selecting.ts';
 import type { Size } from '../sheet.ts';
 import { changePart, openPage, pagesChanged, step, turnOf, type EditorState } from '../steps.ts';
 import { BackButton, FileMenu, HomeButton } from './file-menu.tsx';
@@ -323,10 +323,6 @@ export function Work(props: WorkProps) {
     views.find(({ view: one }) => one.things?.items.some((item) => item.key === key) === true);
   const problem = views.find(({ view: one }) => one.problem !== undefined)?.view.problem;
   const bar = views.find(({ view: one }) => one.bar !== undefined)?.view.bar;
-  /** Of a part that has no list of actions yet. */
-  const oldTools = views
-    .map(({ view: one }) => one.tools)
-    .find((one) => one !== undefined && one !== false && one !== null);
   const sheet = views.find(({ view: one }) => one.sheet !== undefined)?.view.sheet;
   const act = (id: 'duplicate' | 'delete') =>
     bar?.actions.find((action) => action.id === id && action.isOff !== true)?.onPress;
@@ -379,7 +375,12 @@ export function Work(props: WorkProps) {
     if (number !== undefined) go(number);
   };
   const percent = percentOf(seen.scale);
-  const settings = selected === undefined && !isOrganising ? now?.settings : undefined;
+  const own = selected === undefined ? now?.settings : undefined;
+  const settings = own === false || own === null ? undefined : own;
+  /** On a phone also for a tool without any, since "Done" there ends it. */
+  const hasStrip =
+    settings !== undefined ||
+    (isPhone && now !== undefined && selected === undefined && sheet === undefined);
   const history = (
     <>
       {(['undo', 'redo'] as const).map((way) => (
@@ -534,6 +535,7 @@ export function Work(props: WorkProps) {
               isPressed={isOrganising}
               isOff={isBusy}
               data-tool="organise"
+              data-action="organise"
               onPress={() => {
                 setSelected(undefined);
                 setMode(isOrganising ? 'page' : 'organise');
@@ -570,12 +572,16 @@ export function Work(props: WorkProps) {
         )}
         <div
           class="editor-area"
-          data-strip={isPhone && settings !== undefined ? '' : undefined}
+          data-strip={isPhone && hasStrip ? '' : undefined}
           onContextMenu={(event) => {
             // A finger that is held has the menu of its phone, for words.
             if ('pointerType' in event && event.pointerType === 'touch') return;
             const thing = (event.target as Element).closest('[data-placed]');
-            if (thing === null) return;
+            if (thing === null) {
+              // The bar of selected words is its menu. Copying is in the browser's own as well.
+              if (!hasSelection() && selectWord(event.target as Element)) event.preventDefault();
+              return;
+            }
             event.preventDefault();
             choose(Number(thing.getAttribute('data-placed')));
             setMenuAt({ x: event.clientX, y: event.clientY });
@@ -663,7 +669,7 @@ export function Work(props: WorkProps) {
               ) : undefined
             }
           />
-          {settings !== undefined && (
+          {hasStrip && (
             <ToolSettings
               {...{ says, isPhone }}
               label={says(TOOLS[tool].label)}
@@ -671,13 +677,8 @@ export function Work(props: WorkProps) {
                 setTool('select');
               }}
             >
-              {settings}
+              {settings ?? <span class="strip-says">{says(TOOLS[tool].label)}</span>}
             </ToolSettings>
-          )}
-          {bar === undefined && oldTools !== undefined && (
-            <div class="old-tools" role="group" aria-label={t('sign.chosen')}>
-              {oldTools}
-            </div>
           )}
           {marks.bar}
           {reader.panel}
@@ -810,3 +811,11 @@ export function Work(props: WorkProps) {
 
 /** Of a longer file the marks are read when somebody asks for them. */
 const COUNTED = 300;
+
+/** Selects the word under the right mouse button. Says whether there is one. */
+function selectWord(target: Element): boolean {
+  const word = target.closest('[data-word]');
+  if (word === null) return false;
+  getSelection()?.selectAllChildren(word);
+  return true;
+}
