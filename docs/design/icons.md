@@ -2,7 +2,8 @@
 
 Every tool has an icon of its own, drawn for this project (S42). They stand in
 `packages/tools/src/icons.ts`, one record by the id of the tool. A tool without an icon does not pass
-the type check. All of them, in three sizes, light and dark, in both directions: `icons.png` here,
+the type check. A page that stands in the lists by itself has one too, in `pageIcons`: "Passport
+photo", a portrait in a frame (S47). All of them, in three sizes, light and dark, in both directions: `icons.png` here,
 and `/en/tool-icons/` and `/ar/tool-icons/` on staging. That page is not in the public build, not in
 the sitemap, says `noindex`, and nothing links to it.
 
@@ -40,6 +41,9 @@ stand beside the page and not on it.
   none, since all would be the same.
 - The home page draws each icon once, in the row of its tool. The search and "your tools" point to
   that drawing with `<use>`.
+- "Passport photo" shows its own icon in the rows, the search, "your tools", the lists on tool pages
+  and the card "Open a file" of the new home page. The public site keeps that of "Crop image" until
+  `NEW_SITE_WAITS` is false, and `check-build.ts` refuses the new one there before that.
 - The tool frame gets the icon of a tool only when another tool leads to it (`frameTools`), for the
   buttons of "Continue with".
 - The groups keep their six icons, in `Icon.astro`.

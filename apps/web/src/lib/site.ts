@@ -38,6 +38,7 @@ import {
   openIds,
   openVariants,
   optionNames,
+  pageIcons,
   publishedGuides,
   publishedTools,
   tools as allTools,
@@ -231,6 +232,14 @@ export function nameOf(page: Page): string {
   if (name === undefined) throw new Error(`No name for page "${id}"`);
   return name;
 }
+
+/** Whether a page shows an icon of its own, and not that of its tool. The home page of before has none. */
+export const hasOwnIcon = ({ variant }: Page): boolean =>
+  isNewHome && variant !== undefined && variant.id in pageIcons;
+
+/** The icon that stands for a page in a list. */
+export const iconNameOf = (page: Page): string =>
+  (hasOwnIcon(page) ? page.variant?.id : toolOf(page)?.id) ?? '';
 
 /** The line below the name of a tool on the home page. */
 export function summaryOf(page: Page): string {

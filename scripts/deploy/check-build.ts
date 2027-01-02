@@ -14,6 +14,7 @@ import {
   hasNewHome,
   iconOf,
   optionNames,
+  pageIcons,
   publishedGuides,
   publishedTools,
   tools,
@@ -122,11 +123,14 @@ function iconProblems(
   { siteEnv }: SiteConfig,
 ): string[] {
   if (siteEnv !== 'production') return [];
+  // The home page of before shows the icon of the tool for its pages too.
+  const waiting = hasNewHome(siteEnv) ? [] : Object.keys(pageIcons);
+  const early = [...held.map(({ id }) => id), ...waiting];
   return [...files].flatMap(([name, text]) => [
-    ...held
+    ...early
       // Between quotes of any kind, since a path can begin like another one.
-      .filter(({ id }) => ['"', "'", '`'].some((quote) => text.includes(iconOf(id).path + quote)))
-      .map(({ id }) => `${name} has the icon of "${id}", which is not published yet`),
+      .filter((id) => ['"', "'", '`'].some((quote) => text.includes(iconOf(id).path + quote)))
+      .map((id) => `${name} has the icon of "${id}", which is not published yet`),
     ...(name.split('/').includes('tool-icons')
       ? [`${name} shows all icons, for staging alone`]
       : []),

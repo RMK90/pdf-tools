@@ -1,5 +1,6 @@
 import { locales, toolContent, type Locale } from '@pdf-tools/i18n';
 import { expect, test } from 'vitest';
+import { iconOf } from './icons.ts';
 import { openChoices, openIds, openVariants, OPENS_PDF } from './open-file.ts';
 import { openTexts } from './open-texts.ts';
 import { tools } from './registry.ts';
@@ -32,6 +33,13 @@ test.each(Object.keys(locales) as Locale[])('each of them has its words in "%s"'
 test('a page can stand there under a shorter name', () => {
   const short = openTexts(shown, toolContent, 'en', { 'id-photo': 'Short' });
   expect(short.find(({ id }) => id === 'id-photo')?.name).toBe('Short');
+});
+
+test('a page with an icon of its own shows it, and any other that of its tool', () => {
+  const icons = new Map(openTexts(shown, toolContent, 'en').map(({ id, icon }) => [id, icon]));
+  expect(icons.get('id-photo')).toBe(iconOf('id-photo'));
+  expect(icons.get('scan-to-word')).toBe(iconOf('pdf-to-word'));
+  expect(icons.get('crop-image')).toBe(iconOf('crop-image'));
 });
 
 test('the first offer is the one that fits the file best', () => {

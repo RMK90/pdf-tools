@@ -1,6 +1,6 @@
 ---
 import type { Page } from '@pdf-tools/tools';
-import { contentOf, toolOf } from '../lib/site.ts';
+import { contentOf, iconNameOf, toolOf } from '../lib/site.ts';
 import ToolIcon from './ToolIcon.astro';
 
 interface Props {
@@ -21,7 +21,7 @@ const { pages, hasIcons = false } = Astro.props;
           href={encodeURI(page.path)}
           class="flex min-h-11 items-center gap-2 rounded-(--radius-chip) border border-(--color-border) bg-(--group-tint) px-4 py-2 font-semibold text-(--group-text) hover:underline"
         >
-          {hasIcons && tool && <ToolIcon tool={tool.id} class="size-5" />}
+          {hasIcons && tool && <ToolIcon tool={iconNameOf(page)} class="size-5" />}
           {contentOf(page).h1}
         </a>
       </li>

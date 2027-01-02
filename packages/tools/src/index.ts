@@ -5,7 +5,7 @@ export { groupByTask, groups, groupTools, tasks, type ToolGroup } from './groups
 export { openChoices, openIds, openVariants, OPENS_PDF, type OpenKind } from './open-file.ts';
 export { openTexts, type OpenToolText } from './open-texts.ts';
 export { hasNewHome } from './new-site.ts';
-export { iconOf, toolIcons, type ToolIcon, type ToolId } from './icons.ts';
+export { iconOf, pageIcons, toolIcons, type ToolIcon, type ToolId } from './icons.ts';
 export * from './pages.ts';
 export { findsScannedTables, publishedTools } from './published.ts';
 export { tools } from './registry.ts';

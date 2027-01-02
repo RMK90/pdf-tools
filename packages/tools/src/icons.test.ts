@@ -1,12 +1,22 @@
 import { expect, test } from 'vitest';
-import { iconOf, toolIcons } from './icons.ts';
+import { iconOf, pageIcons, toolIcons } from './icons.ts';
 import { tools } from './registry.ts';
 
-const icons = Object.entries(toolIcons);
+const icons = Object.entries({ ...toolIcons, ...pageIcons });
 
 test('every tool has an icon, and no icon is without its tool', () => {
   expect(Object.keys(toolIcons).sort()).toEqual(tools.map(({ id }) => id).sort());
   expect(() => iconOf('no-such-tool')).toThrow(/no-such-tool/);
+});
+
+test('a page of a tool that stands in the lists by itself has an icon of its own', () => {
+  const listed = tools.flatMap(({ variants = [] }) => variants.filter((one) => one.hasCard));
+  expect(Object.keys(pageIcons)).toEqual(listed.map(({ id }) => id));
+  expect(Object.keys(pageIcons)).toEqual(['id-photo']);
+  for (const [id, icon] of Object.entries(pageIcons)) {
+    expect(toolIcons).not.toHaveProperty(id);
+    expect(iconOf(id)).toBe(icon);
+  }
 });
 
 test('no two icons have the same path', () => {
