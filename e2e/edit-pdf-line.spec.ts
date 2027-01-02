@@ -454,6 +454,27 @@ test('a press on a line opens it, and its words can be selected @cross', async (
   await expect(ui.field).toBeFocused();
 });
 
+test('a press that began before the lines were there opens its line too @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page);
+  const line = await ui.line('27 Mill Road').boundingBox();
+  if (line === null) throw new Error('The line is not there');
+  await useTool(frame, 'text');
+  await expect(ui.line('27 Mill Road')).toHaveCount(0);
+  await page.mouse.move(line.x + line.width / 2, line.y + line.height / 2);
+  await page.mouse.down();
+  // On a slow computer the lines come while the button is down. Here the tool comes then.
+  await frame.locator('[data-editor] [data-tool=line]').evaluate((tool: HTMLElement) => {
+    tool.click();
+  });
+  await expect(ui.line('27 Mill Road')).toBeVisible();
+  await page.mouse.up();
+  await expect(ui.field).toBeFocused();
+  await expect(ui.field).toHaveValue('27 Mill Road');
+});
+
 test('a press on a link in a line opens the line, and with the keyboard the link still works', async ({
   page,
 }) => {

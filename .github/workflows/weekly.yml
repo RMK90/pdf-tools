@@ -47,12 +47,15 @@ jobs:
         include:
           - { project: chromium, part: 1, parts: 2 }
           - { project: chromium, part: 2, parts: 2 }
-          - { project: firefox, part: 1, parts: 3 }
-          - { project: firefox, part: 2, parts: 3 }
-          - { project: firefox, part: 3, parts: 3 }
-          - { project: webkit, part: 1, parts: 3 }
-          - { project: webkit, part: 2, parts: 3 }
-          - { project: webkit, part: 3, parts: 3 }
+          - { project: firefox, part: 1, parts: 4 }
+          - { project: firefox, part: 2, parts: 4 }
+          - { project: firefox, part: 3, parts: 4 }
+          - { project: firefox, part: 4, parts: 4 }
+          - { project: webkit, part: 1, parts: 5 }
+          - { project: webkit, part: 2, parts: 5 }
+          - { project: webkit, part: 3, parts: 5 }
+          - { project: webkit, part: 4, parts: 5 }
+          - { project: webkit, part: 5, parts: 5 }
           - { project: mobile, packages: chromium, part: 1, parts: 2 }
           - { project: mobile, packages: chromium, part: 2, parts: 2 }
           - { project: dark, packages: chromium }
@@ -81,7 +84,7 @@ jobs:
       site: production
 
   bench:
-    name: ${{ matrix.bench }}${{ matrix.part && format(' {0} of 2', matrix.part) }}
+    name: ${{ matrix.bench }}${{ matrix.part && format(' {0} of 3', matrix.part) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -89,9 +92,10 @@ jobs:
       matrix:
         bench: [bench, 'bench:ui', 'bench:pages', 'bench:compress', 'bench:mobile']
         include:
-          # Over 30 minutes as one part, since the editor has eight cases.
+          # Over 30 minutes as two parts, since the editor has 16 cases.
           - { bench: 'bench:tools', part: 1 }
           - { bench: 'bench:tools', part: 2 }
+          - { bench: 'bench:tools', part: 3 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -103,7 +107,7 @@ jobs:
       - run: pnpm build
       # These computers are two to three times slower than the one the budgets were set on. A warning says
       # what is over its budget, and only four times as much fails. Memory has to keep to its budget.
-      - run: pnpm ${{ matrix.bench }} ${{ matrix.part && format('--part={0}/2', matrix.part) }}
+      - run: pnpm ${{ matrix.bench }} ${{ matrix.part && format('--part={0}/3', matrix.part) }}
         env:
           BENCH_SLOWER: 4
       - if: failure()

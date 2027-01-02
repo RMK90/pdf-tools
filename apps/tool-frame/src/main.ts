@@ -288,7 +288,8 @@ function show(page: FrameTool, language: Language, own: Page): Workspace {
   }
   scheduleWarmUp(warmUpPage(root), () => {
     void workspace.warmUp();
-    warmUpLetters();
+    // Somebody who was quick has a file already, and then this would come in its way.
+    if (workspace.state.files.length === 0) warmUpLetters();
   });
   return workspace;
 }

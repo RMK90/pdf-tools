@@ -82,8 +82,10 @@ test('a PDF with text opens in the editor at once, and nothing is asked for @cro
   });
   const { files, messages } = await seenByShell(page);
   expect(files).toEqual([]);
-  // That the card is there, and then only which tool it is.
-  expect(messages.slice(0, 2)).toEqual([
+  // That the card is there, and then only which tool it is. A frame whose size has changed gives the window back, with
+  // a file or without one.
+  const others = messages.filter((one) => (one as { type?: string }).type !== 'release');
+  expect(others.slice(0, 2)).toEqual([
     { type: 'status', status: 'idle' },
     { type: 'open', tool: 'edit-pdf' },
   ]);

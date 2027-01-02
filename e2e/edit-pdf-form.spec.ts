@@ -458,12 +458,14 @@ test.describe('with a finger', () => {
     const { frame, ui } = await open(page, 'en', 'forms');
     const middle = await ui.stage.boundingBox();
     if (middle === null) throw new Error('There is no page');
-    await doubleTap(page, { x: middle.x + middle.width / 2, y: middle.y + middle.height / 3 });
-    await ui.stage.evaluate((stage) => {
-      stage.scrollTo({ top: 0, left: 0 });
-    });
+    // Below all fields: a tap beside one is for that field in Chrome and in Safari.
+    await doubleTap(page, { x: middle.x + middle.width / 2, y: middle.y + middle.height * 0.85 });
+    await expect
+      .poll(async () => (await ui.field('colours').boundingBox())?.width)
+      .toBeGreaterThan(300);
     await ui.field('colours').focus();
-    await expect(ui.field('colours')).toBeInViewport({ ratio: 0.5 });
+    // All of it that the window has room for, and not only the half that was there by chance.
+    await expect(ui.field('colours')).toBeInViewport({ ratio: 0.9 });
     const [field, bar] = [
       await ui.field('colours').boundingBox(),
       await frame.locator('.part-bottom-bar').boundingBox(),
