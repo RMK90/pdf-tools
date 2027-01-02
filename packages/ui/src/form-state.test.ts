@@ -1,6 +1,14 @@
 import type { FormField } from '@pdf-tools/pdf-core';
 import { expect, test } from 'vitest';
-import { answer, emptyForm, formInput, isFormChanged, settleForm, undoForm } from './form-state.ts';
+import {
+  answer,
+  emptyForm,
+  formInput,
+  isFormChanged,
+  settleForm,
+  undoForm,
+  withoutSecrets,
+} from './form-state.ts';
 
 const facts = {
   ...{ page: 0, box: [0, 0, 100, 20] as const, name: 'a', label: 'a' },
@@ -82,4 +90,21 @@ test('answers can be made permanent without a new one', () => {
   const state = { ...emptyForm, isPermanent: true };
   expect(isFormChanged(state)).toBe(true);
   expect(formInput(state)).toEqual({ formValues: {}, flattens: true });
+});
+
+test('a code word goes nowhere, neither the one that was typed nor the one in the file', () => {
+  const secret = (key: string, value: string) => ({ ...text(key, value), isSecret: true }) as const;
+  const form = (...fields: FormField[]) => ({ kind: 'fields', fields }) as const;
+  const typed = { formValues: { name: 'Mona', pin: '1234' } };
+  expect(withoutSecrets(form(text('name'), secret('pin', '')), typed)).toEqual({
+    formValues: { name: 'Mona', pin: '' },
+  });
+  // Nothing of the form was touched, and the file has one.
+  expect(withoutSecrets(form(secret('pin', 'old')), {})).toEqual({
+    formValues: { pin: '' },
+  });
+  // Nothing to take out, and so nothing to do to the form.
+  const input = {};
+  expect(withoutSecrets(form(text('name', 'Mona'), secret('pin', '')), input)).toBe(input);
+  expect(withoutSecrets(undefined, input)).toBe(input);
 });

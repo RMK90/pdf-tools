@@ -474,6 +474,14 @@ export const goldenCases: readonly GoldenCase[] = [
       flatten,
     ),
     fill('form-xfa', { name: 'Zoë' }, flatten),
+    fill(
+      'form-looks',
+      {
+        ...{ solid: 'Zoë', beveled: 'محمد', 'turned 90': 'Ann', cells: 'أبجد', lines: 'one\ntwo' },
+        ...{ 'dashed list': ['ZA'], twice: ['QA'], several: ['OM', 'ZA'], 'code word': 'geheim' },
+      },
+      flatten,
+    ),
     fill('forms', { ...filledIn, الاسم: 'علاء الأحمد' }, flatten, 'pairs'),
   ]),
   // Other words in lines of the file, in fonts of both kinds (docs/tools/edit-pdf-line.md).

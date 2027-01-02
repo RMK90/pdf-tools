@@ -668,6 +668,7 @@ export const de = {
     'Dieses Formular verwendet das XFA-Format, das nicht unterstützt wird. Bitten Sie den Absender um ein normales PDF-Formular.',
   'form.noneHere': 'Keine Felder auf dieser Seite.',
   'form.next': 'Weitere Felder auf Seite {page}',
+  'form.secret': 'Ein Passwort in diesem Feld wird nicht im PDF gespeichert.',
   'stamp.preview': 'Vorschau',
   'stamp.picture': 'Bilddatei',
   'header.how': 'Klicken Sie auf eine Stelle der Seite und schreiben Sie.',

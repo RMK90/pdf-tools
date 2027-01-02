@@ -10,6 +10,7 @@ import {
 } from './compress.ts';
 import { damage, damageKinds } from './damaged.ts';
 import { encryptedPdf, type EncryptionMethod } from './encrypted.ts';
+import { formLooksPdf } from './form-looks.ts';
 import { formPagesPdf } from './form-pages.ts';
 import { formPdf } from './forms.ts';
 import { geometryPdf } from './geometry.ts';
@@ -71,6 +72,7 @@ export const fixtures: readonly Fixture[] = [
   { name: 'forms', make: formPdf },
   { name: 'form-pages', make: formPagesPdf },
   { name: 'form-detailed', make: detailedFormPdf },
+  { name: 'form-looks', make: formLooksPdf },
   { name: 'form-xfa', make: () => xfaFormPdf('with-fields') },
   { name: 'form-xfa-only', make: () => xfaFormPdf('only') },
   { name: 'structure', make: structurePdf },

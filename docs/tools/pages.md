@@ -46,6 +46,14 @@ file gets as many pages as fit, with 1 KB to spare for what a password adds. A p
 alone becomes a file of its own, and the tool says how many there are. Changing the parts by hand
 afterwards may exceed the limit again.
 
+## The keys in the grid
+
+Delete, the turns and the moves act on the page that has the focus, whatever put it there: a key, a click or the program itself
+(`onFocusIn` and the position of the key in `page-grid.tsx`). If it is one of several chosen pages, all of them go. If it is not
+chosen, it goes alone, and the chosen ones stay. Undo leaves the focus on the page where it was, also when that page moves to another row.
+A page that stays in the grid, marked as deleted, is read out with its number, not as a count.
+Proof: `e2e/reorder.spec.ts`, and `e2e/edit-pdf.spec.ts` for the pages beside the large one.
+
 ## Names of the results
 
 Made in the tool frame from the name of the chosen file and what was done, for example

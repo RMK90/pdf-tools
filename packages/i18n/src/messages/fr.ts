@@ -644,6 +644,7 @@ export const fr = typeset({
     "Ce formulaire utilise le format XFA, qui n'est pas pris en charge. Demandez un formulaire PDF ordinaire à son expéditeur.",
   'form.noneHere': 'Aucun champ sur cette page.',
   'form.next': "D'autres champs à la page {page}",
+  'form.secret': "Le mot de passe de ce champ n'est pas enregistré dans le PDF.",
   'stamp.preview': 'Aperçu',
   'stamp.picture': 'Fichier image',
   'header.how': 'Cliquez à un endroit de la page et écrivez.',

@@ -619,6 +619,7 @@ export const it = {
     "Questo modulo usa il formato XFA, che non è supportato. Chiedi un normale modulo PDF a chi te l'ha inviato.",
   'form.noneHere': 'Nessun campo in questa pagina.',
   'form.next': 'Altri campi a pagina {page}',
+  'form.secret': 'La password di questo campo non viene salvata nel PDF.',
   'stamp.preview': 'Anteprima',
   'stamp.picture': 'File immagine',
   'header.how': 'Fai clic in un punto della pagina e scrivi.',

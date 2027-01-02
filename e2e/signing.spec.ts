@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
 import { createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
 import * as mupdf from 'mupdf';
+import { OLD_SECRET } from '../fixtures/form-looks.ts';
 import { fixture } from '../fixtures/index.ts';
 import { chooseFiles, fixtureFile, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
@@ -276,6 +277,68 @@ test('letters that no font has are refused, and nothing is put on the page', asy
   await expect(frame.getByText(ui.t('sign.noLetters'))).toBeVisible();
   await expect(ui.placed).toHaveCount(0);
 });
+
+for (const id of ['fill-form', 'edit-pdf']) {
+  const own = both.filter((locale) =>
+    toolPages.some((one) => one.id === id && one.locale === locale),
+  );
+  for (const locale of own)
+    test(`${id}, ${locale}: a password in a field is said not to be saved, and is not @cross`, async ({
+      page,
+    }) => {
+      const { frame, ui } = await open(page, id, locale);
+      await chooseFiles(frame, [fixtureFile('form-looks', 'form.pdf')]);
+      await expect(ui.stage.first()).toHaveAttribute('data-drawn', 'true', WORK);
+      const [field, note] = [ui.field('code word'), frame.locator('.form-note')];
+      await expect(field).toHaveAttribute('type', 'password');
+      await expect(field).toHaveAccessibleDescription(ui.t('form.secret'));
+      // The one in the file is not saved either.
+      await expect(note).toBeVisible();
+      await field.fill('');
+      await ui.field('solid').focus();
+      await expect(note).toBeHidden();
+      await field.focus();
+      await expect(note).toBeVisible();
+      await page.keyboard.type('geheim-9');
+      await ui.field('solid').fill('seen');
+      const { bytes } = await save(page, frame, ui);
+      const pdf = openPdf(bytes);
+      const values = new Map(widgets(pdf));
+      expect(values.get('solid')).toBe('seen');
+      expect(values.get('code word')).toBe('');
+      pdf.bake(false, true);
+      expect(textOf(pdf, 0)).toContain('seen');
+      const plain = Buffer.from(pdf.saveToBuffer('decompress').asUint8Array()).toString('latin1');
+      for (const word of ['geheim', OLD_SECRET, '***']) {
+        expect(textOf(pdf, 0)).not.toContain(word);
+        expect(plain).not.toContain(word);
+      }
+    });
+
+  test(`${id}: what is chosen in a list is on the page, at the second save too @cross`, async ({
+    page,
+  }) => {
+    let file = { ...fixtureFile('form-looks', 'form.pdf') };
+    for (const [value, label] of [
+      ['ZA', 'South Africa'],
+      ['QA', 'قطر'],
+    ] as const) {
+      const { frame, ui } = await open(page, id);
+      await chooseFiles(frame, [file]);
+      await expect(ui.stage.first()).toHaveAttribute('data-drawn', 'true', WORK);
+      // A word that is none of the entries is shown, and can be chosen again.
+      await expect(ui.field('own country')).toHaveValue('Peru');
+      await ui.field('solid list').selectOption(value);
+      const { bytes } = await save(page, frame, ui);
+      file = { ...file, buffer: Buffer.from(bytes) };
+      const pdf = openPdf(bytes);
+      expect(new Map(widgets(pdf)).get('solid list')).toBe(value);
+      pdf.bake(false, true);
+      expect(textOf(pdf, 0)).toContain(label);
+      expect(textOf(pdf, 0)).toContain('Peru');
+    }
+  });
+}
 
 for (const [name, message] of [
   ['form-xfa-only', 'form.xfa'],
