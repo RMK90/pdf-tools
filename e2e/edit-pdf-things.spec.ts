@@ -504,6 +504,17 @@ test.describe('on a phone', () => {
     await expect(hint).toHaveCount(0);
   });
 
+  test('the bar beside a thing begins at the right in Arabic', async ({ page }) => {
+    const ui = await open(page, undefined, 'ar');
+    await place(ui, 'signature', 'finger', 'ar');
+    await expect(ui.bar).toBeVisible();
+    const [colour, remove] = [
+      await boxOf(ui.bar.locator('.part-dot').first()),
+      await boxOf(ui.bar.locator('[data-action=delete]')),
+    ];
+    expect(colour.x).toBeGreaterThan(remove.x);
+  });
+
   test('the frame keeps its thickness while two fingers resize', async ({ page }) => {
     const ui = await open(page);
     await place(ui, 'signature', 'finger');

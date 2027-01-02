@@ -366,7 +366,8 @@
   color: inherit;
 }
 /* The bar in it has a place of its own. */
-.line-tools {
+.line-tools,
+.stage-floating {
   display: contents;
 }
 /* Gives the field its size, and shows below its letters which of them cannot stay. */
