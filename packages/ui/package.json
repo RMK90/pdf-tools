@@ -11,6 +11,7 @@
     ".": "./src/index.ts",
     "./editor.tsx": "./src/editor/index.tsx",
     "./editor.css": "./src/editor/editor.css",
+    "./stages.tsx": "./src/stages.tsx",
     "./excel.tsx": "./src/excel.tsx",
     "./id-photo.tsx": "./src/id-photo.tsx",
     "./id-photo-plan.ts": "./src/id-photo-plan.ts",

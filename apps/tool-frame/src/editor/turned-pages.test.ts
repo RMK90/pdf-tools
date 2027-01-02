@@ -15,7 +15,7 @@ import { fixture } from '../../../../fixtures/index.ts';
 import { writtenLines } from '../../../../fixtures/written-text.ts';
 import type { Rotation } from '../../../../packages/ui/src/pages.ts';
 import type { Box } from '../../../../packages/ui/src/placement.ts';
-import { emptySigning, signingInput } from '../../../../packages/ui/src/sign-tool.tsx';
+import { emptySigning, signingInput } from '../../../../packages/ui/src/signing.ts';
 import {
   boxOf,
   emptyText,
