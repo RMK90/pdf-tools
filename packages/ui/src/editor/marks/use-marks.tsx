@@ -13,6 +13,7 @@ import { cssColour } from '../../ink-colours.ts';
 import { ColourDots, type ColourDot } from '../../parts/index.ts';
 import { useFocusPlaced } from '../../focus-placed.ts';
 import { useMedia } from '../../media.ts';
+import { LookButton } from '../../object-tools.tsx';
 import { TurnedPicture } from '../../picture.tsx';
 import { placeStyle } from '../../page-stage.tsx';
 import type { PageImages } from '../../model.ts';
@@ -152,6 +153,8 @@ export function useMarks({
   const [problem, setProblem] = useState<string>();
   const focusPlaced = useFocusPlaced(root);
   const hasFinger = useMedia('(pointer: coarse)');
+  /** Narrower than 390 pixels the strip has room for one dot beside the kinds. */
+  const isNarrow = useMedia('(width < 24.375rem)');
   const shape = seenPage(pages, page);
   const current = added.find(({ key }) => key === selected);
   const files = useFileMarks(model, pages, state, selected);
@@ -300,10 +303,12 @@ export function useMarks({
     value: MarkColour | undefined,
     onPick: (to: MarkColour) => void,
     most = Infinity,
+    size: 'bar' | 'sheet' = 'bar',
   ) => (
     <ColourDots<MarkColour>
       label={t('text.colour')}
-      size="bar"
+      isLabelSeen={size === 'sheet'}
+      size={size}
       dots={fewWith(value, most, [
         ...(isFill
           ? fillNames.map((one) => ({
@@ -346,6 +351,9 @@ export function useMarks({
     ],
   };
   const isMarking = tool === 'highlight';
+  const colourWith = (colour: MarkColour) => {
+    setColours((now) => ({ ...now, [kind]: colour }));
+  };
   return {
     marker: isMarking ? marker.current : undefined,
     images: files.images,
@@ -357,13 +365,15 @@ export function useMarks({
         settings: (
           <>
             <MarkKinds {...{ says, onTool }} hasPen={!isWide} value={kind} onKind={setKind} />
-            {dots(
-              kind === 'highlight',
-              colours[kind],
-              (colour) => {
-                setColours((now) => ({ ...now, [kind]: colour }));
-              },
-              isWide ? undefined : IN_STRIP,
+            {isNarrow ? (
+              <LookButton
+                labels={[t('text.colour')]}
+                colour={cssColour(rgbOf(kind, colours[kind]))}
+              >
+                {dots(kind === 'highlight', colours[kind], colourWith, undefined, 'sheet')}
+              </LookButton>
+            ) : (
+              dots(kind === 'highlight', colours[kind], colourWith, isWide ? undefined : IN_STRIP)
             )}
           </>
         ),

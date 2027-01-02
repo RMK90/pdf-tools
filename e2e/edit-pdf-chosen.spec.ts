@@ -176,8 +176,16 @@ for (const [name, viewport] of Object.entries({ wide: WIDE, phone: PHONE }))
 
 test.describe('the strip at 390', () => {
   test.use({ viewport: PHONE, hasTouch: true });
-  for (const locale of [...toolLocales, ...otherLocales])
-    test(`has room for all of it: ${locale}`, async ({ page }) => {
+  const strips = [
+    ...[...toolLocales, ...otherLocales].map((locale) => ({ locale, width: PHONE.width })),
+    // Many phones are this narrow, and some old ones are narrower.
+    ...[360, 320].flatMap((width) =>
+      (['en', 'ar', 'fr'] as const).map((locale) => ({ locale, width })),
+    ),
+  ];
+  for (const { locale, width } of strips)
+    test(`has room for all of it: ${locale}, ${String(width)}`, async ({ page }) => {
+      await page.setViewportSize({ ...PHONE, width });
       const ui = await open(page, undefined, locale);
       const strip = ui.frame.locator('.tool-settings .part-options');
       const expectRoom = async (name: string) => {
@@ -222,7 +230,7 @@ test.describe('the strip at 390', () => {
     const colourOf = () =>
       dot.locator('.part-dot-face').evaluate((face) => getComputedStyle(face).backgroundColor);
     await fromMore(ui.frame, 'shape');
-    await expect(dot).toHaveAccessibleName('Colour, Thickness, and Fill');
+    await expect(dot).toHaveAccessibleName('Colour · Thickness · Fill');
     const before = await colourOf();
     await press(dot);
     await expect(sheet).toBeVisible();
@@ -237,6 +245,24 @@ test.describe('the strip at 390', () => {
     await expect(ui.chosen).toHaveCount(1);
     await expect(ui.bar.locator('input[value=blue]')).toBeChecked();
     await expect(ui.sheet.locator('.placed-drawing [fill^=rgb]')).toHaveCount(1);
+  });
+
+  test('on a narrow phone a dot holds the colours of a mark', async ({ page }, info) => {
+    await page.setViewportSize({ ...PHONE, width: 360 });
+    const ui = await open(page, book);
+    await useTool(ui.frame, 'highlight');
+    const dot = ui.frame.locator('.tool-settings [data-pick=look]');
+    const sheet = ui.frame.locator('.look-sheet');
+    await press(dot);
+    await expect(sheet.locator('.part-dot')).toHaveCount(4);
+    await expectTargets(sheet);
+    await press(sheet.locator('label:has(input[value=pink])'));
+    await page.screenshot({ path: info.outputPath('sheet.png') });
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+    await placeAny(ui, 'mark', true);
+    await page.screenshot({ path: info.outputPath('mark.png') });
+    await expect(ui.bar.locator('input[value=pink]')).toBeChecked();
   });
 
   test('the fourth colour of a mark is in its bar, and then in the strip too', async ({ page }) => {
