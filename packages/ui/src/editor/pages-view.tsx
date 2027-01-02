@@ -323,12 +323,21 @@ export function PagesView({
     const own = (target as Element | null)?.closest('.stage-page')?.getAttribute('data-number');
     return own == null ? undefined : Number(own);
   };
+  /** Whoever presses the open page is there, also when another one fills more of the view and was about to open. */
+  const stay = () => {
+    held.current = scroller.current?.scrollTop;
+    look();
+  };
   const onPointerDown = (event: PointerEvent) => {
     press.current = undefined;
     const number = numberAt(event.target);
     // A finger that begins on another page may be about to scroll. Its click says that it was none.
-    if (number === undefined || number === page || event.button !== 0) return;
+    if (number === undefined || event.button !== 0) return;
     if (event.pointerType === 'touch') return;
+    if (number === page) {
+      stay();
+      return;
+    }
     press.current = { kind: 'down', event, waits: true };
     follow(number);
   };
@@ -340,7 +349,11 @@ export function PagesView({
       return;
     }
     const number = numberAt(event.target);
-    if (number === undefined || number === page) return;
+    if (number === undefined) return;
+    if (number === page) {
+      stay();
+      return;
+    }
     press.current = { kind: 'click', event, waits: true };
     follow(number);
   };
