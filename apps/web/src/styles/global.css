@@ -45,7 +45,7 @@
   }
   /* Where scripts are off, no second try helps. Only then is what stands in "noscript" an element. */
   #tool-frame:has([data-needs-scripts]) > [data-recovery] {
-    display: none;
+    animation: none;
   }
   /* A line that moves while a slow connection brings the tool. The tool has the same one inside. */
   [data-frame='waiting']::before {

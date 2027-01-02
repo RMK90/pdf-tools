@@ -141,7 +141,8 @@ for (const locale of siteLocales) {
       await expect(line).toHaveText(t('tool.needsScripts'));
       await expect(line).toBeInViewport();
       // Another try would not help, now or after ten seconds.
-      await expect(page.locator('[data-recovery]')).toHaveCSS('display', 'none');
+      await expect(page.locator('[data-recovery]')).toBeHidden();
+      await expect(page.locator('[data-recovery]')).toHaveCSS('animation-name', 'none');
       await context.close();
     });
   }
