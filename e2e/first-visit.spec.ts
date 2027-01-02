@@ -151,6 +151,8 @@ for (const locale of both) {
       await page.setViewportSize(size);
       const { frame, t, first } = await openWith(page, 'add-text', locale);
       await expect(first).toHaveText(t('first.add-text'));
+      // It floats over the page, and is no larger than its words.
+      expect((await first.boundingBox())?.height).toBeLessThan(64);
       const chosen = frame.getByRole('toolbar', { name: t('text.tick'), exact: true });
       await expect(chosen).toHaveCount(0);
       const stage = frame.locator('.stage-scroller');
