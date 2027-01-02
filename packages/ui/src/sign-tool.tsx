@@ -2,7 +2,7 @@ import { longDate } from '@pdf-tools/i18n/words';
 import type { RemoteContent } from '@pdf-tools/pdf-core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
-import { Picture } from './picture.tsx';
+import { FinePicture } from './picture.tsx';
 import { useFocusPlaced } from './focus-placed.ts';
 import {
   cssColour,
@@ -388,7 +388,7 @@ export function useSigning({
               put(one);
             }}
           >
-            <Picture of={one.picture} />
+            <FinePicture of={one.picture} />
           </button>
         </li>
       ))}

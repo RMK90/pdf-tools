@@ -295,6 +295,18 @@ async function expectSavedWhereSeen(ui: Ui, before: Uint8Array, kind: Kind) {
   expect((saved.right - saved.left) / (seen.right - seen.left), told).toBeGreaterThan(least);
 }
 
+/** The first colour stands at the right edge of the bar, or the first button where there are no colours. */
+async function expectBeginsAtRight(ui: Ui) {
+  await expect(ui.bar).toBeVisible();
+  const first = ui.bar.locator('.part-dot, [data-action]').first();
+  const ends = async () => {
+    const [bar, begin] = [await boxOf(ui.bar), await boxOf(first)];
+    return { right: bar.x + bar.width - begin.x - begin.width, left: begin.x - bar.x };
+  };
+  await expect.poll(async () => (await ends()).right).toBeLessThan(20);
+  expect((await ends()).left).toBeGreaterThan(40);
+}
+
 const plain = pdfFile('report.pdf', 2);
 for (const way of ['mouse', 'keyboard'] as const) {
   test.describe(`with the ${way}`, () => {
@@ -510,15 +522,47 @@ test.describe('on a phone', () => {
     await expect(hint).toHaveCount(0);
   });
 
-  test('the bar beside a thing begins at the right in Arabic', async ({ page }) => {
-    const ui = await open(page, undefined, 'ar');
-    await place(ui, 'signature', 'finger', 'ar');
-    await expect(ui.bar).toBeVisible();
-    const [colour, remove] = [
-      await boxOf(ui.bar.locator('.part-dot').first()),
-      await boxOf(ui.bar.locator('[data-action=delete]')),
-    ];
-    expect(colour.x).toBeGreaterThan(remove.x);
+  for (const kind of KINDS)
+    test(`in Arabic the bar beside a thing begins at the right, and what it shows is sharp: ${kind}`, async ({
+      page,
+    }) => {
+      const ui = await open(page, undefined, 'ar');
+      await place(ui, kind, 'finger', 'ar');
+      await expectBeginsAtRight(ui);
+      // As many pixels as the screen has there. With many more the browser leaves some out, and letters get jagged.
+      const pixels = () =>
+        ui.placed.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
+          return canvas.width / (canvas.clientWidth * devicePixelRatio);
+        });
+      await expect.poll(pixels).toBeLessThan(1.55);
+      expect(await pixels()).toBeGreaterThan(0.95);
+    });
+
+  for (const kind of ['box', 'note'] as const)
+    test(`in Arabic the bar beside a thing begins at the right: ${kind}`, async ({ page }) => {
+      const ui = await open(page, undefined, 'ar');
+      await useTool(ui.frame, kind === 'note' ? 'note' : 'shape');
+      const sheet = await boxOf(ui.sheet);
+      const [x, y] = [sheet.x + sheet.width * 0.3, sheet.y + sheet.height * 0.4];
+      if (kind === 'note') await page.touchscreen.tap(x, y);
+      else {
+        await press(ui.frame.locator('.tool-settings label:has(input[value=box])'));
+        await dragTouch(page, { x, y }, { x: x + 90, y: y + 60 });
+      }
+      await expectBeginsAtRight(ui);
+    });
+
+  test('in Arabic the bar beside a mark begins at the right', async ({ page }) => {
+    const ui = await open(page, book, 'ar');
+    await useTool(ui.frame, 'highlight');
+    await expect(wordsOn(ui)).toHaveCount(13);
+    const [from, to] = [await middleOf(wordsOn(ui).nth(0)), await middleOf(wordsOn(ui).nth(2))];
+    await dragTouch(page, from, to);
+    await expect(marks(ui)).toHaveCount(1);
+    await useTool(ui.frame, 'select');
+    const word = await middleOf(wordsOn(ui).nth(1));
+    await page.touchscreen.tap(word.x, word.y);
+    await expectBeginsAtRight(ui);
   });
 
   test('the frame keeps its thickness while two fingers resize', async ({ page }) => {

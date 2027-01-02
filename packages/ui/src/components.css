@@ -2125,8 +2125,8 @@ html:has(.files-sheet) {
   cursor: pointer;
 }
 .sign-again canvas {
+  inline-size: calc(2.75rem * var(--ratio));
   max-inline-size: 100%;
-  max-block-size: 2.75rem;
 }
 
 /* Two texts in one place, so that its height is the same whichever is shown. */
