@@ -2200,11 +2200,11 @@ html:has(.files-sheet) {
 }
 /* In the panel every name is as large as its field. */
 .number > .part-field > label,
-.options .part-check-text {
+.workspace-side .part-check-text {
   font-size: inherit;
 }
 .number > .part-field > label,
-.options .part-check-label {
+.workspace-side .part-check-label {
   font-weight: inherit;
 }
 
