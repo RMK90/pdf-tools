@@ -1,6 +1,6 @@
 /*
- * The looks of the parts (docs/design/parts.md). Colours, sizes and times are tokens. Logical properties only, but
- * for the handles of a box on a page, where left is left in every language.
+ * The looks of the parts (docs/design/parts.md). Colours, sizes and times are tokens. Logical properties only. The
+ * handles of a box on a page run from the left in every language, as the page does.
  */
 
 /* What a part lies on. Set where it stands, because a value that names another is worked out there. */
@@ -10,6 +10,7 @@
   --ground: var(--color-surface);
   --ground-ink: var(--color-text);
   --ground-soft: var(--color-text-muted);
+  --ground-off: var(--color-text-muted);
   --ground-tool: var(--color-tool);
   --ground-line: var(--color-border);
   --ground-control: var(--color-border-control);
@@ -29,6 +30,7 @@
   --ground: var(--color-night);
   --ground-ink: var(--color-on-night);
   --ground-soft: var(--color-on-night-soft);
+  --ground-off: var(--color-on-night-off);
   --ground-tool: var(--color-on-night-soft);
   --ground-line: var(--color-night-line);
   --ground-control: var(--color-night-control);
@@ -48,6 +50,7 @@
   --ground: var(--color-floating);
   --ground-ink: var(--color-on-floating);
   --ground-soft: var(--color-on-night-soft);
+  --ground-off: var(--color-on-night-off);
   --ground-tool: var(--color-on-floating);
   --ground-line: var(--color-floating-line);
   --ground-control: var(--color-night-control);
@@ -87,6 +90,10 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Three dots are hardly seen at the width of a line. */
+.part-icon[data-heavy] {
+  stroke-width: 3;
+}
 .part-icon[data-flip]:dir(rtl) {
   scale: -1 1;
 }
@@ -114,8 +121,8 @@
   .part-tool,
   .part-eye,
   button.part-chip,
-  .part-menu button,
-  .part-tabs button
+  .part-item,
+  .part-tab
 ) {
   position: relative;
   margin: 0;
@@ -136,8 +143,8 @@
   .part-tool,
   .part-eye,
   button.part-chip,
-  .part-menu button,
-  .part-tabs button
+  .part-item,
+  .part-tab
 ):focus-visible {
   z-index: 1;
   outline: 3px solid var(--ground-ring);
@@ -149,7 +156,7 @@
   .part-action,
   .part-tool,
   .part-text-button,
-  .part-menu button
+  .part-item
 )[aria-disabled='true'] {
   cursor: default;
 }
@@ -243,7 +250,7 @@
 .part-button[aria-disabled='true']:hover {
   border-color: var(--ground-line);
   background: var(--ground-pressed);
-  color: var(--ground-soft);
+  color: var(--ground-off);
 }
 .part-button[data-kind='plain'][aria-disabled='true'] {
   border-color: transparent;
@@ -299,7 +306,7 @@
   .part-text-button,
   .part-action,
   .part-tool,
-  .part-menu button
+  .part-item
 )[aria-disabled='true'] {
   background: transparent;
   opacity: 0.45;
@@ -411,10 +418,32 @@
 .part-field[data-narrow] {
   display: inline-grid;
 }
+/* 36 px to see in a bar, and 44 to press. */
 .part-field[data-narrow] .part-field-box {
-  inline-size: 3.5rem;
+  position: relative;
+  inline-size: 3.25rem;
+  border: 0;
+  background: none;
+}
+.part-field[data-narrow] .part-field-box:focus-within {
+  outline: none;
+}
+.part-field[data-narrow] .part-field-box::before {
+  position: absolute;
+  inset-block: 0.25rem;
+  inset-inline: 0;
+  border: 1px solid var(--ground-control);
+  border-radius: var(--radius-control);
+  background: var(--ground-field);
+  content: '';
+}
+.part-field[data-narrow] .part-field-box:focus-within::before {
+  outline: 3px solid var(--ground-ring);
+  outline-offset: -1px;
 }
 .part-field[data-narrow] input {
+  position: relative;
+  min-block-size: var(--size-control);
   padding-inline: var(--space-1);
   text-align: center;
   appearance: textfield;
@@ -661,7 +690,7 @@
   position: fixed;
   inset: auto;
   inset-block-start: 0;
-  left: 0; /* Moved from the corner of the window by "translate", in every language. */
+  inset-inline-start: 0; /* And moved from there to its button by "moveTo". */
   z-index: var(--layer-menu);
   margin: 0;
   border: 1px solid var(--ground-line);
@@ -687,7 +716,7 @@
   overscroll-behavior: contain;
   border-radius: var(--radius-bar);
 }
-.part-menu button {
+.part-item {
   display: flex;
   flex: none;
   align-items: center;
@@ -703,20 +732,20 @@
   font-weight: 500;
   text-align: start;
 }
-.part-menu button > .part-icon:first-child {
+.part-item > .part-icon:first-child {
   color: var(--ground-soft);
 }
-.part-menu button:is(:hover, :focus) {
+.part-item:is(:hover, :focus) {
   background: var(--ground-pressed);
 }
-.part-menu button[data-kind='danger'],
-.part-menu button[data-kind='danger'] > .part-icon {
+.part-item[data-kind='danger'],
+.part-item[data-kind='danger'] > .part-icon {
   color: var(--ground-danger);
 }
-.part-menu button[data-starts] {
+.part-item[data-starts] {
   margin-block-start: 0.8125rem;
 }
-.part-menu button[data-starts]::before {
+.part-item[data-starts]::before {
   position: absolute;
   inset-inline: 0.25rem;
   inset-block-start: -0.4375rem;
@@ -1003,9 +1032,10 @@
 /* What is seen of a handle, right on the corner. */
 .part-knob {
   display: block;
+  direction: ltr;
   position: absolute;
-  top: 50%;
-  left: 0;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
   z-index: var(--layer-handles);
   inline-size: 1.375rem;
   block-size: 1.375rem;
@@ -1017,18 +1047,19 @@
   pointer-events: none;
 }
 .part-knob[data-knob^='top'] {
-  top: 0;
+  inset-block-start: 0;
 }
 .part-knob[data-knob^='bottom'] {
-  top: 100%;
+  inset-block-start: 100%;
 }
 .part-knob[data-knob$='right'] {
-  left: 100%;
+  inset-inline-start: 100%;
 }
 .part-handle {
   /* What can be pressed. It covers a quarter of the thing at most, and never more than half of itself. */
   --in: min(1.375rem, 25%);
   --out: calc(var(--in) - 2.75rem);
+  direction: ltr;
   display: block;
   position: absolute;
   z-index: var(--layer-handles);
@@ -1039,19 +1070,19 @@
   -webkit-tap-highlight-color: transparent;
 }
 .part-handle[data-grip^='top'] {
-  top: var(--out);
+  inset-block-start: var(--out);
 }
 .part-handle[data-grip^='bottom'] {
-  bottom: var(--out);
+  inset-block-end: var(--out);
 }
 .part-handle[data-grip$='left'] {
-  left: var(--out);
+  inset-inline-start: var(--out);
 }
 .part-handle[data-grip$='right'] {
-  right: var(--out);
+  inset-inline-end: var(--out);
 }
 .part-handle:is([data-grip='left'], [data-grip='right']) {
-  top: calc(50% - 1.375rem);
+  inset-block-start: calc(50% - 1.375rem);
   cursor: ew-resize;
 }
 .part-handle:is([data-grip='top-left'], [data-grip='bottom-right']) {
@@ -1092,7 +1123,7 @@
   flex: none;
   border-block-end: 1px solid var(--ground-line);
 }
-.part-tabs button {
+.part-tab {
   display: grid;
   flex: 1;
   place-items: center;
@@ -1104,14 +1135,14 @@
   background: transparent;
   color: var(--ground-soft);
 }
-.part-tabs button > .part-icon {
+.part-tab > .part-icon {
   inline-size: 1.125rem;
   block-size: 1.125rem;
 }
-.part-tabs button:hover {
+.part-tab:hover {
   background: var(--ground-pressed);
 }
-.part-tabs button[aria-selected='true'] {
+.part-tab[aria-selected='true'] {
   border-block-end-color: var(--ground-link);
   color: var(--ground-link);
 }
@@ -1262,9 +1293,29 @@
   color: var(--ground-ink);
   animation: part-appear var(--motion-fast) var(--motion-ease);
 }
+.part-options-own {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: inherit;
+  min-inline-size: 0;
+  /* On a narrow phone they can be pulled along. */
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.part-options-own > * {
+  flex: none;
+}
+.part-options .part-button {
+  flex: none;
+  padding-inline: var(--space-2);
+  white-space: nowrap;
+}
 .part-options[data-kind='strip'] {
   inset-block: auto 0;
   gap: var(--space-1);
+  padding-inline: max(var(--space-2), var(--safe-sides));
   min-block-size: var(--bar-strip);
   border-block: 1px solid var(--ground-line) 0;
 }
@@ -1366,22 +1417,16 @@ button.part-chip::before {
     border: 1px solid ButtonText;
   }
   :is(.part-button, .part-action, .part-icon-button, .part-tool)[aria-pressed='true'],
-  .part-tabs button[aria-selected='true'],
+  .part-tab[aria-selected='true'],
   .part-segment > input:checked + .part-segment-face,
   .part-check-row > input:checked + .part-box,
-  .part-menu button:focus {
+  .part-item:focus {
     forced-color-adjust: none;
     border-color: Highlight;
     background: Highlight;
     color: HighlightText;
   }
-  :is(
-    .part-button,
-    .part-action,
-    .part-icon-button,
-    .part-tool,
-    .part-menu button
-  )[aria-disabled='true'] {
+  :is(.part-button, .part-action, .part-icon-button, .part-tool, .part-item)[aria-disabled='true'] {
     border-color: GrayText;
     color: GrayText;
     opacity: 1;
