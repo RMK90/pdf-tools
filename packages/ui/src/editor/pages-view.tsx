@@ -472,7 +472,6 @@ export function PagesView({
       (at >= seen.from && at < seen.to) || place.page === page || kept.includes(place.page),
   );
   const longest = pictureSize(shown);
-  const across = Math.max(room.width, sheet.width);
   return (
     <div class="stage-box">
       {/* Places on a page are the same in every language, so this part does not mirror. */}
@@ -488,7 +487,11 @@ export function PagesView({
       >
         <div
           class="stage-sheet"
-          style={{ inlineSize: `${String(across)}px`, blockSize: `${String(sheet.height)}px` }}
+          // In the middle by CSS, so that a page goes straight to its new place when a panel opens at either side.
+          style={{
+            inlineSize: sheet.width > room.width ? `${String(sheet.width)}px` : '100%',
+            blockSize: `${String(sheet.height)}px`,
+          }}
           // The browser would drag a picture itself, and take the pointer away from what lies there.
           onDragStart={(event) => {
             event.preventDefault();
@@ -515,7 +518,7 @@ export function PagesView({
                 size={place}
                 style={{
                   insetBlockStart: `${String(place.top)}px`,
-                  insetInlineStart: `${String((across - place.width) / 2)}px`,
+                  insetInlineStart: `calc(50% - ${String(place.width / 2)}px)`,
                   inlineSize: `${String(place.width)}px`,
                   blockSize: `${String(place.height)}px`,
                 }}

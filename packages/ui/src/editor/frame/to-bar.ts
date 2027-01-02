@@ -1,3 +1,5 @@
+import { useEffect } from 'preact/hooks';
+
 const BAR = '.stage-scroller .part-floating-bar';
 const STOPS = 'button, input, select, textarea, [tabindex]';
 
@@ -29,4 +31,23 @@ export function tabToBar(event: KeyboardEvent): void {
   if (to === undefined) return;
   event.preventDefault();
   to.focus({ preventScroll: !isInBar });
+}
+
+/**
+ * A text field that has closed leaves a caret on the page, unseen, and Firefox begins there when Tab comes back into the
+ * frame: nobody got to the bars at the top any more. Without it, Tab begins at the top, as in other browsers.
+ */
+export function useTabFromTop(): void {
+  useEffect(() => {
+    const onLeave = () => {
+      const selection = getSelection();
+      if (document.activeElement === document.body && selection?.isCollapsed === true) {
+        selection.removeAllRanges();
+      }
+    };
+    window.addEventListener('blur', onLeave);
+    return () => {
+      window.removeEventListener('blur', onLeave);
+    };
+  }, []);
 }
