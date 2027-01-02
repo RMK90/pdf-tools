@@ -485,6 +485,28 @@ test.describe('the marker', () => {
   });
 });
 
+test('a text stays where it is while it gets another colour', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const ui = await open(page);
+  await place(ui, 'text', 'mouse');
+  await choose(ui, 'mouse');
+  await ui.sheet.evaluate((sheet) => {
+    new MutationObserver((changes) => {
+      const gone = changes.flatMap(({ removedNodes }) => Array.from(removedNodes));
+      const isThing = (node: Node) =>
+        node instanceof Element &&
+        (node.matches('[data-placed]') || node.querySelector('[data-placed]') !== null);
+      if (gone.some(isThing)) document.documentElement.dataset.vanished = '';
+    }).observe(sheet, { childList: true, subtree: true });
+  });
+  const ink = async () => (await readOf(ui)())[0]?.at(-1);
+  const before = await ink();
+  await press(ui.bar.locator('label:has(input[value=red])'));
+  await expect.poll(ink).not.toBe(before);
+  await expect(ui.frame.locator('html')).not.toHaveAttribute('data-vanished');
+  await expect(ui.chosen).toBeVisible();
+});
+
 test('two clicks on the gap between two words choose one of them', async ({ page }) => {
   await page.setViewportSize(WIDE);
   const ui = await open(page, book);
