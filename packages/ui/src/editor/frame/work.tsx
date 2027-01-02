@@ -41,6 +41,7 @@ import { SidePanel } from '../panels/side-panel.tsx';
 import { PagesView, type PagesHandle, type SeenNow } from '../pages-view.tsx';
 import { editorParts, type PartName, type PartStates } from '../parts.ts';
 import { useReader } from '../reader.tsx';
+import { CroppedOff } from '../crop-panel.tsx';
 import { hasSelection, useSelecting } from '../selecting.ts';
 import type { Size } from '../sheet.ts';
 import { changePart, openPage, pagesChanged, step, turnOf, type EditorState } from '../steps.ts';
@@ -657,12 +658,22 @@ export function Work(props: WorkProps) {
                   : {})}
               />
             )}
-            over={views.map(({ of, view: one }) => (
-              <Fragment key={of}>{one.over}</Fragment>
-            ))}
-            still={(number) =>
-              views.map(({ of, view: one }) => <Fragment key={of}>{one.still?.(number)}</Fragment>)
+            over={
+              <>
+                <CroppedOff state={state.parts.crop} {...{ pages, page }} />
+                {views.map(({ of, view: one }) => (
+                  <Fragment key={of}>{one.over}</Fragment>
+                ))}
+              </>
             }
+            still={(number) => (
+              <>
+                {views.map(({ of, view: one }) => (
+                  <Fragment key={of}>{one.still?.(number)}</Fragment>
+                ))}
+                <CroppedOff state={state.parts.crop} pages={pages} page={number} />
+              </>
+            )}
             floating={
               bar !== undefined && selected !== undefined ? (
                 <ObjectTools key={selected} {...{ bar, root, isHeld }} />
