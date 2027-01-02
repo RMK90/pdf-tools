@@ -273,6 +273,7 @@
 }
 .icon-button {
   display: grid;
+  flex: none;
   place-items: center;
   inline-size: var(--size-control);
   block-size: var(--size-control);
@@ -627,7 +628,11 @@
 }
 /* In French, "avant : 12" is as wide as a small page: it needs the room at both sides. */
 .page-number:has(> .page-was) {
+  gap: 0.125rem;
   padding-inline: 0;
+}
+.page-number:has(> .page-was) > .page-handle {
+  margin-inline-start: calc(-1 * var(--space-1));
 }
 /* Parts of a split: a colour, and always the number of the part as well. */
 [data-part='0'] {
@@ -2713,6 +2718,7 @@ html:has(.files-sheet[open]) {
 .zip-taken > li {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   column-gap: var(--space-3);
   overflow-wrap: anywhere;
 }
