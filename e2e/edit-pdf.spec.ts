@@ -286,7 +286,8 @@ test('the file gets another name before it is saved @cross', async ({ page }) =>
   await expect(frame.locator('.file-name')).toContainText('Offer March April');
   await write(page, opened, 'Hello');
   await saveFile(frame);
-  expect((await download(page, resultLink(frame))).name).toBe('Offer March April.pdf');
+  // What the browser is told. WebKit on Linux writes underscores for the spaces when it saves.
+  await expect(resultLink(frame)).toHaveAttribute('download', 'Offer March April.pdf');
   await expect(ui.placed).toHaveCount(1);
 });
 
