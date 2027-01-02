@@ -388,7 +388,9 @@ const byKeys =
   (page: Page): Hand =>
   async (target) => {
     await goByKeys(page, target);
-    const isChoice = await target.evaluate((element) => element.matches('label, [type=checkbox]'));
+    const isChoice = await target.evaluate((element) =>
+      element.matches('label, [type=checkbox], [role=option]'),
+    );
     await page.keyboard.press(isChoice ? 'Space' : 'Enter');
   };
 async function goByKeys(page: Page, target: Locator): Promise<void> {
