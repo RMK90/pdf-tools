@@ -60,6 +60,7 @@ export const it = {
   'tool.notStarted': 'Lo strumento non si è caricato. Controlla la connessione.',
   'tool.retry': 'Riprova',
   'tool.tryRepair': 'Questo file è danneggiato. Forse puoi ripararlo qui: {page}',
+  'tool.needsScripts': 'Per usare questo strumento, attiva JavaScript nel browser.',
   'tool.readMore': 'Leggi di più',
   'tool.readLess': 'Mostra meno',
   'tool.faq': 'Domande frequenti',

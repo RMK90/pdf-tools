@@ -59,6 +59,7 @@ export const de = {
   'tool.notStarted': 'Das Tool wurde nicht geladen. Prüfen Sie Ihre Verbindung.',
   'tool.retry': 'Noch einmal versuchen',
   'tool.tryRepair': 'Diese Datei ist beschädigt. Vielleicht lässt sie sich hier reparieren: {page}',
+  'tool.needsScripts': 'Aktivieren Sie JavaScript in Ihrem Browser, um dieses Tool zu nutzen.',
   'tool.readMore': 'Mehr lesen',
   'tool.readLess': 'Weniger zeigen',
   'tool.faq': 'Häufige Fragen',

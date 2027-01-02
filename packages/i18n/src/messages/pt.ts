@@ -60,6 +60,7 @@ export const pt = {
   'tool.notStarted': 'A ferramenta não carregou. Verifique sua conexão.',
   'tool.retry': 'Tentar de novo',
   'tool.tryRepair': 'Este arquivo está danificado. Talvez dê para consertar aqui: {page}',
+  'tool.needsScripts': 'Para usar esta ferramenta, ative o JavaScript no navegador.',
   'tool.readMore': 'Ler mais',
   'tool.readLess': 'Mostrar menos',
   'tool.faq': 'Perguntas frequentes',

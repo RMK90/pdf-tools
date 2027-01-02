@@ -58,6 +58,7 @@ export const en = {
   'tool.notStarted': "The tool didn't load. Check your connection.",
   'tool.retry': 'Try again',
   'tool.tryRepair': 'This file is damaged. You may be able to fix it here: {page}',
+  'tool.needsScripts': 'To use this tool, turn on JavaScript in your browser.',
   'tool.readMore': 'Read more',
   'tool.readLess': 'Show less',
   'tool.faq': 'Frequently asked questions',
