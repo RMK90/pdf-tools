@@ -386,7 +386,8 @@ const PLACES: readonly Place[] = [
       buffer: Buffer.from(linesPdf()),
     }),
     before: withTool('line'),
-    ways: [{ to: 'a line', wide: ['.stage .line'] }],
+    // A finger taps the words, and the line is found by the place.
+    ways: [{ to: 'a line', wide: ['.stage .line'], phone: ['.stage [data-word]'] }],
   },
 ];
 

@@ -237,8 +237,10 @@ test('a line stays in the font that was shown when the engine starts anew and ha
   await expect(ui.line(TO)).toBeVisible();
   letGo();
   await expect.poll(() => came.length).toBe(8);
+  const isPhone = (await ui.frame.locator('[data-action=save-sheet]').count()) > 0;
+  if (isPhone) await press(saveButton(ui.frame));
   // The save of a small file is over before a hand could stop it.
-  await saveButton(ui.frame).evaluate(
+  await (isPhone ? ui.frame.locator('[data-action=start]') : saveButton(ui.frame)).evaluate(
     (start: HTMLButtonElement) =>
       new Promise<void>((resolve) => {
         const observer = new MutationObserver(() => {
