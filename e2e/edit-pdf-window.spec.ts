@@ -1,6 +1,14 @@
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { createSays, createTranslator, toolContent } from '@pdf-tools/i18n';
-import { chooseFiles, fixtureFile, openTool, pdfFile, toolFrame, useTool } from './frame.ts';
+import {
+  chooseFiles,
+  fixtureFile,
+  openTool,
+  pdfFile,
+  toolFrame,
+  toolPages,
+  useTool,
+} from './frame.ts';
 import { adBuilds } from '../playwright.config.ts';
 import { siteLocales } from './site.ts';
 import { standInForGoogle } from './google-ads.ts';
@@ -177,7 +185,9 @@ test('with ads on the page none is in view or asked for while a file is open, an
   expect(google.others).toEqual([]);
 });
 
-for (const locale of siteLocales)
+for (const locale of siteLocales.filter((one) =>
+  toolPages.some(({ id, locale }) => id === ID && locale === one),
+))
   test(`${locale}: on a phone the pill of a tool is one line, and the number of the page stays in view`, async ({
     page,
   }) => {

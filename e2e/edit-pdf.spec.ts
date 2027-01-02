@@ -158,6 +158,8 @@ for (const locale of own) {
       await pressSave(frame);
       await expect(frame.locator('.editor-notice')).toContainText(ui.says('needsOne'));
       await expect(resultLink(frame)).toHaveCount(0);
+      // On a phone the sheet stays open, since what can be done at the save is in it.
+      if (size === PHONE) await page.keyboard.press('Escape');
       await write(page, opened, 'Hello');
       // The text is there and chosen, and the tool has ended.
       await expectTool(frame, 'select');

@@ -360,9 +360,9 @@ export function Work(props: WorkProps) {
     now?.hint ??
     (tool === 'line'
       ? lines.note
-      : now?.first !== undefined && 'text' in now.first
-        ? now.first.text
-        : undefined);
+      : now?.first?.step === undefined
+        ? now?.first?.text
+        : t(now.first.step));
   useEffect(() => {
     if (isOrganising || tool === 'select' || toolHint === undefined) return;
     setHint({ of: tool, text: toolHint });
