@@ -81,7 +81,7 @@ const measure = (page: Page) =>
       tool: tool === null ? undefined : boxOf(tool),
       blocks: [
         ...document.querySelectorAll(
-          'main section, main [data-guide], main .page > ul, main .points, footer',
+          'main .hero, main section, main [data-guide], main .page > ul, main .points, footer',
         ),
       ].map(boxOf),
       overflow: scrollWidth - clientWidth,

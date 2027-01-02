@@ -207,11 +207,14 @@ test('an ad goes when its place changes size, and is not asked for again', async
   await settled(page);
   const places = async () => (await unitsOf(page)).map(({ place }) => place);
   const [before, had] = [asked(), await places()];
-  expect(had).toContain('tool-side');
   await page.setViewportSize({ width: 800, height: 800 });
-  // Those of one size on both kinds of screen stay. This one has no place on the smaller one.
-  await expect.poll(places).toEqual(had.filter((place) => place !== 'tool-side'));
-  expect(await places()).not.toEqual([]);
+  const stays = had.filter((place) => {
+    const { tablet, desktop } = ads.slots[place] ?? {};
+    return String(tablet) === String(desktop);
+  });
+  expect(stays).not.toEqual([]);
+  expect(stays).not.toEqual(had);
+  await expect.poll(places).toEqual(stays);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.waitForTimeout(300);
   expect(asked()).toBe(before);
