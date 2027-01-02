@@ -19,7 +19,7 @@ const PARTS = '/en/parts/';
 async function open(page: Page, dir: 'ltr' | 'rtl' = 'ltr'): Promise<void> {
   await page.goto(PARTS);
   await expect(page.locator('[data-section]').first()).toBeVisible();
-  if (dir === 'rtl') await page.getByRole('radio', { name: 'Arabic' }).check({ force: true });
+  if (dir === 'rtl') await page.getByRole('radio', { name: 'Arabic' }).check();
   await expect(page.locator('.shop')).toHaveAttribute('dir', dir);
 }
 
@@ -97,7 +97,7 @@ const section = (page: Page, name: string) => page.locator(`[data-section="${nam
 
 /** The switches of the page, which are made of the parts as well. */
 async function inTheDark(page: Page): Promise<void> {
-  await page.getByRole('radio', { name: 'Dark' }).check({ force: true });
+  await page.getByRole('radio', { name: 'Dark' }).check();
   await expect(page.locator('.shop')).toHaveAttribute('data-zone', 'top');
 }
 
@@ -119,12 +119,18 @@ for (const dir of ['ltr', 'rtl'] as const)
 
 test('every part can be read in light and dark colours', async ({ page }) => {
   await open(page);
-  await expectContrast(page.locator('.shop'));
-  await inTheDark(page);
   // The colours change in 120 ms.
-  await expect(async () => {
-    await expectContrast(page.locator('.shop'));
-  }).toPass({ timeout: 5000 });
+  const isRead = () =>
+    expect(async () => {
+      await expectContrast(page.locator('.shop'));
+    }).toPass({ timeout: 10_000 });
+  await isRead();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('.shop')).toHaveCSS('background-color', 'rgb(11, 18, 32)');
+  await isRead();
+  await page.emulateMedia({ colorScheme: 'light' });
+  await inTheDark(page);
+  await isRead();
 });
 
 test('the page of the parts has no accessibility problems, also with something open', async ({
@@ -139,7 +145,7 @@ test('the page of the parts has no accessibility problems, also with something o
   for (const name of ['sheet', 'drop', 'question']) {
     await opener(page, name).click();
     await expect(page.locator('[role=dialog], [role=alertdialog]')).toBeVisible();
-    await expect(page.locator('[role=dialog], [role=alertdialog]')).toHaveCSS('opacity', '1');
+    await settled(page.locator('[role=dialog], [role=alertdialog]'));
     await look();
     await page.keyboard.press('Escape');
   }
@@ -302,13 +308,17 @@ test('the measures name what is wrong @cross', async ({ page }) => {
     <button style="width:30px;height:30px;padding:0;margin:20px" aria-label="Small"></button>
     <button id="room" style="width:30px;height:30px;padding:0;margin:20px;position:relative" aria-label="Roomy">
       <i style="position:absolute;inset:-9px"></i></button>
+    <div style="border:1px solid;display:flex;width:200px"><input aria-label="Flat"
+      style="height:42px;border:0;padding:0;margin:0;font-size:16px;box-sizing:border-box"></div>
     <p style="font-size:11px">Tiny</p><p style="color:#999">Pale</p>
     <div id="thing" style="width:50px;height:50px;background:#eee"></div>
     <div id="far" style="position:absolute;left:0;top:-20px;width:9px;height:9px"></div>
     <output>0</output></body>`);
   const body = page.locator('body');
   await expect(expectTargets(body)).rejects.toThrow(/'Small' .*3[01] x 3[01]/);
-  await expectTargets(body, { except: '[aria-label=Small]' });
+  // Its box is 44 px high, and a press on the edge of that does nothing.
+  await expect(expectTargets(body)).rejects.toThrow(/'Flat' .* x 42/);
+  await expectTargets(body, { except: '[aria-label=Small], [aria-label=Flat]' });
   await expect(expectTextSizes(body)).rejects.toThrow(/'Tiny': 11 px/);
   await expect(expectContrast(body)).rejects.toThrow(/'Pale': 2\.85/);
   await expect(expectInsideWindow(page.locator('#far'), 'The dot')).rejects.toThrow(/The dot/);
@@ -420,7 +430,7 @@ for (const name of ['sheet', 'drop', 'question'] as const) {
 test('Escape closes only what lies on top @cross', async ({ page }) => {
   await open(page);
   await opener(page, 'either').click();
-  await dialog(page).getByRole('radio', { name: 'Image' }).check({ force: true });
+  await dialog(page).getByRole('radio', { name: 'Image' }).check();
   const button = dialog(page).getByRole('button', { name: 'More' });
   await button.focus();
   await page.keyboard.press('Enter');
@@ -493,7 +503,7 @@ test('a hint leaves after 4 seconds, and comes once in a visit', async ({ page }
   await page.clock.runFor(1000);
   await expect(hint).toHaveCount(0);
   // Everything is made anew in the other language, and it does not come again.
-  await page.getByRole('radio', { name: 'Arabic' }).check({ force: true });
+  await page.getByRole('radio', { name: 'Arabic' }).check();
   await expect(page.locator('.shop')).toHaveAttribute('dir', 'rtl');
   await expect(hint).toHaveCount(0);
 });
@@ -556,6 +566,7 @@ test.describe('the bar at a thing', () => {
     });
 
   test('is one stop for Tab, and goes with its thing', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
     await open(page);
     await bar(page).locator('[data-action=duplicate]').focus();
     await page.keyboard.press('ArrowRight');
