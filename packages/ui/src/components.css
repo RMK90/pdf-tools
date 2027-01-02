@@ -2722,6 +2722,10 @@ html:has(.files-sheet[open]) {
   column-gap: var(--space-3);
   overflow-wrap: anywhere;
 }
+/* Each link is as high as a button, which is room enough between them. */
+.zip-taken {
+  gap: var(--space-1);
+}
 .zip-taken > li > p {
   flex-basis: 100%;
   margin: 0;
