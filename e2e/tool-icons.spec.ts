@@ -8,7 +8,7 @@ import { isNewHome, pages, toolLocales } from './site.ts';
 /** The icon of each tool: where it stands, which way it points, and that no two are alike. */
 
 /** The icon of a page in a list. On the new site a page that stands there by itself has its own. */
-const entryIcon = ({ tool, variant }: Pick<SitePage, 'tool' | 'variant'>): string =>
+const entryIcon = (tool: SitePage['tool'], variant: SitePage['variant']): string =>
   isNewHome && variant !== undefined && variant.id in pageIcons ? variant.id : (tool?.id ?? '');
 
 /** Drawn and in the right direction, and nothing that is read out. */
@@ -35,7 +35,7 @@ for (const { path, locale } of pages.filter((page) => page.id === 'home')) {
     expect(ids.length).toBeGreaterThan(30);
     for (const [at, id] of ids.entries()) {
       const own = pages.find((one) => one.id === id && one.locale === locale);
-      const name = entryIcon(own ?? {});
+      const name = entryIcon(own?.tool, own?.variant);
       const icon = rows.nth(at).locator('svg').first();
       await expectIcon(icon, name, locale);
       // A page without an icon of its own points to the one in the row of its tool.
@@ -121,7 +121,7 @@ for (const locale of toolLocales) {
           const of =
             other?.tool ??
             tools.find(({ variants = [] }) => variants.some((one) => one === other?.tablesOf));
-          expectDrawing(item, entryIcon({ tool: of, variant: other?.variant }), path);
+          expectDrawing(item, entryIcon(of, other?.variant), path);
         }
       }
     }
