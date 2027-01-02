@@ -1,6 +1,6 @@
 import { loadSiteConfig, type SiteConfig } from '@pdf-tools/config';
 import { exampleProduction } from '@pdf-tools/config/example';
-import { guideContent, homeWords, toolContent } from '@pdf-tools/i18n';
+import { catalogues, guideContent, homeWords, toolContent } from '@pdf-tools/i18n';
 import { pageIcons, toolIcons, tools, type VariantDefinition } from '@pdf-tools/tools';
 import { expect, test } from 'vitest';
 import { checkBuild, type BuiltFiles } from './check-build.ts';
@@ -397,6 +397,24 @@ test('refuses a production build that still shows a placeholder', () => {
     'en/terms/index.html shows the placeholder [OPERATOR NAME]',
     'en/terms/index.html shows the placeholder contact@placeholder.invalid',
   ]);
+});
+
+test('lets a public page say what the editor or the new home page will say too', () => {
+  const production = loadSiteConfig(exampleProduction);
+  const noneFound = Object.values(catalogues.en).find(
+    (message) => typeof message === 'string' && message.includes(homeWords.en.search.noneText),
+  );
+  if (typeof noneFound !== 'string') throw new Error('The public search says something else');
+  const unchanged = catalogues.en['will.pdf'];
+  expect(toolContent['edit-pdf']?.labels.en.says?.['saveOriginal']).toBe(unchanged);
+  const files = new Map([
+    ['en/index.html', noneFound],
+    ['assets/en.js', `a:"${unchanged}",b:"${noneFound}"`],
+    ['assets/both.js', `${noneFound} ${homeWords.en.card.text}`],
+  ]);
+  const found = checkBuild('tool', files, production).join('\n');
+  expect(found).not.toMatch(/(en\/index\.html|assets\/en\.js) has the texts/);
+  expect(found).toContain('assets/both.js has the texts of the new home page');
 });
 
 test('refuses a sentence of the new home page on the public site', () => {
