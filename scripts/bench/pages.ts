@@ -268,7 +268,7 @@ async function measureTexts(browserName: string, type: Engine): Promise<TextTime
 
 async function typeAndSave(page: Page, frame: Frame): Promise<TextTimes> {
   await frame.locator('.stage[data-drawn=true]').waitFor();
-  const add = frame.locator('[data-action=add-item]');
+  const stage = frame.locator('.stage-scroller');
   await frame.evaluate(`(() => {
     window.benchStall = 0;
     let last = performance.now();
@@ -279,7 +279,7 @@ async function typeAndSave(page: Page, frame: Frame): Promise<TextTimes> {
     }, 10);
   })()`);
   for (let count = 1; count <= TEXTS; count++) {
-    await add.click();
+    await stage.press('Enter');
     const text = `Text ${String(count)} الاسم محمد`;
     // The first one by key, to measure typing. The others as if pasted.
     if (count === 1) await page.keyboard.type(text.repeat(10), BETWEEN_KEYS);

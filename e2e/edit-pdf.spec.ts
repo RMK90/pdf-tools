@@ -14,7 +14,16 @@ import {
   toolPages,
 } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { controls, download, dragPage, openPdf, pageNumbers, press, tool } from './pages-ui.ts';
+import {
+  controls,
+  download,
+  dragPage,
+  openPdf,
+  pageNumbers,
+  press,
+  putOnPage,
+  tool,
+} from './pages-ui.ts';
 import { pages, siteLocales, toolLocales } from './site.ts';
 
 /** Text and the order of the pages in one tool, see docs/tools/edit-pdf.md. */
@@ -217,7 +226,7 @@ for (const locale of own) {
     // Something is put on the page from the options, which then make room for it.
     await press(ui.tab('text'));
     await press(frame.locator('.editor-strip input[value=tick]'));
-    await press(frame.locator('[data-action=add-item]'));
+    await putOnPage(frame);
     await expect(ui.placed).toHaveCount(1);
     await expect(ui.strip).toHaveCount(0);
   });
@@ -358,7 +367,7 @@ test('the tabs work with the arrow keys, and what is chosen on the page opens it
   await expect(ui.typing).toHaveCount(0);
   await ui.placed.click();
   await expect(ui.tab('text')).toHaveAttribute('aria-selected', 'true');
-  await expect(frame.locator('.editor-strip [data-item=remove]')).toBeVisible();
+  await expect(frame.locator('.editor-strip [data-item=delete]')).toBeVisible();
 });
 
 test('the keys undo once, wherever the focus is @cross', async ({ page }) => {

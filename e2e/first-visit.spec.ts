@@ -2,6 +2,7 @@ import { createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { photoJpeg } from '../fixtures/pictures.ts';
 import { chooseFiles, fixtureFile, openTool, press, toolPages } from './frame.ts';
+import { putOnPage, tick } from './pages-ui.ts';
 import { filesFor } from './tool-files.ts';
 import { toolLocales } from './site.ts';
 
@@ -150,12 +151,12 @@ for (const locale of both) {
       await page.setViewportSize(size);
       const { frame, t, first } = await openWith(page, 'add-text', locale);
       await expect(first).toHaveText(t('first.add-text'));
-      const chosen = frame.getByRole('group', { name: t('sign.chosen') });
+      const chosen = frame.getByRole('toolbar', { name: t('text.tick'), exact: true });
       await expect(chosen).toHaveCount(0);
       const stage = frame.locator('.stage-scroller');
       const before = await stage.boundingBox();
-      await press(frame.locator('.choice-row label', { hasText: t('text.tick') }));
-      await press(frame.locator('[data-action=add-item]'));
+      await tick(frame.getByRole('radio', { name: t('text.tick'), exact: true }));
+      await putOnPage(frame);
       await expect(chosen).toBeVisible();
       await expect(first).toBeHidden();
       expect((await stage.boundingBox())?.height).toBeCloseTo(before?.height ?? 0, 1);
@@ -176,7 +177,7 @@ for (const locale of both) {
       frame.locator('.stage-scroller').boundingBox(),
     ]);
     expect(pad?.y).toBeLessThan(stage?.y ?? 0);
-    await press(frame.locator('.choice-row label', { hasText: t('sign.type') }));
+    await tick(frame.getByRole('radio', { name: t('sign.type'), exact: true }));
     await frame.getByLabel(t('sign.name'), { exact: true }).fill('A B');
     await press(frame.locator('[data-action=add-name]'));
     await expect(first).toBeVisible();
