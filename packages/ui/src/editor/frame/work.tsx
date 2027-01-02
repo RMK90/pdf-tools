@@ -561,8 +561,15 @@ export function Work(props: WorkProps) {
         {showsPanel && (
           <SidePanel
             {...{ model, pages, setup, page, says, outline }}
-            tab={sideTab}
-            onTab={setSideTab}
+            // One list of comments is enough: the one that was opened last.
+            tab={areCommentsOpen && sideTab === 'comments' ? 'pages' : sideTab}
+            onTab={(to) => {
+              setSideTab(to);
+              if (to !== 'comments' || !areCommentsOpen) return;
+              const pressed = document.activeElement;
+              reader.close();
+              if (pressed instanceof HTMLElement) pressed.focus();
+            }}
             onFold={() => {
               setHasPanel(false);
             }}

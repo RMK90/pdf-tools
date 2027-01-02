@@ -131,7 +131,7 @@ const PLACES: readonly Place[] = [
       },
       {
         to: 'the contents',
-        wide: ['[data-panel=side] [data-tab=contents]', '.reader-contents button'],
+        wide: ['[data-panel=side] [data-tab=contents]', '.side-contents button'],
         phone: [...more('contents'), '[data-panel=contents] .reader-contents button'],
       },
       {
@@ -342,11 +342,23 @@ const PLACES: readonly Place[] = [
         wide: ['[data-action=add]', `[role=menu] [data-item=${id}]`],
         phone: ['[data-action=add-at-end]', `:is([role=menu], [role=dialog]) [data-item=${id}]`],
       })),
-      ...['crop-all', 'crop-none', 'crop-done'].map((name) => ({
-        to: name,
-        wide: ['[data-organise] [data-action=crop]', `[data-action=${name}]`],
-      })),
     ],
+  },
+  {
+    name: 'cropping',
+    file: marks,
+    before: async (ui, page, by) => {
+      await by(ui.act('organise'));
+      await by(ui.tile(1));
+      await by(ui.act('crop'));
+      // The other choices are off while there is nothing to take away or to repeat.
+      await expect(ui.frame.locator('[data-box]')).toBeFocused();
+      await page.keyboard.press('Shift+ArrowUp');
+    },
+    ways: ['crop-all', 'crop-none', 'crop-done'].map((name) => ({
+      to: name,
+      wide: [`[data-action=${name}]`],
+    })),
   },
   {
     name: 'a form',
