@@ -21,6 +21,8 @@ interface Way {
   readonly wide: readonly string[];
   /** The same as on a wide window, if it is left out. */
   readonly phone?: readonly string[];
+  /** Nobody draws with keys. Another way does the same. */
+  readonly isForHands?: boolean;
 }
 interface Place {
   readonly name: string;
@@ -219,7 +221,7 @@ const PLACES: readonly Place[] = [
     file: marks,
     before: withTool('sign'),
     ways: [
-      { to: 'drawing it', wide: ['.sign-pad'] },
+      { to: 'drawing it', wide: ['.sign-pad'], isForHands: true },
       { to: 'its colour', wide: [`.sign-panel ${choice('blue')}`] },
       { to: 'typing it', wide: [choice('type'), '.sign-panel .part-field input'] },
       { to: 'an image of it', wide: [choice('image'), '.sign-panel input[type=file]'] },
@@ -429,11 +431,6 @@ async function goByKeys(page: Page, target: Locator): Promise<void> {
 
 /** In view, and the topmost there: a press would go to it. */
 const canPress = async (frame: Frame, target: Locator) => {
-  // One that has nothing to do yet, such as "Use on all pages" before something is cropped.
-  if (await target.isDisabled()) {
-    await expect(target).toBeInViewport({ ratio: 1 });
-    return;
-  }
   const hasTouch = await frame.evaluate(() => matchMedia('(pointer: coarse)').matches);
   if (hasTouch) await target.tap({ trial: true, timeout: 5000 });
   else await target.click({ trial: true, timeout: 5000 });
@@ -466,7 +463,7 @@ for (const { name: hand, size, isPhone } of HANDS)
       let ui: Organiser | undefined;
       for (const way of ways) {
         const steps = isPhone ? (way.phone ?? way.wide) : way.wide;
-        if (steps.length === 0) continue;
+        if (steps.length === 0 || (way.isForHands === true && hand === 'keyboard')) continue;
         // Every way begins at the same place, whatever the one before has opened.
         ui = await openEditor(page, 'en', file());
         const press = hand === 'keyboard' ? byKeys(page) : byPointer;
