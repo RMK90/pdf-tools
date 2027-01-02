@@ -426,12 +426,11 @@ export const fr = typeset({
   'redact.mode': 'Mode',
   'redact.tools': 'Rectangles',
   'redact.add': 'Ajouter un rectangle',
-  'redact.remove': 'Retirer le rectangle',
   'redact.removeAll': 'Retirer tous les rectangles',
   'redact.box': 'Rectangle {number}',
   'redact.count': plural('{count} rectangle dans le fichier', '{count} rectangles dans le fichier'),
   'redact.keys':
-    'Les flèches déplacent le rectangle, Maj avec une flèche change sa taille et Suppr le retire.',
+    'Les flèches déplacent le rectangle, Maj avec une flèche change sa taille, Ctrl+D le duplique et Suppr le retire.',
   'redact.finished': 'Pages caviardées',
   'redact.elsewhere': 'Les mêmes mots ailleurs',
   'redact.none':

@@ -2,9 +2,9 @@ import type { RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { PageShape } from './pages.ts';
 import { moveBox, type Box } from './placement.ts';
-import { edgeSpeed, pinchBox, pullBox, type Handle, type Limits } from './placed-geometry.ts';
+import { scrollAtEdge, scrollerAround } from './edge-scroll.ts';
+import { pinchBox, pullBox, type Handle, type Limits } from './placed-geometry.ts';
 import { isPenDown, registerHold, type Finger } from './pinch.ts';
-import { coveredIn } from './scroll-box.ts';
 
 /** What a hand changed. */
 export interface Change {
@@ -254,32 +254,16 @@ export function useHolding(setup: Setup): Holding {
     one.frame = 0;
     const passed = one.time === 0 ? 0 : Math.min(time - one.time, 50) / 1000;
     one.time = time;
-    const isScrolling = scrollAtEdge(one, passed);
+    const [began, now] = [one.base.at[0], one.now[0]];
+    const isScrolling =
+      began !== undefined &&
+      now !== undefined &&
+      one.now.length === 1 &&
+      scrollAtEdge(one.scroller, began, now, passed);
     work(one);
     show(one);
     if (isScrolling) one.frame = requestAnimationFrame(step);
     else one.time = 0;
-  };
-  /** Whether the view goes on by itself. */
-  const scrollAtEdge = ({ scroller, base, now }: Hold, passed: number) => {
-    const [from, to] = [base.at[0], now[0]];
-    if (scroller === null || from === undefined || to === undefined || now.length > 1) return false;
-    const { left, top, right, bottom } = scroller.getBoundingClientRect();
-    const covered = coveredIn(scroller);
-    const down = edgeSpeed(to.y, from.y, top + covered.start, bottom - covered.end);
-    const across = edgeSpeed(to.x, from.x, left, right);
-    const before = [scroller.scrollLeft, scroller.scrollTop] as const;
-    const canScroll =
-      (down < 0 && before[1] > 0) ||
-      (down > 0 && before[1] < scroller.scrollHeight - scroller.clientHeight - 1) ||
-      (across < 0 && before[0] > 0) ||
-      (across > 0 && before[0] < scroller.scrollWidth - scroller.clientWidth - 1);
-    if (!canScroll) return false;
-    // Whole pixels, since some browsers forget the rest of one.
-    const whole = (speed: number) => Math.sign(speed) * Math.ceil(Math.abs(speed) * passed);
-    if (down !== 0) scroller.scrollTop += whole(down);
-    if (across !== 0) scroller.scrollLeft += whole(across);
-    return true;
   };
   const isFar = ({ base, now, slack }: Hold) =>
     now.some(({ x, y }, at) => {
@@ -437,5 +421,3 @@ const SIDES_OF_BOX = ['x', 'y', 'width', 'height'] as const;
 const isSide = (handle: Handle | undefined) => handle === 'left' || handle === 'right';
 
 /** What moves the page when it is scrolled. The page of the tool as a whole never does that under a hand. */
-const scrollerAround = (layer: HTMLElement): HTMLElement | null =>
-  layer.closest<HTMLElement>('.stage-scroller');

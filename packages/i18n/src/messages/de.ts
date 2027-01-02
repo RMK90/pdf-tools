@@ -440,12 +440,11 @@ export const de = {
   'redact.mode': 'Modus',
   'redact.tools': 'Balken',
   'redact.add': 'Balken hinzufügen',
-  'redact.remove': 'Balken entfernen',
   'redact.removeAll': 'Alle Balken entfernen',
   'redact.box': 'Balken {number}',
   'redact.count': { one: '{count} Balken in der Datei', other: '{count} Balken in der Datei' },
   'redact.keys':
-    'Pfeiltasten verschieben den Balken, mit Umschalt ändern sie seine Größe, und Entf entfernt ihn.',
+    'Pfeiltasten verschieben den Balken, mit Umschalt ändern sie seine Größe, Strg+D dupliziert ihn, und Entf entfernt ihn.',
   'redact.finished': 'Geschwärzte Seiten',
   'redact.elsewhere': 'Dieselben Wörter an anderen Stellen',
   'redact.none':

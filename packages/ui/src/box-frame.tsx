@@ -1,69 +1,265 @@
 import type { ComponentChildren } from 'preact';
-import { useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   dragBox,
   GRIPS,
   moveWithin,
+  pinchWithin,
   resizeWithin,
   type BoxRules,
   type Grip,
   type Hold,
   type Point,
 } from './box-drag.ts';
+import { scrollAtEdge, scrollerAround } from './edge-scroll.ts';
 import { placeStyle } from './page-stage.tsx';
+import { isPenDown, registerHold, type Finger } from './pinch.ts';
+import { heldByTwo } from './placed-geometry.ts';
 import type { Box } from './placement.ts';
 
-interface Started {
+/** What is done with a box while it is held. */
+interface Held {
+  readonly box: Box;
+  readonly onBox: (box: Box) => void;
+  /** One pull is over. Not kept: the device took the pointer away, or a second finger came while drawing. */
+  readonly onEnd?: ((isKept: boolean) => void) | undefined;
+}
+/** A place in the window, in pixels. */
+interface Spot {
+  readonly x: number;
+  readonly y: number;
+}
+interface Started extends Held {
   readonly pointer: number;
+  readonly type: string;
   readonly hold: Hold;
-  readonly start: Box;
   readonly from: Point;
   readonly rules: BoxRules;
-  readonly onBox: (box: Box) => void;
-  readonly onEnd: ((isKept: boolean) => void) | undefined;
+  readonly began: Spot;
+  /** Where the pointer is, as last heard of. */
+  at: Spot;
+  /** What it is now. */
+  now: Box;
+  isMoved: boolean;
+  frame: number;
+  time: number;
 }
+interface Pinched extends Held {
+  readonly rules: BoxRules;
+  /** Counted from here: begins anew when a finger comes or goes. Undefined once one was lifted. */
+  base: { readonly box: Box; readonly apart: number; readonly middle: Point } | undefined;
+  now: Box;
+  fingers: readonly Finger[];
+  frame: number;
+}
+
+const apartOf = ([one, other]: readonly Finger[]) =>
+  one === undefined || other === undefined
+    ? 1
+    : Math.max(1, Math.hypot(one.x - other.x, one.y - other.y));
+const middleOf = ([one, other]: readonly Finger[]): Spot => ({
+  x: ((one?.x ?? 0) + (other?.x ?? 0)) / 2,
+  y: ((one?.y ?? 0) + (other?.y ?? 0)) / 2,
+});
 
 /**
  * Lets the pointer pull boxes on a layer that covers a page or a picture. The layer holds the pointer
- * from the press to the release and is never replaced meanwhile, so that no movement is lost.
+ * from the press to the release and is never replaced meanwhile, so that no movement is lost. Once for each picture
+ * of the screen the box is told anew. Near the edge of the view, the view goes on.
+ *
+ * Two fingers on the box that `chosen` names resize it. Beside it, or while something is drawn, they are for the page
+ * (docs/tools/signing.md, "Handling").
  */
-export function useBoxDrag(rules: BoxRules) {
+export function useBoxDrag(rules: BoxRules, chosen?: () => Held | undefined) {
   const layer = useRef<HTMLDivElement>(null);
   // Not in the state: a movement may come before what the last one changed is shown.
   const started = useRef<Started | undefined>(undefined);
+  const pinched = useRef<Pinched | undefined>(undefined);
+  const [isHeld, setIsHeld] = useState(false);
+  const latest = useRef({ rules, chosen });
+  latest.current = { rules, chosen };
 
-  const placeOf = (event: PointerEvent): Point => {
+  const placeAt = (at: Spot, { area: own }: BoxRules): Point => {
     const area = layer.current?.getBoundingClientRect();
     if (area === undefined || area.width === 0) return { x: 0, y: 0 };
     return {
-      x: ((event.clientX - area.left) / area.width) * rules.area.width,
-      y: ((event.clientY - area.top) / area.height) * rules.area.height,
+      x: ((at.x - area.left) / area.width) * own.width,
+      y: ((at.y - area.top) / area.height) * own.height,
     };
+  };
+  const placeOf = ({ clientX, clientY }: PointerEvent): Point =>
+    placeAt({ x: clientX, y: clientY }, rules);
+
+  const show = (drag: Started) => {
+    const box = dragBox({
+      ...{ ...drag.rules, hold: drag.hold, start: drag.box, from: drag.from },
+      to: placeAt(drag.at, drag.rules),
+    });
+    if (box === undefined) return;
+    drag.now = box;
+    drag.onBox(box);
+  };
+  const step = (time: number) => {
+    const drag = started.current;
+    if (drag === undefined) return;
+    drag.frame = 0;
+    const passed = drag.time === 0 ? 0 : Math.min(time - drag.time, 50) / 1000;
+    const goesOn = scrollAtEdge(scrollerAround(layer.current), drag.began, drag.at, passed);
+    drag.time = goesOn ? time : 0;
+    show(drag);
+    if (goesOn) drag.frame = requestAnimationFrame(step);
+  };
+  const stop = (isKept: boolean) => {
+    const drag = started.current;
+    if (drag === undefined) return;
+    started.current = undefined;
+    cancelAnimationFrame(drag.frame);
+    if (isKept && drag.isMoved) show(drag);
+    setIsHeld(false);
+    drag.onEnd?.(isKept);
   };
   const begin = (
     event: PointerEvent,
     hold: Hold,
-    start: Box,
+    box: Box,
     onBox: (box: Box) => void,
     onEnd?: (isKept: boolean) => void,
   ) => {
     event.stopPropagation();
-    // A second finger does not take over.
-    if (event.button !== 0 || started.current !== undefined) return;
+    if (event.button !== 0) return;
+    // The hand that holds a pen may have touched the screen first. A second finger does not take over.
+    if (event.pointerType === 'pen' && started.current?.type === 'touch') stop(false);
+    if (started.current !== undefined || pinched.current !== undefined) return;
+    if (event.pointerType === 'touch' && isPenDown()) return;
     layer.current?.setPointerCapture(event.pointerId);
-    const from = placeOf(event);
-    started.current = { pointer: event.pointerId, hold, start, from, rules, onBox, onEnd };
+    const at = { x: event.clientX, y: event.clientY };
+    started.current = {
+      ...{ pointer: event.pointerId, type: event.pointerType, hold, box, onBox, onEnd, rules },
+      ...{ from: placeOf(event), began: at, at, now: box, isMoved: false, frame: 0, time: 0 },
+    };
   };
-  const end = (event: PointerEvent, isKept: boolean) => {
+
+  /** Two fingers on a box. */
+  const showPinch = () => {
+    const pinch = pinched.current;
+    if (pinch === undefined) return;
+    pinch.frame = 0;
+    if (pinch.base === undefined) return;
+    const { base, fingers } = pinch;
+    pinch.now = pinchWithin(
+      base.box,
+      {
+        scale: apartOf(fingers) / base.apart,
+        from: base.middle,
+        to: placeAt(middleOf(fingers), pinch.rules),
+      },
+      pinch.rules,
+    );
+    pinch.onBox(pinch.now);
+  };
+  const takes = (fingers: readonly Finger[], target: Element): boolean => {
+    const [one, other] = fingers;
+    const area = layer.current?.getBoundingClientRect();
+    if (one === undefined || other === undefined || area === undefined) return false;
+    if (layer.current?.contains(target) !== true) return false;
     const drag = started.current;
-    if (drag?.pointer !== event.pointerId) return;
-    started.current = undefined;
-    drag.onEnd?.(isKept);
+    const { rules: now } = latest.current;
+    let held: Held | undefined;
+    if (drag?.isMoved === true && drag.hold !== 'draw') {
+      // What one finger began goes on with two, and stays one step.
+      started.current = undefined;
+      cancelAnimationFrame(drag.frame);
+      held = { ...drag, box: drag.now };
+    } else {
+      stop(false);
+      held = latest.current.chosen?.();
+      if (held === undefined) return false;
+      const scale = area.width / now.area.width;
+      const { box } = held;
+      const seen = {
+        ...{ x: area.left + box.x * scale, y: area.top + box.y * scale },
+        ...{ width: box.width * scale, height: box.height * scale },
+      };
+      const view = scrollerAround(layer.current)?.getBoundingClientRect() ?? area;
+      // What fills most of the view leaves no room for two fingers beside it.
+      const isLarge = seen.width * seen.height > (view.width * view.height) / 2;
+      const things = [{ key: 0, box: seen }];
+      if (isLarge || heldByTwo(things, [one, other], 0, view) === undefined) return false;
+    }
+    const { box, onBox, onEnd } = held;
+    pinched.current = {
+      box,
+      onBox,
+      onEnd,
+      rules: now,
+      base: undefined,
+      now: box,
+      fingers,
+      frame: 0,
+    };
+    setIsHeld(true);
+    return true;
   };
+  const goOn = (fingers: readonly Finger[]): boolean => {
+    const pinch = pinched.current;
+    if (pinch === undefined) return false;
+    if (pinch.frame !== 0) {
+      cancelAnimationFrame(pinch.frame);
+      showPinch();
+    }
+    pinch.fingers = fingers;
+    // What remains of two fingers is not meant to move anything.
+    pinch.base =
+      fingers.length < 2
+        ? undefined
+        : {
+            ...{ box: pinch.now, apart: apartOf(fingers) },
+            middle: placeAt(middleOf(fingers), pinch.rules),
+          };
+    return true;
+  };
+  const acts = useRef({ takes, goOn, showPinch });
+  acts.current = { takes, goOn, showPinch };
+  const canPinch = chosen !== undefined;
+  useEffect(() => {
+    if (!canPinch) return undefined;
+    return registerHold({
+      layer: () => layer.current,
+      takes: (fingers, target) => acts.current.takes(fingers, target),
+      goOn: (fingers) => acts.current.goOn(fingers),
+      move: (fingers) => {
+        const pinch = pinched.current;
+        if (pinch === undefined) return false;
+        pinch.fingers = fingers;
+        pinch.frame ||= requestAnimationFrame(() => {
+          acts.current.showPinch();
+        });
+        return true;
+      },
+      letGo: (isKept) => {
+        const pinch = pinched.current;
+        if (pinch === undefined) return;
+        cancelAnimationFrame(pinch.frame);
+        pinched.current = undefined;
+        setIsHeld(false);
+        pinch.onEnd?.(isKept);
+      },
+    });
+  }, [canPinch]);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(started.current?.frame ?? 0);
+      cancelAnimationFrame(pinched.current?.frame ?? 0);
+    },
+    [],
+  );
+
   return {
     layer,
     placeOf,
     begin,
+    /** A box is being moved or resized, or drawn. */
+    isHeld,
     /** For the layer. */
     follows: {
       ref: layer,
@@ -74,14 +270,18 @@ export function useBoxDrag(rules: BoxRules) {
       onPointerMove: (event: PointerEvent) => {
         const drag = started.current;
         if (drag?.pointer !== event.pointerId) return;
-        const box = dragBox({ ...drag.rules, ...drag, to: placeOf(event) });
-        if (box !== undefined) drag.onBox(box);
+        drag.at = { x: event.clientX, y: event.clientY };
+        if (!drag.isMoved) {
+          drag.isMoved = true;
+          setIsHeld(true);
+        }
+        drag.frame ||= requestAnimationFrame(step);
       },
       onPointerUp: (event: PointerEvent) => {
-        end(event, true);
+        if (started.current?.pointer === event.pointerId) stop(true);
       },
       onPointerCancel: (event: PointerEvent) => {
-        end(event, false);
+        if (started.current?.pointer === event.pointerId) stop(false);
       },
     },
   };
@@ -145,7 +345,9 @@ export function CropBox({
   children,
   ...rules
 }: Props) {
-  const { begin, follows } = useBoxDrag(rules);
+  const { begin, follows } = useBoxDrag(rules, () =>
+    onBox === undefined ? undefined : { box, onBox, onEnd },
+  );
   const own = useRef<HTMLDivElement>(null);
   const { width, height } = rules.area;
   const hold = (event: PointerEvent, how: Hold) => {

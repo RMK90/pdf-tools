@@ -417,12 +417,11 @@ export const en = {
   'redact.mode': 'Mode',
   'redact.tools': 'Boxes',
   'redact.add': 'Add box',
-  'redact.remove': 'Remove box',
   'redact.removeAll': 'Remove all boxes',
   'redact.box': 'Box {number}',
   'redact.count': { one: '{count} box in the file', other: '{count} boxes in the file' },
   'redact.keys':
-    'Arrow keys move the box, Shift with an arrow key resizes it, and Delete removes it.',
+    'Arrow keys move the box, Shift with an arrow key resizes it, Ctrl+D duplicates it, and Delete removes it.',
   'redact.finished': 'Redacted pages',
   'redact.elsewhere': 'The same words elsewhere',
   'redact.none':

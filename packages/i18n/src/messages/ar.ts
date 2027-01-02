@@ -572,7 +572,6 @@ export const ar = {
   'redact.mode': 'الوضع',
   'redact.tools': 'المستطيلات',
   'redact.add': 'أضف مستطيلًا',
-  'redact.remove': 'أزِل هذا المستطيل',
   'redact.removeAll': 'أزِل كل المستطيلات',
   'redact.box': 'المستطيل {number}',
   'redact.count': {
@@ -583,7 +582,7 @@ export const ar = {
     many: '{count} مستطيلًا في الملف',
     other: '{count} مستطيل في الملف',
   },
-  'redact.keys': 'تحرّك الأسهم المستطيل، وتغيّر حجمه مع Shift، ويزيله Delete.',
+  'redact.keys': 'تحرّك الأسهم المستطيل، وتغيّر حجمه مع Shift، ويكرّره Ctrl+D، ويزيله Delete.',
   'redact.finished': 'الصفحات المطموسة',
   'redact.elsewhere': 'الكلمات نفسها في مواضع أخرى',
   'redact.none':

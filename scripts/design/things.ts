@@ -114,6 +114,20 @@ try {
         await more.click();
         await shot('text-more');
       }
+
+      const redact = await open(page, 'redact', locale);
+      await redact.locator('.stage-scroller').press('Enter');
+      await page.waitForTimeout(300);
+      await shot('redact-chosen');
+      const crop = await open(page, 'crop', locale);
+      const whole = await crop.locator('.stage').boundingBox();
+      if (whole === null) throw new Error('There is no page');
+      await page.mouse.move(whole.x + whole.width * 0.2, whole.y + whole.height * 0.2);
+      await page.mouse.down();
+      const end = [whole.x + whole.width * 0.8, whole.y + whole.height * 0.6] as const;
+      await page.mouse.move(...end, { steps: 6 });
+      await page.mouse.up();
+      await shot('crop-drawn');
       await context.close();
     }
   }
