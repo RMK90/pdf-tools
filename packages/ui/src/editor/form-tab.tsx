@@ -1,66 +1,131 @@
 import type { FormInfo } from '@pdf-tools/pdf-core';
+import type { RefObject } from 'preact';
+import { useEffect, useRef } from 'preact/hooks';
 import type { PagesState } from '../pages.ts';
 import { useFormFields } from '../form-fill.tsx';
 import { answer, settleForm, type FormState } from '../form-state.ts';
 import type { StageView } from '../stage-view.ts';
-import { useLanguage } from '../text.tsx';
 
 interface Props {
   readonly pages: PagesState;
   readonly form: FormInfo | undefined;
+  readonly root: RefObject<HTMLElement | null>;
   readonly state: FormState;
   readonly onChange: (by: (before: FormState) => FormState) => void;
   readonly onPage: (page: number) => void;
+  /** Moves the view only as far as it takes to see a place, in shares of the page. */
+  readonly onReveal: (page: number, at: { readonly x: number; readonly y: number }) => void;
   readonly positionOf: (page: number) => number;
-  /** A field has the focus, whichever tab is open. */
+  /** A field has the focus, whichever tool is on. */
   readonly onEnter: () => void;
-  /** A click beside all fields. */
-  readonly onBeside: NonNullable<StageView['onBlank']>;
-  readonly says: Record<'how' | 'none' | 'keys', string>;
 }
 
-/** The fields of the file, on the same page as everything else. */
+interface FormView extends StageView {
+  /** How many fields can be filled in, on the pages that are left. A group of radio buttons is one. */
+  readonly count: number;
+  /** Goes to the field after the last one that had the focus, from page to page, and round to the first. */
+  readonly onNext: () => void;
+}
+
+const FIELDS = '.stage .form-layer .form-control';
+
+/** The fields of the file, on the same page as everything else. There is no tool for them: they are simply there. */
 export function useFormTab({
   pages,
   form,
+  root,
   state,
   onChange,
   onPage,
+  onReveal,
   positionOf,
   onEnter,
-  onBeside,
-  says,
-}: Props): StageView {
-  const { t } = useLanguage();
-  const { options, over, still, first } = useFormFields({
+}: Props): FormView {
+  /** The last field that had the focus. Its element can be another one by now. */
+  const last = useRef<{ readonly page: number; readonly at: number }>(undefined);
+  /** The first field of the page that opens next gets the focus. */
+  const isComing = useRef(false);
+  const controls = () => {
+    const names = new Set<string>();
+    return Array.from(root.current?.querySelectorAll<HTMLElement>(FIELDS) ?? []).filter((one) => {
+      if (!(one instanceof HTMLInputElement) || one.type !== 'radio') return true;
+      if (names.has(one.name)) return false;
+      names.add(one.name);
+      return true;
+    });
+  };
+  const focus = (field: HTMLElement) => {
+    const page = field.closest('.stage-page')?.getBoundingClientRect();
+    const box = field.getBoundingClientRect();
+    field.focus({ preventScroll: true });
+    if (page === undefined) return;
+    onReveal(state.page, {
+      x: (box.x + box.width / 2 - page.x) / page.width,
+      y: (box.y + box.height / 2 - page.y) / page.height,
+    });
+  };
+  const { over, still } = useFormFields({
     ...{ pages, form, page: state.page, values: state.values, onPage, positionOf },
     onAnswer: (field, value) => {
       onChange((before) => answer(before, field, value));
     },
     asTab: {
-      onEnter,
+      onEnter: () => {
+        const { activeElement } = document;
+        const at = controls().findIndex(
+          (one) =>
+            one === activeElement ||
+            (one instanceof HTMLInputElement &&
+              one.type === 'radio' &&
+              activeElement instanceof HTMLInputElement &&
+              one.name === activeElement.name),
+        );
+        if (at >= 0) last.current = { page: state.page, at };
+        onEnter();
+      },
       onLeave: () => {
         onChange(settleForm);
       },
     },
   });
-  if (form?.kind !== 'fields') {
-    return {
-      options: <p role="status">{form?.kind === 'xfa' ? t('form.xfa') : says.none}</p>,
-      onBlank: onBeside,
-    };
-  }
+  useEffect(() => {
+    if (!isComing.current) return;
+    isComing.current = false;
+    const [first] = controls();
+    if (first !== undefined) focus(first);
+  }, [state.page]);
+
+  const open = (form?.fields ?? []).filter(
+    ({ isReadOnly, page }) => !isReadOnly && positionOf(page) >= 0,
+  );
+  const withFields = [...new Set(open.map(({ page }) => page))].sort(
+    (one, other) => positionOf(one) - positionOf(other),
+  );
+  const onNext = () => {
+    const here = controls();
+    const from = last.current?.page === state.page ? last.current.at + 1 : 0;
+    const next = here[from];
+    if (next !== undefined) {
+      focus(next);
+      return;
+    }
+    const to =
+      withFields.find((page) => positionOf(page) > positionOf(state.page)) ?? withFields[0];
+    last.current = undefined;
+    if (to === undefined) return;
+    if (to === state.page) {
+      const [first] = here;
+      if (first !== undefined) focus(first);
+      return;
+    }
+    isComing.current = true;
+    onPage(to);
+  };
   return {
-    options: (
-      <>
-        <p class="hint">{says.how}</p>
-        {options}
-      </>
-    ),
+    options: null,
     over,
     ...(still === undefined ? {} : { still }),
-    onBlank: onBeside,
-    ...(first === undefined ? {} : { first }),
-    help: says.keys,
+    count: new Set(open.map(({ key }) => key)).size,
+    onNext,
   };
 }

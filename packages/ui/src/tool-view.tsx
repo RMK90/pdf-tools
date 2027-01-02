@@ -177,6 +177,8 @@ function ToolView({
   const [signing, setSigning] = useState(emptySigning);
   const [texts, setTexts] = useState(emptyText);
   const [edited, setEdited] = useState(editor?.begin);
+  /** Only until the first file is there: after that it says nothing new. */
+  const [wasOpened, setWasOpened] = useState(false);
   const [redacted, setRedacted] = useState(noBoxes);
   const [cropping, setCropping] = useState(noCrop);
   const [formValues, setFormValues] = useState<FormValues>({});
@@ -186,6 +188,7 @@ function ToolView({
     setSigning(({ made }) => ({ ...emptySigning, made }));
     setTexts(emptyText);
     setEdited(editor?.begin);
+    if (fileKey !== undefined) setWasOpened(true);
     setRedacted(noBoxes);
     setCropping(noCrop);
     setFormValues({});
@@ -222,13 +225,9 @@ function ToolView({
   /** Undefined until something is changed. */
   const [properties, setProperties] = useState<DocumentProperties>();
   const shownProperties = properties ?? state.properties;
-  /** Of the editor: the pages that were to be a file of their own, for another try. */
-  const only = useRef<readonly number[]>(undefined);
-  const start = (pagesOnly?: readonly number[]) => {
+  const start = () => {
     const input = inputOf();
-    only.current = pagesOnly;
-    if (input === undefined) return;
-    void model.start(options, pagesOnly === undefined ? input : { ...input, only: pagesOnly });
+    if (input !== undefined) void model.start(options, input);
   };
   /** Of tables that were not found, their lines are left. */
   const startRows = () => {
@@ -244,20 +243,6 @@ function ToolView({
     setOptions(kept);
     void model.start(kept, inspectInput(inspection, kept));
   };
-  /** The same in the editor, whose pages and choices are still there. */
-  const keepInEditor = (kinds: readonly Thing[]) => {
-    const kept = edited && editor?.keeping(edited, kinds);
-    if (kept === undefined || editor === undefined) return;
-    setEdited(kept);
-    const input = editor.input(kept);
-    // A password has to be typed again.
-    if (input === undefined) model.edit();
-    else
-      void model.start(
-        options,
-        only.current === undefined ? input : { ...input, only: only.current },
-      );
-  };
   /** Undefined when something is still missing, which the interface then says. */
   const inputOf = (): WorkInput | undefined => {
     if (archive !== undefined) {
@@ -266,7 +251,6 @@ function ToolView({
     }
     if (tool.run.stage === 'sign') return { stamps: signingInput(signing) };
     if (tool.run.stage === 'text') return { stamps: textInput(texts) };
-    if (editor !== undefined) return edited && editor.input(edited);
     if (tool.run.stage === 'form') return { formValues };
     if (tool.run.stage === 'crop') return { cropping };
     if (tool.run.stage === 'redact') {
@@ -290,11 +274,9 @@ function ToolView({
   };
   const problem = (): PageProblem | undefined => {
     switch (tool.run.stage) {
-      case 'editor': {
-        if (state.adding?.isOpening === true) return 'files.opening';
-        const says = edited && editor?.problem(edited, state.pages, state.adding);
-        return says === undefined ? undefined : { says };
-      }
+      // It saves in its own window.
+      case 'editor':
+        return undefined;
       case 'sign':
         return signing.placed.length === 0 ? 'sign.needsOne' : undefined;
       case 'text':
@@ -362,7 +344,6 @@ function ToolView({
       }}
       onUnlock={tool.multiFile ? (key, password) => void model.unlock(key, password) : undefined}
       onLook={onLook}
-      pagesNow={tool.run.stage === 'editor' ? state.pages?.items.length : undefined}
       errorOf={archive?.errorOf}
       {...(tool.run.numbersFiles === true ? { numbers: numbersOf(state, options) } : {})}
     />
@@ -478,20 +459,7 @@ function ToolView({
       case 'text':
         return <TextTool {...common} form={state.form} state={texts} onChange={setTexts} />;
       case 'editor':
-        return (
-          editor !== undefined &&
-          edited !== undefined && (
-            <editor.Tool
-              {...common}
-              form={state.form}
-              state={edited}
-              onState={(by) => {
-                setEdited((now) => now && by(now));
-              }}
-              onSave={start}
-            />
-          )
-        );
+        return null;
       case 'redact':
         return (
           <RedactTool
@@ -661,6 +629,19 @@ function ToolView({
     );
   };
 
+  if (editor !== undefined && edited !== undefined && files.length > 0) {
+    return (
+      <div class="tool" data-window="" ref={root}>
+        <editor.Window
+          {...{ model, state, edited, next, comfortable }}
+          accepts={tool.accepts}
+          onState={(by) => {
+            setEdited((now) => now && by(now));
+          }}
+        />
+      </div>
+    );
+  }
   return (
     <div
       class="tool"
@@ -697,7 +678,6 @@ function ToolView({
           pages={pages}
           scan={scan}
           excel={excel}
-          editor={editor}
           onRows={startRows}
           wordScan={wordScan}
           archive={archive}
@@ -730,7 +710,6 @@ function ToolView({
           scan={scan}
           before={before}
           excel={excel}
-          editor={editor}
           onRows={startRows}
           wordScan={wordScan}
           archive={archive}
@@ -738,12 +717,10 @@ function ToolView({
             void model.start(options, { archive: decision });
           }}
           onKeep={
-            job.report.type === 'finish' && (job.report.kinds ?? []).length > 0
-              ? keepInEditor
-              : job.report.type === 'inspect' &&
-                  mayKeep(state.inspection, options, job.report.kinds ?? [])
-                ? startKeeping
-                : undefined
+            job.report.type === 'inspect' &&
+            mayKeep(state.inspection, options, job.report.kinds ?? [])
+              ? startKeeping
+              : undefined
           }
           onChange={() => {
             model.edit();
@@ -768,6 +745,11 @@ function ToolView({
       )}
       {isIdle && wordScan !== undefined && files.length === 0 && (
         <wordScan.Above isToolLost={state.notLoaded === true} />
+      )}
+      {editor?.lost !== undefined && !wasOpened && (
+        <p class="notice" data-lost="" role="status">
+          {editor.lost}
+        </p>
       )}
       {isIdle && !isCompare && (
         <div class="source">
@@ -819,29 +801,6 @@ function ToolView({
               isCompare ? (isOnlyNewer ? 'compare.needsOlder' : 'compare.needsNewer') : undefined
             }
             canUnlock={onlyUnlocks && lockedState?.isChecking === false}
-            choice={
-              editor !== undefined &&
-              edited !== undefined && (
-                <editor.AtSave
-                  form={state.form}
-                  state={edited}
-                  onState={(by) => {
-                    setEdited((now) => now && by(now));
-                  }}
-                />
-              )
-            }
-            more={
-              editor !== undefined &&
-              edited !== undefined && (
-                <editor.Finish
-                  state={edited}
-                  onState={(by) => {
-                    setEdited((now) => now && by(now));
-                  }}
-                />
-              )
-            }
             onStart={
               locked === undefined
                 ? () => {
@@ -872,7 +831,7 @@ function ToolView({
           onRetry={() => {
             // The button goes away with this.
             root.current?.querySelector<HTMLElement>('input[type=file]')?.focus();
-            if (job.type === 'failed') start(only.current);
+            if (job.type === 'failed') start();
             else model.retry();
           }}
         />
@@ -946,10 +905,6 @@ interface StartProps {
   readonly missing: 'compare.needsOlder' | 'compare.needsNewer' | undefined;
   /** It takes the password that is asked for, and goes on with it. */
   readonly canUnlock: boolean;
-  /** Something to choose directly before it starts. */
-  readonly choice: ComponentChildren;
-  /** What most people leave alone, folded away after the button. */
-  readonly more: ComponentChildren;
   readonly onStart: () => void;
   /** On a phone: what will be made, in one line above the button. */
   readonly files: ComponentChildren;
@@ -966,8 +921,6 @@ function Start({
   will,
   missing: missingSays,
   canUnlock,
-  choice,
-  more,
   onStart,
   files: filesLine,
 }: StartProps) {
@@ -1002,7 +955,6 @@ function Start({
     <div class="start" data-lists-files={filesLine !== undefined}>
       {isHeavy && <p class="warning">{t('files.heavy')}</p>}
       {filesLine}
-      {choice}
       <button
         type="button"
         class="button"
@@ -1015,7 +967,6 @@ function Start({
       >
         {text}
       </button>
-      {more}
       {/* Always one line, so that the button does not move when it changes. */}
       <p class="hint start-says">{says()}</p>
     </div>

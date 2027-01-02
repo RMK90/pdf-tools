@@ -1,0 +1,136 @@
+import { expect, test, type Frame, type Page } from '@playwright/test';
+import { createSays, createTranslator, toolContent } from '@pdf-tools/i18n';
+import { chooseFiles, fixtureFile, openTool, pdfFile, toolFrame, useTool } from './frame.ts';
+import { press, tool } from './pages-ui.ts';
+
+/** The whole window for a file that is open, see "The whole window" in docs/tools/edit-pdf.md. */
+const ID = 'edit-pdf';
+const PHONE = { width: 390, height: 844 };
+const t = createTranslator('en');
+const says = createSays('en', toolContent[ID]?.labels.en.says);
+
+const drawn = (frame: Frame) => frame.locator('.stage[data-drawn=true]').first();
+const question = (frame: Frame) => frame.getByRole('alertdialog').or(frame.getByRole('dialog'));
+const isCovered = (page: Page) =>
+  page.evaluate(() => document.documentElement.dataset['window'] !== undefined);
+
+async function open(page: Page, file = pdfFile('report.pdf', 3)) {
+  const frame = await openTool(page, tool(ID, 'en'));
+  await chooseFiles(frame, [file]);
+  await expect(drawn(frame)).toBeVisible({ timeout: 30_000 });
+  return frame;
+}
+
+/** Writes something on the page, so that there is work to lose. */
+async function write(page: Page, frame: Frame, text = 'Hello') {
+  await useTool(frame, 'text');
+  const box = await frame.locator('.placed-layer').first().boundingBox();
+  if (box === null) throw new Error('There is no page to write on');
+  await page.mouse.click(box.x + box.width * 0.4, box.y + Math.min(box.height, 400) * 0.5);
+  await expect(frame.getByRole('textbox', { name: t('text.typing') })).toBeFocused();
+  await page.keyboard.insertText(text);
+  await page.keyboard.press('Escape');
+  await expect(frame.locator('[data-placed]')).toHaveCount(1);
+}
+
+for (const size of [{ width: 1280, height: 900 }, PHONE]) {
+  test(`at ${String(size.width)} px an open file has the whole window, and the page comes back as it was @cross`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    const frame = await openTool(page, tool(ID, 'en'));
+    await page.evaluate(() => {
+      scrollTo({ top: 120, behavior: 'instant' });
+    });
+    const before = await page.evaluate(() => scrollY);
+    await chooseFiles(frame, [pdfFile('report.pdf', 3)]);
+    await expect(drawn(frame)).toBeVisible({ timeout: 30_000 });
+    expect(await page.locator('#tool-frame iframe').boundingBox()).toEqual({
+      ...{ x: 0, y: 0 },
+      ...size,
+    });
+    // Neither the keyboard nor a screen reader gets to what is below.
+    await expect(page.locator('h1').first()).toBeHidden();
+    expect(await page.locator('[data-covered]:not([inert])').count()).toBe(0);
+    await press(frame.locator('.file-name'));
+    await press(frame.getByRole('menuitem', { name: says('fileClose') }));
+    await expect(page.locator('h1').first()).toBeVisible();
+    expect(await isCovered(page)).toBe(false);
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+    await expect(frame.locator('input[type=file]').first()).toBeAttached();
+  });
+}
+
+test('the way back of the browser closes a file without changes, and stays on the page @cross', async ({
+  page,
+}) => {
+  const frame = await open(page);
+  const { url } = { url: page.url() };
+  await page.evaluate(() => {
+    history.back();
+  });
+  await expect.poll(() => isCovered(page)).toBe(false);
+  expect(page.url()).toBe(url);
+  await expect(frame.locator('[data-editor]')).toHaveCount(0);
+});
+
+test('the way back closes what is open first, and asks before changes are lost @cross', async ({
+  page,
+}) => {
+  const frame = await open(page);
+  await write(page, frame);
+  const back = () =>
+    page.evaluate(() => {
+      history.back();
+    });
+  await useTool(frame, 'organise');
+  await back();
+  await expect(frame.locator('[data-editor]')).not.toHaveAttribute('data-tool', 'organise');
+  await back();
+  await expect(question(frame)).toContainText(says('leaveTitle'));
+  await frame.getByRole('button', { name: says('leaveStay') }).click();
+  await expect(question(frame)).toHaveCount(0);
+  await expect(frame.locator('[data-placed]')).toHaveCount(1);
+  await back();
+  await frame.getByRole('button', { name: says('leaveGo') }).click();
+  await expect.poll(() => isCovered(page)).toBe(false);
+});
+
+test('the mark of the site leads home, after a question when something is not saved @cross', async ({
+  page,
+}) => {
+  const frame = await open(page);
+  await write(page, frame);
+  await frame.getByRole('button', { name: says('home'), exact: true }).click();
+  await expect(question(frame)).toContainText(says('leaveHome'));
+  await frame.getByRole('button', { name: says('leaveGo') }).click();
+  await expect(page).toHaveURL(/\/en\/$/);
+});
+
+test('a page that was loaded anew says that its file is gone', async ({ page }) => {
+  await open(page);
+  await page.reload();
+  const frame = await toolFrame(page);
+  await expect(frame.locator('[data-lost]')).toHaveText(says('lost'));
+  // Said once: the next visit has nothing to do with it.
+  await page.reload();
+  await expect((await toolFrame(page)).locator('[data-lost]')).toHaveCount(0);
+});
+
+test('a file that asks for its password, and one that cannot be opened, have the window too', async ({
+  page,
+}) => {
+  const frame = await openTool(page, tool(ID, 'en'));
+  await chooseFiles(frame, [fixtureFile('encrypted-aes-256')]);
+  await expect(frame.locator('[data-state=locked] input')).toBeFocused();
+  expect(await isCovered(page)).toBe(true);
+  await press(frame.locator('.file-name'));
+  await press(frame.getByRole('menuitem', { name: says('fileClose') }));
+  await expect.poll(() => isCovered(page)).toBe(false);
+  await chooseFiles(frame, [
+    { name: 'broken.pdf', mimeType: 'application/pdf', buffer: Buffer.from('no file at all') },
+  ]);
+  await expect(frame.locator('[data-state=failed]')).toBeVisible();
+  await press(frame.locator('[data-action=close-file]'));
+  await expect.poll(() => isCovered(page)).toBe(false);
+});

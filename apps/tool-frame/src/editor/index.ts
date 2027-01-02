@@ -1,9 +1,10 @@
 import type { Locale, ToolLabels } from '@pdf-tools/i18n/words';
 import type { OptionField, PageGridSetup } from '@pdf-tools/tools';
 import type { EditorMode, OptionValues } from '@pdf-tools/ui';
+import '@pdf-tools/ui/parts.css';
 import '@pdf-tools/ui/editor.css';
 import { lineFonts, startLinesEngine } from '@pdf-tools/pdf-core/browser-lines';
-import { editorMode } from '@pdf-tools/ui/editor.tsx';
+import { editorMode, type Outside } from '@pdf-tools/ui/editor.tsx';
 import type { Operation, WorkspaceSetup } from '../workspace.ts';
 import { PagesFromElsewhere } from './added-pages.ts';
 import { finishing } from './finish.ts';
@@ -32,13 +33,14 @@ export function startEditor(
   labels: ToolLabels,
   pages: PageGridSetup,
   { inspect, zip }: Readonly<Record<'inspect' | 'zip', OtherTool>>,
+  outside: Outside,
 ): Editor {
   const ticked: OptionValues = Object.fromEntries(
     inspect.fields.map((field) => [field.name, field.default]),
   );
   const finish = finishing(ticked);
   return {
-    mode: editorMode(locale, labels, pages, { kinds: inspect.labels, email: zip }),
+    mode: editorMode(locale, labels, pages, { kinds: inspect.labels, email: zip }, outside),
     setup: {
       operate: (engine, task, onProgress) =>
         orRefusal(saveEdited(engine, task, onProgress, finish)),
