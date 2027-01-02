@@ -73,7 +73,7 @@ export function ChoiceRow({ field, labels, value, onChange }: FieldProps) {
   const id = useId();
   if (field.type !== 'choice') return null;
   return (
-    <fieldset class="choice-row">
+    <fieldset role="radiogroup" class="choice-row">
       <legend class="visually-hidden">{labels?.label}</legend>
       {field.choices.map((choice) => (
         <label key={choice}>

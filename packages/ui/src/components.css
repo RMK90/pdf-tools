@@ -2130,6 +2130,10 @@ html:has(.files-sheet) {
 .chips > .choice-row:has(> .part-choice) {
   padding: 0;
 }
+/* Long words on the narrowest phones take a second row. */
+.chips .part-track {
+  flex-wrap: wrap;
+}
 .chips > .hint {
   flex-basis: 100%;
 }
