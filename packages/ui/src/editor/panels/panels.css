@@ -92,6 +92,10 @@
   inline-size: 100%;
   background: var(--color-surface);
 }
+/* Its own size, or it is as wide as its longest line and leaves a strip beside itself. */
+.comments-panel[data-wide] {
+  inline-size: min(var(--panel-end), 100%);
+}
 .comments-panel[data-wide] .part-panel-body {
   padding: 0.875rem;
   overflow-y: auto;
@@ -180,7 +184,7 @@
   margin-inline-start: auto;
 }
 /* Beside the page there is no room for both in one line, in most languages. */
-.comments-panel[data-wide] .mark-by {
+.comments-panel[data-wide] .comment-head > .mark-by {
   flex: 1 0 100%;
   margin-inline: 1.5rem 0;
 }

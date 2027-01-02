@@ -41,12 +41,14 @@ import { SidePanel } from '../panels/side-panel.tsx';
 import { PagesView, type PagesHandle, type SeenNow } from '../pages-view.tsx';
 import { editorParts, type PartName, type PartStates } from '../parts.ts';
 import { useReader } from '../reader.tsx';
+import { CroppedOff } from '../crop-panel.tsx';
 import { hasSelection, useSelecting } from '../selecting.ts';
 import type { Size } from '../sheet.ts';
 import { changePart, openPage, pagesChanged, step, turnOf, type EditorState } from '../steps.ts';
 import { BackButton, FileMenu, HomeButton } from './file-menu.tsx';
 import { FormBanner } from './form-banner.tsx';
 import { HelpPanel } from './help.tsx';
+import { tabToBar } from './to-bar.ts';
 import { useFrameKeys } from './keys.ts';
 import { placedIn, ThingMenu } from './object-bar.tsx';
 import { PageChip, PageMoves, ZoomMoves } from './page-moves.tsx';
@@ -86,8 +88,6 @@ type Open = 'more' | 'help' | 'bar-more';
 /** Kept for the visit, whichever file is open. Nowhere else. */
 const visit = { hasPanel: undefined as boolean | undefined };
 
-const DRAWN: ReadonlySet<EditorTool> = new Set(['draw', 'shape', 'note', 'stamp', 'image', 'qr']);
-
 /** The tools, the bars and the pages: everything there is while a file is open. */
 export function Work(props: WorkProps) {
   const { says, setup, model, state: file, pages, edited: state, onState } = props;
@@ -113,6 +113,8 @@ export function Work(props: WorkProps) {
   const [sideTab, setSideTab] = useState<SideTab>('pages');
   const [outline, setOutline] = useState<readonly OutlineEntry[]>();
   const [hasBanner, setHasBanner] = useState(true);
+  /** The room of a banner that was closed stays above the pages, so that nothing moves below the hand. */
+  const [roomLeft, setRoomLeft] = useState(0);
   const { page } = state;
   const order = useMemo(() => pages.items.map((item) => item.page), [pages.items]);
 
@@ -182,7 +184,8 @@ export function Work(props: WorkProps) {
     onState(pagesChanged);
   };
 
-  const text = useTexts({ ...common, ...part('text'), isOpen: tool === 'text' });
+  // What was placed is worked on with "Select", so these are never shut.
+  const text = useTexts({ ...common, ...part('text'), isOpen: true });
   const lines = useLines({
     ...{ model, pages, says, ...part('line') },
     isOpen: tool === 'line',
@@ -194,8 +197,8 @@ export function Work(props: WorkProps) {
       setSelected(undefined);
     },
   });
-  const sign = useSigning({ ...common, ...part('sign'), isOpen: tool === 'sign' });
-  const draw = useDrawing({ ...common, ...part('draw'), says, isOpen: DRAWN.has(tool) });
+  const sign = useSigning({ ...common, ...part('sign'), isOpen: true });
+  const draw = useDrawing({ ...common, ...part('draw'), says });
   const marks = useMarks({
     ...{ ...common, ...part('mark'), says },
     isOpen: tool === 'highlight',
@@ -262,12 +265,7 @@ export function Work(props: WorkProps) {
     ...(state.parts.line.open === undefined
       ? {}
       : {
-          settings: (
-            <>
-              {lines.tools}
-              {lines.isTold && <p role="status">{lines.note}</p>}
-            </>
-          ),
+          settings: lines.tools,
         }),
   };
   const all = [
@@ -461,7 +459,7 @@ export function Work(props: WorkProps) {
           ) : (
             <HomeButton says={says} onPress={onHome} />
           )}
-          <FileMenu {...{ says, name, onRename, onOther, onClose }} />
+          <FileMenu {...{ says, name, onRename, onOther, onClose }} state="ready" />
         </div>
         {!isPhone && !isOrganising && (
           <div class="app-middle">
@@ -552,6 +550,9 @@ export function Work(props: WorkProps) {
           count={fields.count}
           onNext={fields.onNext}
           onClose={() => {
+            setRoomLeft(
+              root.current?.querySelector<HTMLElement>('.part-banner')?.offsetHeight ?? 0,
+            );
             setHasBanner(false);
           }}
         />
@@ -560,8 +561,15 @@ export function Work(props: WorkProps) {
         {showsPanel && (
           <SidePanel
             {...{ model, pages, setup, page, says, outline }}
-            tab={sideTab}
-            onTab={setSideTab}
+            // One list of comments is enough: the one that was opened last.
+            tab={areCommentsOpen && sideTab === 'comments' ? 'pages' : sideTab}
+            onTab={(to) => {
+              setSideTab(to);
+              if (to !== 'comments' || !areCommentsOpen) return;
+              const pressed = document.activeElement;
+              reader.close();
+              if (pressed instanceof HTMLElement) pressed.focus();
+            }}
             onFold={() => {
               setHasPanel(false);
             }}
@@ -573,6 +581,8 @@ export function Work(props: WorkProps) {
         <div
           class="editor-area"
           data-strip={isPhone && hasStrip ? '' : undefined}
+          style={{ '--room-left': `${String(roomLeft)}px` }}
+          onKeyDown={tabToBar}
           onContextMenu={(event) => {
             // A finger that is held has the menu of its phone, for words.
             if ('pointerType' in event && event.pointerType === 'touch') return;
@@ -587,6 +597,18 @@ export function Work(props: WorkProps) {
             setMenuAt({ x: event.clientX, y: event.clientY });
           }}
         >
+          {/* Before the pages, as the keyboard goes: on a page it would choose a thing, and the settings were gone. */}
+          {hasStrip && (
+            <ToolSettings
+              {...{ says, isPhone }}
+              label={says(TOOLS[tool].label)}
+              onDone={() => {
+                setTool('select');
+              }}
+            >
+              {settings ?? <span class="strip-says">{says(TOOLS[tool].label)}</span>}
+            </ToolSettings>
+          )}
           <PagesView
             handle={view}
             {...{ pages, page, size }}
@@ -597,7 +619,9 @@ export function Work(props: WorkProps) {
             kept={selecting.kept}
             onPress={now?.pulls === true ? undefined : selecting.onPointerDown}
             onClickCapture={(event) => {
-              if (!selecting.onClick(event) && !marks.onClick(event)) lines.onClick(event);
+              if (selecting.onClick(event)) return;
+              // With the tool for lines a click is for the words, also for marked ones.
+              if (tool === 'line' || !marks.onClick(event)) lines.onClick(event);
             }}
             columnAt={isTouch && tool === 'select' ? reader.columnAt : undefined}
             onPage={(to) => {
@@ -657,35 +681,39 @@ export function Work(props: WorkProps) {
                   : {})}
               />
             )}
-            over={views.map(({ of, view: one }) => (
-              <Fragment key={of}>{one.over}</Fragment>
-            ))}
-            still={(number) =>
-              views.map(({ of, view: one }) => <Fragment key={of}>{one.still?.(number)}</Fragment>)
+            over={
+              <>
+                <CroppedOff state={state.parts.crop} {...{ pages, page }} />
+                {views.map(({ of, view: one }) => (
+                  <Fragment key={of}>{one.over}</Fragment>
+                ))}
+              </>
             }
+            still={(number) => (
+              <>
+                {views.map(({ of, view: one }) => (
+                  <Fragment key={of}>{one.still?.(number)}</Fragment>
+                ))}
+                <CroppedOff state={state.parts.crop} pages={pages} page={number} />
+              </>
+            )}
             floating={
               bar !== undefined && selected !== undefined ? (
                 <ObjectTools key={selected} {...{ bar, root, isHeld }} />
               ) : undefined
             }
           />
-          {hasStrip && (
-            <ToolSettings
-              {...{ says, isPhone }}
-              label={says(TOOLS[tool].label)}
-              onDone={() => {
-                setTool('select');
-              }}
-            >
-              {settings ?? <span class="strip-says">{says(TOOLS[tool].label)}</span>}
-            </ToolSettings>
-          )}
           {marks.bar}
           {reader.panel}
           <div role="alert" class="editor-alert">
             {problem !== undefined && <p>{problem}</p>}
           </div>
           <Hint of={hint?.of} text={hint?.text ?? ''} />
+          {lines.isTold && (
+            <p role="status" class="part-hint editor-told">
+              {lines.note}
+            </p>
+          )}
           {isPhone && !isOrganising && (
             <PageChip {...{ says, total: order.length }} at={at + 1} onGo={goToNumber} />
           )}

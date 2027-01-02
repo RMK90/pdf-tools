@@ -177,8 +177,9 @@ export const realFiles: Readonly<Record<string, RealFile>> = {
     prepare: async (frame) => {
       await drawn(frame);
       await frame.locator('.form-control').first().fill('Mona Ahmad');
-      await frame.locator('[data-tab=pages]').click();
-      await button(frame, t('pages.later')).click();
+      await frame.locator('[data-action=organise]').click();
+      await frame.locator('[data-organise] .tile[data-position="0"]').press('Alt+ArrowRight');
+      await frame.locator('[data-organise] [data-action=done]').click();
     },
     gives: 'pdf',
   },

@@ -143,12 +143,38 @@ for (const size of [WIDE, PHONE])
       await expect(panel).toHaveCount(0);
       return;
     }
+    // Up to the edge of the window, without a strip beside it.
+    const place = await panel.locator('.part-panel').evaluate((one) => {
+      const { width, right } = one.getBoundingClientRect();
+      return { width, beside: document.documentElement.clientWidth - right };
+    });
+    expect(place).toEqual({ width: 320, beside: 0 });
     await expect(panel.locator('.comment-card[data-chosen]')).toHaveCount(1);
     await expect(panel.locator('.comment-card[data-chosen]')).toBeInViewport();
     await cards.nth(1).focus();
     await page.keyboard.press('Escape');
     await expect(panel).toHaveCount(0);
   });
+
+test('the comments are listed once, on the side where they were opened last @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const ui = await openEditor(page, 'en', fixtureFile('marks'));
+  const side = sideOf(ui);
+  const cards = side.panel.locator('[data-comment]');
+  const panel = ui.frame.locator('.comments-panel');
+  await press(side.tab('comments'));
+  await expect(cards.first()).toBeVisible(WORK);
+  await openComments(ui.frame);
+  await expect(panel).toBeVisible();
+  await expect(cards).toHaveCount(0);
+  await expect(side.tile(1)).toBeVisible();
+  await press(side.tab('comments'));
+  await expect(panel).toHaveCount(0);
+  await expect(cards.first()).toBeVisible();
+  await expect(side.tab('comments')).toBeFocused();
+});
 
 test('a file without marks says so', async ({ page }) => {
   await page.setViewportSize(WIDE);

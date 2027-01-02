@@ -1,5 +1,6 @@
 import { isolate } from '@pdf-tools/i18n/words';
 import { useRef, useState } from 'preact/hooks';
+import type { FileEntry } from '../../model.ts';
 import { Button, DropOrSheet, Field, IconButton, Menu } from '../../parts/index.ts';
 import { PartIcon } from '../../parts/index.ts';
 import { useLanguage } from '../../text.tsx';
@@ -9,6 +10,7 @@ interface Props {
   readonly says: Says;
   /** Without its ending. */
   readonly name: string;
+  readonly state: FileEntry['state']['type'];
   /** Undefined while there is nothing to save, such as for a file that asks for its password. */
   readonly onRename: ((name: string) => void) | undefined;
   readonly onOther: () => void;
@@ -16,7 +18,7 @@ interface Props {
 }
 
 /** The name of the file, and behind it what can be done with the file itself. */
-export function FileMenu({ says, name, onRename, onOther, onClose }: Props) {
+export function FileMenu({ says, name, state, onRename, onOther, onClose }: Props) {
   const { t } = useLanguage();
   const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState<'menu' | 'name'>();
@@ -34,7 +36,7 @@ export function FileMenu({ says, name, onRename, onOther, onClose }: Props) {
         ref={button}
         type="button"
         class="part-text-button file-name"
-        data-file=""
+        data-file={state}
         aria-label={says('fileMenu', { name: isolate(name) })}
         aria-haspopup="menu"
         aria-expanded={open === 'menu'}
@@ -107,6 +109,14 @@ export const usableName = (typed: string, before: string): string => {
   return name === '' ? before : name;
 };
 
+/** The four squares of `apps/web/src/lib/mark.ts`, where each begins. */
+const MARK = [
+  [0, 0],
+  [15, 0],
+  [0, 15],
+  [15, 15],
+] as const;
+
 /** The mark of the site, which leads home. */
 export function HomeButton({
   says,
@@ -124,7 +134,18 @@ export function HomeButton({
       title={says('home')}
       onClick={onPress}
     >
-      <span class="editor-mark" aria-hidden="true" />
+      <svg aria-hidden="true" viewBox="0 0 27 27" class="editor-mark">
+        {MARK.map(([x, y], at) => (
+          <rect
+            key={at}
+            {...{ x, y }}
+            width={12}
+            height={12}
+            rx={3}
+            fill={`var(--mark-${String(at)})`}
+          />
+        ))}
+      </svg>
     </button>
   );
 }

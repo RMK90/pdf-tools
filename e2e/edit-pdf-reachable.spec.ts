@@ -21,6 +21,8 @@ interface Way {
   readonly wide: readonly string[];
   /** The same as on a wide window, if it is left out. */
   readonly phone?: readonly string[];
+  /** Nobody draws with keys. Another way does the same. */
+  readonly isForHands?: boolean;
 }
 interface Place {
   readonly name: string;
@@ -131,7 +133,7 @@ const PLACES: readonly Place[] = [
       },
       {
         to: 'the contents',
-        wide: ['[data-panel=side] [data-tab=contents]', '.reader-contents button'],
+        wide: ['[data-panel=side] [data-tab=contents]', '.side-contents button'],
         phone: [...more('contents'), '[data-panel=contents] .reader-contents button'],
       },
       {
@@ -140,6 +142,26 @@ const PLACES: readonly Place[] = [
         phone: [...more('comments'), '.comments-panel [data-close]'],
       },
       { to: 'a link of the page', wide: ['.stage .page-link'] },
+    ],
+  },
+  {
+    name: 'the panels beside the page',
+    file: marks,
+    ways: [
+      // On a phone the grid of all pages is for that, and the chip with the number.
+      { to: 'another page', wide: ['[data-panel=side] .tile[data-position="1"]'], phone: [] },
+      { to: 'folding them away', wide: ['[data-action=fold]'], phone: [] },
+      { to: 'having them back', wide: ['[data-action=fold]', '[data-action=panel]'], phone: [] },
+      {
+        to: 'a comment in the narrow list',
+        wide: ['[data-panel=side] [data-tab=comments]', '[data-panel=side] [data-comment]'],
+        phone: [],
+      },
+      {
+        to: 'a comment with its answers',
+        wide: ['[data-reader=comments]', '.comments-panel [data-comment]'],
+        phone: [...more('comments'), '.comments-panel [data-comment]'],
+      },
     ],
   },
   {
@@ -199,7 +221,7 @@ const PLACES: readonly Place[] = [
     file: marks,
     before: withTool('sign'),
     ways: [
-      { to: 'drawing it', wide: ['.sign-pad'] },
+      { to: 'drawing it', wide: ['.sign-pad'], isForHands: true },
       { to: 'its colour', wide: [`.sign-panel ${choice('blue')}`] },
       { to: 'typing it', wide: [choice('type'), '.sign-panel .part-field input'] },
       { to: 'an image of it', wide: [choice('image'), '.sign-panel input[type=file]'] },
@@ -285,14 +307,14 @@ const PLACES: readonly Place[] = [
     name: 'a QR code',
     file: marks,
     before: withTool('qr'),
-    ways: [{ to: 'its address', wide: ['[data-sheet=qr] input'] }],
+    ways: [{ to: 'its address', wide: ['[data-sheet=code] input'] }],
   },
   {
     name: 'a QR code with its address',
     file: marks,
     before: async (ui, page) => {
       await withTool('qr')?.(ui, page, press);
-      await ui.frame.locator('[data-sheet=qr] input').fill('example.com');
+      await ui.frame.locator('[data-sheet=code] input').fill('example.com');
     },
     ways: [{ to: 'placing it', wide: ['[data-action=add-code]'] }],
   },
@@ -322,11 +344,23 @@ const PLACES: readonly Place[] = [
         wide: ['[data-action=add]', `[role=menu] [data-item=${id}]`],
         phone: ['[data-action=add-at-end]', `:is([role=menu], [role=dialog]) [data-item=${id}]`],
       })),
-      ...['crop-all', 'crop-none', 'crop-done'].map((name) => ({
-        to: name,
-        wide: ['[data-organise] [data-action=crop]', `[data-action=${name}]`],
-      })),
     ],
+  },
+  {
+    name: 'cropping',
+    file: marks,
+    before: async (ui, page, by) => {
+      await by(ui.act('organise'));
+      await by(ui.tile(1));
+      await by(ui.act('crop'));
+      // The other choices are off while there is nothing to take away or to repeat.
+      await expect(ui.frame.locator('[data-box]')).toBeFocused();
+      await page.keyboard.press('Shift+ArrowUp');
+    },
+    ways: ['crop-all', 'crop-none', 'crop-done'].map((name) => ({
+      to: name,
+      wide: [`[data-action=${name}]`],
+    })),
   },
   {
     name: 'a form',
@@ -356,7 +390,9 @@ const byKeys =
   (page: Page): Hand =>
   async (target) => {
     await goByKeys(page, target);
-    const isChoice = await target.evaluate((element) => element.matches('label, [type=checkbox]'));
+    const isChoice = await target.evaluate((element) =>
+      element.matches('label, [type=checkbox], [role=option]'),
+    );
     await page.keyboard.press(isChoice ? 'Space' : 'Enter');
   };
 async function goByKeys(page: Page, target: Locator): Promise<void> {
@@ -427,7 +463,7 @@ for (const { name: hand, size, isPhone } of HANDS)
       let ui: Organiser | undefined;
       for (const way of ways) {
         const steps = isPhone ? (way.phone ?? way.wide) : way.wide;
-        if (steps.length === 0) continue;
+        if (steps.length === 0 || (way.isForHands === true && hand === 'keyboard')) continue;
         // Every way begins at the same place, whatever the one before has opened.
         ui = await openEditor(page, 'en', file());
         const press = hand === 'keyboard' ? byKeys(page) : byPointer;

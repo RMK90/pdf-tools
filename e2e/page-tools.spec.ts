@@ -2,7 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { createTranslator, locales } from '@pdf-tools/i18n';
 import { unzipSync } from 'fflate';
-import { chooseFiles, openPages, openTab, openTool, pdfFile, resultLink } from './frame.ts';
+import { chooseFiles, openTab, openTool, pdfFile, resultLink, saveFile } from './frame.ts';
+import { carry, organise, organiser, orderOf } from './organise-ui.ts';
 import { expectNoNetwork } from './no-network.ts';
 import {
   chooseWay,
@@ -75,17 +76,16 @@ const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<vo
     expect(pageNumbers(openPdf(result.bytes))).toEqual([2, 3, 1, 4, 5, 6, 7, 8]);
   },
   // A text goes with its page, see "edit-pdf.spec.ts" for the rest.
-  'edit-pdf': async (page, frame, ui) => {
+  'edit-pdf': async (page, frame) => {
     await openTab(frame, 'text');
     await frame.locator('label:has(input[value=tick])').click();
     await putOnPage(frame);
-    await openPages(frame);
-    // The column shows no more than two whole pages in this window.
-    await dragPage(page, ui, 1, 2);
-    await expect(ui.status.last()).toHaveText(
-      ui.t('pages.moved', { page: 1, position: 2, total: 8 }),
-    );
-    await press(ui.start);
+    const pages = organiser(frame, 'en');
+    await organise(pages);
+    await carry(page, pages, { from: 1, to: 2, side: 'after' });
+    await expect.poll(() => orderOf(pages)).toEqual([1, 0, 2, 3, 4, 5, 6, 7]);
+    await press(pages.act('done'));
+    await saveFile(frame);
     const result = await download(page, resultLink(frame));
     expect(result.name).toBe('report-edited.pdf');
     expect(pageNumbers(openPdf(result.bytes))).toEqual([2, 1, 3, 4, 5, 6, 7, 8]);

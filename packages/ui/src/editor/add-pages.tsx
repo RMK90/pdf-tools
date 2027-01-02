@@ -1,9 +1,7 @@
 import type { createSays, Translate } from '@pdf-tools/i18n/words';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Chips } from '../chips.tsx';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { formatBytes } from '../format.ts';
 import type { Adding, RefusedPages } from '../model.ts';
-import type { PagePlace } from '../pages.ts';
 import { PasswordPrompt } from '../password-prompt.tsx';
 import { Parts, useLanguage } from '../text.tsx';
 
@@ -12,16 +10,12 @@ export type Says = ReturnType<typeof createSays>;
 
 interface Props {
   readonly says: Says;
-  /** The page that is open, which the new ones go beside, and where it stands, from 1. */
-  readonly page: number;
-  readonly place: number;
   readonly adding: Adding | undefined;
-  readonly onAdd: (what: readonly File[] | 'blank', place: PagePlace) => void;
   readonly onUnlock: (password: string | undefined) => void;
 }
 
 /** What to say about files whose pages were to come in: which one needs a password, and which stay out. */
-export function AddNotes({ says, adding, onUnlock }: Pick<Props, 'says' | 'adding' | 'onUnlock'>) {
+export function AddNotes({ says, adding, onUnlock }: Props) {
   const { t, parts, locale } = useLanguage();
   const root = useRef<HTMLDivElement>(null);
   const { isOpening = false, locked, refused = [] } = adding ?? {};
@@ -67,58 +61,6 @@ export function AddNotes({ says, adding, onUnlock }: Pick<Props, 'says' | 'addin
           </p>
         ))}
       </div>
-    </div>
-  );
-}
-
-/** Where new pages go, and what they come from. */
-export function AddPages({ says, page, place, adding, onAdd, onUnlock }: Props) {
-  const [side, setSide] = useState<PagePlace['side']>('after');
-  const isBusy = adding?.isOpening === true || adding?.locked !== undefined;
-  return (
-    <div class="page-panel">
-      <Chips
-        label={says('addWhere')}
-        value={side}
-        onChange={setSide}
-        chips={[
-          { value: 'before', label: says('addBefore', { page: place }) },
-          { value: 'after', label: says('addAfter', { page: place }) },
-        ]}
-      />
-      <div class="page-tools">
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          aria-disabled={isBusy}
-          onClick={() => {
-            if (!isBusy) onAdd('blank', { page, side });
-          }}
-        >
-          {says('addBlank')}
-        </button>
-        <label class="button" data-kind="plain">
-          {says('addFiles')}
-          <input
-            class="visually-hidden"
-            type="file"
-            accept="application/pdf,image/*"
-            multiple
-            aria-disabled={isBusy}
-            onClick={(event) => {
-              if (isBusy) event.preventDefault();
-            }}
-            onChange={({ currentTarget }) => {
-              const files = [...(currentTarget.files ?? [])];
-              // Otherwise, choosing the same file again would not count as a change.
-              currentTarget.value = '';
-              if (files.length > 0) onAdd(files, { page, side });
-            }}
-          />
-        </label>
-      </div>
-      <AddNotes {...{ says, adding, onUnlock }} />
     </div>
   );
 }

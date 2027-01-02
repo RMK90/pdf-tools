@@ -103,8 +103,11 @@ for (const locale of own) {
       await pressSave(frame);
       await expect(frame.locator('.editor-notice')).toContainText(ui.says('lineUnfinished'));
       await expect(resultLink(frame)).toHaveCount(0);
-      await page.keyboard.press('Escape');
-      if (size === PHONE) await expect(frame.locator('[data-action=start]')).toHaveCount(0);
+      if (size === PHONE) {
+        // Only the sheet goes. In a wide window the key would close the line.
+        await page.keyboard.press('Escape');
+        await expect(frame.locator('[data-action=start]')).toHaveCount(0);
+      }
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
       const sideways = await frame.evaluate(
@@ -358,7 +361,7 @@ test('names where the old words still are, and which tool removes them', async (
 async function saveSome(ui: Editor, first: number, second: number) {
   await press(ui.tile(first));
   await ui.tile(second).click({ modifiers: ['ControlOrMeta'] });
-  await act(ui, 'save');
+  await act(ui, 'extract');
 }
 
 /** What a person gets who copies now. */

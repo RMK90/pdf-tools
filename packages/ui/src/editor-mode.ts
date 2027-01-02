@@ -1,4 +1,4 @@
-import type { ComponentType } from 'preact';
+import type { ComponentChildren, ComponentType } from 'preact';
 import type { EditorState } from './editor/steps.ts';
 import type { NextTools } from './job.tsx';
 import type { ToolModel, ToolState } from './model.ts';
@@ -12,6 +12,8 @@ export interface EditorFrameProps {
   readonly next: NextTools;
   /** Of the files it opens, for the choice of another one. */
   readonly accepts: readonly string[];
+  /** What everybody has to see of what just happened, such as a file of another kind. New whenever it happens. */
+  readonly told: { readonly text: ComponentChildren } | undefined;
   /** Above this, people are told that it may take a while. */
   readonly comfortable: { readonly bytes: number; readonly pages: number };
 }

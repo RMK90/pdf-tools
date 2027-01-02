@@ -51,7 +51,7 @@ function editor(frame: Frame, locale: Locale) {
     stage: frame.locator('.stage-scroller'),
     done: frame.locator('.finish-done > li'),
     removed: frame.locator('[data-removed]'),
-    stays: frame.locator('[data-stays]'),
+    stays: frame.locator('ul[data-stays]'),
     t,
   };
 }
@@ -211,7 +211,7 @@ test('some pages saved as a file of their own get the same', async ({ page }) =>
   await page.keyboard.press('Escape');
   await organise(ui);
   await press(ui.tile(2));
-  await act(ui, 'save');
+  await act(ui, 'extract');
   await expect(resultLink(ui.frame)).toBeVisible(WORK);
   const { name, bytes } = await download(page, resultLink(ui.frame));
   expect(name).toBe('report-page-2.pdf');
@@ -353,6 +353,8 @@ test('on a phone, a finger pulls a handle, and a page that was cropped can be sh
   await expect(none).not.toHaveAttribute('aria-disabled', 'true');
   await press(none);
   await expect(none).toHaveAttribute('aria-disabled', 'true');
+  await press(ui.act('crop-done'));
+  await press(ui.act('done'));
   await expectWork(ui.frame, false);
 });
 

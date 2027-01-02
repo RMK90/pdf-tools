@@ -544,7 +544,7 @@ export function useDrawing({
         class="stamp-choice"
         data-stamp="Date"
         style={{ '--stamp': cssColour(TEXT_COLOURS[colour]) }}
-        aria-label={says('drawToday')}
+        title={says('drawToday')}
         onClick={() => {
           stampWith('Date', longDate(locale, new Date()));
         }}

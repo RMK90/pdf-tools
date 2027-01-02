@@ -2,7 +2,15 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { createTranslator, type Locale } from '@pdf-tools/i18n';
 import * as mupdf from 'mupdf';
-import { chooseFiles, openTab, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
+import {
+  chooseFiles,
+  openTab,
+  openTool,
+  pdfFile,
+  resultLink,
+  saveFile,
+  toolPages,
+} from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { download, openPdf, press, pull, tick } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
@@ -31,7 +39,6 @@ function controls(frame: Frame, locale: Locale) {
     image: way(t('sign.image')),
     picture: frame.getByLabel(t('sign.choosePicture'), { exact: true }),
     placed: frame.locator('[data-placed]'),
-    start: frame.locator('[data-action=start]'),
   };
 }
 
@@ -129,19 +136,20 @@ for (const { id, locale, path } of cases) {
       await page.setViewportSize(size);
       const ui = await open(page, path, locale);
       await expect(ui.save).toBeDisabled();
-      await expect(ui.note).toBeVisible();
       const before = await ui.pad.boundingBox();
       await draw(page, ui);
       // Nothing moves under the finger.
       expect(await ui.pad.boundingBox()).toEqual(before);
       await expect(ui.save).toBeEnabled();
       if (id === 'edit-pdf') {
-        // All of it fits beside the pad, or below it in the sheet of a phone.
-        for (const part of [ui.pad, ui.add, ui.save, ui.note]) {
+        // All of it fits into the panel, or into the sheet of a phone.
+        for (const part of [ui.pad, ui.add, ui.save]) {
           await expect(part).toBeInViewport({ ratio: 1 });
         }
       }
+      await expect(ui.note).toBeHidden();
       const { name, bytes } = await save(page, ui);
+      await expect(ui.note).toBeVisible();
       expect(name).toBe(`${ui.t('sign.fileName')}.png`);
       expect(bytes.subarray(1, 4).toString()).toBe('PNG');
       // 8 bits, and colours with their opacity.
@@ -196,8 +204,7 @@ for (const { id, locale, path } of cases) {
     // On the printed picture in the lower half of the page, so that a background would be seen.
     await ui.placed.focus();
     for (let step = 0; step < 8; step++) await page.keyboard.press('Shift+ArrowDown');
-    await press(ui.start);
-    await expect(resultLink(ui.frame)).toBeVisible(WORK);
+    await saveFile(ui.frame);
     const after = openPdf((await download(page, resultLink(ui.frame))).bytes);
     const { changed, whitened, most } = gained(openPdf(FILE.buffer), after, 0);
     expect(changed).toBeGreaterThan(3000);

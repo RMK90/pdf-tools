@@ -551,18 +551,21 @@ function useFileGap(
   useEffect(() => {
     if (!isOn) return undefined;
     const { signal, abort } = withAbort();
+    // First, and alone: anywhere else in the tool a dropped file takes the place of the open one.
+    const first = { signal, capture: true };
     const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') === true;
     document.addEventListener(
       'dragover',
       (event) => {
         if (!hasFiles(event)) return;
         event.preventDefault();
+        event.stopPropagation();
         const under = latest.current.gapUnder(event.clientX, event.clientY);
         setGap((before) =>
           before?.gap === under?.gap && before?.row === under?.row ? before : under,
         );
       },
-      { signal },
+      first,
     );
     document.addEventListener(
       'dragleave',
@@ -578,11 +581,12 @@ function useFileGap(
         if (!hasFiles(event)) return;
         // Or the browser would open the file in place of the tool.
         event.preventDefault();
+        event.stopPropagation();
         const files = [...(event.dataTransfer?.files ?? [])];
         const { gapUnder: find, onFiles: take, count: end } = latest.current;
         if (files.length > 0) take?.(files, find(event.clientX, event.clientY)?.gap ?? end);
       },
-      { signal },
+      first,
     );
     return abort;
   }, [isOn]);

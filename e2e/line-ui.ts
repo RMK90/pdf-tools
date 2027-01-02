@@ -33,7 +33,7 @@ export function editor(frame: Frame, locale: Locale) {
     /** Said for a moment, when the tool is chosen. */
     hint: frame.locator('.part-hint'),
     /** About the line that is open. */
-    note: frame.locator('.tool-settings [role=status]'),
+    note: frame.locator('.editor-told'),
     done: frame.locator('[data-line-action=done]'),
     keep: frame.locator('[data-line-action=keep]'),
     typing: frame.getByRole('textbox', { name: t('text.typing') }),

@@ -42,7 +42,7 @@ export const editPdf: LocalContent = {
     ],
     goodToKnow: [
       'Wenn Sie Seiten einfügen, verschieben, löschen oder nur einige speichern, gehen Anhänge, Titel, Verfasser und die Tags für Screenreader verloren. Sonst bleiben sie erhalten.',
-      'Links, Lesezeichen und Felder funktionieren weiter, auch die einer eingefügten PDF. Ein Feld, dessen Name schon vorkommt, bekommt eine Nummer dazu.',
+      'Links, Lesezeichen und Felder funktionieren weiter, auch die einer eingefügten PDF oder duplizierten Seite. Ein Feld, dessen Name schon vorkommt, bekommt eine Nummer dazu.',
       'Das Passwort der PDF gilt auch für die neue Datei, außer Sie legen ein neues fest. Das einer eingefügten PDF gilt nicht. Digitale Signaturen werden ungültig.',
       'Fehlt der Schrift einer geänderten Zeile ein Buchstabe, kann die Zeile eine ähnliche bekommen. Die Zeilen darunter rücken nicht nach. Unterschriftsfelder bleiben leer, Summen werden nicht berechnet.',
       'Höchstens 500 Texte und Zeichen, 500 Zeichnungen und 500 markierte Stellen je Datei und 1.000 Zeichen je Textfeld oder Notiz.',
@@ -106,15 +106,14 @@ export const editPdf: LocalContent = {
       saving: 'Wird gespeichert…',
       pageField: 'Seitenzahl',
       pageOf: 'von {total}',
-      pageChip: 'Seite {page} von {total}, zu einer anderen Seite',
       pageGo: 'Gehe zu Seite',
       pageGoNow: 'Los',
       zoomMenu: 'Zoom: {percent}',
       zoomReading: 'Lesegröße',
       panelShow: 'Seiten einblenden',
-      panelHide: 'Seiten ausblenden',
       thingMenu: 'Aktionen für {name}',
       formNext: 'Nächstes Feld',
+      helpFingers: 'Zwei Finger bewegen die Seite und ändern ihre Größe.',
       helpKeys: 'Tastenkürzel',
       helpCant: 'Was hier nicht geht',
       helpHides: 'Eine Form über Wörtern entfernt sie nicht. Dafür gibt es „PDF schwärzen“.',
@@ -123,8 +122,8 @@ export const editPdf: LocalContent = {
       keyDuplicate: 'Ausgewähltes duplizieren',
       finishEmail: 'Für eine E-Mail',
       formBanner: {
-        one: 'Diese PDF enthält ein Formular mit {count} Feld.',
-        other: 'Diese PDF enthält ein Formular mit {count} Feldern.',
+        one: 'Formular mit {count} Feld',
+        other: 'Formular mit {count} Feldern',
       },
       tabText: 'Text',
       pages: 'Seiten',
@@ -160,7 +159,7 @@ export const editPdf: LocalContent = {
       finishNothing: 'Von den versteckten Daten, nach denen wir suchen, war nichts vorhanden.',
       // In “Text”, where the line above the page says what to do.
       lineHow: 'Klicken Sie auf eine Zeile, um ihren Text zu ändern.',
-      lineHowTap: 'Tippen Sie auf eine Zeile, um ihren Text zu ändern.',
+      lineHowTap: 'Tippen Sie auf die Zeile zum Ändern.',
       // Lines that are in the file already.
       lines: 'Zeilen dieser Seite',
       lineKeys:
@@ -217,9 +216,9 @@ export const editPdf: LocalContent = {
       drawGreen: 'Grün',
       drawBlue: 'Blau',
       drawPink: 'Rosa',
-      drawPenHow: 'Zeichnen Sie mit Maus, Stift oder Finger auf die Seite.',
+      drawPenHow: 'Zeichnen Sie auf die Seite.',
       drawShapeHow: 'Ziehen Sie über die Seite, um zu zeichnen.',
-      drawNoteHow: 'Wählen Sie eine Stelle auf der Seite und schreiben Sie Ihre Notiz.',
+      drawNoteHow: 'Wählen Sie eine Stelle für Ihre Notiz.',
       drawAddHow: 'Wählen Sie etwas aus und ziehen Sie es an seinen Platz.',
       drawCodeHow: 'Geben Sie eine Adresse ein. Beim Scannen öffnet das Handy sie.',
       drawSelectHow:
@@ -237,7 +236,6 @@ export const editPdf: LocalContent = {
       drawChooseImage: 'Bild auswählen',
       drawImageNumber: 'Bild {number}',
       drawLink: 'Web- oder E-Mail-Adresse',
-      drawAddCode: 'QR-Code einfügen',
       drawNoLink:
         'Geben Sie eine Webadresse ein, zum Beispiel example.com, oder eine E-Mail-Adresse.',
       drawLongLink:
@@ -253,8 +251,7 @@ export const editPdf: LocalContent = {
       markCopy: 'Kopieren',
       markWith: 'Markieren mit',
       markHow: 'Ziehen Sie über Wörter, um sie zu markieren.',
-      markHowTouch:
-        'Streichen Sie mit einem Finger über Wörter, um sie zu markieren. Zwei Finger bewegen die Seite.',
+      markHowTouch: 'Streichen Sie über Wörter zum Markieren.',
       markNamed: '{kind}: {text}',
       markDone: 'Die Wörter sind markiert.',
       markTooMany:
@@ -263,10 +260,10 @@ export const editPdf: LocalContent = {
         'Um Wörter mit der Tastatur zu markieren, wählen Sie sie mit Umschalt und den Pfeiltasten aus und drücken dann Tab.',
       comments: 'Kommentare',
       commentsNone: 'Diese PDF hat keine Kommentare oder Markierungen.',
+      commentsCount: 'Kommentare: {count}',
       commentsSome: 'Nur die ersten {count} sind aufgelistet.',
       commentReplies: 'Antworten',
       commentHidden: 'Auf der Seite nicht zu sehen',
-      commentPage: 'Seite {page}',
       commentFixed: 'Sie können dies hier entfernen, aber nicht ändern.',
       commentNameGoes: 'Wenn Sie diese Notiz ändern, werden Autor und Datum entfernt.',
       commentHighlight: 'Hervorhebung',
@@ -298,20 +295,12 @@ export const editPdf: LocalContent = {
         'Ziehen Sie über Wörter, um sie zu kopieren. Strg+F sucht, und Strg mit Plus, Minus oder 0 ändert die Größe der Ansicht. Bild auf und Bild ab blättern, Pos1 und Ende führen zur ersten und letzten Seite.',
       // Pages from elsewhere, and pages as a file of their own.
       addPages: 'Seiten einfügen',
-      addWhere: 'Wo',
-      addBefore: 'Vor Seite {page}',
-      addAfter: 'Nach Seite {page}',
       addBlank: 'Leere Seite',
       addFiles: 'PDF oder Bilder',
       addOut: 'Weglassen',
       addLocked: 'Geben Sie das Passwort der eingefügten PDF ein, oder lassen Sie sie weg.',
-      addName: 'Eingefügte Seite, an Stelle {position}',
       addDone: { one: '{count} Seite eingefügt.', other: '{count} Seiten eingefügt.' },
-      addSave: 'Einige Seiten speichern',
-      addSaveHow:
-        'Haken Sie die kleinen Seiten an oder tippen Sie ihre Nummern ein. Daraus wird eine neue PDF, mit allem, was Sie darauf ergänzt haben.',
       addSaveNow: 'Als neue PDF speichern',
-      addPick: 'Seite {page} auswählen',
       // All pages at once, and the panels beside the page.
       organisePages: 'Seiten ordnen',
       organiseNone: 'Keine Seite ausgewählt',
@@ -337,7 +326,6 @@ export const editPdf: LocalContent = {
       cropHow:
         'Ziehen Sie an den Kanten, um zu wählen, was bleibt. Der Rest wird ausgeblendet, nicht gelöscht.',
       cropNone: 'Ganze Seite zeigen',
-      cropChosen: 'Auf diesen Seiten verwenden',
       cropDone: { one: '{count} Seite zugeschnitten.', other: '{count} Seiten zugeschnitten.' },
       cropWhole: 'Die ganze Seite ist wieder zu sehen.',
     },

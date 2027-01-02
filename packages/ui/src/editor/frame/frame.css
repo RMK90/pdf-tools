@@ -58,19 +58,8 @@ body:has([data-window]) > #tool {
   flex: none;
 }
 .editor-mark {
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
-  border-radius: 0.5rem;
-  background: var(--color-night-action);
-}
-.editor-mark::after {
-  display: block;
-  inline-size: 0.75rem;
-  block-size: 1rem;
-  margin: 0.375rem auto;
-  border-radius: 2px;
-  background: var(--color-night);
-  content: '';
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
 }
 .file-name {
   min-inline-size: 0;
@@ -150,7 +139,7 @@ body:has([data-window]) > #tool {
 .editor-area .stage-scroller {
   block-size: 100%;
   /* The bar with the settings of a tool fits above the first page, and covers nothing of it. */
-  padding-block: calc(var(--bar-options) + 0.75rem) 4rem;
+  padding-block: calc(var(--bar-options) + 0.75rem + var(--room-left, 0px)) 4rem;
   padding-inline: 0.75rem;
   overflow-x: auto;
   overflow-y: scroll;
@@ -179,7 +168,17 @@ body:has([data-window]) > #tool {
   position: absolute;
   z-index: var(--layer-options);
   inset-block-end: 0.75rem;
-  inset-inline-end: 0.75rem;
+  inset-inline-start: 0.75rem;
+}
+/* What is said about the line that is open, for as long as it is so. */
+.editor-told {
+  position: absolute;
+  z-index: var(--layer-hint);
+  inset-block-end: calc(var(--space-4) + var(--hint-floor, 0px));
+  inset-inline: var(--space-3);
+  inline-size: fit-content;
+  margin-inline: auto;
+  pointer-events: none;
 }
 .editor-alert {
   position: absolute;
@@ -333,7 +332,7 @@ body:has([data-window]) > #tool {
 }
 .editor-keys {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
   gap: var(--space-2) var(--space-3);
   margin: 0;
 }
@@ -363,6 +362,20 @@ body:has([data-window]) > #tool {
   border-block-start: 1px solid var(--color-border);
 }
 
+/* The settings of a tool. The box itself has the place, and the bar fills it. */
+.tool-settings {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  z-index: var(--layer-options);
+}
+.tool-settings:has(> [data-kind='strip']) {
+  inset-block: auto 0;
+}
+.tool-settings > .part-options {
+  position: static;
+}
+
 @media (width < 48rem) {
   .editor-organise {
     inset: 0;
@@ -384,7 +397,7 @@ body:has([data-window]) > #tool {
     gap: 0;
   }
   .editor-area .stage-scroller {
-    padding-block: 0.75rem;
+    padding-block: calc(0.75rem + var(--room-left, 0px)) 0.75rem;
   }
   /* The strip lies over the end of the last page. So there is room to scroll it free. */
   .editor-area[data-strip] .stage-scroller {
@@ -393,8 +406,12 @@ body:has([data-window]) > #tool {
   .editor-area[data-strip] > .page-chip {
     inset-block-end: calc(var(--bar-strip) + 0.75rem);
   }
+  /* The pill stands above the number of the page. */
+  .editor-area {
+    --hint-floor: 2.125rem;
+  }
   .editor-area[data-strip] {
-    --hint-floor: var(--bar-strip);
+    --hint-floor: calc(var(--bar-strip) + 2.125rem);
   }
   .tool-settings .part-options {
     overflow-x: auto;

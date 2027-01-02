@@ -20,6 +20,8 @@ export interface BarAction {
   readonly startsGroup?: boolean | undefined;
   /** It never goes into "More": for "Delete". */
   readonly isKept?: boolean | undefined;
+  /** It is always under "More": for what few people need, such as the alignment of a text. */
+  readonly isUnderMore?: boolean | undefined;
   readonly onPress: () => void;
 }
 
@@ -95,15 +97,17 @@ export function FloatingBar({
     if (own === undefined || !isWide) return own ?? whole;
     return { left: whole.left, right: whole.right, top: own.top, bottom: own.bottom };
   };
+  const inView = actions.filter(({ isUnderMore }) => isUnderMore !== true);
   const shown = useFold({
     row: bar,
-    keys: actions.map(({ id, label: text, isIconOnly }) => `${id} ${text} ${String(isIconOnly)}`),
-    kept: actions.map(({ isKept }) => isKept === true),
+    keys: inView.map(({ id, label: text, isIconOnly }) => `${id} ${text} ${String(isIconOnly)}`),
+    kept: inView.map(({ isKept }) => isKept === true),
     roomOf: () => {
       const { left, right } = roomNow();
       return right - left - 2 * EDGE;
     },
     more: MORE,
+    hasMore: inView.length < actions.length,
   });
   const onKeyDown = useArrowKeys(bar);
 
@@ -159,7 +163,8 @@ export function FloatingBar({
     };
   }, []);
 
-  const rest = actions.filter((_, index) => shown[index] === false);
+  const seen = new Set(inView.filter((_, index) => shown[index] !== false));
+  const rest = actions.filter((action) => !seen.has(action));
   return (
     <div
       ref={bar}
@@ -186,7 +191,7 @@ export function FloatingBar({
     >
       {lead !== undefined && <div class="part-lead">{lead}</div>}
       {actions.map((action, index) =>
-        shown[index] === false ? null : (
+        !seen.has(action) ? null : (
           <button
             key={action.id}
             type="button"

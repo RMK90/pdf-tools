@@ -23,6 +23,8 @@ export interface FieldProps extends Common {
   readonly value: string;
   readonly onInput: (value: string) => void;
   readonly placeholder?: string | undefined;
+  /** "auto" for what someone writes in any language, "ltr" for an address. */
+  readonly dir?: 'auto' | 'ltr' | 'rtl' | undefined;
   readonly maxLength?: number | undefined;
   readonly autocomplete?: 'off' | 'new-password' | 'current-password' | undefined;
   /** For a password: the names of the button that shows it and hides it again. */

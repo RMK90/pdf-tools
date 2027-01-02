@@ -98,25 +98,63 @@
   align-items: center;
   gap: var(--space-1);
   max-inline-size: calc(100% - 2 * var(--space-3));
-  margin: var(--space-2) var(--space-6);
+  margin: var(--space-2) var(--space-3);
   padding: var(--space-2);
   border: 1px solid var(--color-border-control);
   border-radius: var(--radius-row);
   background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-floating);
   font-size: var(--text-small);
 }
-.reader-panel .text-input {
-  flex: 1 1 8rem;
+.reader-panel[data-panel='search'] {
+  inline-size: 26rem;
+}
+.reader-input {
+  box-sizing: border-box;
+  flex: 1 1 6rem;
+  min-inline-size: 0;
+  block-size: var(--size-control);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: inherit;
+  /* Safari on a phone enlarges the page for a field with smaller letters. */
+  font-size: 1rem;
+}
+.reader-input:focus-visible {
+  outline: var(--focus-ring);
 }
 .reader-close {
-  order: 1;
+  order: 2;
 }
 .reader-said {
-  order: 2;
-  flex: 0 0 100%;
+  order: 1;
+  min-inline-size: 4.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
-.reader-said:empty {
+.reader-said[data-long]:not(:empty) {
+  order: 3;
+  flex: 0 0 100%;
+  padding-inline: var(--space-2);
+  text-align: start;
+}
+.reader-said[data-long]:empty {
   display: none;
+}
+/* On a phone, all of the line under the bar. What is found stays in view below it. */
+@media (width < 48rem) {
+  .reader-panel[data-panel='search'] {
+    inset-inline: 0;
+    inline-size: auto;
+    max-inline-size: none;
+    margin: 0;
+    padding: 0.3125rem var(--space-2);
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
 }
 .reader-panel[data-panel='contents'] {
   flex-wrap: nowrap;
@@ -125,6 +163,17 @@
   inline-size: min(22rem, 100% - 2 * var(--space-3));
   max-block-size: calc(100% - 2 * var(--space-2));
   margin-inline: var(--space-3);
+}
+@media (width < 48rem) {
+  .reader-panel[data-panel='contents'] {
+    inset: 0;
+    inline-size: auto;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
 }
 .reader-contents {
   flex: 1;

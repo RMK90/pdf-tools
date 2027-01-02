@@ -15,6 +15,8 @@ interface Props {
   readonly side: 'start' | 'end';
   /** Its name. Seen with `closeLabel`, and read out in any case. */
   readonly title: string;
+  /** Behind the title: how many there are. */
+  readonly count?: number | string | undefined;
   readonly onClose?: (() => void) | undefined;
   /** With `onClose`: a head with the title and this button. */
   readonly closeLabel?: string | undefined;
@@ -26,7 +28,17 @@ interface Props {
 }
 
 /** Beside the page, as high as the page. What is in it scrolls. */
-export function Panel({ side, title, onClose, closeLabel, tabs, open, onOpen, children }: Props) {
+export function Panel({
+  side,
+  title,
+  count,
+  onClose,
+  closeLabel,
+  tabs,
+  open,
+  onOpen,
+  children,
+}: Props) {
   const id = useId();
   const list = useRef<HTMLDivElement>(null);
   const onKeyDown = (event: KeyboardEvent) => {
@@ -53,7 +65,10 @@ export function Panel({ side, title, onClose, closeLabel, tabs, open, onOpen, ch
     <aside class="part-panel" data-side={side} data-ground="light" aria-label={title}>
       {onClose !== undefined && closeLabel !== undefined && (
         <div class="part-head">
-          <h2>{title}</h2>
+          <h2>
+            {title}
+            {count !== undefined && <span class="part-head-count">{count}</span>}
+          </h2>
           <IconButton icon="close" label={closeLabel} data-close="" onPress={onClose} />
         </div>
       )}
