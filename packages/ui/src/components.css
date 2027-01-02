@@ -729,7 +729,7 @@
   inset-inline-end: calc(-1 * var(--space-2));
   min-inline-size: 1.75rem;
   padding: 0 var(--space-1);
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: var(--weight-strong);
@@ -2015,7 +2015,7 @@ html:has(.files-sheet) {
   border-radius: var(--radius-small);
   background: transparent;
   color: var(--color-paper-mark);
-  font-size: 1.25rem;
+  font-size: var(--text-large);
   cursor: text;
 }
 .slot[data-empty='true'],
@@ -2310,7 +2310,7 @@ html:has(.files-sheet) {
   margin: calc(var(--size) / -2);
   pointer-events: none;
   border: 2px solid var(--color-paper);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: var(--color-paper-mark);
   box-shadow: 0 0 0 1px var(--color-paper-mark);
 }
@@ -2575,7 +2575,7 @@ html:has(.files-sheet) {
   overflow: hidden;
   background: var(--color-paper);
   color: var(--color-on-paper);
-  font-size: 0.75rem;
+  font-size: var(--text-tool);
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;

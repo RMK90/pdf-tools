@@ -42,6 +42,9 @@ const paths = {
   // What can be done with a thing, with words or with pages
   underline: 'M7 4v7a5 5 0 0 0 10 0V4M5 20h14',
   strike: 'M4 12h16M8 7a4 3 0 0 1 8 0M16 17a4 3 0 0 1-8 0',
+  alignStart: 'M4 5h16M4 10h9M4 15h16M4 20h9',
+  alignMiddle: 'M4 5h16M7.5 10h9M4 15h16M7.5 20h9',
+  alignEnd: 'M4 5h16M11 10h9M4 15h16M11 20h9',
   copy: 'M8 8h12v12H8zM4 16V4h12',
   delete: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
   edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
@@ -63,7 +66,7 @@ const paths = {
   hide: 'M2.5 12c5-8.5 14-8.5 19 0c-5 8.5-14 8.5-19 0zM5 20L19 4',
   lock: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',
   keyboard: 'M2 6h20v12H2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8',
-  info: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 11.5V16M12 8h.01',
+  info: 'M8.5 10.5H12V19M8 19h8M12 5.5h.01',
   warning: 'M12 4L2.5 20h19zM12 10v4M12 17h.01',
 } as const;
 
@@ -74,6 +77,8 @@ const alongTheLine: ReadonlySet<string> = new Set([
   'undo',
   'redo',
   'contents',
+  'alignStart',
+  'alignEnd',
   'panel',
   'sign',
   // The Arabic question mark is this one, turned round.

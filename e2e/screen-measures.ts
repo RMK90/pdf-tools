@@ -87,7 +87,8 @@ export async function expectTargets(
             ? around
             : (labels[0]?.getBoundingClientRect() ?? around);
         const [x, y] = [shown.left + shown.width / 2, shown.top + shown.height / 2];
-        const isInView = x >= 0 && y >= 0 && x < innerWidth && y < innerHeight;
+        const room = least / 2;
+        const isInView = x >= room && y >= room && x < innerWidth - room && y < innerHeight - room;
         if (!isInView) control.scrollIntoView({ block: 'center', inline: 'center' });
         const now = control.getBoundingClientRect();
         const [dx, dy] = isInView ? [0, 0] : [now.left - around.left, now.top - around.top];
@@ -114,7 +115,7 @@ export async function expectTargets(
           labels[0]?.textContent ??
           (control.textContent === '' ? control.outerHTML.slice(0, 120) : control.textContent);
         found.push(
-          `"${name.trim()}" (${control.tagName.toLowerCase()}.${control.className}): ` +
+          `'${name.trim()}' (${control.tagName.toLowerCase()}.${control.className}): ` +
             `${String(width)} x ${String(height)}`,
         );
       }
@@ -139,7 +140,7 @@ export async function expectTextSizes(
         const { width, height } = element.getBoundingClientRect();
         if (width <= 1 || height <= 1) return;
         const size = parseFloat(getComputedStyle(element).fontSize);
-        if (size < least - 0.01) found.add(`"${text.trim().slice(0, 40)}": ${String(size)} px`);
+        if (size < least - 0.01) found.add(`'${text.trim().slice(0, 40)}': ${String(size)} px`);
       };
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
@@ -318,12 +319,12 @@ export async function expectContrast(
         const { color, fontSize, fontWeight } = getComputedStyle(element);
         const size = parseFloat(fontSize);
         const isLarge = size >= 24 || (size >= 18.66 && Number(fontWeight) >= 700);
-        look(element, color, isLarge ? Math.min(3, least) : least, `"${text.slice(0, 40)}"`);
+        look(element, color, isLarge ? Math.min(3, least) : least, `'${text.slice(0, 40)}'`);
       }
       for (const icon of root.querySelectorAll('button svg')) {
         if (icon.closest('button')?.textContent !== '') continue;
         const name = icon.closest('button')?.getAttribute('aria-label') ?? 'no name';
-        look(icon, getComputedStyle(icon).color, 3, `The icon of "${name}"`);
+        look(icon, getComputedStyle(icon).color, 3, `The icon of '${name}'`);
       }
       return [...found];
     },
