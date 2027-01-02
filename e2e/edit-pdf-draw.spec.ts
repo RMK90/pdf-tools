@@ -428,11 +428,11 @@ test('what lies inside of a box can still be reached, and its line chooses the b
   await page.keyboard.press('Escape');
   await expect(ui.placed).toHaveCount(2);
   await click(0.5, 80);
-  await expect(ui.item('delete')).toBeVisible();
+  await expect(ui.bar.locator('[data-action=delete]')).toBeVisible();
   // The next click beside it draws nothing.
   await click(0.95, 200);
   await expect(ui.placed).toHaveCount(2);
-  await expect(ui.item('delete')).toHaveCount(0);
+  await expect(ui.bar.locator('[data-action=delete]')).toHaveCount(0);
 });
 
 test('no choice covers what is on the page', async ({ page }) => {
