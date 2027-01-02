@@ -21,6 +21,7 @@ export function PropertiesForm({ values, onChange }: Props) {
             label={t(`properties.${name}`)}
             data-property={name}
             maxLength={MAX_LENGTH}
+            dir="auto"
             value={values[name]}
             onInput={(value) => {
               onChange({ ...values, [name]: value });

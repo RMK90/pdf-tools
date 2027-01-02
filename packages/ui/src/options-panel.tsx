@@ -189,6 +189,7 @@ function Field({ field, labels, value, onChange }: FieldProps) {
           id={id}
           label={labels?.label ?? ''}
           value={String(value)}
+          dir="auto"
           maxLength={field.maxLength}
           onInput={onChange}
         />
