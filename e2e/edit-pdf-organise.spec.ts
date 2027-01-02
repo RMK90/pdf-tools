@@ -32,7 +32,12 @@ async function saved(page: Page, ui: Organiser) {
 }
 /** Chooses pages by the places where they stand. */
 async function choose(ui: Organiser, ...places: number[]) {
-  const isToggle = (await hasFinger(ui)) || !(await ui.act('done').isVisible());
+  const isToggle = await hasFinger(ui);
+  if (isToggle && (await ui.chosen.count()) > 0) {
+    await press(ui.counted);
+    await press(ui.act('none'));
+    await ui.frame.page().keyboard.press('Escape');
+  }
   for (const [at, place] of places.entries()) {
     if (isToggle) await press(ui.tile(place));
     else await ui.tile(place).click(at === 0 ? {} : { modifiers: ['ControlOrMeta'] });
@@ -165,7 +170,7 @@ test('everything works with the keys alone, and says what moved where @cross', a
   await page.keyboard.press('Escape');
   await expect(ui.chosen).toHaveCount(0);
   // With none chosen, the keys are about the page that has the focus.
-  await page.keyboard.press('Home');
+  await page.keyboard.press('ControlOrMeta+Home');
   await page.keyboard.press('Alt+ArrowRight');
   await said(ui.t('pages.moved', { page: 1, position: 2, total: 8 }));
   await page.keyboard.press('Delete');
@@ -197,7 +202,9 @@ test('a file keeps one page at least, and says so', async ({ page }) => {
   await act(ui, 'delete');
   await expect(ui.frame.getByText(ui.t('pages.keepOne'))).toBeVisible();
   await expect(ui.tiles).toHaveCount(3);
+  // From the button that was pressed, too.
   await page.keyboard.press('Escape');
+  await expect(ui.chosen).toHaveCount(0);
   await choose(ui, 1, 2);
   await act(ui, 'delete');
   await expect(ui.tiles).toHaveCount(1);
@@ -263,8 +270,8 @@ test('pages of several files go through every action @cross', async ({ page }) =
 test('what was put on a page is on its copy too, and one undo takes both away @cross', async ({
   page,
 }) => {
-  const ui = await openEditor(page, 'en', fixtureFile('form-pages'));
-  const field = ui.frame.locator('.form-control input[type=text], input.form-control').first();
+  const ui = await openEditor(page, 'en', fixtureFile('collision-first'));
+  const field = ui.frame.locator('.form-layer').getByRole('textbox').first();
   await field.fill('Mona');
   await organise(ui);
   const before = await ui.tiles.count();

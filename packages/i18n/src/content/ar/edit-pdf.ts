@@ -297,9 +297,6 @@ export const editPdf: LocalContent = {
         'اسحب المؤشر فوق الكلمات لتنسخها. يبحث Ctrl+F، ويغيّر Ctrl مع الزائد أو الناقص أو 0 حجم العرض. ويمرّر Page Up وPage Down الصفحات، وينقلك Home إلى أول صفحة وEnd إلى آخر صفحة.',
       // Pages from elsewhere, and pages as a file of their own.
       addPages: 'إضافة صفحات',
-      addWhere: 'المكان',
-      addBefore: 'قبل الصفحة {page}',
-      addAfter: 'بعد الصفحة {page}',
       addBlank: 'صفحة فارغة',
       addFiles: 'ملف PDF أو صور',
       addOut: 'تجاهل هذا الملف',
@@ -362,7 +359,6 @@ export const editPdf: LocalContent = {
       cropPages: 'قص',
       cropHow: 'اسحب الحواف لتحديد ما يبقى. يختفي الباقي ولا يُحذف.',
       cropNone: 'أظهر الصفحة كاملة',
-      cropChosen: 'استخدمه في هذه الصفحات',
       cropDone: {
         zero: 'لم تُقص أي صفحة.',
         one: 'قُصت صفحة واحدة.',

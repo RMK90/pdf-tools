@@ -298,9 +298,6 @@ export const editPdf: LocalContent = {
         'Ziehen Sie über Wörter, um sie zu kopieren. Strg+F sucht, und Strg mit Plus, Minus oder 0 ändert die Größe der Ansicht. Bild auf und Bild ab blättern, Pos1 und Ende führen zur ersten und letzten Seite.',
       // Pages from elsewhere, and pages as a file of their own.
       addPages: 'Seiten einfügen',
-      addWhere: 'Wo',
-      addBefore: 'Vor Seite {page}',
-      addAfter: 'Nach Seite {page}',
       addBlank: 'Leere Seite',
       addFiles: 'PDF oder Bilder',
       addOut: 'Weglassen',
@@ -337,7 +334,6 @@ export const editPdf: LocalContent = {
       cropHow:
         'Ziehen Sie an den Kanten, um zu wählen, was bleibt. Der Rest wird ausgeblendet, nicht gelöscht.',
       cropNone: 'Ganze Seite zeigen',
-      cropChosen: 'Auf diesen Seiten verwenden',
       cropDone: { one: '{count} Seite zugeschnitten.', other: '{count} Seiten zugeschnitten.' },
       cropWhole: 'Die ganze Seite ist wieder zu sehen.',
     },

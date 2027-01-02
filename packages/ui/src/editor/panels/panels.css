@@ -180,7 +180,7 @@
   margin-inline-start: auto;
 }
 /* Beside the page there is no room for both in one line, in most languages. */
-.comments-panel[data-wide] .mark-by {
+.comments-panel[data-wide] .comment-head > .mark-by {
   flex: 1 0 100%;
   margin-inline: 1.5rem 0;
 }

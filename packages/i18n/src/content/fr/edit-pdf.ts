@@ -299,9 +299,6 @@ export const editPdf: LocalContent = {
         'Faites glisser la souris sur des mots pour les copier. Ctrl+F recherche, et Ctrl avec plus, moins ou 0 change le zoom. Page préc. et Page suiv. font défiler, Début et Fin vont à la première et à la dernière page.',
       // Pages from elsewhere, and pages as a file of their own.
       addPages: 'Ajouter des pages',
-      addWhere: 'Emplacement',
-      addBefore: 'Avant la page {page}',
-      addAfter: 'Après la page {page}',
       addBlank: 'Page blanche',
       addFiles: 'PDF ou images',
       addOut: "Ne pas l'ajouter",
@@ -354,7 +351,6 @@ export const editPdf: LocalContent = {
       cropHow:
         'Faites glisser les bords pour choisir ce qui reste. Le reste est masqué, pas supprimé.',
       cropNone: 'Afficher toute la page',
-      cropChosen: 'Utiliser sur ces pages',
       cropDone: {
         one: '{count} page rognée.',
         many: '{count} de pages rognées.',
