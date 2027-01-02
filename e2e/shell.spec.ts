@@ -38,7 +38,7 @@ for (const { path, locale } of samplePages) {
       await page.keyboard.press('Tab');
       await expect(page.getByTestId('site-name')).toBeFocused();
       await page.keyboard.press('Tab');
-      await expect(page.locator('header nav a').first()).toBeFocused();
+      await expect(page.locator('header nav :is(a, summary):visible').first()).toBeFocused();
     });
 
     test('moves focus to the content with the skip link', async ({ page }) => {

@@ -25,9 +25,9 @@ if (box && frame) {
   for (const type of ['dragenter', 'dragover', 'drop'] as const) addEventListener(type, hold);
 
   /**
-   * The page of the editor is asked for as soon as somebody reaches for the card, and not when they have chosen a
+   * The page of the editor is asked for once this one has nothing left to do, and not when somebody has chosen a
    * file: then it would tell the server of a PDF with text. What is asked for later is the page of a tool that
-   * somebody chose, as with any link.
+   * somebody chose, as with any link. Who saves data gets it by reaching for the card.
    */
   const onward = JSON.parse(frame.dataset.onward ?? '{}') as Readonly<Record<string, string>>;
   const reach = () => {
@@ -37,6 +37,16 @@ if (box && frame) {
   for (const type of ['pointerenter', 'focusin'] as const)
     box.addEventListener(type, reach, { once: true });
   addEventListener('dragenter', reach, { once: true });
+  const { connection } = navigator as { connection?: { readonly saveData?: boolean } };
+  const whenIdle = () => {
+    // Missing in older Safari.
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(reach, { timeout: 2000 });
+    else setTimeout(reach, 500);
+  };
+  if (connection?.saveData !== true) {
+    if (document.readyState === 'complete') whenIdle();
+    else addEventListener('load', whenIdle, { once: true });
+  }
 
   /**
    * A paste goes to where the focus is, and would end here. So the frame gets the focus as soon as Ctrl or Cmd

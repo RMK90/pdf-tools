@@ -46,6 +46,11 @@ export function useLentDrop(
       end();
       if (files.length > 0 || hasFolder) onFiles(files, hasFolder);
     };
+    // The window was lent just now. If the drag has left it already, nothing else would say so here.
+    const onResize = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(end, 2 * SILENCE);
+    };
     // No drag sends these. So one was given up, such as with the Escape key.
     const onMove = () => {
       if (isHeld) end();
@@ -63,6 +68,7 @@ export function useLentDrop(
     document.addEventListener('dragover', onDrag);
     document.addEventListener('dragleave', onDragLeave);
     document.addEventListener('drop', onDrop);
+    addEventListener('resize', onResize);
     document.addEventListener('pointermove', onMove);
     document.addEventListener('paste', onPaste);
     document.addEventListener('keyup', onKeyUp);
@@ -72,6 +78,7 @@ export function useLentDrop(
       document.removeEventListener('dragover', onDrag);
       document.removeEventListener('dragleave', onDragLeave);
       document.removeEventListener('drop', onDrop);
+      removeEventListener('resize', onResize);
       document.removeEventListener('pointermove', onMove);
       document.removeEventListener('paste', onPaste);
       document.removeEventListener('keyup', onKeyUp);

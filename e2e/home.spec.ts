@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createTranslator, homeWords, toolContent, type Locale } from '@pdf-tools/i18n';
 import { tasks } from '@pdf-tools/tools';
+import { photoJpeg } from '../fixtures/pictures.ts';
 import { sizesFromTheLeft } from '../packages/ui/src/photo-size-text.ts';
+import { pdfFile } from './frame.ts';
 import { isInjectedLocally } from './no-network.ts';
 import { cardOf, homes, openCard } from './open-file-ui.ts';
 import { expectContrast, expectTargets, expectTextSizes } from './screen-measures.ts';
@@ -163,10 +165,7 @@ for (const home of homes) {
       // On a phone the card leads to the tools, and the foot of the page to the rest.
       await page.locator('[data-open-card]').getByRole('link', { name: words.card.all }).click();
       await expect(page.locator('#tools')).toBeInViewport();
-      await page
-        .locator('footer')
-        .getByRole('link', { name: t('nav.privacy') })
-        .click();
+      await page.locator(`footer a[href="${legalPath('privacy', locale)}"]`).click();
     }
     await expect(page).toHaveURL(legalPath('privacy', locale));
   });
@@ -190,17 +189,17 @@ test('on a phone the card stands before the search, and in full on the first scr
 test('every part can be read and pressed, on a phone and a wide screen, light and dark', async ({
   page,
 }) => {
+  // As tall as the page: a control that an edge of the window cuts has no room to be measured.
   for (const [width, height] of [
-    [390, 844],
-    [1280, 900],
+    [390, 6000],
+    [1280, 3000],
   ] as const)
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.setViewportSize({ width, height });
       await page.emulateMedia({ colorScheme });
       const frame = await openCard(page);
-      const main = page.locator('main');
       const list = page.locator('[data-find]');
-      for (const part of [main, frame.locator('body'), list]) {
+      for (const part of [page.locator('main'), frame.locator('body'), list]) {
         // The list lies over what follows.
         if (part === list) await page.getByRole('combobox').fill('pdf');
         await expectTextSizes(part);
@@ -217,13 +216,17 @@ test('a size from the search is filled in at the tool', async ({ page }) => {
   await field.press('Enter');
   await expect(page).toHaveURL(/#350kb$/);
   const frame = page.frameLocator('#tool-frame iframe');
-  await expect(frame.locator('input[type=file]')).toBeAttached();
-  await expect(frame.locator('input[type=number]')).toHaveValue('350');
+  await frame.locator('input[type=file]').setInputFiles(pdfFile('a.pdf', 1));
+  await expect(frame.locator('input[type=number]').first()).toHaveValue('350');
   await page.goto('/en/');
   await field.fill('photo under 350 kb');
   await field.press('Enter');
-  await expect(frame.locator('input[type=file]')).toBeAttached();
-  await expect(frame.locator('input[type=number]').last()).toHaveValue('350');
+  await frame
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(photoJpeg({})) });
+  await expect(frame.locator('input[name=kilobytes], input[type=number]').last()).toHaveValue(
+    '350',
+  );
 });
 
 /** Every shift from the first picture on, also those that somebody caused. */
@@ -255,10 +258,12 @@ test('nothing moves while the page, its card and its search arrive', async ({
     for (const locale of ['en', 'ar'] as const) {
       await openCard(page, locale);
       await page.evaluate(() => document.fonts.ready);
-      expect(await shiftsOf(page), `${locale} at ${String(width)}`).toBe(0);
+      // The fonts of the site take the place of others that are as wide to a pixel or two, as on every page.
+      const shifts = await shiftsOf(page);
+      expect(shifts, `${locale} at ${String(width)}`).toBeLessThan(0.005);
       await page.getByRole('combobox').fill('pdf');
       await expect(page.getByRole('option').first()).toBeVisible();
-      expect(await shiftsOf(page), `${locale} at ${String(width)}, searching`).toBe(0);
+      expect(await shiftsOf(page), `${locale} at ${String(width)}, searching`).toBe(shifts);
     }
   }
 });

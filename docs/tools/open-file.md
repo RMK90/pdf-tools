@@ -36,7 +36,7 @@ The frame says `release` when it is done with the window or the focus. Safari ne
 
 Which tool opened, as with "Continue with" (D-129). The card has one height for every file and for none. What it says of a file stays in the frame, and the list scrolls inside it.
 
-Everything that the editor needs is loaded when somebody reaches for the card: a pointer, a key, a drag. After the file is there, nothing is asked for.
+Everything that the editor needs is loaded when somebody reaches for the card: a pointer, a key, a drag. The page of the editor, which takes the place of the home page around the frame, is loaded as soon as the home page has nothing left to do. After the file is there, nothing is asked for.
 
 ## From the card to a tool
 

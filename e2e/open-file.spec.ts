@@ -213,13 +213,10 @@ test('a file that is dropped anywhere lands in the card, never in the page @cros
     await drag('dragEnter');
     await drag('dragOver');
     await expect.poll(covers).toBe(true);
-    // The browser gives a drag to the page around the frame until the frame is drawn at its new place.
-    await expect(async () => {
-      await drag('dragOver');
-      await expect(frame.locator('.open-drop')).toHaveText(wordsOf('en').open.drop as string, {
-        timeout: 200,
-      });
-    }).toPass();
+    // A real drag enters the frame once it lies under the pointer. Here that has to be said.
+    await drag('dragEnter');
+    await drag('dragOver');
+    await expect(frame.locator('.open-drop')).toHaveText(wordsOf('en').open.drop as string);
     await drag('drop');
     await expect(names(frame).first()).toHaveText(nameOf('compress-image', 'en'));
     await expect(box).not.toHaveAttribute('data-over');
@@ -228,12 +225,20 @@ test('a file that is dropped anywhere lands in the card, never in the page @cros
     await drag('dragEnter');
     await drag('dragOver');
     await expect.poll(covers).toBe(true);
+    await drag('dragEnter');
     await drag('dragOver');
+    await expect(frame.locator('.open-drop')).toBeVisible();
     await drag('dragCancel');
+    await expect(box).not.toHaveAttribute('data-over');
+
+    // It leaves the window before the frame has seen it.
+    await drag('dragEnter');
+    await expect.poll(covers).toBe(true);
     await expect(box).not.toHaveAttribute('data-over');
 
     await drag('dragEnter', folder);
     await expect.poll(covers).toBe(true);
+    await drag('dragEnter', folder);
     await drag('dragOver', folder);
     await drag('drop', folder);
     await expect(frame.locator('.open-problem')).toHaveText(wordsOf('en').open.folder as string);

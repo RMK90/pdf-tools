@@ -258,6 +258,13 @@ function Choices(props: {
           {sentences.map((one) => formatMessage(locale, words[one])).join(' ')}
         </p>
       )}
+      {props.again.length > 0 && (
+        <p class="open-sentence">
+          {formatMessage(locale, words.again, {
+            tools: new Intl.ListFormat(locale).format(props.again),
+          })}
+        </p>
+      )}
       <h1 id="open-question">{formatMessage(locale, words.question)}</h1>
       <ul>
         {first && (
@@ -295,13 +302,6 @@ function Choices(props: {
           </li>
         ))}
       </ul>
-      {props.again.length > 0 && (
-        <p class="open-sentence">
-          {formatMessage(locale, words.again, {
-            tools: new Intl.ListFormat(locale).format(props.again),
-          })}
-        </p>
-      )}
     </section>
   );
 }
