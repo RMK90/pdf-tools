@@ -291,6 +291,37 @@
   }
 }
 
+/* A name gets all of the width, and the buttons stand in the line of the size. */
+.workspace-side .file:has(.handle) {
+  grid-template:
+    'handle preview name name' auto
+    'handle preview details actions' auto
+    'handle preview numbers numbers' auto / auto auto minmax(0, 1fr) auto;
+  row-gap: 0;
+}
+.workspace-side .file:has(.handle) > .file-text {
+  display: contents;
+}
+.workspace-side .file:has(.handle) .file-name {
+  grid-area: name;
+}
+.workspace-side .file:has(.handle) .file-text > .hint {
+  grid-area: details;
+}
+/* A file that cannot be used has no numbers, and a reason that needs the width. */
+.workspace-side .file:has(.handle) .file-text > :is(.file-numbers, .problem) {
+  grid-area: numbers;
+}
+.workspace-side .file:has(.handle) > .file-actions {
+  grid-area: actions;
+}
+.workspace-side .file > .handle {
+  grid-area: handle;
+}
+.workspace-side .file:has(.handle) > .preview {
+  grid-area: preview;
+}
+
 /* Side by side. The options scroll, and the stage stays. */
 @media (width >= 48rem) {
   .tool[data-fills] {
@@ -327,36 +358,6 @@
   [data-compare] > .start {
     justify-self: center;
     inline-size: min(100%, 23rem);
-  }
-  /* Beside the page a name gets all of the width, and the buttons stand in the line of the size. */
-  .workspace-side .file:has(.handle) {
-    grid-template:
-      'handle preview name name' auto
-      'handle preview details actions' auto
-      'handle preview numbers numbers' auto / auto auto minmax(0, 1fr) auto;
-    row-gap: 0;
-  }
-  .workspace-side .file:has(.handle) > .file-text {
-    display: contents;
-  }
-  .workspace-side .file:has(.handle) .file-name {
-    grid-area: name;
-  }
-  .workspace-side .file:has(.handle) .file-text > .hint {
-    grid-area: details;
-  }
-  /* A file that cannot be used has no numbers, and a reason that needs the width. */
-  .workspace-side .file:has(.handle) .file-text > :is(.file-numbers, .problem) {
-    grid-area: numbers;
-  }
-  .workspace-side .file:has(.handle) > .file-actions {
-    grid-area: actions;
-  }
-  .workspace-side .file > .handle {
-    grid-area: handle;
-  }
-  .workspace-side .file:has(.handle) > .preview {
-    grid-area: preview;
   }
   .workspace-side .file > .handle {
     inline-size: 1.25rem;
