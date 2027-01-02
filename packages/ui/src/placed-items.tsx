@@ -1,5 +1,5 @@
 import { Fragment, type ComponentChildren } from 'preact';
-import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
+import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { TurnedPicture } from './picture.tsx';
 import type { Thumbnail } from './model.ts';
 import { placeStyle } from './page-stage.tsx';
