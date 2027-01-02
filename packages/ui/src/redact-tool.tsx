@@ -197,6 +197,7 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
   };
   return (
     <Workspace
+      root={root}
       side={
         <>
           <div class="stage-tools" role="group" aria-label={t('redact.tools')}>
@@ -222,7 +223,7 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
         </>
       }
       stage={
-        <div ref={root} class="redact-stage">
+        <>
           <PageStage
             shapes={pages.shapes}
             images={model.pageImages}
@@ -299,7 +300,7 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
               }}
             />
           </div>
-        </div>
+        </>
       }
     />
   );

@@ -1,0 +1,396 @@
+import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
+import { createSays, createTranslator, toolContent } from '@pdf-tools/i18n';
+import * as mupdf from 'mupdf';
+import { photoJpeg } from '../fixtures/pictures.ts';
+import { readerPdf } from '../fixtures/reader.ts';
+import { dragTouch, pinch, slideTwo, type Spot } from './fingers.ts';
+import { chooseFiles, openTool, pdfFile, press, resultLink, saveFile, useTool } from './frame.ts';
+import { download, openPdf, tool } from './pages-ui.ts';
+import { expectOneUndo } from './screen-measures.ts';
+
+/**
+ * Everything that can lie on a page is handled in the same way, with the mouse, with fingers and with the keyboard
+ * alone: placed, moved, resized, recoloured, duplicated and removed, each in one step for undo. Then the saved file
+ * has it where the screen did. See "Handling" in docs/tools/signing.md.
+ */
+const WORK = { timeout: 30_000 };
+const WIDE = { width: 1440, height: 900 };
+const PHONE = { width: 390, height: 844 };
+const t = createTranslator('en');
+const says = createSays('en', toolContent['edit-pdf']?.labels.en.says);
+
+const KINDS = ['signature', 'text', 'image', 'stamp', 'code'] as const;
+type Kind = (typeof KINDS)[number];
+/** A photo and a code have no colour of their own to change. */
+const HAS_COLOUR: readonly Kind[] = ['signature', 'text', 'stamp'];
+type Way = 'mouse' | 'finger' | 'keyboard';
+
+function editor(page: Page, frame: Frame) {
+  const bar = frame.locator('.part-floating-bar');
+  return {
+    page,
+    frame,
+    bar,
+    view: frame.locator('.stage-scroller'),
+    sheet: frame.locator('.stage'),
+    placed: frame.locator('.stage [data-placed]'),
+    chosen: frame.locator('.stage .placed-frame'),
+    corner: frame.locator('.placed-handle[data-handle=bottom-right]'),
+    undo: frame.locator('[data-history=undo]').first(),
+    redo: frame.locator('[data-history=redo]').first(),
+  };
+}
+type Ui = ReturnType<typeof editor>;
+
+async function open(page: Page, file = pdfFile('report.pdf', 2)): Promise<Ui> {
+  const frame = await openTool(page, tool('edit-pdf', 'en'));
+  await chooseFiles(frame, [file]);
+  const ui = editor(page, frame);
+  await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
+  return ui;
+}
+const boxOf = async (locator: Locator) => {
+  const box = await locator.boundingBox();
+  if (box === null) throw new Error('Not visible');
+  return box;
+};
+const middleOf = async (locator: Locator): Promise<Spot> => {
+  const { x, y, width, height } = await boxOf(locator);
+  return { x: x + width / 2, y: y + height / 2 };
+};
+/** With the keyboard alone, or as this way presses. */
+const use = async (way: Way, control: Locator) => {
+  if (way !== 'keyboard') {
+    await press(control);
+    return;
+  }
+  await control.focus();
+  await control.press('Enter');
+};
+
+/** Places one, as somebody does who has never been here. */
+async function place(ui: Ui, kind: Kind, way: Way) {
+  const { frame, page } = ui;
+  const own = {
+    signature: 'sign',
+    text: 'text',
+    image: 'image',
+    stamp: 'stamp',
+    code: 'qr',
+  } as const;
+  if (way === 'keyboard') {
+    await frame.locator(`[data-tool=${own[kind]}]`).focus();
+    await page.keyboard.press('Enter');
+  } else await useTool(frame, own[kind]);
+  if (kind === 'signature') {
+    const typed = frame.getByRole('radio', { name: t('sign.type'), exact: true });
+    await typed.focus();
+    await page.keyboard.press('Space');
+    await frame.getByLabel(t('sign.name'), { exact: true }).fill('Ann Example');
+    await use(way, frame.locator('[data-action=add-name]'));
+  } else if (kind === 'text') {
+    if (way === 'keyboard') await ui.view.press('Enter');
+    else {
+      const sheet = await boxOf(ui.sheet);
+      const at = { x: sheet.x + sheet.width * 0.3, y: sheet.y + sheet.height * 0.4 };
+      if (way === 'mouse') await page.mouse.click(at.x, at.y);
+      else await page.touchscreen.tap(at.x, at.y);
+    }
+    await expect(frame.locator('.stage textarea')).toBeFocused();
+    await page.keyboard.type('Ann Example');
+    await page.keyboard.press('Escape');
+  } else if (kind === 'image') {
+    const buffer = Buffer.from(photoJpeg({ size: [600, 400] }));
+    await frame
+      .locator('[data-sheet] input[type=file]')
+      .first()
+      .setInputFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer });
+  } else if (kind === 'stamp') await use(way, frame.locator('[data-stamp=Approved]'));
+  else {
+    await frame.locator('[data-sheet] input[inputmode=url]').fill('example.com');
+    await use(way, frame.locator('[data-action=add-code]'));
+  }
+  await expect(ui.placed).toHaveCount(1, WORK);
+  await expect(ui.chosen).toHaveCount(1);
+  await expect(frame.locator('[data-sheet]')).toHaveCount(0);
+}
+
+/** What lies on the page: places in thousandths of it, and the strongest colour of each picture. */
+const readOf = (ui: Ui) => async () =>
+  ui.sheet.evaluate((sheet) => {
+    const page = sheet.getBoundingClientRect();
+    return Array.from(sheet.querySelectorAll('[data-placed]'), (thing) => {
+      const { left, top, width, height } = thing.getBoundingClientRect();
+      const canvas = thing.querySelector('canvas');
+      let ink = '';
+      if (canvas !== null && canvas.width > 0) {
+        const { data } = canvas
+          .getContext('2d')
+          ?.getImageData(0, 0, canvas.width, canvas.height) ?? { data: [] };
+        for (let at = 0; at < data.length; at += 4)
+          if (data[at + 3] === 255) {
+            ink = Array.from(data.slice(at, at + 3)).join();
+            break;
+          }
+      }
+      const share = (value: number, whole: number) => Math.round((value / whole) * 1000);
+      return [
+        share(left - page.left, page.width),
+        share(top - page.top, page.height),
+        share(width, page.width),
+        share(height, page.height),
+        ink,
+      ];
+    });
+  });
+
+/** Of the bar beside the thing, or behind its "More". */
+async function act(ui: Ui, way: Way, name: string) {
+  const own = ui.bar.locator(`[data-action=${name}]`);
+  if ((await own.count()) > 0) {
+    await use(way, own);
+    return;
+  }
+  await use(way, ui.bar.getByRole('button', { name: t('thing.more'), exact: true }));
+  await use(way, ui.frame.locator(`[role=menu] [data-item=${name}]`));
+}
+
+async function choose(ui: Ui, way: Way) {
+  if ((await ui.chosen.count()) > 0) return;
+  const at = await middleOf(ui.placed.first());
+  if (way === 'mouse') await ui.page.mouse.click(at.x, at.y);
+  else if (way === 'finger') await ui.page.touchscreen.tap(at.x, at.y);
+  else await ui.placed.first().focus();
+  await expect(ui.chosen).toHaveCount(1);
+}
+
+async function handle(ui: Ui, kind: Kind, way: Way) {
+  const { page } = ui;
+  const read = readOf(ui);
+  const undo = () => (way === 'keyboard' ? page.keyboard.press('ControlOrMeta+z') : press(ui.undo));
+  const step = async (name: string, does: () => Promise<unknown>) => {
+    await choose(ui, way);
+    await expectOneUndo(`${kind}, ${way}: ${name}`, { read, act: does, undo });
+  };
+  const pull = async (from: Spot, by: Spot) => {
+    const to = { x: from.x + by.x, y: from.y + by.y };
+    if (way === 'finger') await dragTouch(page, from, to);
+    else {
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(to.x, to.y, { steps: 8 });
+      await page.mouse.up();
+    }
+  };
+  await step('move', async () => {
+    if (way === 'keyboard') await page.keyboard.press('Shift+ArrowDown');
+    else await pull(await middleOf(ui.placed), { x: 24, y: 46 });
+  });
+  await step('resize', async () => {
+    if (way === 'keyboard') await page.keyboard.press('+');
+    else await pull(await middleOf(ui.corner), { x: 30, y: 22 });
+  });
+  if (way === 'finger') {
+    await step('resize with two fingers', async () => {
+      await pinch(page, { on: await middleOf(ui.placed), from: 44, to: 70, angle: 30 });
+    });
+  }
+  if (HAS_COLOUR.includes(kind)) {
+    await step('recolour', async () => {
+      const blue = ui.bar.locator('input[value=blue]');
+      if (way === 'keyboard') {
+        await blue.focus();
+        await page.keyboard.press('Space');
+      } else await press(ui.bar.locator('label:has(input[value=blue])'));
+    });
+  } else await expect(ui.bar.locator('input[type=radio]')).toHaveCount(0);
+  await step('duplicate', async () => {
+    if (way === 'keyboard') await page.keyboard.press('ControlOrMeta+d');
+    else await act(ui, way, 'duplicate');
+    await expect(ui.placed).toHaveCount(2);
+  });
+  await step('remove', async () => {
+    if (way === 'keyboard') await page.keyboard.press('Delete');
+    else await act(ui, way, 'delete');
+    await expect(ui.placed).toHaveCount(0);
+  });
+  // And all of it again, to stay: the last undo takes back that it was placed.
+  await undo();
+  await expect(ui.placed).toHaveCount(0);
+  await press(ui.redo);
+  await expect(ui.placed).toHaveCount(1);
+  await choose(ui, way);
+  if (way === 'keyboard') {
+    for (const key of ['Shift+ArrowDown', 'Shift+ArrowRight', '+', '+'])
+      await page.keyboard.press(key);
+  } else {
+    await pull(await middleOf(ui.placed), { x: 24, y: 46 });
+    await pull(await middleOf(ui.corner), { x: 30, y: 22 });
+  }
+}
+
+/** One page of a file, in pixels of one point. */
+function drawn(bytes: Uint8Array) {
+  const page = mupdf.Document.openDocument(new Uint8Array(bytes), 'application/pdf').loadPage(0);
+  const picture = page.toPixmap(mupdf.Matrix.scale(2, 2), mupdf.ColorSpace.DeviceRGB, false, true);
+  return {
+    width: picture.getWidth(),
+    height: picture.getHeight(),
+    pixels: Uint8Array.from(picture.getPixels()),
+    stride: picture.getStride(),
+  };
+}
+/** Where two pages differ, in shares of the page. */
+function differs(one: ReturnType<typeof drawn>, other: ReturnType<typeof drawn>) {
+  let [left, top, right, bottom] = [Infinity, Infinity, -1, -1];
+  for (let y = 0; y < one.height; y++)
+    for (let x = 0; x < one.width; x++) {
+      const at = y * one.stride + x * 3;
+      const isSame = [0, 1, 2].every(
+        (part) => Math.abs((one.pixels[at + part] ?? 0) - (other.pixels[at + part] ?? 0)) < 24,
+      );
+      if (isSame) continue;
+      [left, top] = [Math.min(left, x), Math.min(top, y)];
+      [right, bottom] = [Math.max(right, x + 1), Math.max(bottom, y + 1)];
+    }
+  return {
+    left: left / one.width,
+    right: right / one.width,
+    top: top / one.height,
+    bottom: bottom / one.height,
+  };
+}
+
+async function expectSavedWhereSeen(ui: Ui, before: Uint8Array) {
+  const [sheet, thing] = [await boxOf(ui.sheet), await boxOf(ui.placed)];
+  const seen = {
+    left: (thing.x - sheet.x) / sheet.width,
+    right: (thing.x + thing.width - sheet.x) / sheet.width,
+    top: (thing.y - sheet.y) / sheet.height,
+    bottom: (thing.y + thing.height - sheet.y) / sheet.height,
+  };
+  await saveFile(ui.frame);
+  const { bytes } = await download(ui.page, resultLink(ui.frame));
+  const saved = differs(drawn(before), drawn(bytes));
+  const SLACK = 0.008;
+  const told = JSON.stringify({ seen, saved });
+  expect(saved.left, told).toBeGreaterThan(seen.left - SLACK);
+  expect(saved.right, told).toBeLessThan(seen.right + SLACK);
+  expect(saved.top, told).toBeGreaterThan(seen.top - SLACK);
+  expect(saved.bottom, told).toBeLessThan(seen.bottom + SLACK);
+  // All of it is there, and not only a part: ink leaves little of its box free.
+  expect((saved.right - saved.left) / (seen.right - seen.left), told).toBeGreaterThan(0.8);
+}
+
+const plain = pdfFile('report.pdf', 2);
+for (const way of ['mouse', 'keyboard'] as const) {
+  test.describe(`with the ${way}`, () => {
+    test.use({ viewport: WIDE });
+    for (const kind of KINDS) {
+      test(`${kind}: every step is one undo, and it is saved where it was seen @cross`, async ({
+        page,
+      }) => {
+        const ui = await open(page);
+        await place(ui, kind, way);
+        await handle(ui, kind, way);
+        await expectSavedWhereSeen(ui, plain.buffer);
+      });
+    }
+  });
+}
+test.describe('with fingers', () => {
+  test.use({ viewport: PHONE, hasTouch: true });
+  for (const kind of KINDS) {
+    test(`${kind}: every step is one undo, and it is saved where it was seen @cross`, async ({
+      page,
+    }) => {
+      const ui = await open(page);
+      await place(ui, kind, 'finger');
+      await handle(ui, kind, 'finger');
+      await expectSavedWhereSeen(ui, plain.buffer);
+    });
+  }
+});
+
+/** Two pages in English and two in Arabic. */
+const book = {
+  name: 'book.pdf',
+  mimeType: 'application/pdf',
+  buffer: Buffer.from(readerPdf()),
+};
+const wordsOn = (ui: Ui) => ui.frame.locator('.stage-page[data-number="0"] [data-word]');
+const marks = (ui: Ui) => ui.frame.locator('.stage [data-placed]');
+const wordBar = (ui: Ui) => ui.frame.locator('.word-bar-room .part-floating-bar');
+
+test.describe('the marker', () => {
+  test.describe('with the mouse', () => {
+    test.use({ viewport: WIDE });
+    test('marks at once what is pulled over, in the colour that was used last @cross', async ({
+      page,
+    }) => {
+      const ui = await open(page, book);
+      await useTool(ui.frame, 'highlight');
+      await expect(wordsOn(ui)).toHaveCount(13);
+      const over = async (from: number, to: number) => {
+        const [start, end] = [await boxOf(wordsOn(ui).nth(from)), await boxOf(wordsOn(ui).nth(to))];
+        await page.mouse.move(start.x + 2, start.y + start.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(end.x + end.width * 0.85, end.y + end.height / 2, { steps: 6 });
+        await page.mouse.up();
+      };
+      await over(0, 1);
+      await expect(marks(ui)).toHaveCount(1);
+      await expect(wordBar(ui)).toHaveCount(0);
+      // Nothing is chosen, so that the next words can follow.
+      const settings = ui.frame.locator('.tool-settings');
+      await press(settings.locator('label:has(input[value=green])'));
+      await over(3, 4);
+      await expect(marks(ui)).toHaveCount(2);
+      await press(settings.locator('label:has(input[value=underline])'));
+      await over(7, 8);
+      await expect(marks(ui)).toHaveCount(3);
+      await expect(wordBar(ui)).toHaveCount(0);
+      await press(ui.undo);
+      await expect(marks(ui)).toHaveCount(2);
+      await press(ui.redo);
+      await expect(marks(ui)).toHaveCount(3);
+      await saveFile(ui.frame);
+      const { bytes } = await download(page, resultLink(ui.frame));
+      const saved = openPdf(bytes).loadPage(0).getAnnotations();
+      expect(saved.map((one) => one.getType())).toEqual(['Highlight', 'Highlight', 'Underline']);
+      const colour = saved[1]?.getColor().map((part) => Math.round(part * 100));
+      expect(colour).toEqual([69, 96, 65]);
+    });
+  });
+
+  test.describe('with a finger', () => {
+    test.use({ viewport: PHONE, hasTouch: true });
+    test('one marks, and two go through the pages @cross', async ({ page }) => {
+      const ui = await open(page, book);
+      await useTool(ui.frame, 'highlight');
+      const words = wordsOn(ui);
+      await expect(words).toHaveCount(13);
+      const [from, to] = [await boxOf(words.nth(0)), await boxOf(words.nth(2))];
+      const top = () => ui.view.evaluate((view) => view.scrollTop);
+      const before = await top();
+      await dragTouch(
+        page,
+        { x: from.x + 3, y: from.y + from.height / 2 },
+        { x: to.x + to.width * 0.8, y: to.y + to.height / 2 },
+      );
+      await expect(marks(ui)).toHaveCount(1);
+      await expect(marks(ui)).toHaveAccessibleName(
+        says('markNamed', { kind: says('commentHighlight'), text: 'Reading this page' }),
+      );
+      await expect(wordBar(ui)).toHaveCount(0);
+      expect(await top()).toBe(before);
+      // Two fingers that begin on words carry the page, and mark nothing.
+      const at = (x: number, y: number) => ({ x: from.x + x, y: from.y + y });
+      await slideTwo(page, [at(10, 130), at(70, 140)], [at(10, 30), at(70, 40)]);
+      await expect.poll(async () => Math.round((await top()) - before)).toBe(100);
+      await expect(marks(ui)).toHaveCount(1);
+      await press(ui.undo);
+      await expect(marks(ui)).toHaveCount(0);
+    });
+  });
+});

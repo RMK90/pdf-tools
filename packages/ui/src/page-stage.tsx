@@ -67,11 +67,14 @@ export function Stage({
       const box = stage.current?.getBoundingClientRect();
       // The closer look has sizes of its own.
       if (onLook !== undefined || box === undefined || box.width === 0) return;
+      const wanted = Math.max(LEAST, Math.min(zoom, MOST));
+      // Fingers that only carry the page change no size, and then no place waits for one.
+      if (wanted === scale) return;
       anchor.current = {
         share: { x: (place.x - box.x) / box.width, y: (place.y - box.y) / box.height },
         place,
       };
-      setScale(Math.max(LEAST, Math.min(zoom, MOST)));
+      setScale(wanted);
     },
   });
   useLayoutEffect(() => {

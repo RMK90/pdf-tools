@@ -2,21 +2,29 @@ import type { ComponentChildren, RefObject } from 'preact';
 import { MenuButton, type MenuItem } from './parts/index.ts';
 import { FloatingBar } from './parts/floating-bar.tsx';
 import type { PartIconName } from './parts/icon.tsx';
+import type { Rect } from './parts/place.ts';
 import type { ObjectBar } from './editor/contract.ts';
-import { useMedia } from './media.ts';
 import { useLanguage } from './text.tsx';
 
-/** In pixels: free between the handles of a thing and its bar, and half a handle, which stands out of the thing. */
-const [GAP, KNOB, LARGE_KNOB] = [12, 6, 11];
-
-/** The line around what is chosen. It moves with the hand. */
-const frameIn = (root: RefObject<HTMLElement | null>) =>
-  root.current?.querySelector<HTMLElement>(
+/**
+ * The chosen thing with all that stands out of it: the frame of something small lies further out than the thing, and
+ * half of each handle still further. So the bar covers none of them.
+ */
+function placeIn(root: RefObject<HTMLElement | null>): Rect | undefined {
+  const frame = root.current?.querySelector(
     '.placed-frame, .redact-layer > .placed[data-selected=true]',
-  ) ?? undefined;
-
-/** How far the bar stands from the thing, so that it covers no handle. Handles are larger for fingers. */
-export const useBarGap = (): number => GAP + (useMedia('(pointer: coarse)') ? LARGE_KNOB : KNOB);
+  );
+  if (!frame) return undefined;
+  const all = [frame, ...frame.querySelectorAll('.placed-knob, .knob')].map((one) =>
+    one.getBoundingClientRect(),
+  );
+  return {
+    left: Math.min(...all.map(({ left }) => left)),
+    top: Math.min(...all.map(({ top }) => top)),
+    right: Math.max(...all.map(({ right }) => right)),
+    bottom: Math.max(...all.map(({ bottom }) => bottom)),
+  };
+}
 
 interface Props {
   /** Undefined while nothing is chosen. */
@@ -33,7 +41,6 @@ interface Props {
  */
 export function ObjectTools({ bar, root, isHeld }: Props): ComponentChildren {
   const { t } = useLanguage();
-  const gap = useBarGap();
   const within = {
     get current() {
       return root.current?.querySelector<HTMLElement>('.stage-scroller') ?? null;
@@ -43,13 +50,12 @@ export function ObjectTools({ bar, root, isHeld }: Props): ComponentChildren {
   return (
     <FloatingBar
       label={bar.label}
-      at={() => frameIn(root)?.getBoundingClientRect()}
+      at={() => placeIn(root)}
       within={within}
       lead={bar.lead}
       actions={bar.actions}
       moreLabel={t('thing.more')}
       isHidden={isHeld}
-      gap={gap}
       onLeave={() => {
         root.current
           ?.querySelector<HTMLElement>('.placed-item[aria-pressed="true"]')

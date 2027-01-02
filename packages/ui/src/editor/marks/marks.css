@@ -2,9 +2,9 @@
 
 /* As large as the view of the pages, and nothing by itself. The page is the same in every language. */
 .word-bar-room {
-  position: relative;
-  z-index: 2;
-  grid-area: page;
+  position: absolute;
+  z-index: var(--layer-floating);
+  inset: 0;
   pointer-events: none;
 }
 .word-bar-room > * {
