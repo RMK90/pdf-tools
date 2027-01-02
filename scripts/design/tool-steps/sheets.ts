@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 /**
- * Puts the steps of each tool beside one another in one picture, from the folder that "scripts/design/tool-steps.ts" filled:
+ * Puts the steps of each tool beside one another in one picture, from the folder that "scripts/design/tool-steps/steps.ts" filled:
  *
  *   node scripts/design/tool-steps/sheets.ts --from=<folder> [--out=<folder>/sheets] [--width=390] [--tool=crop,split]
  */

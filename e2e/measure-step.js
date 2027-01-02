@@ -1,5 +1,5 @@
 /*
- * Looks at one step of a tool, inside its frame, for "scripts/design/tool-steps.ts" and the browser tests. It is run there as it
+ * Looks at one step of a tool, inside its frame, for "scripts/design/tool-steps/steps.ts" and the browser tests. It is run there as it
  * stands here, so it is a script of the browser. It knows sizes and places, and not what looks right.
  */
 (() => {

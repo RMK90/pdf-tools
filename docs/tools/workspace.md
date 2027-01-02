@@ -48,7 +48,7 @@ lists, and `e2e/tool-targets.spec.ts` the states between, all with `e2e/measure-
   name above and the buttons below, and links that save one file are as high as a button.
 - No text is under 12 pixels, and nothing reaches over the edge of the window or of the part it stands in. What does not fit in one row
   of choices goes into the next one: a row that scrolls sideways hides what is in it.
-- `node scripts/design/tool-steps.ts --out=<folder>` takes a picture of every step of every tool, with each thing
+- `node scripts/design/tool-steps/steps.ts --out=<folder>` takes a picture of every step of every tool, with each thing
   unfolded, and `tool-steps/sheets.ts` puts them beside one another. With `--measure` it measures the same steps, and
   `tool-steps/table.ts` lists the faults. Run it after a change that many tools share.
 

@@ -5,23 +5,23 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { realFiles } from '../../e2e/real-files.ts';
-import { MEASURE } from '../../e2e/measure-step.ts';
-import { chooseWay } from '../../e2e/pages-ui.ts';
-import { scan, scanFile } from '../../e2e/scan-ui.ts';
-import { filesFor } from '../../e2e/tool-files.ts';
-import { config, pages } from '../../e2e/site.ts';
-import { excelPdf } from '../../fixtures/excel.ts';
-import { fixture } from '../../fixtures/index.ts';
-import { photoJpeg } from '../../fixtures/pictures.ts';
-import { tablePdf, tables } from '../../fixtures/scans.ts';
+import { realFiles } from '../../../e2e/real-files.ts';
+import { MEASURE } from '../../../e2e/measure-step.ts';
+import { chooseWay } from '../../../e2e/pages-ui.ts';
+import { scan, scanFile } from '../../../e2e/scan-ui.ts';
+import { filesFor } from '../../../e2e/tool-files.ts';
+import { config, pages } from '../../../e2e/site.ts';
+import { excelPdf } from '../../../fixtures/excel.ts';
+import { fixture } from '../../../fixtures/index.ts';
+import { photoJpeg } from '../../../fixtures/pictures.ts';
+import { tablePdf, tables } from '../../../fixtures/scans.ts';
 
 /**
  * Goes the main way of every tool, from its empty page to what it made, and takes a picture of each step: the empty tool,
  * with its file, with each thing unfolded, with each choice that changes what there is, at work, and the result. With
  * --measure it takes no pictures, and measures at each step what "e2e/measure-step.js" says. Needs "pnpm build" first.
  *
- *   node scripts/design/tool-steps.ts --out=<folder> [--locale=ar] [--tool=crop,split] [--width=390] [--dark] [--measure] [--contrast]
+ *   node scripts/design/tool-steps/steps.ts --out=<folder> [--locale=ar] [--tool=crop,split] [--width=390] [--dark] [--measure] [--contrast]
  *
  * In the folder: <tool>/<width>-<step>.png, and what was measured, for "tool-steps/table.ts". "tool-steps/sheets.ts" puts the
  * steps of a tool beside one another.
@@ -42,7 +42,7 @@ const AT_ONCE = 6;
 /** Choices looked at in one tool. */
 const MOST_CHOICES = 16;
 const MAIN_RESULT = '#tool a[download][data-kind=main], [data-save-all], .job[data-answer]';
-const hold = readFileSync(new URL('tool-steps/hold.js', import.meta.url), 'utf8');
+const hold = readFileSync(new URL('hold.js', import.meta.url), 'utf8');
 
 const sizes = [
   { name: '390', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
@@ -78,7 +78,7 @@ const scannedTable = async () => {
 };
 
 const t = createTranslator(values.locale as Locale);
-const press = (frame: Frame, name: Parameters<typeof t>[0]) =>
+const press = (frame: Frame, name: 'pages.later' | 'header.start.date' | 'redact.add') =>
   frame.getByRole('button', { name: t(name), exact: true }).click();
 
 /** Where the files or the steps are others than in the tests of real files. */
