@@ -58,6 +58,12 @@ body:has([data-window]) > #tool {
   flex-basis: auto;
   justify-content: end;
 }
+/* What is left over goes to the name of the file. With more room the middle stands in the middle. */
+@media (width < 80rem) {
+  .app-end {
+    flex-grow: 0;
+  }
+}
 .app-middle {
   flex: none;
 }
