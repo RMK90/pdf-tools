@@ -287,6 +287,25 @@ test('390: a small page that comes into view in the options is not under the mai
   expect(isReached).toBe(true);
 });
 
+test('Delete takes the small page with the focus, not the open one, and undo keeps the focus @cross', async ({
+  page,
+}) => {
+  const { frame, ui } = await open(page, 'en', pdfFile('report.pdf', 5));
+  await openPages(frame);
+  await press(ui.cell(1));
+  await expect(ui.current).toHaveAccessibleName(ui.t('pages.pageAt', { page: 1, position: 1 }));
+  // As a screen reader does it, without an arrow key or a click.
+  await ui.cell(3).focus();
+  await page.keyboard.press('Delete');
+  await expect.poll(() => order(ui)).toEqual([1, 2, 4, 5]);
+  await expect(ui.cell(4)).toBeFocused();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => order(ui)).toEqual([1, 2, 3, 4, 5]);
+  await expect(ui.cell(4)).toBeFocused();
+  await page.keyboard.press('Delete');
+  await expect.poll(() => order(ui)).toEqual([1, 2, 3, 5]);
+});
+
 test('the way to the other pages follows their new order', async ({ page }) => {
   const { frame, ui } = await open(page);
   await openPages(frame);

@@ -1,0 +1,121 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [
+    {
+      "name": "solid",
+      "type": "text"
+    },
+    {
+      "name": "solid list",
+      "type": "combobox"
+    },
+    {
+      "name": "dashed",
+      "type": "text"
+    },
+    {
+      "name": "dashed list",
+      "type": "combobox"
+    },
+    {
+      "name": "beveled",
+      "type": "text"
+    },
+    {
+      "name": "beveled list",
+      "type": "combobox"
+    },
+    {
+      "name": "inset",
+      "type": "text"
+    },
+    {
+      "name": "inset list",
+      "type": "combobox"
+    },
+    {
+      "name": "underline",
+      "type": "text"
+    },
+    {
+      "name": "underline list",
+      "type": "combobox"
+    },
+    {
+      "name": "older",
+      "type": "text"
+    },
+    {
+      "name": "older list",
+      "type": "combobox"
+    },
+    {
+      "name": "turned 90",
+      "type": "text"
+    },
+    {
+      "name": "turned 180",
+      "type": "text"
+    },
+    {
+      "name": "turned 270",
+      "type": "text"
+    },
+    {
+      "name": "code word",
+      "type": "text"
+    },
+    {
+      "name": "cells",
+      "type": "text"
+    },
+    {
+      "name": "own country",
+      "type": "combobox"
+    },
+    {
+      "name": "several",
+      "type": "listbox"
+    },
+    {
+      "name": "lines",
+      "type": "text"
+    },
+    {
+      "name": "low lines",
+      "type": "text"
+    },
+    {
+      "name": "twice",
+      "type": "combobox"
+    }
+  ],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Frames of fields",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 23
+    }
+  ]
+}

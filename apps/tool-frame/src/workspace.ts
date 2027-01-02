@@ -45,6 +45,7 @@ import {
   type StampInput,
   type WordSight,
   type WorkInput,
+  withoutSecrets,
 } from '@pdf-tools/ui';
 import { withSpace } from './cropping.ts';
 import type { StampPlanner } from './stamping.ts';
@@ -648,7 +649,7 @@ export class Workspace implements ToolModel {
         options,
         pages,
         added,
-        input,
+        input: withoutSecrets(this.#state.form, input),
       };
       const onProgress = (share: number, done?: PagesDone) => {
         if (!isCurrent()) return;
