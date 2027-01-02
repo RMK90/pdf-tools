@@ -51,7 +51,15 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
   };
   const documents = new Map<DocumentId, mupdf.PDFDocument>();
   /** Where an opened file came from, so that compression can open it again for each pass. */
-  const sources = new Map<DocumentId, { source: ByteSource; password: string | undefined }>();
+  const sources = new Map<
+    DocumentId,
+    {
+      readonly source: ByteSource;
+      readonly password: string | undefined;
+      /** Pages of the file that are there once more, after all others. */
+      readonly copies?: readonly number[];
+    }
+  >();
   /** Copies that had something taken out. It must not stay in the saved file, unseen. */
   const changedCopies = new Set<DocumentId>();
   /** Files from "openDamaged". Those without a page have no document. */
@@ -93,10 +101,36 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
   const inputOf = (id: DocumentId): Input => {
     const known = sources.get(id);
     const source = known?.source ?? bytesSource(get(id).saveToBuffer('').asUint8Array().slice());
+    const { copies = [] } = known ?? {};
+    if (copies.length > 0) return withCopies(source, known?.password, copies);
     return {
       password: known?.password,
       open: () => openPdf(source, known?.password),
       bytes: () => source.read(0, source.size),
+      size: source.size,
+    };
+  };
+
+  /** Opened from the same bytes each time, since to hold what it has become would take the memory of the file. */
+  const withCopies = (
+    source: ByteSource,
+    password: string | undefined,
+    copies: readonly number[],
+  ): Input => {
+    const openWith = () => {
+      const pdf = openPdf(source, password);
+      try {
+        part('addPageCopies')(pdf, copies);
+        return pdf;
+      } catch (error) {
+        pdf.destroy();
+        throw error;
+      }
+    };
+    return {
+      password,
+      open: openWith,
+      bytes: () => withCopy({ open: openWith }, (pdf) => savedBytes(pdf, '')),
       size: source.size,
     };
   };
@@ -266,6 +300,15 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
         const found = damaged.get(id);
         if (found === undefined) throw new EngineError('engine-failure');
         return repair(found, sources.get(id)?.password, onProgress);
+      }),
+    openWithCopies: (id, pages) =>
+      guard(() => {
+        const known = sources.get(id);
+        if (known === undefined) throw new EngineError('engine-failure');
+        const copies = [...(known.copies ?? []), ...pages];
+        const copyId = add(withCopies(known.source, known.password, copies).open());
+        sources.set(copyId, { ...known, copies });
+        return copyId;
       }),
     // Of a damaged file, there may be nothing to count.
     pageCount: (id) =>
@@ -501,7 +544,10 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
   };
 }
 
-function withCopy<Result>(input: Input, work: (copy: mupdf.PDFDocument) => Result): Result {
+function withCopy<Result>(
+  input: Pick<Input, 'open'>,
+  work: (copy: mupdf.PDFDocument) => Result,
+): Result {
   const copy = input.open();
   try {
     return work(copy);

@@ -1,12 +1,23 @@
 import type { Locale } from '@pdf-tools/i18n/words';
+import type { OutlineEntry } from '@pdf-tools/pdf-core';
 import type { PageGridSetup } from '@pdf-tools/tools';
 import { Fragment, type ComponentChildren, type RefObject } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useUndoKeys, type HistoryEdit } from '../../history-tools.tsx';
 import { useMedia } from '../../media.ts';
 import type { ToolModel, ToolState } from '../../model.ts';
-import { AppBar, BarLine, Button, Hint, IconButton, Menu, ToolBar } from '../../parts/index.ts';
-import type { PageEdit, PagesState } from '../../pages.ts';
+import { ObjectTools } from '../../object-tools.tsx';
+import {
+  AppBar,
+  BarLine,
+  Button,
+  DropOrSheet,
+  Hint,
+  IconButton,
+  Menu,
+  ToolBar,
+} from '../../parts/index.ts';
+import { copiesMadeOf, originOf, type PageEdit, type PagesState } from '../../pages.ts';
 import { PlacedItems } from '../../placed-items.tsx';
 import type { Surroundings } from '../../placement.ts';
 import { useSigning } from '../../sign-tool.tsx';
@@ -14,29 +25,30 @@ import type { StageView } from '../../stage-view.ts';
 import { useTexts } from '../../text-tool.tsx';
 import { useLanguage } from '../../text.tsx';
 import { seenPage } from '../../turned.ts';
-import type { EditorSetup, EditorTool, EditorView, Says } from '../contract.ts';
+import type { EditorSetup, EditorTool, EditorView, Says, SideTab } from '../contract.ts';
 import { useDrawing } from '../draw/draw-tab.tsx';
 import { useFormTab } from '../form-tab.tsx';
 import { isUnfinished } from '../line-state.ts';
 import { useLines } from '../line-tab.tsx';
 import { commentsOf, useAllMarks } from '../marks/all-marks.ts';
-import { CommentsPanel } from '../marks/comments-panel.tsx';
 import { KIND_LABELS, useMarks } from '../marks/use-marks.tsx';
 import { pageAfter } from '../open-page.ts';
+import { copyOnto } from '../organise/copies.ts';
+import { OrganisePages } from '../organise/organise-pages.tsx';
 import { PageText } from '../page-text.tsx';
-import { usePagesTab } from '../pages-tab.tsx';
+import { CommentsPanel } from '../panels/comments-panel.tsx';
+import { SidePanel } from '../panels/side-panel.tsx';
 import { PagesView, type PagesHandle, type SeenNow } from '../pages-view.tsx';
 import { editorParts, type PartName, type PartStates } from '../parts.ts';
 import { useReader } from '../reader.tsx';
 import { useSelecting } from '../selecting.ts';
 import type { Size } from '../sheet.ts';
 import { changePart, openPage, pagesChanged, step, turnOf, type EditorState } from '../steps.ts';
-import { Fallback } from './fallback.tsx';
 import { BackButton, FileMenu, HomeButton } from './file-menu.tsx';
 import { FormBanner } from './form-banner.tsx';
 import { HelpPanel } from './help.tsx';
 import { useFrameKeys } from './keys.ts';
-import { placedIn, ThingBar, ThingMenu } from './object-bar.tsx';
+import { placedIn, ThingMenu } from './object-bar.tsx';
 import { PageChip, PageMoves, ZoomMoves } from './page-moves.tsx';
 import { percentOf, zoomFor } from './percent.ts';
 import { MoreSheet, PhoneTools, ToolSettings } from './phone.tsx';
@@ -98,6 +110,8 @@ export function Work(props: WorkProps) {
   const [hint, setHint] = useState<{ readonly of: string; readonly text: string }>();
   const [menuAt, setMenuAt] = useState<{ readonly x: number; readonly y: number }>();
   const [hasPanel, setHasPanelNow] = useState(visit.hasPanel);
+  const [sideTab, setSideTab] = useState<SideTab>('pages');
+  const [outline, setOutline] = useState<readonly OutlineEntry[]>();
   const [hasBanner, setHasBanner] = useState(true);
   const { page } = state;
   const order = useMemo(() => pages.items.map((item) => item.page), [pages.items]);
@@ -155,6 +169,11 @@ export function Work(props: WorkProps) {
     model.editPages(edit);
     const after = model.state.pages;
     if (before === undefined || after === undefined || after.items === before.items) return false;
+    // With all that lies on the pages.
+    if (edit.type === 'duplicate') {
+      const copies = copiesMadeOf(before, edit.positions);
+      onState((now) => copyOnto(now, copies, form?.fields));
+    }
     onState((now) => ({ ...now, page: pageAfter(before.items, after.items, now.page, edit) }));
     return true;
   };
@@ -195,8 +214,6 @@ export function Work(props: WorkProps) {
     },
   });
   const isOrganising = mode === 'organise';
-  /** All edges of a page are in view while it is cropped. Afterwards it is as large as it was. */
-  const sizeBefore = useRef<Size | undefined>(undefined);
   const { open: openedLine } = state.parts.line;
   const savePages = (only: readonly number[]) => {
     // The words of an open line have to be finished first. It says itself what is wrong with them.
@@ -209,45 +226,56 @@ export function Work(props: WorkProps) {
       go(openedLine.page);
     } else onSave(only);
   };
-  const { column, ...organise } = usePagesTab({
-    ...{ model, pages, setup, page, says, say: setSaid },
-    crop: {
-      ...{ ...part('crop'), isOpen: isOrganising },
-      onShow: (isShown) => {
-        if (isShown) {
-          sizeBefore.current = size;
-          view.current?.fit('page');
-        } else if (sizeBefore.current !== undefined) setSize(sizeBefore.current);
-      },
-    },
-    onSave: savePages,
-    onOpen: go,
-    onEdit: editPages,
-    onAdded: (added) => {
-      onState(pagesChanged);
-      // Somebody who went on elsewhere in the meantime stays there.
-      if (isOrganising) go(added[0] ?? page);
-      setSaid(says('addDone', { count: added.length }));
-    },
-  });
+  const onAdded = (added: readonly number[]) => {
+    onState(pagesChanged);
+    setSaid(says('addDone', { count: added.length }));
+  };
+  const backToPage = (to?: number) => {
+    setMode('page');
+    if (to !== undefined) go(to);
+  };
 
   const isCounting = pages.shapes.length <= COUNTED;
   const areCommentsOpen = reader.open === 'comments';
-  const allMarks = useAllMarks(model, pages.shapes.length, areCommentsOpen || isCounting);
+  const showsPanel = !isPhone && !isOrganising && (hasPanel ?? !isNarrow);
+  const areListed = areCommentsOpen || (showsPanel && sideTab === 'comments');
+  const allMarks = useAllMarks(model, pages, areListed || isCounting);
+  useEffect(() => {
+    if (!showsPanel || outline !== undefined) return undefined;
+    let isCurrent = true;
+    void model.reader.outline().then((found = []) => {
+      if (isCurrent) setOutline(found);
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [showsPanel]);
   const comments = commentsOf(
     ...([allMarks.found, state.parts.mark, state.parts.draw, order] as const),
     (at) => seenPage(pages, at),
+    (at) => originOf(pages, at),
   );
 
   /** What each part shows. The marks along words lie below all other things. */
-  const lineView: StageView = { options: null, ...lines };
+  const lineView: StageView = {
+    ...{ options: null, over: lines.over, onBlank: lines.onBlank, problem: lines.problem },
+    ...(state.parts.line.open === undefined
+      ? {}
+      : {
+          settings: (
+            <>
+              {lines.tools}
+              {lines.isTold && <p role="status">{lines.note}</p>}
+            </>
+          ),
+        }),
+  };
   const all = [
     { of: 'mark', tool: undefined, view: marks.view },
-    { of: 'line', tool: 'line', view: { options: null, over: lines.over, problem: lines.problem } },
+    { of: 'line', tool: 'line', view: lineView },
     { of: 'text', tool: 'text', view: text },
     { of: 'sign', tool: 'sign', view: sign },
     { of: 'draw', tool: 'draw', view: draw },
-    { of: 'organise', tool: undefined, view: organise },
     { of: 'form', tool: undefined, view: fields },
   ] as const satisfies readonly {
     readonly of: string;
@@ -255,7 +283,7 @@ export function Work(props: WorkProps) {
     readonly view: StageView;
   }[];
   const now: StageView | undefined = isOrganising
-    ? organise
+    ? undefined
     : tool === 'select'
       ? undefined
       : tool === 'text'
@@ -296,9 +324,9 @@ export function Work(props: WorkProps) {
   const problem = views.find(({ view: one }) => one.problem !== undefined)?.view.problem;
   const bar = views.find(({ view: one }) => one.bar !== undefined)?.view.bar;
   /** Of a part that has no list of actions yet. */
-  const oldTools = [lines.tools, ...views.map(({ view: one }) => one.tools)].find(
-    (one) => one !== undefined && one !== false && one !== null,
-  );
+  const oldTools = views
+    .map(({ view: one }) => one.tools)
+    .find((one) => one !== undefined && one !== false && one !== null);
   const sheet = views.find(({ view: one }) => one.sheet !== undefined)?.view.sheet;
   const act = (id: 'duplicate' | 'delete') =>
     bar?.actions.find((action) => action.id === id && action.isOff !== true)?.onPress;
@@ -306,8 +334,7 @@ export function Work(props: WorkProps) {
     setSelected(key);
     const owner = ownerOf(key);
     if (owner === undefined || owner.tool === undefined || TOOLS[tool].stays === true) return;
-    // A part whose things have no bar of their own yet shows what can be done with them in its options.
-    setToolNow(owner.view.bar === undefined && owner.view.options !== null ? owner.tool : 'select');
+    setToolNow('select');
   };
 
   const closeOver = (): boolean => {
@@ -352,14 +379,7 @@ export function Work(props: WorkProps) {
     if (number !== undefined) go(number);
   };
   const percent = percentOf(seen.scale);
-  const showsPanel = !isPhone && !isOrganising && (hasPanel ?? !isNarrow);
   const settings = selected === undefined && !isOrganising ? now?.settings : undefined;
-  const hasFallback =
-    now !== undefined &&
-    now.settings === undefined &&
-    now.sheet === undefined &&
-    now.options !== null;
-
   const history = (
     <>
       {(['undo', 'redo'] as const).map((way) => (
@@ -378,18 +398,42 @@ export function Work(props: WorkProps) {
   );
   const commentsLabel =
     comments.length === 0 ? says('comments') : says('commentsCount', { count: comments.length });
+  /** What is found is shown on the page. */
+  const search = () => {
+    setMode('page');
+    reader.search();
+  };
+  const commentsList = {
+    ...{ comments, selected, isDone: allMarks.isDone },
+    onGo: ({ key, page: to, share, kind }: (typeof comments)[number]) => {
+      // It may lie anywhere in the view, and some of what is above it helps to find the place.
+      go(to, Math.max(0, share - 0.15));
+      setSelected(key);
+      setSaid(says(KIND_LABELS[kind]));
+      // On a phone it lies over the place that people wanted to see.
+      if (isPhone) reader.close();
+    },
+  };
   const searchButton = (
     <IconButton
       icon="search"
       label={says('readerSearch')}
       data-reader="search"
       aria-expanded={reader.open === 'search'}
-      onPress={reader.search}
+      onPress={search}
     />
   );
+  /** Where the panel of a tool opens: at its button, or at "More" when it is in there. */
+  const toolButton = {
+    get current() {
+      const find = (name: string) =>
+        root.current?.querySelector<HTMLElement>(`.part-tool[data-tool="${name}"]`) ?? null;
+      return find(tool) ?? find('more');
+    },
+  };
   const helpButton = useRef<HTMLDivElement>(null);
   const others = [
-    { id: 'search', label: says('readerSearch'), icon: 'search', act: reader.search },
+    { id: 'search', label: says('readerSearch'), icon: 'search', act: search },
     { id: 'comments', label: says('comments'), icon: 'comments', act: reader.toggleComments },
     { id: 'contents', label: says('readerContents'), icon: 'contents', act: reader.showContents },
     {
@@ -418,7 +462,7 @@ export function Work(props: WorkProps) {
           )}
           <FileMenu {...{ says, name, onRename, onOther, onClose }} />
         </div>
-        {!isPhone && (
+        {!isPhone && !isOrganising && (
           <div class="app-middle">
             <PageMoves {...{ says, total: order.length }} at={at + 1} onGo={goToNumber} />
             <BarLine />
@@ -512,17 +556,17 @@ export function Work(props: WorkProps) {
       )}
       <div class="editor-body" inert={isBusy}>
         {showsPanel && (
-          <aside class="editor-side" data-side="start">
-            {column}
-            <IconButton
-              icon="panel"
-              label={says('panelHide')}
-              data-action="panel"
-              onPress={() => {
-                setHasPanel(false);
-              }}
-            />
-          </aside>
+          <SidePanel
+            {...{ model, pages, setup, page, says, outline }}
+            tab={sideTab}
+            onTab={setSideTab}
+            onFold={() => {
+              setHasPanel(false);
+            }}
+            comments={commentsList}
+            onOpen={go}
+            onEdit={editPages}
+          />
         )}
         <div
           class="editor-area"
@@ -573,11 +617,20 @@ export function Work(props: WorkProps) {
                 selected={selected}
                 items={isOpen ? things : []}
                 onSelect={choose}
-                onChange={(key, box) => {
-                  ownerOf(key)?.view.things?.onChange(key, box);
+                onChange={(key, box, how) => {
+                  ownerOf(key)?.view.things?.onChange(key, box, how);
+                  // It was put down on another page, and is still the chosen one.
+                  if (how.page !== undefined && how.page !== page) {
+                    const { page: to } = how;
+                    onState((before) => openPage(before, to));
+                  }
+                }}
+                onHold={setIsHeld}
+                shapeOf={(to) => seenPage(pages, to)}
+                onDuplicate={(key) => {
+                  ownerOf(key)?.view.things?.onDuplicate?.(key);
                 }}
                 onSettle={() => {
-                  setIsHeld(false);
                   for (const { view: one } of views) one.things?.onSettle?.();
                 }}
                 onRemove={(key) => {
@@ -586,15 +639,14 @@ export function Work(props: WorkProps) {
                 onOpen={(key) => {
                   ownerOf(key)?.view.things?.onOpen?.(key);
                 }}
+                {...(isOpen && now?.onPlace !== undefined ? { onPlace: now.onPlace } : {})}
                 {...(isOpen
                   ? {
                       onBlank:
                         now?.onBlank ??
-                        (tool === 'line'
-                          ? lines.onBlank
-                          : () => {
-                              setSelected(undefined);
-                            }),
+                        (() => {
+                          setSelected(undefined);
+                        }),
                     }
                   : {})}
               />
@@ -607,7 +659,7 @@ export function Work(props: WorkProps) {
             }
             floating={
               bar !== undefined && selected !== undefined ? (
-                <ThingBar key={selected} {...{ says, bar, root, isHeld }} of={selected} />
+                <ObjectTools key={selected} {...{ bar, root, isHeld }} />
               ) : undefined
             }
           />
@@ -622,19 +674,9 @@ export function Work(props: WorkProps) {
               {settings}
             </ToolSettings>
           )}
-          {hasFallback && (
-            <Fallback
-              key={isOrganising ? 'organise' : tool}
-              of={isOrganising ? 'organise' : tool}
-              {...{ isPhone, root }}
-            >
-              {now.options}
-            </Fallback>
-          )}
           {bar === undefined && oldTools !== undefined && (
             <div class="old-tools" role="group" aria-label={t('sign.chosen')}>
               {oldTools}
-              {lines.isTold && <p role="status">{lines.note}</p>}
             </div>
           )}
           {marks.bar}
@@ -659,23 +701,13 @@ export function Work(props: WorkProps) {
             </span>
           )}
         </div>
-        {areCommentsOpen && (
-          <div class="editor-side" data-side="end">
-            <CommentsPanel
-              {...{ says, selected, comments }}
-              isDone={allMarks.isDone}
-              positionOf={common.positionOf}
-              onGo={({ key, page: to, share, kind }) => {
-                // It may lie anywhere in the view, and some of what is above it helps to find the place.
-                go(to, Math.max(0, share - 0.15));
-                setSelected(key);
-                setSaid(says(KIND_LABELS[kind]));
-                // On a phone it lies over the place that people wanted to see.
-                if (isPhone) reader.close();
-              }}
-              onClose={reader.close}
-            />
-          </div>
+        {areCommentsOpen && !isOrganising && (
+          <CommentsPanel
+            {...{ says, ...commentsList }}
+            isWide={!isPhone}
+            positionOf={common.positionOf}
+            onClose={reader.close}
+          />
         )}
       </div>
       {isPhone && (
@@ -724,6 +756,17 @@ export function Work(props: WorkProps) {
           }}
         />
       )}
+      {sheet !== undefined && !isOrganising && (
+        <DropOrSheet
+          key={sheet.name}
+          title={sheet.title}
+          by={toolButton}
+          closeLabel={t('viewer.close')}
+          onClose={sheet.onClose}
+        >
+          <div data-sheet={sheet.name}>{sheet.content}</div>
+        </DropOrSheet>
+      )}
       {menuAt !== undefined && bar !== undefined && (
         <ThingMenu
           {...{ says, bar }}
@@ -734,6 +777,29 @@ export function Work(props: WorkProps) {
               placedIn(root.current, selected)?.focus({ preventScroll: true });
           }}
         />
+      )}
+      {isOrganising && (
+        <div class="editor-organise" inert={isBusy}>
+          <OrganisePages
+            {...{ model, pages, setup, page, says, onAdded }}
+            crop={part('crop')}
+            say={setSaid}
+            isWide={!isPhone}
+            onEdit={editPages}
+            onSave={savePages}
+            onDone={backToPage}
+            {...(isPhone
+              ? {
+                  history: {
+                    canUndo: state.past.length > 0,
+                    onUndo: () => {
+                      undo({ type: 'undo' });
+                    },
+                  },
+                }
+              : {})}
+          />
+        </div>
       )}
       <p role="status" class="visually-hidden">
         {said}

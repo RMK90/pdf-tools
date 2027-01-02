@@ -9,9 +9,9 @@ export const editPdf: LocalContent = {
     intro:
       'Ändern Sie Text, fügen Sie Text und Seiten ein, markieren Sie Wörter, zeichnen und unterschreiben Sie, füllen Sie Formulare aus und ordnen Sie die Seiten. Gespeichert wird alles in einer Datei.',
     howTo: [
-      'Klicken Sie auf Seite oder Zeile und schreiben Sie, oder zeichnen Sie unter „Zeichnen“.',
-      'Unterschreiben Sie unter „Unterschrift“. Unter „Seiten“ können Sie einfügen, verschieben, drehen, zuschneiden oder löschen.',
-      'Passwort oder kleinere Datei? Öffnen Sie „Weitere Optionen“. Klicken Sie dann auf „Änderungen speichern“.',
+      'Wählen Sie „Text einfügen“ und klicken Sie auf die Seite, oder füllen Sie ein Feld direkt aus. „Text ändern“ ändert eine Zeile.',
+      'Unterschreiben Sie mit „Unterschreiben“, zeichnen Sie mit „Zeichnen“. Unter „Seiten verwalten“ können Sie Seiten einfügen, verschieben, drehen, zuschneiden oder löschen.',
+      'Klicken Sie auf „Speichern“. Passwort und kleinere Datei finden Sie hinter dem Pfeil daneben.',
     ],
     faq: [
       {
@@ -77,13 +77,12 @@ export const editPdf: LocalContent = {
     options: {},
     says: {
       // The window with its bars.
-      toolBar: 'Werkzeuge',
+      toolBar: 'Funktionen',
       more: 'Mehr',
       toolText: 'Text einfügen',
       toolLine: 'Text ändern',
       toolSign: 'Unterschreiben',
       toolMark: 'Markieren',
-      organisePages: 'Seiten verwalten',
       fileBar: 'Datei',
       fileMenu: 'Datei: {name}',
       fileRename: 'Umbenennen',
@@ -309,6 +308,27 @@ export const editPdf: LocalContent = {
         'Haken Sie die kleinen Seiten an oder tippen Sie ihre Nummern ein. Daraus wird eine neue PDF, mit allem, was Sie darauf ergänzt haben.',
       addSaveNow: 'Als neue PDF speichern',
       addPick: 'Seite {page} auswählen',
+      // All pages at once, and the panels beside the page.
+      organisePages: 'Seiten ordnen',
+      organiseNone: 'Keine Seite ausgewählt',
+      organiseCount: { one: '{count} Seite ausgewählt', other: '{count} Seiten ausgewählt' },
+      organiseDone: 'Fertig',
+      organiseBack: 'Zurück zur Seite',
+      organiseActions: 'Mit den ausgewählten Seiten',
+      organiseMore: 'Mehr',
+      organiseChoose: 'Seiten auswählen',
+      organiseRotate: 'Drehen',
+      organiseDuplicate: 'Duplizieren',
+      organiseExtract: 'Extrahieren',
+      organiseDelete: 'Löschen',
+      organiseCopied: { one: '{count} Seite dupliziert.', other: '{count} Seiten dupliziert.' },
+      organiseKeys:
+        'Die Pfeiltasten führen von Seite zu Seite, die Leertaste wählt eine aus, Umschalt mit einer Pfeiltaste mehrere. Alt mit einer Pfeiltaste verschiebt die ausgewählten Seiten, R dreht sie, Strg+D dupliziert sie, und Entf löscht sie. Die Eingabetaste öffnet eine Seite.',
+      organiseCropOne: 'Seite {page} zuschneiden',
+      organiseCropMany: { one: '{count} Seite zuschneiden', other: '{count} Seiten zuschneiden' },
+      sidePanel: 'Seiten, Inhalt und Kommentare',
+      sideFold: 'Kleine Seiten ausblenden',
+      commentAt: '{kind} · Seite {page}',
       cropPages: 'Zuschneiden',
       cropHow:
         'Ziehen Sie an den Kanten, um zu wählen, was bleibt. Der Rest wird ausgeblendet, nicht gelöscht.',

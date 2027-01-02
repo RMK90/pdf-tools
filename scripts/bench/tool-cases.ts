@@ -401,6 +401,36 @@ const editorAdds: ToolCase = {
   },
 };
 
+/** Every page a second time in the editor. Run "pnpm bench:tools edit-pdf-copies". */
+const editorCopies: ToolCase = {
+  page: 'edit-pdf',
+  files: whole,
+  prepare: async (frame) => {
+    await frame.locator('.stage[data-drawn=true]').waitFor();
+    await frame.locator('[data-action=organise]').click();
+    const tiles = frame.locator('[data-organise] .tile');
+    await tiles.first().press('ControlOrMeta+a');
+    await frame.locator('[data-action=duplicate]').click();
+    await frame.locator('[data-action=done]').click();
+  },
+  engine: (engine, [file]) => {
+    if (file === undefined) throw new Error('No file');
+    const id = engine.open(file);
+    const count = engine.pageCount(id);
+    const twice = engine.openWithCopies(
+      id,
+      Array.from({ length: count }, (_, page) => page),
+    );
+    const curves = [[5, 5, 15, 15, 20, 20]] as const;
+    const line = { type: 'strokes', size: [20, 20], color: [0, 0, 0] } as const;
+    const strokes = [{ width: 2, start: [0, 0], curves }] as const;
+    const place = { content: 0, page: count, at: [100, 100] } as const;
+    const document = engine.stamp(twice, [{ ...line, strokes }], [place]);
+    const pages = Array.from({ length: count * 2 }, (_, page) => ({ document, page }));
+    engine.save(engine.assemble(pages), { protectLike: id });
+  },
+};
+
 const isNew = (path: string, at: number, all: readonly string[]) => all.indexOf(path) === at;
 
 /** Photographs as a phone takes them, of 12 megapixels each. */
@@ -655,6 +685,7 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
   // The same with a letter that the font lacks, so that the line goes into a font of ours.
   'edit-pdf-own-font': editorLine((text) => `${withoutLastWord(text)} ż`),
   'edit-pdf-add': editorAdds,
+  'edit-pdf-copies': editorCopies,
   'header-footer': {
     files: whole,
     // A number on every page, and the date.

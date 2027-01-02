@@ -9,9 +9,9 @@ export const editPdf: LocalContent = {
     intro:
       'Modifiez ou ajoutez du texte dans un PDF, ajoutez des pages, surlignez des mots, dessinez, signez, remplissez un formulaire et réorganisez les pages, puis enregistrez le tout dans un seul fichier.',
     howTo: [
-      'Cliquez sur la page ou une ligne et tapez, ou dessinez sous « Dessin ».',
-      'Signez sous « Signature ». Ajoutez, déplacez, pivotez, rognez ou supprimez des pages sous « Pages ».',
-      "Mot de passe ou fichier plus petit ? Ouvrez « Plus d'options ». Cliquez sur Enregistrer.",
+      'Choisissez « Ajouter du texte » et cliquez sur la page, ou remplissez un champ directement. « Modifier le texte » change une ligne.',
+      "Signez avec « Signer », dessinez avec « Dessin ». « Organiser les pages » permet d'ajouter, déplacer, pivoter, rogner ou supprimer des pages.",
+      'Cliquez sur « Enregistrer ». Pour un mot de passe ou un fichier plus petit, utilisez la flèche à côté.',
     ],
     faq: [
       {
@@ -83,7 +83,6 @@ export const editPdf: LocalContent = {
       toolLine: 'Modifier le texte',
       toolSign: 'Signer',
       toolMark: 'Marquer',
-      organisePages: 'Organiser les pages',
       fileBar: 'Fichier',
       fileMenu: 'Fichier : {name}',
       fileRename: 'Renommer',
@@ -314,6 +313,39 @@ export const editPdf: LocalContent = {
         'Cochez les petites pages ou tapez leurs numéros. Elles forment un nouveau PDF, avec tout ce que vous y avez ajouté.',
       addSaveNow: 'Enregistrer en nouveau PDF',
       addPick: 'Sélectionner la page {page}',
+      // All pages at once, and the panels beside the page.
+      organisePages: 'Organiser les pages',
+      organiseNone: 'Aucune page sélectionnée',
+      organiseCount: {
+        one: '{count} page sélectionnée',
+        many: '{count} de pages sélectionnées',
+        other: '{count} pages sélectionnées',
+      },
+      organiseDone: 'Terminé',
+      organiseBack: 'Revenir à la page',
+      organiseActions: 'Avec les pages sélectionnées',
+      organiseMore: 'Plus',
+      organiseChoose: 'Sélectionner des pages',
+      organiseRotate: 'Pivoter',
+      organiseDuplicate: 'Dupliquer',
+      organiseExtract: 'Extraire',
+      organiseDelete: 'Supprimer',
+      organiseCopied: {
+        one: '{count} page dupliquée.',
+        many: '{count} de pages dupliquées.',
+        other: '{count} pages dupliquées.',
+      },
+      organiseKeys:
+        "Les flèches vont d'une page à l'autre, Espace en sélectionne une et Maj avec une flèche, plusieurs. Alt avec une flèche déplace les pages sélectionnées, R les fait pivoter, Ctrl+D les duplique et Suppr les supprime. Entrée ouvre une page.",
+      organiseCropOne: 'Rogner la page {page}',
+      organiseCropMany: {
+        one: 'Rogner {count} page',
+        many: 'Rogner {count} de pages',
+        other: 'Rogner {count} pages',
+      },
+      sidePanel: 'Pages, sommaire et commentaires',
+      sideFold: 'Masquer les petites pages',
+      commentAt: '{kind} · Page {page}',
       cropPages: 'Rogner',
       cropHow:
         'Faites glisser les bords pour choisir ce qui reste. Le reste est masqué, pas supprimé.',

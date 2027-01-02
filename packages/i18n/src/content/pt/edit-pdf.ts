@@ -9,9 +9,9 @@ export const editPdf: LocalContent = {
     intro:
       'Mude ou adicione texto em um PDF, adicione páginas, destaque palavras, desenhe, assine, preencha formulários e organize as páginas, e salve tudo em um só arquivo.',
     howTo: [
-      'Clique na página, em uma linha ou campo e digite, ou desenhe em “Desenho”.',
-      'Assine em “Assinatura”, e adicione, mova, gire, recorte ou exclua páginas em “Páginas”.',
-      'Senha ou arquivo menor? Abra “Mais opções”. Clique em Salvar alterações.',
+      'Escolha “Adicionar texto” e clique na página, ou preencha um campo direto. “Editar texto” muda uma linha.',
+      'Assine com “Assinar” e desenhe com “Desenho”. Em “Organizar páginas” você adiciona, move, gira, recorta ou exclui páginas.',
+      'Clique em “Salvar”. Para uma senha ou um arquivo menor, use a seta ao lado.',
     ],
     faq: [
       {
@@ -84,7 +84,6 @@ export const editPdf: LocalContent = {
       toolLine: 'Editar texto',
       toolSign: 'Assinar',
       toolMark: 'Marcar',
-      organisePages: 'Organizar páginas',
       fileBar: 'Arquivo',
       fileMenu: 'Arquivo: {name}',
       fileRename: 'Renomear',
@@ -313,6 +312,39 @@ export const editPdf: LocalContent = {
         'Marque as páginas pequenas ou digite os números delas. Elas viram um PDF novo, com tudo o que você adicionou.',
       addSaveNow: 'Salvar como PDF novo',
       addPick: 'Selecionar a página {page}',
+      // All pages at once, and the panels beside the page.
+      organisePages: 'Organizar páginas',
+      organiseNone: 'Nenhuma página selecionada',
+      organiseCount: {
+        one: '{count} página selecionada',
+        many: '{count} de páginas selecionadas',
+        other: '{count} páginas selecionadas',
+      },
+      organiseDone: 'Pronto',
+      organiseBack: 'Voltar à página',
+      organiseActions: 'Com as páginas selecionadas',
+      organiseMore: 'Mais',
+      organiseChoose: 'Selecionar páginas',
+      organiseRotate: 'Girar',
+      organiseDuplicate: 'Duplicar',
+      organiseExtract: 'Extrair',
+      organiseDelete: 'Excluir',
+      organiseCopied: {
+        one: '{count} página duplicada.',
+        many: '{count} de páginas duplicadas.',
+        other: '{count} páginas duplicadas.',
+      },
+      organiseKeys:
+        'As setas vão de página em página, Espaço seleciona uma e Shift com uma seta, várias. Alt com uma seta move as páginas selecionadas, R gira, Ctrl+D duplica e Delete exclui. Enter abre uma página.',
+      organiseCropOne: 'Recortar a página {page}',
+      organiseCropMany: {
+        one: 'Recortar {count} página',
+        many: 'Recortar {count} de páginas',
+        other: 'Recortar {count} páginas',
+      },
+      sidePanel: 'Páginas, sumário e comentários',
+      sideFold: 'Ocultar as páginas pequenas',
+      commentAt: '{kind} · Página {page}',
       cropPages: 'Recortar',
       cropHow: 'Arraste as bordas para escolher o que fica. O resto fica oculto, não é removido.',
       cropNone: 'Mostrar a página inteira',

@@ -39,6 +39,8 @@ export interface PagesState {
   readonly shapes: readonly PageShape[];
   /** How many pages the file itself has. */
   readonly own: number;
+  /** Of each copy of a page, by its number, the page that it is a copy of. That one is never a copy itself. */
+  readonly copies: ReadonlyMap<number, number>;
   /** Pages that top-level bookmarks lead to, from 0, in order. */
   readonly chapters: readonly number[];
   /** The chosen pages, by number in the document. */
@@ -67,10 +69,17 @@ export type PageEdit =
       /** Positions, or every page. */
       readonly pages: readonly number[] | 'all';
       readonly turn: 90 | -90;
+      /** A page is called by its place, where its number in the file is seen nowhere. */
+      readonly byPlace?: true;
     }
   | { readonly type: 'move'; readonly from: number; readonly to: number }
   /** Moves the chosen pages, in their order, so that the first of them is at "to". */
   | { readonly type: 'move-chosen'; readonly to: number }
+  /**
+   * Moves these pages, by their numbers, together and in their order, into the gap before the page at "gap". They are
+   * called by their places.
+   */
+  | { readonly type: 'place'; readonly pages: readonly number[]; readonly gap: number }
   /** Marks pages to be left out, or brings them back if all of them are marked. */
   | {
       readonly type: 'remove';
@@ -80,6 +89,8 @@ export type PageEdit =
     }
   /** Puts pages from elsewhere before the page at this position. */
   | { readonly type: 'insert'; readonly at: number; readonly shapes: readonly PageShape[] }
+  /** Puts copies of the pages at these positions after the last of them. */
+  | { readonly type: 'duplicate'; readonly positions: readonly number[] }
   | { readonly type: 'parts'; readonly edit: PartEdit }
   | { readonly type: 'undo' }
   | { readonly type: 'redo' }
@@ -110,7 +121,13 @@ export type PageNotice =
       readonly total: number;
     }
   | { readonly type: 'moved-many'; readonly count: number; readonly position: number }
-  | { readonly type: 'removed'; readonly count: number; readonly isRemoved: boolean }
+  | {
+      readonly type: 'removed';
+      readonly count: number;
+      readonly isRemoved: boolean;
+      /** The only one, where it stays in the list. */
+      readonly page?: number;
+    }
   | { readonly type: 'last-page' }
   /** Parts are counted from 1. "moved" counts pages taken from other parts. */
   | {
@@ -145,6 +162,7 @@ export function initialPages(
     items: shapes.map((_, page) => ({ page, rotation: 0 })),
     shapes,
     own: shapes.length,
+    copies: new Map(),
     chapters,
     selected: new Set(),
     rangeText: '',
@@ -154,6 +172,20 @@ export function initialPages(
     past: [],
     future: [],
   };
+}
+
+/** The page whose content this one has: itself, unless it is a copy. */
+export const originOf = ({ copies }: Pick<PagesState, 'copies'>, page: number): number =>
+  copies.get(page) ?? page;
+
+/** The copies that "duplicate" makes of pages at these positions: by the number of each page, that of its copy. */
+export function copiesMadeOf(
+  { items, shapes }: Pick<PagesState, 'items' | 'shapes'>,
+  positions: readonly number[],
+): ReadonlyMap<number, number> {
+  const wanted = new Set(positions);
+  const originals = items.filter((_, position) => wanted.has(position));
+  return new Map(originals.map(({ page }, index) => [page, shapes.length + index]));
 }
 
 /** Steps that can be undone, at most. */
@@ -286,7 +318,11 @@ function editOnce(state: PagesState, edit: Exclude<PageEdit, { type: 'undo' | 'r
         notice:
           single === undefined
             ? { type: 'rotated-many', count: turning.size }
-            : { type: 'rotated', page: single.page + 1, rotation: single.rotation },
+            : {
+                type: 'rotated',
+                page: (edit.byPlace === true ? (only ?? 0) : single.page) + 1,
+                rotation: single.rotation,
+              },
       };
     }
     case 'move': {
@@ -312,6 +348,25 @@ function editOnce(state: PagesState, edit: Exclude<PageEdit, { type: 'undo' | 'r
         notice: { type: 'moved-many', count: moving.length, position: at + 1 },
       };
     }
+    case 'place': {
+      const moving = new Set(edit.pages);
+      const isMoving = ({ page }: PageItem) => moving.has(page);
+      const taken = items.filter(isMoving);
+      const at = items.slice(0, Math.max(edit.gap, 0)).filter((item) => !isMoving(item)).length;
+      const placed = items
+        .filter((item) => !isMoving(item))
+        .toSpliced(at, 0, ...taken.map((item) => ({ ...item, moved: true }) as const));
+      if (placed.every(({ page }, position) => page === items[position]?.page))
+        return { state, notice: undefined };
+      const from = items.findIndex(isMoving);
+      return {
+        state: { ...state, items: placed },
+        notice:
+          taken.length === 1
+            ? { type: 'moved', page: from + 1, position: at + 1, total: items.length }
+            : { type: 'moved-many', count: taken.length, position: at + 1 },
+      };
+    }
     case 'remove': {
       const marking = new Set(edit.positions.filter((position) => items[position] !== undefined));
       if (marking.size === 0) return { state, notice: undefined };
@@ -326,9 +381,15 @@ function editOnce(state: PagesState, edit: Exclude<PageEdit, { type: 'undo' | 'r
       if (marked.every(({ removed }) => removed === true)) {
         return { state, notice: { type: 'last-page' } };
       }
+      const [only] = marking;
+      const page = only === undefined ? undefined : items[only]?.page;
+      const isNamed = marking.size === 1 && page !== undefined && edit.leaves !== true;
       return {
         state: { ...state, items: marked },
-        notice: { type: 'removed', count: marking.size, isRemoved },
+        notice: {
+          ...{ type: 'removed', count: marking.size, isRemoved },
+          ...(isNamed ? { page: page + 1 } : {}),
+        },
       };
     }
     case 'insert': {
@@ -344,6 +405,32 @@ function editOnce(state: PagesState, edit: Exclude<PageEdit, { type: 'undo' | 'r
       // The editor says itself what became of them.
       return {
         state: { ...state, items: inserted, shapes: [...shapes, ...edit.shapes] },
+        notice: undefined,
+      };
+    }
+    case 'duplicate': {
+      const { shapes } = state;
+      const copied = new Set(edit.positions);
+      const numbers = copiesMadeOf(state, edit.positions);
+      const originals = items.filter(({ page }) => numbers.has(page));
+      if (originals.length === 0) return { state, notice: undefined };
+      const at = items.findLastIndex((_, position) => copied.has(position)) + 1;
+      const made = originals.map(({ page, rotation }) => ({
+        item: { page: numbers.get(page) ?? page, rotation },
+        shape: shapes[page] ?? { width: 1, height: 1 },
+        origin: originOf(state, page),
+      }));
+      return {
+        state: {
+          ...state,
+          items: items.toSpliced(at, 0, ...made.map(({ item }) => item)),
+          shapes: [...shapes, ...made.map(({ shape }) => shape)],
+          copies: new Map([
+            ...state.copies,
+            ...made.map(({ item, origin }) => [item.page, origin] as const),
+          ]),
+        },
+        // As with pages from elsewhere.
         notice: undefined,
       };
     }

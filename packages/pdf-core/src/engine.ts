@@ -318,6 +318,11 @@ export interface Engine extends ReaderCalls {
   ) => Promise<ExcelFile>;
   /** Finds what is different between two versions of a document. */
   readonly compare: (before: DocumentId, after: DocumentId, onProgress?: OnProgress) => Comparison;
+  /**
+   * The same file once more, with copies of some of its pages after all others. Each has marks, links and fields of its
+   * own, and shares the rest. All that can be done with an opened file can be done with it. Close it as well.
+   */
+  readonly openWithCopies: (id: DocumentId, pages: readonly number[]) => DocumentId;
   readonly pageCount: (id: DocumentId) => number;
   /** For every page, without drawing any. */
   readonly pageSizes: (id: DocumentId) => readonly PageSize[];

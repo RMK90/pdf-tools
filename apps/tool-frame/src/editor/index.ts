@@ -1,7 +1,6 @@
 import type { Locale, ToolLabels } from '@pdf-tools/i18n/words';
 import type { OptionField, PageGridSetup } from '@pdf-tools/tools';
 import type { EditorMode, OptionValues } from '@pdf-tools/ui';
-import '@pdf-tools/ui/parts.css';
 import '@pdf-tools/ui/editor.css';
 import { lineFonts, startLinesEngine } from '@pdf-tools/pdf-core/browser-lines';
 import { editorMode, type Outside } from '@pdf-tools/ui/editor.tsx';

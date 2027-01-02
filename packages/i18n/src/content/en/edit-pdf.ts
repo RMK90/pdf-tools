@@ -9,9 +9,9 @@ export const editPdf: LocalContent = {
     intro:
       'Change or add text, highlight words, draw, sign, fill in forms, and add or arrange the pages of a PDF, then save it all as one file.',
     howTo: [
-      'Click the page, a line or a field and type, or draw under “Draw”.',
-      'Sign under “Sign”, and add, move, rotate, crop or delete pages under “Pages”.',
-      'Want a password or a smaller file? Open “More options”. Click Save changes.',
+      'Choose “Add text” and click the page, or fill in a field right away. “Edit text” changes a line.',
+      'Sign with “Sign”, draw with “Draw”. “Organise pages” adds, moves, rotates, crops or deletes pages.',
+      'Click “Save”. For a password or a smaller file, use the arrow beside it.',
     ],
     faq: [
       {
@@ -84,7 +84,6 @@ export const editPdf: LocalContent = {
       toolLine: 'Edit text',
       toolSign: 'Sign',
       toolMark: 'Mark',
-      organisePages: 'Organise pages',
       fileBar: 'File',
       fileMenu: 'File: {name}',
       fileRename: 'Rename',
@@ -299,6 +298,27 @@ export const editPdf: LocalContent = {
         'Tick the small pages or type their numbers. They become a new PDF, with everything you added to them.',
       addSaveNow: 'Save as new PDF',
       addPick: 'Select page {page}',
+      // All pages at once, and the panels beside the page.
+      organisePages: 'Organise pages',
+      organiseNone: 'No pages selected',
+      organiseCount: { one: '{count} page selected', other: '{count} pages selected' },
+      organiseDone: 'Done',
+      organiseBack: 'Back to the page',
+      organiseActions: 'With the selected pages',
+      organiseMore: 'More',
+      organiseChoose: 'Select pages',
+      organiseRotate: 'Rotate',
+      organiseDuplicate: 'Duplicate',
+      organiseExtract: 'Extract',
+      organiseDelete: 'Delete',
+      organiseCopied: { one: '{count} page duplicated.', other: '{count} pages duplicated.' },
+      organiseKeys:
+        'Arrow keys go from page to page, Space selects one, and Shift with an arrow key several. Alt with an arrow key moves the selected pages, R rotates them, Ctrl+D duplicates them, and Delete deletes them. Enter opens a page.',
+      organiseCropOne: 'Crop page {page}',
+      organiseCropMany: { one: 'Crop {count} page', other: 'Crop {count} pages' },
+      sidePanel: 'Pages, contents and comments',
+      sideFold: 'Hide the small pages',
+      commentAt: '{kind} · Page {page}',
       cropPages: 'Crop',
       cropHow: 'Drag the edges to choose what stays. The rest is hidden, not deleted.',
       cropNone: 'Show the whole page',

@@ -20,8 +20,18 @@ body:has([data-window]) > #tool {
 .editor-window {
   display: flex;
   flex-direction: column;
+  position: relative;
   block-size: 100%;
   min-block-size: 0;
+}
+/* All pages at once lie over the page, which keeps its place meanwhile. The top bar stays, but on a phone. */
+.editor-organise {
+  position: absolute;
+  z-index: var(--layer-bar);
+  inset: calc(var(--safe-top) + var(--bar-app)) 0 0;
+}
+.editor-window[data-tool='organise'] > :is(.part-tool-bar, .part-bottom-bar, .editor-body) {
+  visibility: hidden;
 }
 
 /* The top bar. Both ends are as wide as each other, so that the pages and the zoom stand in the middle. */
@@ -120,39 +130,6 @@ body:has([data-window]) > #tool {
   flex: 1;
   min-block-size: 0;
 }
-.editor-side {
-  display: flex;
-  position: relative;
-  flex: none;
-  flex-direction: column;
-  min-block-size: 0;
-  background: var(--color-surface);
-}
-.editor-side[data-side='start'] {
-  inline-size: 10.5rem;
-  border-inline-end: 1px solid var(--color-border);
-}
-.editor-side[data-side='end'] {
-  inline-size: 20rem;
-  overflow: auto;
-  overscroll-behavior: contain;
-  border-inline-start: 1px solid var(--color-border);
-}
-.editor-side > [data-action='panel'] {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-end: 0;
-}
-.editor-side > .pages,
-.editor-side .page-scroller {
-  flex: 1;
-  min-block-size: 0;
-  max-block-size: none;
-}
-.editor-side > .pages {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);
-}
 .editor-area {
   position: relative;
   flex: 1;
@@ -222,49 +199,20 @@ body:has([data-window]) > #tool {
   margin-inline-start: auto;
 }
 
-/* The options of a tool that has no settings for the bar yet, and the buttons for what is chosen. */
-.editor-strip,
+/* What can be done with a chosen mark of the file, until it has a bar beside it. */
 .old-tools {
   display: flex;
   position: absolute;
   z-index: var(--layer-options);
-  inset-block-start: 0;
+  inset-block-end: 0;
   inset-inline: 0;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  max-block-size: 60%;
   padding: 0.25rem 0.75rem;
-  overflow-y: auto;
-  border-block-end: 1px solid var(--color-border);
+  border-block-start: 1px solid var(--color-border);
   background: var(--color-surface);
   font-size: var(--text-small);
-}
-.old-tools {
-  z-index: calc(var(--layer-options) + 1);
-  inset-block: auto 0;
-  border-block: 1px solid var(--color-border) 0;
-}
-.draw-tools {
-  display: contents;
-}
-.editor-strip .choice-row {
-  gap: var(--space-1);
-  padding: 0;
-}
-.editor-strip .stage-tools > .hint,
-.editor-strip .tile-actions > .hint {
-  display: none;
-}
-.editor-strip > [data-close] {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
-}
-.sign-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
 }
 
 /* A name or a password in another language than the editor begins where its own letters do. */
@@ -430,6 +378,18 @@ body:has([data-window]) > #tool {
 }
 
 @media (width < 48rem) {
+  .editor-organise {
+    inset: 0;
+  }
+  .editor-window[data-tool='organise'] > .part-app-bar {
+    visibility: hidden;
+  }
+  /* So do all comments. */
+  .editor-body > .comments-panel {
+    position: absolute;
+    z-index: calc(var(--layer-bar) + 1);
+    inset: 0;
+  }
   .app-start {
     flex: 1 1 auto;
   }
@@ -441,7 +401,7 @@ body:has([data-window]) > #tool {
     padding-block: 0.75rem;
   }
   /* The strip lies over the end of the last page. So there is room to scroll it free. */
-  .editor-area:is([data-strip], :has(> .editor-strip)) .stage-scroller {
+  .editor-area[data-strip] .stage-scroller {
     padding-block-end: calc(var(--bar-strip) + 0.75rem);
   }
   .editor-area[data-strip] > .page-chip {
@@ -452,18 +412,5 @@ body:has([data-window]) > #tool {
   }
   .tool-settings .part-options {
     overflow-x: auto;
-  }
-  .editor-strip {
-    inset-block: auto 0;
-    padding-inline-end: calc(0.75rem + var(--size-control));
-    border-block: 1px solid var(--color-border) 0;
-  }
-  /* Comments take the whole of a phone. */
-  .editor-side[data-side='end'] {
-    position: absolute;
-    z-index: var(--layer-sheet);
-    inset: 0;
-    inline-size: auto;
-    border: 0;
   }
 }

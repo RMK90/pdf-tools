@@ -1112,6 +1112,10 @@ function PageNoticeText({ change, isRemoval }: { change: PageNotice; isRemoval: 
     case 'moved-many':
       return <>{t('pages.movedMany', { count: change.count, position: change.position })}</>;
     case 'removed':
+      if (change.page !== undefined) {
+        const { page, isRemoved } = change;
+        return <>{t(isRemoved ? 'pages.marked' : 'pages.unmarked', { page })}</>;
+      }
       return (
         <>{t(change.isRemoved ? 'pages.removed' : 'pages.restored', { count: change.count })}</>
       );

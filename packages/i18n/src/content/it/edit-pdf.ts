@@ -9,9 +9,9 @@ export const editPdf: LocalContent = {
     intro:
       'Cambia o aggiungi testo in un PDF, aggiungi pagine, evidenzia parole, disegna, firma, compila moduli e riordina le pagine, poi salva tutto in un solo file.',
     howTo: [
-      'Fai clic su pagina, riga o campo e scrivi, oppure disegna in “Disegno”.',
-      'Firma in “Firma”, e aggiungi, sposta, ruota, ritaglia o elimina pagine in “Pagine”.',
-      'Password o file più piccolo? Apri “Altre opzioni”. Fai clic su Salva le modifiche.',
+      'Scegli “Aggiungi testo” e fai clic sulla pagina, o compila subito un campo. “Modifica testo” cambia una riga.',
+      'Firma con “Firma” e disegna con “Disegno”. In “Organizza pagine” puoi aggiungere, spostare, ruotare, ritagliare o eliminare pagine.',
+      'Fai clic su “Salva”. Per una password o un file più piccolo, usa la freccia accanto.',
     ],
     faq: [
       {
@@ -82,7 +82,6 @@ export const editPdf: LocalContent = {
       toolLine: 'Modifica testo',
       toolSign: 'Firma',
       toolMark: 'Segna',
-      organisePages: 'Organizza pagine',
       fileBar: 'File',
       fileMenu: 'File: {name}',
       fileRename: 'Rinomina',
@@ -313,6 +312,39 @@ export const editPdf: LocalContent = {
         'Spunta le pagine piccole o scrivi i loro numeri. Diventano un nuovo PDF, con tutto quello che hai aggiunto.',
       addSaveNow: 'Salva come nuovo PDF',
       addPick: 'Seleziona pagina {page}',
+      // All pages at once, and the panels beside the page.
+      organisePages: 'Organizza pagine',
+      organiseNone: 'Nessuna pagina selezionata',
+      organiseCount: {
+        one: '{count} pagina selezionata',
+        many: '{count} di pagine selezionate',
+        other: '{count} pagine selezionate',
+      },
+      organiseDone: 'Fatto',
+      organiseBack: 'Torna alla pagina',
+      organiseActions: 'Con le pagine selezionate',
+      organiseMore: 'Altro',
+      organiseChoose: 'Seleziona pagine',
+      organiseRotate: 'Ruota',
+      organiseDuplicate: 'Duplica',
+      organiseExtract: 'Estrai',
+      organiseDelete: 'Elimina',
+      organiseCopied: {
+        one: '{count} pagina duplicata.',
+        many: '{count} di pagine duplicate.',
+        other: '{count} pagine duplicate.',
+      },
+      organiseKeys:
+        "Le frecce passano da una pagina all'altra, Spazio ne seleziona una e Maiusc con una freccia diverse. Alt con una freccia sposta le pagine selezionate, R le ruota, Ctrl+D le duplica e Canc le elimina. Invio apre una pagina.",
+      organiseCropOne: 'Ritaglia la pagina {page}',
+      organiseCropMany: {
+        one: 'Ritaglia {count} pagina',
+        many: 'Ritaglia {count} di pagine',
+        other: 'Ritaglia {count} pagine',
+      },
+      sidePanel: 'Pagine, indice e commenti',
+      sideFold: 'Nascondi le pagine piccole',
+      commentAt: '{kind} · Pagina {page}',
       cropPages: 'Ritaglia',
       cropHow: 'Trascina i bordi per scegliere cosa resta. Il resto viene nascosto, non eliminato.',
       cropNone: 'Mostra tutta la pagina',
