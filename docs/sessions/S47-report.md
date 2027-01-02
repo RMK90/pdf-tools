@@ -79,7 +79,7 @@ The 217 minutes hold three runs on Linux before the pull requests, one of them r
 - **On staging:** the editor, the home page and the look of every other tool, rebuilt after your design pack. A signature is moved and resized with the fingers.
 - **Not done:** the other tools keep the page and its options in one long column on a phone. That is the largest thing left.
 - **You:** the page with the pictures first, then the test on a real phone, then the questions.
-- **Checks:** 7 full runs on GitHub after 4 in S46, one of them red at first, and four weekly runs. All tests are green, and every benchmark is within its budget.
+- **Checks:** 7 full runs on GitHub after 4 in S46, one of them red at first, and four weekly runs. All tests are green, and every benchmark on this computer is within its budget. On GitHub the new home page is at the edge of its own.
 
 ## Completed
 | Task | Evidence |
@@ -110,7 +110,7 @@ The 217 minutes hold three runs on Linux before the pull requests, one of them r
   - batch 2: 5,706 and 4,055, 8 skipped
   - #173: 5,706 and 4,057, 8 skipped
 - On Linux before the pull request: batch 1 [green](https://github.com/RMK90/pdf-tools/actions/runs/53249777450); batch 2 [red](https://github.com/RMK90/pdf-tools/actions/runs/53273688350) in six tests, all from wider letters there; mended, then [green](https://github.com/RMK90/pdf-tools/actions/runs/53278592923). What was changed after that was checked by GitHub with the pull request
-- CI of the pull requests: [#170](https://github.com/RMK90/pdf-tools/actions/runs/53243689778), [#171](https://github.com/RMK90/pdf-tools/actions/runs/53250777700), #172 [red](https://github.com/RMK90/pdf-tools/actions/runs/53280716533) at first, then [green](https://github.com/RMK90/pdf-tools/actions/runs/53288230623), #173 [green](https://github.com/RMK90/pdf-tools/actions/runs/53315775154)
+- CI of the pull requests: [#170](https://github.com/RMK90/pdf-tools/actions/runs/53243689778), [#171](https://github.com/RMK90/pdf-tools/actions/runs/53250777700), #172 [red](https://github.com/RMK90/pdf-tools/actions/runs/53280716533) at first, then [green](https://github.com/RMK90/pdf-tools/actions/runs/53288230623), #173 [green](https://github.com/RMK90/pdf-tools/actions/runs/53315775154), #174, two lines of a script, green, then [red](https://github.com/RMK90/pdf-tools/actions/runs/53326117126) by 4 ms in the measurement of the home page, see "Risks"
 - Smoke: batch 1, [staging](https://github.com/RMK90/pdf-tools/actions/runs/53253560898) and [public site](https://github.com/RMK90/pdf-tools/actions/runs/53254577189); batch 2, [staging](https://github.com/RMK90/pdf-tools/actions/runs/53291051583) green, and after #173 [staging](https://github.com/RMK90/pdf-tools/actions/runs/53321597013) green. The public site stays at batch 1, as you said
 - Benchmarks, alone on the computer: all within the budgets of `SPECS.md` 5.3. Memory of the editor for 200 MB up to 748 MB, limit 760. Those for reading, drawing, signing, marking, filling and saving ran before the last speed fixes; `edit-pdf` itself, the phone, the pages, the engine and compression after them
 - **Red on this computer before the push of batch 2:** 22 tests. 21 expected the old editor or the old home page, one a title that I had changed just before. The tests were corrected, not made weaker
@@ -155,6 +155,7 @@ None.
 - **The five-ad sentence of `SPECS.md`** no longer fits the new home page. I did not change it, see question 4.
 - **The parts are used by public tools too.** They go public with the next publication, also without the editor and the home page.
 - **The new editor saves more slowly in Safari's engine on a slow computer:** 1.5 to 2 times as long as the editor of S46 on GitHub's computers, such as 3 seconds where it was 1.5 for a form in 2,000 pages. Here it is within the budgets, and nobody has measured it on a real iPhone. Its first start on a fresh computer there also stands still for about 0.3 seconds, and later ones do not.
+- **The new home page shows its main content later than the old one:** in 1.4 to 2.0 seconds on a slow phone in GitHub's measurements, where the old one took about 1.4. The budget is 2.0, and the last run of #174 was [red](https://github.com/RMK90/pdf-tools/actions/runs/53326117126) with 2,004 ms for the Arabic page with ads, though that pull request changes no page. It is on staging alone. It needs room again before it becomes public.
 - The memory of the editor is close to its limit: up to 748 MB of 760 MB.
 
 ## State files updated
@@ -168,6 +169,7 @@ No branch other than `main` and no open pull request remains, on GitHub or on th
 
 ## Suggested next session
 - What the planning chat and your phones find in the new look
+- The main content of the new home page sooner on a slow phone, before the page becomes public
 - The other tools on a phone in the layout of the editor, `docs/studies/other-tools.md`
 - The first step of building forms, without a tab of its own, and what "inspect" says about sums
 - Removing images of a file
