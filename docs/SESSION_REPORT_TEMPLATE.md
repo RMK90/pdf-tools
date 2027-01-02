@@ -30,6 +30,15 @@ Output this at the end of every session, filled in, as a single Markdown block t
 - Smoke, after a publication: staging <passed>, public site <passed>
 - Benchmarks and corpus run: <only if they ran>
 
+### What the checks cost
+<The table of `node scripts/ci/waits.ts --since=<day>`, and where the hours went, see "How a session ends" in docs/TESTING.md.>
+
+| | From | To | Hours |
+| --- | --- | --- | --- |
+| Building, until the last lane handed over | | | |
+| Joining, until the last batch was on staging | | | |
+| Closing, until the report was merged | | | |
+
 ## Dependencies added or changed
 | Name | Version | Licence | Verified at | Why |
 | --- | --- | --- | --- | --- |

@@ -8,6 +8,7 @@ import {
   untilDecided,
   whatComesBack,
   withinBudget,
+  withRoom,
   type Measured,
 } from './budgets.ts';
 
@@ -39,6 +40,17 @@ test('names each measurement that is over its budget, and passes one that is equ
     { what: 'WebKit memory', value: undefined, budget: 1 },
   ]);
   expect(found).toEqual(['Chromium stall: 120 is over the budget of 100']);
+});
+
+test('a page is merged only with a tenth of room under its budget', () => {
+  const page = (what: string, value: number) => ({
+    what,
+    value,
+    budget: mobileBudgets.largestPaint,
+  });
+  expect(overBudget(withRoom([page('merge, ar', 1800), page('merge, en', 1801)]))).toEqual([
+    'merge, en: 1801 is over the budget of 1800',
+  ]);
 });
 
 test('the median is the middle of the runs, whatever their order', () => {

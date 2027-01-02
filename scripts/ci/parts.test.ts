@@ -24,7 +24,7 @@ function partsOf(name: string) {
 // A part that is missing would leave its tests out, and nothing would be red.
 test.each([
   ['ci', ['chromium', 'mobile', 'dark', 'firefox', 'webkit']],
-  ['batch', ['chromium', 'mobile']],
+  ['batch', ['chromium', 'mobile', 'webkit']],
   ['weekly', ['chromium', 'firefox', 'webkit', 'mobile', 'dark']],
 ])('%s has every part of every browser once', (name, projects) => {
   const { byProject } = partsOf(name);
@@ -51,5 +51,21 @@ test('a pull request and the week have every project, and only what is said leav
   expect(only('weekly')).toEqual({});
   const mobile = '--grep-invert=@once';
   expect(only('ci')).toEqual({ mobile, firefox: '--grep=@cross', webkit: '--grep=@cross' });
-  expect(only('batch')).toEqual({ mobile });
+  expect(only('batch')).toEqual({ mobile, webkit: '--grep=@cross' });
+});
+
+// What turned a first run of a pull request red in S47, though the run on Linux before it was green.
+test('the run before the pull request also tries the public build, and measures the first picture of a page', () => {
+  const [ci = '', batch = ''] = ['ci', 'batch'].map((name) =>
+    readFileSync(`.github/workflows/${name}.yml`, 'utf8'),
+  );
+  for (const command of [
+    'pnpm deploy:production --dry-run --example',
+    'pnpm bench:pages --paint',
+  ]) {
+    expect(ci).toContain(`run: ${command}\n`);
+    expect(batch).toContain(`run: ${command}\n`);
+  }
+  // GitHub runs 20 jobs at a time for this account. One more would wait for the slowest.
+  expect(partsOf('batch').jobs).toHaveLength(18);
 });

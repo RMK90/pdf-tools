@@ -3,8 +3,9 @@ name: Batch
 run-name: Batch ${{ inputs.commit }}
 
 # Before the pull request of a batch: the browser tests that it calls for, once on Linux, in Chromium and the phone
-# profile. Linux has other letters than the computer where the work is done, and the check before a push leaves out the
-# phone: both made first runs of pull requests red in S45. Started by "pnpm check:batch", and by nothing else.
+# profile, those marked @cross in the engine of Safari, the public build, and the first picture of the pages. Linux has
+# other letters than the computer where the work is done, and the check before a push leaves the rest out: each of them
+# has made first runs of pull requests red (S45, S47). Started by "pnpm check:batch", and by nothing else.
 # It is no check of a pull request: it keeps no passes, and since a pull request shows all checks of its last commit,
 # no job here has the name of one in ci.yml.
 on:
@@ -66,7 +67,19 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=6144
       - run: pnpm i18n:check
 
-  # In as many parts as GitHub runs at a time, since nothing else waits: 20 jobs, with the one above.
+  # The way to production, as in ci.yml: in S47 the pull request of a batch was red in it.
+  public-build:
+    name: batch public build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm deploy:production --dry-run --example
+
+  # In as many parts as GitHub runs at a time, since nothing else waits: 20 jobs, with the two above.
   browsers:
     name: batch (${{ matrix.project }} ${{ matrix.part }} of ${{ matrix.parts }})
     needs: changes
@@ -76,24 +89,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { project: chromium, part: 1, parts: 10 }
-          - { project: chromium, part: 2, parts: 10 }
-          - { project: chromium, part: 3, parts: 10 }
-          - { project: chromium, part: 4, parts: 10 }
-          - { project: chromium, part: 5, parts: 10 }
-          - { project: chromium, part: 6, parts: 10 }
-          - { project: chromium, part: 7, parts: 10 }
-          - { project: chromium, part: 8, parts: 10 }
-          - { project: chromium, part: 9, parts: 10 }
-          - { project: chromium, part: 10, parts: 10 }
-          - { project: mobile, part: 1, parts: 8, only: --grep-invert=@once }
-          - { project: mobile, part: 2, parts: 8, only: --grep-invert=@once }
-          - { project: mobile, part: 3, parts: 8, only: --grep-invert=@once }
-          - { project: mobile, part: 4, parts: 8, only: --grep-invert=@once }
-          - { project: mobile, part: 5, parts: 8, only: --grep-invert=@once }
-          - { project: mobile, part: 6, parts: 8, only: --grep-invert=@once }
-          - { project: mobile, part: 7, parts: 8, only: --grep-invert=@once }
-          - { project: mobile, part: 8, parts: 8, only: --grep-invert=@once }
+          - { project: chromium, part: 1, parts: 9 }
+          - { project: chromium, part: 2, parts: 9 }
+          - { project: chromium, part: 3, parts: 9 }
+          - { project: chromium, part: 4, parts: 9 }
+          - { project: chromium, part: 5, parts: 9 }
+          - { project: chromium, part: 6, parts: 9 }
+          - { project: chromium, part: 7, parts: 9 }
+          - { project: chromium, part: 8, parts: 9 }
+          - { project: chromium, part: 9, parts: 9 }
+          - { project: mobile, part: 1, parts: 7, packages: chromium, only: --grep-invert=@once }
+          - { project: mobile, part: 2, parts: 7, packages: chromium, only: --grep-invert=@once }
+          - { project: mobile, part: 3, parts: 7, packages: chromium, only: --grep-invert=@once }
+          - { project: mobile, part: 4, parts: 7, packages: chromium, only: --grep-invert=@once }
+          - { project: mobile, part: 5, parts: 7, packages: chromium, only: --grep-invert=@once }
+          - { project: mobile, part: 6, parts: 7, packages: chromium, only: --grep-invert=@once }
+          - { project: mobile, part: 7, parts: 7, packages: chromium, only: --grep-invert=@once }
+          - { project: webkit, part: 1, parts: 2, only: --grep=@cross }
+          - { project: webkit, part: 2, parts: 2, only: --grep=@cross }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -101,13 +114,16 @@ jobs:
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/browsers
         with:
-          packages: chromium
+          packages: ${{ matrix.packages || matrix.project }}
       - run: pnpm build
       - id: tests
         run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.part }}/${{ matrix.parts }} ${{ matrix.only }}
         env:
           # Nothing said means everything.
           E2E_SPECS: ${{ needs.changes.outputs.specs || 'all' }}
+      # As in ci.yml, which was red for this alone in S47. It needs the build with ads, which the tests have made.
+      - if: matrix.project == 'chromium' && matrix.part == 1
+        run: pnpm bench:pages --paint
       # Also of a green run in which a test was unsteady: its cause has to be found (docs/TESTING.md).
       - if: ${{ failure() || (!cancelled() && steps.tests.outputs.unsteady == 'true') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

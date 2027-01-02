@@ -14,7 +14,8 @@ and what has passed with the same files is not run again.
 | When | What | Where |
 | --- | --- | --- |
 | Push | `pnpm push:checked`, which pushes only when nothing failed in `pnpm test:changed`: lint, types, the unit tests, and in Chromium the browser tests that the change calls for, with everything marked `@cross` | This computer. Never the five browser projects |
-| Before the pull request of a batch | `pnpm check:batch`: in Chromium and the phone profile the browser tests that the batch calls for, see "The way of a batch" | GitHub, `batch.yml` |
+| Before the pull request of a batch | `pnpm check:batch`: in Chromium and the phone profile the browser tests that the batch calls for, in WebKit those marked `@cross`, the public build, and Largest Contentful Paint, see "The way of a batch" | GitHub, `batch.yml` |
+| Before the merge of a large change of the look or of the editor | The weekly run, on its branch, see "How a session ends" | GitHub, `weekly.yml` |
 | Pull request | Lint, types, unit tests, licences, the production dry run. Chromium and the phone profile in full, dark as listed, Firefox and WebKit what is marked `@cross`. Largest Contentful Paint. `pnpm bench --ci` only if `scripts/ci/speed.ts` says that the change can alter speed. Less for a change that needs less, see the next heading | GitHub |
 | After the merge | Nothing: `main` holds the files that were tested, and the deployment checks that | |
 | Deployment | Lint, types, unit tests, licences, budgets and the checks of the build, with `--browser-tests-from-ci` | This computer |
@@ -58,16 +59,38 @@ phone profile, which the check before a push does not show, and lanes that had m
 1. The lanes of one tool have met on one branch all along, see "Lanes". The batch takes that branch and the others, and `main`.
 2. `pnpm push:checked` checks it here and pushes it. Since S46 this begins with lint and types, which GitHub asks for too: in S45 one whole run was red for its lint job alone.
 3. `pnpm check:batch` starts `batch.yml` for the pushed commit and waits. It refuses a branch that lacks something of `main`, and one whose commit on
-   GitHub is not the one here. It asks the same table as CI what the change calls for, and runs that in Chromium and the phone profile
-   in 18 parts, with lint beside them.
+   GitHub is not the one here. It asks the same table as CI what the change calls for, and runs that in Chromium and the phone profile,
+   with `@cross` in WebKit, in 18 parts. Beside them are lint, the trial of the public build, and the first picture of the pages.
 4. Red: mend the test files it names, and begin at 2. Each run begins anew.
 5. Green: open the pull request.
 
 - **What passes there counts nowhere else.** It keeps no passes, and the pull request runs all of its own tests. A pull request shows every check of its last
   commit, whoever started it, and branch protection asks for a name such as `lint`. So no job of `batch.yml` has the name of a job of `ci.yml`, and a test holds that.
-- It does not run Firefox, WebKit or dark. What they alone find is still found on the pull request.
+- It does not run Firefox or dark. What they alone find is still found on the pull request. WebKit and the public build are in it since S48: in S47 both made the first
+  run of a pull request red after a green batch.
 - GitHub can start it for a branch only since its file is on `main`, and it runs the file of the branch.
 - One pull request that is no batch, with a change that is small, can go without it.
+
+### How a session ends
+
+S47 built for under seven hours and then needed eleven to close. Each rule stands against one of the reasons (owner, S48, D-294). None makes a check weaker.
+
+1. **A lane that changes a screen changes that screen's tests in the same commit.** Lanes are joined one at a time, and the joined branch is green here before the next one
+   is joined to it. In S47, 22 tests expected the old screens when everything was joined.
+2. **A lane that changes what every tool loads runs `pnpm bench:mobile` on its branch at once,** with `quiet.sh`, and not at the end. That is whatever `tool-view.tsx` or the
+   start of the tool frame imports, the parts that they use, and their styles.
+3. **The run on Linux before a pull request holds what the pull request holds** of the public build, of `@cross` in WebKit, and of the first picture of the pages.
+4. **A large change of the look or of the editor gets the weekly run on its branch, before its merge:** `gh workflow run weekly.yml --ref <branch>`, once `check:batch` is green.
+   Large is: a new or rebuilt screen, a change of the parts that every tool has, or of how the editor draws or saves. The run counts for the files that it tested. If these
+   are what is merged, it is not repeated after the merge. Otherwise D-246 holds as before.
+5. **A page is merged only with a tenth of room under its budget:** 1,800 ms for Largest Contentful Paint. `pnpm bench:pages --paint` is red above that, here and on GitHub.
+   `withoutRoomYet` in `scripts/bench/budgets.ts` names a page that is being mended.
+6. **Five browsers at a time on this computer,** whatever memory is free at the start.
+7. **Two rounds of mending for each check, at most,** once a batch is on staging, for things that are on staging alone. A round is a change and the check again. What is not green then is not merged: it stays on its
+   branch, the report names it with its cause as far as it is known, and the session ends. This does not hold for a fault on the public site, nor for what no run leaves out (D-254):
+   those are mended, however long it takes. And there is no pull request at the end for what no visitor and no test needs.
+8. **The report says where the hours went,** beside the table of checks: building, joining, closing. Building ends when the last lane hands over, joining when the last batch is on
+   staging, and closing when the report is merged.
 
 ### What a changed file needs
 
@@ -267,10 +290,11 @@ What differs, and is therefore not covered by a corpus run:
 `scripts/ci/browser-workers.ts` decides for `pnpm test:e2e` and `pnpm test:live`, when they start:
 
 - half of the processors, but
-- no more than the free memory carries, at 2 GB for each browser after 4 GB are left for the rest, and
+- no more than the free memory carries, at 2 GB for each browser after 4 GB are left for the rest,
+- five at most: with eight a full check ran out of memory after 3,238 tests (S47), and
 - at least one.
 
-With 24 processors and 17 GB free that is 6, and on GitHub 2. Six browsers together were measured at up to 6.2 GB; tests
+With 24 processors and 17 GB free that is 5, and on GitHub 2. Six browsers together were measured at up to 6.2 GB; tests
 with large files take more. `E2E_WORKERS=3` sets the number by hand.
 
 **Parts on GitHub.** Chromium runs in five parts, the phone profile in four, WebKit, Firefox and dark in two each, side by side, and the required check `e2e` passes only
@@ -291,7 +315,7 @@ Lanes are agents that work side by side on one computer, each in a worktree and 
 | --- | --- |
 | `run.sh <lane> <command>` | **The one way for a lane to run anything of the repository**, also a small `eslint` behind an edit. It goes to the worktree, sets ports of its own, and waits for a place: three for heavy work, four for light. It knows heavy work by its words. Say `--heavy` before a script of your own that builds or opens browsers |
 | `join.sh <lane> <branch>` | Lanes that change one tool meet on a branch, see below |
-| `quiet.sh <command>` | For the main session: waits for all places and works alone, such as for a benchmark. While it waits, no lane begins anything new |
+| `quiet.sh <command>` | Waits for all places and works alone, such as for a benchmark. While it waits, no lane begins anything new. For the main session, and for a lane that measures: `quiet.sh bash run.sh <lane> pnpm bench:mobile`. Build before it, so that the others wait for the measuring alone |
 | `watch.ts <folder>` | For the main session, every few minutes: names commands that run without a place, and lanes that are silent |
 
 **Why one way** (S45): of 462 commands of lanes that built or tested something, 105 named the gate. The gate was a word that one had to remember. Most others

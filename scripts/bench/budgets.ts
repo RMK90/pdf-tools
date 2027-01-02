@@ -90,6 +90,19 @@ export async function untilDecided<Run>(
   return { runs, measured };
 }
 
+/**
+ * A page is merged only with a tenth of room under its budget (S48). The home page passed with 2,004 and 2,044 ms against
+ * 2,000 on computers of GitHub that are not alike, and would have turned any next pull request red.
+ */
+export const withRoom = (measured: readonly Measured[]): Measured[] =>
+  measured.map((one) => ({ ...one, budget: one.budget * 0.9 }));
+
+/**
+ * Pages that are over that line already. Empty but for a fault that somebody is mending: the new home page waits on
+ * staging, and the change that makes it quick takes it out of here (S48).
+ */
+export const withoutRoomYet: readonly string[] = ['home'];
+
 /** The run in the middle, when sorted by a value. */
 export function medianBy<Run>(runs: readonly Run[], value: (run: Run) => number): Run {
   const middle = runs.toSorted((a, b) => value(a) - value(b))[Math.floor(runs.length / 2)];

@@ -40,7 +40,7 @@ test('nothing that passes there is taken for a check of the pull request', () =>
     jobsOf(readFileSync(`.github/workflows/${name}.yml`, 'utf8')),
   );
   expect(ci).toEqual(expect.arrayContaining(['changes', 'lint', 'e2e', 'unit']));
-  expect(batch).toHaveLength(3);
+  expect(batch).toHaveLength(4);
   expect(batch?.filter((name) => ci?.includes(name))).toEqual([]);
 });
 

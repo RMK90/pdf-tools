@@ -16,6 +16,8 @@ import {
   slowerFactor,
   slowShare,
   untilDecided,
+  withoutRoomYet,
+  withRoom,
   type Measured,
 } from './budgets.ts';
 import { rendererPeak } from './memory.ts';
@@ -561,7 +563,8 @@ const measured: Measured[] = paints.map(({ page, time }) => ({
   budget: mobileBudgets.largestPaint,
 }));
 if (options.paint) {
-  enforce(measured);
+  const isLate = ({ what }: Measured) => withoutRoomYet.some((id) => what.startsWith(`${id}, `));
+  enforce(measured.flatMap((one) => (isLate(one) ? [one] : withRoom([one]))));
   // The servers and the files are for the rest, which this run leaves out.
   process.exit();
 }
