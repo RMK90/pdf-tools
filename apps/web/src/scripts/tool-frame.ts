@@ -7,6 +7,9 @@ import { ToolWindow } from './tool-window.ts';
 /** How long the tool may take to say that it is there. The same time is in "global.css". */
 const START_LIMIT = 10_000;
 
+/** In the address of a tool: "#350kb". Only a number and its unit ever reach the tool. */
+const ASKED_SIZE = /^#[1-9]\d{0,5}[km]b$/;
+
 const box = document.querySelector<HTMLElement>('#tool-frame');
 const frame = box?.querySelector('iframe');
 const recovery = box?.querySelector('form');
@@ -50,6 +53,9 @@ if (box && frame?.dataset.src !== undefined) {
     if (frame.contentWindow !== null) send(frame.contentWindow, origin, { type: 'back' });
   });
   let isLost = ToolWindow.takeLost();
+  /** Until the page of the next tool is there. It must not take the window before that: see "window" below. */
+  let moving = Promise.resolve();
+  let wantsWindow = false;
 
   /** Loads the tool, for the first time or again. */
   const start = () => {
@@ -78,12 +84,20 @@ if (box && frame?.dataset.src !== undefined) {
       if (message.type === 'window') {
         delete box.dataset.fills;
         frame.style.height = '';
-        whole.enter();
+        // What is covered would be replaced, and the ways back would stand in the wrong order.
+        wantsWindow = true;
+        void moving.then(() => {
+          if (wantsWindow) whole.enter();
+        });
+      } else if (message.type === 'release') {
+        box.dispatchEvent(new Event('release'));
       } else if (message.type === 'height') {
+        wantsWindow = false;
         void whole.leave();
         delete box.dataset.fills;
         frame.style.height = message.height === 0 ? '' : `${String(message.height)}px`;
       } else if (message.type === 'fill') {
+        wantsWindow = false;
         void whole.leave();
         frame.style.height = '';
         // The styles give it the height of the window. All of the tool is then in view.
@@ -93,8 +107,10 @@ if (box && frame?.dataset.src !== undefined) {
         // Only a tool that this page names itself can follow.
         const onward = JSON.parse(frame.dataset.onward ?? '{}') as Record<string, string>;
         const path = Object.hasOwn(onward, message.tool) ? onward[message.tool] : undefined;
+        wantsWindow = false;
+        box.dispatchEvent(new Event('release'));
         if (path !== undefined)
-          void whole
+          moving = whole
             .leave()
             .then(() => showPage(path))
             .then(setUpIntro);
@@ -132,6 +148,8 @@ if (box && frame?.dataset.src !== undefined) {
         ? { perf: true as const }
         : {}),
       ...(isLost ? { lost: true as const } : {}),
+      // From the search of the home page, where no page has exactly this size.
+      ...(ASKED_SIZE.test(location.hash) ? { size: location.hash.slice(1) } : {}),
     });
     isLost = false;
     choose(location.hash);
