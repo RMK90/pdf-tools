@@ -157,6 +157,16 @@ const points = [
   .ticks :global(svg) {
     color: var(--color-accent);
   }
+  /* Room for a finger, without moving what is around it. */
+  .ticks a {
+    position: relative;
+  }
+  .ticks a::after {
+    position: absolute;
+    inset-block: -0.75rem;
+    inset-inline: -0.5rem;
+    content: '';
+  }
   .ticks a {
     color: var(--color-link);
     text-decoration: underline;

@@ -139,4 +139,11 @@ const t = createTranslator(locale);
     display: inline-block;
     min-block-size: 1.5rem;
   }
+  /* Room for a finger. */
+  .tables::after {
+    position: absolute;
+    inset-block: -0.5rem -0.75rem;
+    inset-inline: 0;
+    content: '';
+  }
 </style>

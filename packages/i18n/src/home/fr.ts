@@ -39,7 +39,7 @@ export const home: HomeWords = {
     damaged: 'Ce fichier est endommagé. Certaines pages sont peut-être récupérables.',
     tooLarge: "C'est trop volumineux pour être ouvert ici. La limite est de {limit}.",
     notLoaded: "Le fichier n'a pas pu être ouvert. Vérifiez votre connexion et réessayez.",
-    again: 'Vous y choisirez à nouveau le fichier, une fois sa langue chargée.',
+    again: 'Avec {tools}, vous choisirez à nouveau le fichier une fois la langue chargée.',
   },
   measured: {
     title: 'Mesuré sur des fichiers publics',

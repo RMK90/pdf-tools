@@ -25,7 +25,7 @@ export interface OpenWords {
   readonly tooLarge: Message;
   /** The engine did not load. */
   readonly notLoaded: Message;
-  /** For a tool that loads its languages before it has a file. */
+  /** For tools that load a language before they have a file. With "{tools}", two or more. */
   readonly again: Message;
 }
 

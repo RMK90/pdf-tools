@@ -312,9 +312,10 @@ export function nextPage(page: Page, variant: string | undefined): Page {
 
 /** The other tools of the group. */
 export function groupPages({ tool, locale }: Page): Page[] {
-  return listedTools(locale)
-    .filter(({ group, page }) => group === tool?.group && page.tool !== tool)
-    .map(({ page }) => page);
+  return groupedTools(locale)
+    .filter(({ group }) => group === tool?.group)
+    .flatMap(({ tools: own }) => own.map(({ page }) => page))
+    .filter((page) => page.tool !== tool);
 }
 
 /** A page by its id: that of a tool, or one beside it. */

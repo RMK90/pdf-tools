@@ -357,7 +357,7 @@ async function showCard(language: Language): Promise<void> {
     locale: language.locale,
     tools,
     maxBytes: __LIMITS__.refuseAboveBytes,
-    prepare: () => import('./editor/index.ts'),
+    prepare: () => Promise.all([import('./editor/index.ts'), pageFonts()]),
     open: (id, files, own) => {
       openTool(id, language, files, own);
     },

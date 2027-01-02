@@ -1,11 +1,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Frame, type Page } from '@playwright/test';
+import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
 import { createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
 import { openChoices, openVariants, type OpenKind } from '@pdf-tools/tools/open-file';
 import { photoJpeg } from '../fixtures/pictures.ts';
 import { formatBytes } from '../packages/ui/src/format.ts';
-import { fixtureFile, pdfFile, toolPages } from './frame.ts';
+import { fixtureFile, pdfFile, toolOrigin, toolPages } from './frame.ts';
+import { fingersOn, spotOn } from './fingers.ts';
 import { expectNoNetwork } from './no-network.ts';
 import {
   cardOf,
@@ -72,8 +73,10 @@ test('a PDF with text opens in the editor at once, and nothing is asked for @cro
     },
     async operate() {
       await choose(frame, [pdfFile('report.pdf', 3)]);
-      await expect(frame.locator('.page-cell, [data-page], .stage').first()).toBeVisible();
       await isAt(page, 'edit-pdf');
+      await expect(frame.locator('[data-action=start]')).toBeVisible();
+      await expect(frame.locator('.stage').first()).toBeVisible({ timeout: 15_000 });
+      await expect(frame.locator('[role=alert]')).toHaveCount(0);
     },
   });
   const { files, messages } = await seenByShell(page);
@@ -154,7 +157,10 @@ test('a tool that loads a language first opens without the file, and the card sa
 }) => {
   const frame = await openCard(page);
   await choose(frame, kinds.scan);
-  await expect(frame.locator('.open-sentence')).toHaveText(wordsOf('en').open.again as string);
+  const both = `${nameOf('ocr', 'en')} and ${nameOf('pdf-to-word', 'en')}`;
+  await expect(frame.locator('.open-sentence')).toHaveText(
+    (wordsOf('en').open.again as string).replace('{tools}', both),
+  );
   await press(frame.locator('.open-first button'));
   await isAt(page, 'ocr');
   await expect(frame.locator('[data-file]')).toHaveCount(0);
@@ -207,8 +213,13 @@ test('a file that is dropped anywhere lands in the card, never in the page @cros
     await drag('dragEnter');
     await drag('dragOver');
     await expect.poll(covers).toBe(true);
-    await drag('dragOver');
-    await expect(frame.locator('.open-drop')).toHaveText(wordsOf('en').open.drop as string);
+    // The browser gives a drag to the page around the frame until the frame is drawn at its new place.
+    await expect(async () => {
+      await drag('dragOver');
+      await expect(frame.locator('.open-drop')).toHaveText(wordsOf('en').open.drop as string, {
+        timeout: 200,
+      });
+    }).toPass();
     await drag('drop');
     await expect(names(frame).first()).toHaveText(nameOf('compress-image', 'en'));
     await expect(box).not.toHaveAttribute('data-over');
@@ -249,9 +260,10 @@ test('a file that is dropped anywhere lands in the card, never in the page @cros
 
 test('a file that is let go before the card listens does nothing', async ({ page }) => {
   await watchShell(page);
-  await page.route(/\/assets\/.*\.js$/, () => undefined);
-  await page.goto('/en/');
+  await page.route(`${toolOrigin}/**`, () => undefined);
+  await page.goto('/en/', { waitUntil: 'commit' });
   await expect(page.locator('[data-cover]')).toBeVisible();
+  await expect(page.getByRole('combobox')).toBeVisible();
   const isRefused = await page.evaluate(() => {
     const transfer = new DataTransfer();
     transfer.items.add(new File(['x'], 'early.pdf', { type: 'application/pdf' }));
@@ -313,10 +325,30 @@ test('the card works with the keyboard alone @cross', async ({ page, browserName
   await (await chooser).setFiles([...kinds.pdfs]);
   await expect(frame.locator('.open-first button')).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(frame.getByRole('button', { name: nameOf('compress', 'en') })).toBeFocused();
+  await expect(frame.getByRole('button', { name: nameOf('zip', 'en') })).toBeFocused();
   await page.keyboard.press('Enter');
-  await isAt(page, 'compress');
+  await isAt(page, 'zip');
   await expect(frame.locator('[data-file=ready]')).toHaveCount(2);
+});
+
+test.describe('with a finger', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test('the card takes a file and leads on @cross', async ({ page }) => {
+    const frame = await openCard(page);
+    const fingers = await fingersOn(page);
+    const tap = async (what: Locator) => {
+      await what.scrollIntoViewIfNeeded();
+      await fingers.put(1, await spotOn(what));
+      await fingers.lift(1);
+    };
+    await expect(frame.locator('label.button')).toBeInViewport({ ratio: 1 });
+    await choose(frame, kinds.image);
+    const last = frame.locator('.open-choices li button').last();
+    await tap(last);
+    await isAt(page, 'images-to-pdf');
+    await expect(frame.locator('[data-file=ready]')).toHaveCount(1);
+  });
 });
 
 test('the card has no accessibility problems, and fits a narrow phone in every state', async ({

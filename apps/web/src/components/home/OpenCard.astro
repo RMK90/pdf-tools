@@ -57,7 +57,7 @@ const { card } = homeWords[locale];
 <style>
   .open-card {
     /* The same for every file and for none, so that this page cannot tell them apart. */
-    --open-block-size: 22.5rem;
+    --open-block-size: 23.5rem;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     padding: 0.875rem;
@@ -153,6 +153,16 @@ const { card } = homeWords[locale];
   .foot a {
     min-block-size: 1.5rem;
     font-weight: 600;
+  }
+  /* Room for a finger, without moving what is around it. */
+  .foot a {
+    position: relative;
+  }
+  .foot a::after {
+    position: absolute;
+    inset-block: -0.75rem;
+    inset-inline: -0.5rem;
+    content: '';
   }
   /* While a file is held over the page, the frame is the whole window, and so takes it. See "open-card.ts". */
   .open-card[data-over] > iframe {

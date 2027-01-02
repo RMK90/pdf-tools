@@ -14,7 +14,8 @@ export const openChoices = {
     'images-to-pdf',
   ],
   images: ['images-to-pdf', 'compress-image', 'convert-image'],
-  pdfs: ['merge', 'compress', 'zip'],
+  // "Compress PDF" takes one file.
+  pdfs: ['merge', 'zip'],
   archive: ['unzip'],
   damaged: ['repair'],
   /** One that no other tool opens, or several of different kinds. */

@@ -40,7 +40,7 @@ export const home: HomeWords = {
     tooLarge: 'Das ist zu groß, um es hier zu öffnen. Die Grenze liegt bei {limit}.',
     notLoaded:
       'Die Datei konnte nicht geöffnet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal.',
-    again: 'Dort wählen Sie die Datei noch einmal aus, sobald die Sprache geladen ist.',
+    again: 'Bei {tools} wählen Sie die Datei noch einmal aus, sobald die Sprache geladen ist.',
   },
   measured: {
     title: 'An öffentlichen Dateien gemessen',

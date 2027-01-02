@@ -83,6 +83,16 @@ const how = guidePages(locale).find(({ guide }) => guide?.id === 'how-we-test');
     font-size: var(--text-control);
     font-weight: 600;
   }
+  /* Room for a finger, without moving what is around it. */
+  .head a {
+    position: relative;
+  }
+  .head a::after {
+    position: absolute;
+    inset-block: -0.75rem;
+    inset-inline: -0.5rem;
+    content: '';
+  }
   ul {
     display: grid;
     gap: 1rem;
@@ -138,7 +148,6 @@ const how = guidePages(locale).find(({ guide }) => guide?.id === 'how-we-test');
   }
   .result strong {
     color: var(--group-text);
-    font-family: var(--font-heading);
     font-size: 1.625rem;
     line-height: 1.2;
   }

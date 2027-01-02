@@ -1,7 +1,7 @@
 import { loadHomeWords } from 'virtual:home';
 import type { Locale } from '@pdf-tools/i18n/words';
 import type { EngineSession } from '@pdf-tools/pdf-core';
-import { startLinesEngine } from '@pdf-tools/pdf-core/browser-lines';
+import { lineFonts, startLinesEngine } from '@pdf-tools/pdf-core/browser-lines';
 import type { FrameTool } from '@pdf-tools/tools';
 import { openChoices, openVariants, OPENS_PDF, type OpenKind } from '@pdf-tools/tools/open-file';
 import { takesType, typeOf } from '@pdf-tools/ui';
@@ -56,7 +56,7 @@ export async function startOpenFile(root: Element, setup: OpenFileSetup): Promis
   };
   let isReady: Promise<unknown> | undefined;
   const getReady = () => {
-    isReady ??= Promise.all([prepare(), engine().engine.memoryBytes()]).then(
+    isReady ??= Promise.all([prepare(), engine().engine.memoryBytes(), lineFonts(() => true)]).then(
       () => {
         // From here on nothing is asked for. Tests wait for it.
         root.setAttribute('data-warm', '');
@@ -96,7 +96,12 @@ export async function startOpenFile(root: Element, setup: OpenFileSetup): Promis
     if (offered.length === 0 && kind !== 'other')
       return offer('other', files, [files.length === 1 ? 'unknown' : 'mixed']);
     const own = sentences[kind];
-    return { type: 'choices', tools: offered, says: [...(own ? [own] : []), ...more] };
+    const again = offered.filter(
+      (id) =>
+        openVariants[id]?.variant === 'scan' ||
+        tools.find((one) => one.id === id)?.run.recognises === true,
+    );
+    return { type: 'choices', tools: offered, again, says: [...(own ? [own] : []), ...more] };
   };
 
   const look = async (chosen: readonly File[]): Promise<OpenFound> => {
@@ -127,7 +132,7 @@ export async function startOpenFile(root: Element, setup: OpenFileSetup): Promis
       return problem('notLoaded');
     }
     if (kind === 'damaged') return offer('damaged', files);
-    if (kind === 'scan') return offer('scan', files, ['again']);
+    if (kind === 'scan') return offer('scan', files);
     await isReady;
     open(OPENS_PDF, files);
     return { type: 'gone' };

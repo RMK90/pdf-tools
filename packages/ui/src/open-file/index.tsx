@@ -24,13 +24,15 @@ export type OpenFound =
       readonly type: 'choices';
       readonly says: readonly SaidOfFiles[];
       readonly tools: readonly string[];
+      /** Those of them that load a language first, and so open without the file. */
+      readonly again: readonly string[];
     }
   | { readonly type: 'problem'; readonly problem: OpenProblem }
   /** It goes on by itself, in a tool. */
   | { readonly type: 'gone' };
 
 /** One line above the choices. */
-export type SaidOfFiles = 'scan' | 'image' | 'archive' | 'unknown' | 'mixed' | 'damaged' | 'again';
+export type SaidOfFiles = 'scan' | 'image' | 'archive' | 'unknown' | 'mixed' | 'damaged';
 
 export interface OpenFileProps {
   readonly locale: Locale;
@@ -110,6 +112,8 @@ function OpenFile({ onIntent, look, open, release, words, maxBytes, ...card }: O
   const say = (message: OpenWords[keyof OpenWords], values = {}) =>
     formatMessage(locale, message, values);
   const problem = state.type === 'empty' ? state.problem : undefined;
+  const toolsOf = (ids: readonly string[]) =>
+    ids.flatMap((id) => card.tools.find((tool) => tool.id === id) ?? []);
 
   if (isOver)
     return (
@@ -126,7 +130,8 @@ function OpenFile({ onIntent, look, open, release, words, maxBytes, ...card }: O
         says={state.says}
         files={state.files}
         words={words}
-        offered={state.tools.flatMap((id) => card.tools.find((tool) => tool.id === id) ?? [])}
+        offered={toolsOf(state.tools)}
+        again={toolsOf(state.again).map(({ name }) => name)}
         onOpen={(id) => {
           open(id, state.files);
         }}
@@ -213,6 +218,8 @@ function Choices(props: {
   readonly says: readonly SaidOfFiles[];
   /** The best first. */
   readonly offered: readonly OpenTool[];
+  /** The names of those that open without the file. */
+  readonly again: readonly string[];
   readonly words: OpenWords;
   readonly files: readonly File[];
   readonly onOpen: (id: string) => void;
@@ -288,6 +295,13 @@ function Choices(props: {
           </li>
         ))}
       </ul>
+      {props.again.length > 0 && (
+        <p class="open-sentence">
+          {formatMessage(locale, words.again, {
+            tools: new Intl.ListFormat(locale).format(props.again),
+          })}
+        </p>
+      )}
     </section>
   );
 }

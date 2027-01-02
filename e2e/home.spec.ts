@@ -4,6 +4,7 @@ import { tasks } from '@pdf-tools/tools';
 import { sizesFromTheLeft } from '../packages/ui/src/photo-size-text.ts';
 import { isInjectedLocally } from './no-network.ts';
 import { cardOf, homes, openCard } from './open-file-ui.ts';
+import { expectContrast, expectTargets, expectTextSizes } from './screen-measures.ts';
 import { config, legalPath, listedGroups, nameOfGroup, pages } from './site.ts';
 
 /**
@@ -186,6 +187,29 @@ test('on a phone the card stands before the search, and in full on the first scr
   }
 });
 
+test('every part can be read and pressed, on a phone and a wide screen, light and dark', async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [390, 844],
+    [1280, 900],
+  ] as const)
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ colorScheme });
+      const frame = await openCard(page);
+      const main = page.locator('main');
+      const list = page.locator('[data-find]');
+      for (const part of [main, frame.locator('body'), list]) {
+        // The list lies over what follows.
+        if (part === list) await page.getByRole('combobox').fill('pdf');
+        await expectTextSizes(part);
+        await expectContrast(part);
+        await expectTargets(part);
+      }
+    }
+});
+
 test('a size from the search is filled in at the tool', async ({ page }) => {
   await openCard(page);
   const field = page.getByRole('combobox');
@@ -266,7 +290,8 @@ test('a page that came from the card looks like the one that is opened by itself
         const { color, fontSize, backgroundColor } = getComputedStyle(one);
         return [
           one.localName,
-          one.textContent.trim().slice(0, 40),
+          // The form for another try is empty until it is needed.
+          one.id === 'tool-frame' ? '' : one.textContent.trim().slice(0, 40),
           x,
           width,
           color,

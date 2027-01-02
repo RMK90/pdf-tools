@@ -50,7 +50,8 @@ function start(box: HTMLElement, options: readonly Option[]): void {
     const sentence = entry.tool === 'resize-image' ? imageTo : pdfTo;
     if (name) name.textContent = sentence.replace('{size}', () => text);
     link.querySelector('small')?.remove();
-    link.hash = size.id;
+    // Written out: what comes from a template has no address of its own to change.
+    link.setAttribute('href', `${link.getAttribute('href') ?? ''}#${size.id}`);
     return link;
   };
 
