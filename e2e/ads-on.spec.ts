@@ -136,8 +136,9 @@ for (const { path, id } of samples) {
     request,
   }) => {
     const policy = (await request.get(shell + path)).headers()['content-security-policy'];
-    expect(policy?.replace(/'sha256-[\w+/]+='/g, 'HASH').split('; ')).toEqual([
-      "script-src HASH HASH HASH 'unsafe-inline' 'unsafe-eval' 'strict-dynamic' https: http:",
+    // One for each set of scripts that a page of ours can have.
+    expect(policy?.replace(/(?:'sha256-[\w+/]+=' )+/g, 'HASHES ').split('; ')).toEqual([
+      "script-src HASHES 'unsafe-inline' 'unsafe-eval' 'strict-dynamic' https: http:",
       `frame-src ${tool} blob: https:`,
       "object-src 'none'",
       "base-uri 'none'",

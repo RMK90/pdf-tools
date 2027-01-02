@@ -47,6 +47,8 @@ test('the build writes exactly the expected files, with NFC names', () => {
     ...config.locales.map((locale) => `${locale}/404.html`),
     // All icons of the tools, in both directions. The public site has none (scripts/deploy/check-build.ts).
     ...['en', 'ar'].map((locale) => `${locale}/tool-icons/index.html`),
+    // The parts of the new look, likewise.
+    'en/parts/index.html',
   ];
   expect(files.sort()).toEqual(expected.sort());
   expect(files).toContain('ar/دمج-ملفات-pdf/index.html'.normalize('NFC'));

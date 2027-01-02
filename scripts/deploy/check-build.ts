@@ -68,6 +68,7 @@ export function checkBuild(
       problems.push(`${name} belongs to a tool that is not published yet`);
 
   const held = all.filter(({ id }) => !published.has(id));
+  problems.push(...partsProblems(files, config));
   problems.push(...iconProblems(files, held, config), ...textProblems(files, held, published));
   problems.push(
     ...scanProblems(files, publishedTools(all, config.siteEnv)),
@@ -125,6 +126,17 @@ function iconProblems(
       ? [`${name} shows all icons, for staging alone`]
       : []),
   ]);
+}
+
+/** What only the page of the parts has: a class of its own, in its script and in its looks. */
+const PARTS_PAGE = 'shop-ground';
+
+/** The page that shows every part in every state is for us, and so is all that it loads (docs/design/parts.md). */
+function partsProblems(files: BuiltFiles, { siteEnv }: SiteConfig): string[] {
+  if (siteEnv !== 'production') return [];
+  return [...files]
+    .filter(([name, text]) => name.split('/').includes('parts') || text.includes(PARTS_PAGE))
+    .map(([name]) => `${name} shows the parts, for staging alone`);
 }
 
 /** Shorter texts, such as "Pages", are said by other tools too. */
