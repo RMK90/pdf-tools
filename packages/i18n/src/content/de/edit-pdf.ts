@@ -251,6 +251,10 @@ export const editPdf: LocalContent = {
       markStrike: 'Durchstreichen',
       markNote: 'Notiz',
       markCopy: 'Kopieren',
+      markWith: 'Markieren mit',
+      markHow: 'Ziehen Sie über Wörter, um sie zu markieren.',
+      markHowTouch:
+        'Streichen Sie mit einem Finger über Wörter, um sie zu markieren. Zwei Finger bewegen die Seite.',
       markNamed: '{kind}: {text}',
       markDone: 'Die Wörter sind markiert.',
       markTooMany:

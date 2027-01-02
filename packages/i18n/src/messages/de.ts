@@ -440,12 +440,11 @@ export const de = {
   'redact.mode': 'Modus',
   'redact.tools': 'Balken',
   'redact.add': 'Balken hinzufügen',
-  'redact.remove': 'Balken entfernen',
   'redact.removeAll': 'Alle Balken entfernen',
   'redact.box': 'Balken {number}',
   'redact.count': { one: '{count} Balken in der Datei', other: '{count} Balken in der Datei' },
   'redact.keys':
-    'Pfeiltasten verschieben den Balken, mit Umschalt ändern sie seine Größe, und Entf entfernt ihn.',
+    'Pfeiltasten verschieben den Balken, mit Umschalt ändern sie seine Größe, Strg+D dupliziert ihn, und Entf entfernt ihn.',
   'redact.finished': 'Geschwärzte Seiten',
   'redact.elsewhere': 'Dieselben Wörter an anderen Stellen',
   'redact.none':
@@ -669,6 +668,7 @@ export const de = {
     'Dieses Formular verwendet das XFA-Format, das nicht unterstützt wird. Bitten Sie den Absender um ein normales PDF-Formular.',
   'form.noneHere': 'Keine Felder auf dieser Seite.',
   'form.next': 'Weitere Felder auf Seite {page}',
+  'form.secret': 'Ein Passwort in diesem Feld wird nicht im PDF gespeichert.',
   'stamp.preview': 'Vorschau',
   'stamp.picture': 'Bilddatei',
   'header.how': 'Klicken Sie auf eine Stelle der Seite und schreiben Sie.',

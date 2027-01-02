@@ -1,5 +1,6 @@
 import { expect, test, type Frame, type Page } from '@playwright/test';
-import { chooseFiles, openTool, pdfFile, toolPages } from './frame.ts';
+import { fingersOn, pinch, slideTwo } from './fingers.ts';
+import { chooseFiles, openTool, pdfFile, press, toolPages } from './frame.ts';
 import { photoJpeg } from '../fixtures/pictures.ts';
 import { picture } from './picture-ui.ts';
 
@@ -190,4 +191,68 @@ test.describe('with a finger', () => {
       await pullEverything(await open(page, id), await byFinger(page));
     });
   }
+});
+
+test.describe('with two fingers', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  for (const id of TOOLS) {
+    test(`${id}: on the box they resize it, and beside it the page @cross`, async ({ page }) => {
+      const frame = await open(page, id);
+      const area = await rectOf(frame.locator('.stage'));
+      const [wide, high] = [area.right - area.left, area.bottom - area.top];
+      // Small enough to leave room beside it.
+      const finger = await fingersOn(page);
+      const at = (across: number, down: number) => ({
+        x: area.left + wide * across,
+        y: area.top + high * down,
+      });
+      await finger.put(0, at(0.25, 0.2));
+      for (const share of [0.3, 0.4, 0.5, 0.6]) await finger.put(0, at(share, share * 0.6));
+      await finger.liftAll();
+      await expect(box(frame)).toHaveCount(1);
+      const before = await rectOf(box(frame));
+      const [x, y] = await middle(box(frame));
+      await pinch(page, { on: { x, y }, from: 50, to: 70, angle: 45 });
+      const after = await rectOf(box(frame));
+      const [width, height] = [before.right - before.left, before.bottom - before.top];
+      expect((after.right - after.left) / width).toBeCloseTo(1.4, 1);
+      expect((after.bottom - after.top) / height).toBeCloseTo(1.4, 1);
+      expect(Math.abs((after.left + after.right) / 2 - x)).toBeLessThanOrEqual(CLOSE + 1);
+      expect(Math.abs((after.top + after.bottom) / 2 - y)).toBeLessThanOrEqual(CLOSE + 1);
+      expect((await rectOf(frame.locator('.stage'))).right).toBeCloseTo(area.right, 0);
+      // Beside it: another size of the page, and no new box.
+      const beside = { x: area.left + wide / 2, y: area.top + high * 0.85 };
+      await pinch(page, { on: beside, from: 50, to: 90, angle: 10 });
+      await expect(box(frame)).toHaveCount(1);
+      await expect
+        .poll(async () => {
+          const larger = await rectOf(frame.locator('.stage'));
+          return (larger.right - larger.left) / wide;
+        })
+        .toBeGreaterThan(1.5);
+      const larger = await rectOf(frame.locator('.stage'));
+      const grown = await rectOf(box(frame));
+      const shareOf = (one: typeof larger, whole: typeof larger) =>
+        (one.right - one.left) / (whole.right - whole.left);
+      expect(shareOf(grown, larger)).toBeCloseTo(shareOf(after, area), 2);
+    });
+  }
+
+  test('redact: two fingers go through the page while drawing is on @cross', async ({ page }) => {
+    const frame = await open(page, 'redact');
+    for (let step = 0; step < 3; step++) await press(frame.locator('[data-zoom=plus]'));
+    const view = await rectOf(frame.locator('.stage-scroller'));
+    const on = { x: (view.left + view.right) / 2, y: (view.top + view.bottom) / 2 };
+    const before = await rectOf(frame.locator('.stage'));
+    const two = (up: number) =>
+      [
+        { x: on.x - 30, y: on.y - up },
+        { x: on.x + 30, y: on.y - up },
+      ] as const;
+    await slideTwo(page, two(0), two(80));
+    await expect
+      .poll(async () => Math.round(before.top - (await rectOf(frame.locator('.stage'))).top))
+      .toBe(80);
+    await expect(box(frame)).toHaveCount(0);
+  });
 });

@@ -426,12 +426,11 @@ export const fr = typeset({
   'redact.mode': 'Mode',
   'redact.tools': 'Rectangles',
   'redact.add': 'Ajouter un rectangle',
-  'redact.remove': 'Retirer le rectangle',
   'redact.removeAll': 'Retirer tous les rectangles',
   'redact.box': 'Rectangle {number}',
   'redact.count': plural('{count} rectangle dans le fichier', '{count} rectangles dans le fichier'),
   'redact.keys':
-    'Les flèches déplacent le rectangle, Maj avec une flèche change sa taille et Suppr le retire.',
+    'Les flèches déplacent le rectangle, Maj avec une flèche change sa taille, Ctrl+D le duplique et Suppr le retire.',
   'redact.finished': 'Pages caviardées',
   'redact.elsewhere': 'Les mêmes mots ailleurs',
   'redact.none':
@@ -645,6 +644,7 @@ export const fr = typeset({
     "Ce formulaire utilise le format XFA, qui n'est pas pris en charge. Demandez un formulaire PDF ordinaire à son expéditeur.",
   'form.noneHere': 'Aucun champ sur cette page.',
   'form.next': "D'autres champs à la page {page}",
+  'form.secret': "Le mot de passe de ce champ n'est pas enregistré dans le PDF.",
   'stamp.preview': 'Aperçu',
   'stamp.picture': 'Fichier image',
   'header.how': 'Cliquez à un endroit de la page et écrivez.',

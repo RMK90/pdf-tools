@@ -417,12 +417,11 @@ export const en = {
   'redact.mode': 'Mode',
   'redact.tools': 'Boxes',
   'redact.add': 'Add box',
-  'redact.remove': 'Remove box',
   'redact.removeAll': 'Remove all boxes',
   'redact.box': 'Box {number}',
   'redact.count': { one: '{count} box in the file', other: '{count} boxes in the file' },
   'redact.keys':
-    'Arrow keys move the box, Shift with an arrow key resizes it, and Delete removes it.',
+    'Arrow keys move the box, Shift with an arrow key resizes it, Ctrl+D duplicates it, and Delete removes it.',
   'redact.finished': 'Redacted pages',
   'redact.elsewhere': 'The same words elsewhere',
   'redact.none':
@@ -637,6 +636,7 @@ export const en = {
     "This form uses the XFA format, which isn't supported. Ask the sender for a regular PDF form.",
   'form.noneHere': 'No fields on this page.',
   'form.next': 'More fields on page {page}',
+  'form.secret': "A password in this field isn't saved in the PDF.",
   'stamp.preview': 'Preview',
   'stamp.picture': 'Image file',
   'header.how': 'Click a place on the page and type.',

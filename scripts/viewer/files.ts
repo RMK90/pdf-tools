@@ -143,7 +143,7 @@ async function marked(ui: Editor) {
       { x: start.x + 1, y: middle },
       { x: end.x + end.width * 0.9, y: end.y + end.height / 2 },
     );
-    await press(ui.frame.locator(`[data-words=${name}]`));
+    await press(ui.frame.locator(`[data-action=${name}]`));
     await expect(ui.placed).toHaveCount(at + 1);
   }
   await ui.page.keyboard.insertText('A note on these words');

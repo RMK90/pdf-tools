@@ -15,8 +15,11 @@ export interface FingerHold {
   readonly layer: () => HTMLElement | null;
   /** Whether these fingers, one or two, take hold of a thing. The target is that of the last one. */
   readonly takes: (fingers: readonly Finger[], target: Element) => boolean;
-  /** A finger came or went. The thing goes on from where it is now. */
-  readonly goOn: (fingers: readonly Finger[]) => void;
+  /**
+   * A finger came or went. The thing goes on from where it is now. False if it gives up, and two fingers are for the
+   * page from then on.
+   */
+  readonly goOn: (fingers: readonly Finger[]) => boolean;
   /** Whether the thing has moved, and the browser must not. */
   readonly move: (fingers: readonly Finger[]) => boolean;
   readonly letGo: (isKept: boolean) => void;
@@ -54,7 +57,7 @@ function watchPens(): void {
 }
 
 /**
- * Two fingers change the size, or a wheel with Ctrl, which is also how a touchpad reports a pinch. Without a size
+ * Two fingers change the size and carry the page along, or a wheel with Ctrl, which is also how a touchpad reports a pinch. Without a size
  * to change, fingers still take hold of the things on the page.
  */
 export function usePinch(
@@ -70,13 +73,22 @@ export function usePinch(
     /** The thing that the fingers are on. */
     let held: FingerHold | undefined;
     let pinch: { readonly apart: number; readonly zoom: number } | undefined;
+    /** Where the middle between them was when the page was last put there. */
+    let shown: Spot | undefined;
     /** What the last frame has not shown yet. A screen reports fingers more often than it draws. */
     let next: { readonly zoom: number; readonly middle: Spot } | undefined;
     let frame = 0;
     const show = () => {
       frame = 0;
-      if (next !== undefined) latest.current.zoomTo(next.zoom, next.middle);
+      if (next === undefined) return;
+      const { zoom, middle } = next;
       next = undefined;
+      if (shown !== undefined) {
+        element.scrollLeft += shown.x - middle.x;
+        element.scrollTop += shown.y - middle.y;
+      }
+      shown = middle;
+      latest.current.zoomTo(zoom, middle);
     };
     const fingersOf = ({ touches }: TouchEvent): Finger[] =>
       Array.from(touches)
@@ -92,22 +104,19 @@ export function usePinch(
     const onStart = (event: TouchEvent) => {
       if (isPenDown()) return;
       const fingers = fingersOf(event);
-      if (held !== undefined) {
-        held.goOn(fingers);
-        return;
-      }
+      if (held?.goOn(fingers) === true) return;
+      const wasHeld = held !== undefined;
+      held = undefined;
       const target = event.target as Element;
-      if (pinch === undefined && fingers.length <= 2) {
+      if (pinch === undefined && !wasHeld && fingers.length <= 2) {
         held = [...holds].find((one) => {
           const layer = one.layer();
           return layer !== null && element.contains(layer) && one.takes(fingers, target);
         });
       }
-      if (held !== undefined) {
-        held.goOn(fingers);
-        return;
-      }
+      if (held?.goOn(fingers) === true) return;
       const two = between(fingers);
+      shown = two?.middle;
       pinch = two && { apart: two.apart, zoom: latest.current.zoom };
     };
     const onMove = (event: TouchEvent) => {
@@ -139,6 +148,9 @@ export function usePinch(
       // Of three fingers, two go on.
       const two = between(fingers);
       pinch = two && pinch && { apart: two.apart, zoom: next?.zoom ?? latest.current.zoom };
+      // The middle between other fingers is elsewhere, and the page does not jump there.
+      show();
+      shown = two?.middle;
     };
     const onWheel = (event: WheelEvent) => {
       if (!event.ctrlKey) return;

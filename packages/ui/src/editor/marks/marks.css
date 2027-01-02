@@ -7,42 +7,13 @@
   grid-area: page;
   pointer-events: none;
 }
-.word-bar {
-  position: absolute;
-  inline-size: max-content;
-  max-inline-size: calc(100% - 2 * var(--space-2));
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-row);
-  background: var(--color-surface);
+.word-bar-room > * {
   pointer-events: auto;
 }
-.word-bar > div {
-  display: flex;
-  padding: var(--space-1);
-}
-.word-bar button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-inline-size: 2.75rem;
-  min-block-size: 2.75rem;
+.mark-fixed {
+  margin: 0;
   padding-inline: var(--space-2);
-  border: 0;
-  border-radius: var(--radius-small);
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--text-small);
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.word-bar button:hover {
-  background: var(--color-surface-pressed);
-}
-.word-bar button:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: -2px;
+  font-size: var(--text-caption);
 }
 
 /* What belongs to words: a press goes through it, so that they can be selected and opened. */
@@ -108,19 +79,6 @@
   display: block;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-@media (width < 48rem) {
-  .word-bar button > span {
-    position: absolute;
-    overflow: hidden;
-    clip-path: inset(50%);
-    inline-size: 1px;
-    block-size: 1px;
-  }
-  .word-bar button {
-    min-inline-size: 3rem;
-  }
 }
 
 /* The list of them, over the pages. */

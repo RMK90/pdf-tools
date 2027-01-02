@@ -405,12 +405,11 @@ export const it = {
   'redact.mode': 'Modalità',
   'redact.tools': 'Riquadri',
   'redact.add': 'Aggiungi riquadro',
-  'redact.remove': 'Rimuovi riquadro',
   'redact.removeAll': 'Rimuovi tutti i riquadri',
   'redact.box': 'Riquadro {number}',
   'redact.count': plural('{count} riquadro nel file', '{count} riquadri nel file'),
   'redact.keys':
-    'Le frecce spostano il riquadro, Maiusc con una freccia lo ridimensiona e Canc lo rimuove.',
+    'Le frecce spostano il riquadro, Maiusc con una freccia lo ridimensiona, Ctrl+D lo duplica e Canc lo rimuove.',
   'redact.finished': 'Pagine oscurate',
   'redact.elsewhere': 'Le stesse parole altrove',
   'redact.none':
@@ -620,6 +619,7 @@ export const it = {
     "Questo modulo usa il formato XFA, che non è supportato. Chiedi un normale modulo PDF a chi te l'ha inviato.",
   'form.noneHere': 'Nessun campo in questa pagina.',
   'form.next': 'Altri campi a pagina {page}',
+  'form.secret': 'La password di questo campo non viene salvata nel PDF.',
   'stamp.preview': 'Anteprima',
   'stamp.picture': 'File immagine',
   'header.how': 'Fai clic in un punto della pagina e scrivi.',

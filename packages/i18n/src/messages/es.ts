@@ -423,12 +423,11 @@ export const es = {
   'redact.mode': 'Modo',
   'redact.tools': 'Recuadros',
   'redact.add': 'Añadir recuadro',
-  'redact.remove': 'Quitar recuadro',
   'redact.removeAll': 'Quitar todos los recuadros',
   'redact.box': 'Recuadro {number}',
   'redact.count': plural('{count} recuadro en el archivo', '{count} recuadros en el archivo'),
   'redact.keys':
-    'Las flechas mueven el recuadro, Mayús con una flecha cambia su tamaño y Supr lo quita.',
+    'Las flechas mueven el recuadro, Mayús con una flecha cambia su tamaño, Ctrl+D lo duplica y Supr lo quita.',
   'redact.finished': 'Páginas censuradas',
   'redact.elsewhere': 'Las mismas palabras en otros sitios',
   'redact.none':
@@ -640,6 +639,7 @@ export const es = {
     'Este formulario usa el formato XFA, que no es compatible. Pide un formulario PDF normal a quien te lo envió.',
   'form.noneHere': 'No hay campos en esta página.',
   'form.next': 'Más campos en la página {page}',
+  'form.secret': 'La contraseña de este campo no se guarda en el PDF.',
   'stamp.preview': 'Vista previa',
   'stamp.picture': 'Archivo de imagen',
   'header.how': 'Haz clic en un punto de la página y escribe.',

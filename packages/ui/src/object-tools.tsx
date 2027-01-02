@@ -11,7 +11,9 @@ const [GAP, KNOB, LARGE_KNOB] = [12, 6, 11];
 
 /** The line around what is chosen. It moves with the hand. */
 const frameIn = (root: RefObject<HTMLElement | null>) =>
-  root.current?.querySelector<HTMLElement>('.placed-frame') ?? undefined;
+  root.current?.querySelector<HTMLElement>(
+    '.placed-frame, .redact-layer > .placed[data-selected=true]',
+  ) ?? undefined;
 
 /** How far the bar stands from the thing, so that it covers no handle. Handles are larger for fingers. */
 export const useBarGap = (): number => GAP + (useMedia('(pointer: coarse)') ? LARGE_KNOB : KNOB);

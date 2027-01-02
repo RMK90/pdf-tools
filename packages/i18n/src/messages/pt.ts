@@ -418,12 +418,11 @@ export const pt = {
   'redact.mode': 'Modo',
   'redact.tools': 'Tarjas',
   'redact.add': 'Adicionar tarja',
-  'redact.remove': 'Remover tarja',
   'redact.removeAll': 'Remover todas as tarjas',
   'redact.box': 'Tarja {number}',
   'redact.count': plural('{count} tarja no arquivo', '{count} tarjas no arquivo'),
   'redact.keys':
-    'As setas movem a tarja, Shift com uma seta muda o tamanho, e Delete remove a tarja.',
+    'As setas movem a tarja, Shift com uma seta muda o tamanho, Ctrl+D duplica a tarja e Delete a remove.',
   'redact.finished': 'Páginas tarjadas',
   'redact.elsewhere': 'As mesmas palavras em outros lugares',
   'redact.none':
@@ -631,6 +630,7 @@ export const pt = {
     'Este formulário usa o formato XFA, que não é compatível. Peça um formulário PDF comum a quem enviou.',
   'form.noneHere': 'Não há campos nesta página.',
   'form.next': 'Mais campos na página {page}',
+  'form.secret': 'A senha deste campo não é salva no PDF.',
   'stamp.preview': 'Prévia',
   'stamp.picture': 'Arquivo de imagem',
   'header.how': 'Clique em um ponto da página e digite.',

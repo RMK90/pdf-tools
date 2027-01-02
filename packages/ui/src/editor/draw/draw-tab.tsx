@@ -59,6 +59,7 @@ import {
   type NewDrawing,
 } from './drawn.ts';
 import { TurnedLines } from './lines.tsx';
+import { MarkKinds } from '../marks/mark-kinds.tsx';
 import { linkOf } from './link.ts';
 import { NoteBox } from './note-box.tsx';
 import { qrCode } from './qr.ts';
@@ -520,6 +521,7 @@ export function useDrawing({
   };
   const settings = inUse !== undefined && canDraw(tool) && (
     <>
+      {inUse === 'draw' && isPhone && <MarkKinds {...{ says, onTool }} hasPen value="pen" />}
       {inUse === 'shape' && (
         <SegmentedChoice
           label={says('drawWith')}

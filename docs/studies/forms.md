@@ -6,15 +6,15 @@ S46, 1 January 2027. A study. There is no page and no tool. `fill-form` fills in
 
 ## Faults in our own tool, found on the way
 
-These are in `fill-form` as it is public today. Nothing was changed: a study changes no tool.
+**All three are mended in S47**, in `fill-form` and in the editor alike: `docs/tools/signing.md`, "Fill in a form". The table says what the study saw in S46.
 
-| Fault | What we saw | Where |
-| --- | --- | --- |
-| **A code word is saved in plain letters** | The screen shows dots. The saved page shows "geheim" for everyone to read, in Chrome too. Chrome, Edge and Acrobat draw stars or dots | `Appearances.write` in `packages/pdf-core/src/forms/index.ts` makes stars, sees that the engine can write them, and then lets the engine draw the value instead |
-| **A chosen entry of a drop-down is not drawn** | We chose "Germany". The file holds it, and the field is drawn empty. In the form of our own fixtures the field has no drawing at all, after the first and after the second save. With Arabic entries it is right, since we draw those ourselves | The same place: `widget.update()` draws nothing when the engine has not seen a change |
-| **Frame and background go** | After an Arabic answer, and after any choice in a list, the field is bare text on the page | `writeAppearance` in `forms/appearance.ts` draws only the text, not what `MK` and `BS` say |
+| Fault | What we saw | Where | Since S47 |
+| --- | --- | --- | --- |
+| **A code word is saved in plain letters** | The screen shows dots. The saved page shows "geheim" for everyone to read, in Chrome too. Chrome, Edge and Acrobat draw stars or dots | `Appearances.write` in `packages/pdf-core/src/forms/index.ts` makes stars, sees that the engine can write them, and then lets the engine draw the value instead | Never written, and one that the file had is taken out |
+| **A chosen entry of a drop-down is not drawn** | We chose "Germany". The file holds it, and the field is drawn empty. In the form of our own fixtures the field has no drawing at all, after the first and after the second save. With Arabic entries it is right, since we draw those ourselves | The same place: `widget.update()` draws nothing when the engine has not seen a change | Drawn at every save, as the entry that people read |
+| **Frame and background go** | After an Arabic answer, and after any choice in a list, the field is bare text on the page | `writeAppearance` in `forms/appearance.ts` draws only the text, not what `MK` and `BS` say | Drawn by `frame.ts`, all five kinds, turned too |
 
-`node scripts/spikes/forms/our-looks.ts <made/kinds-en.pdf>` shows the first two. Readers that draw fields anew may hide the second. We did not look how many public forms meet it. With "Make answers permanent" the code word would become a part of the page. That follows from the code and was not tried.
+`node scripts/spikes/forms/our-looks.ts <made/kinds-en.pdf>` showed the first two. Readers that draw fields anew may hide the second. We did not look how many public forms meet it. With "Make answers permanent" the code word would have become a part of the page. That followed from the code; a test holds it now.
 
 ## The kinds, and what people make with them
 
