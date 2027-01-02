@@ -26,6 +26,14 @@ for (const size of windows) {
     await chooseWay(frame, 'pick');
     await showFiles(frame);
     await expect(frame.locator('.part-row').first()).toBeVisible();
+    // The sheet of a phone slides in, and what is still below the window cannot be pressed.
+    await frame
+      .locator('.parts')
+      .evaluate((parts) =>
+        Promise.all(
+          (parts.closest('.part-sheet')?.getAnimations() ?? []).map(({ finished }) => finished),
+        ),
+      );
     expect((await measured(frame)).small).toEqual([]);
   });
 

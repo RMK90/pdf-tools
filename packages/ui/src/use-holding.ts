@@ -337,6 +337,8 @@ export function useHolding(setup: Setup): Holding {
         const { isMoved, base } = one;
         const isLike = (finger: Finger, at: number) => finger.id === base.at[at]?.id;
         if (fingers.length === base.at.length && fingers.every(isLike)) return true;
+        // A finger can go before the next picture, and what it did last counts.
+        work(one);
         // Over another page, a second finger waits until the first one has put the thing down.
         if (one.page !== undefined && fingers[0]?.id === base.at[0]?.id) return true;
         one.base = {

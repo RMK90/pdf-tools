@@ -6,7 +6,7 @@ import { promisify } from 'node:util';
 import { loadSiteConfig } from '@pdf-tools/config';
 import { buildPages, tools } from '@pdf-tools/tools';
 import { chromium, firefox, webkit, type Frame } from '@playwright/test';
-import { budgets, enforce, type Measured } from './budgets.ts';
+import { budgets, enforce, untilDecided, type Measured } from './budgets.ts';
 import { partOf } from './part.ts';
 import { sizes, toolCases } from './tool-cases.ts';
 import { RECORD_STALLS, saveStallTrace } from './trace.ts';
@@ -16,7 +16,10 @@ import { RECORD_STALLS, saveStallTrace } from './trace.ts';
  *
  *   pnpm bench:tools                 all that "tool-cases.ts" lists
  *   pnpm bench:tools repair bates    only these. A page of a tool has its id: pdf-to-word/scan
- *   pnpm bench:tools --part=1/2      every second one, as the weekly run does on two computers
+ *   pnpm bench:tools --part=1/3      every third one, as the weekly run does on three computers
+ *
+ * A stall over its budget is measured again in a new browser, as in "pages.ts", and what comes back counts: the first
+ * window of a computer that has just started loads fonts and programs from its disk (S47).
  *
  * Fails when a budget of SPECS 5.3 is exceeded. Needs "pnpm build" first. About a minute a tool.
  */
@@ -119,18 +122,23 @@ try {
     }
     for (const [browserName, type] of Object.entries(engines)) {
       for (const size of inBrowsers) {
-        const { chosen, ready, work, stall, workerCanvas } = await run(
-          id,
-          browserName,
-          type,
-          size,
-          files,
-        );
-        const cells = [ready - chosen, work, stall].map((value) => String(Math.round(value)));
-        rows.push(`| ${[id, browserName, size, ...cells, ''].join(' | ')} |`);
         const what = `${id}, ${browserName}, ${size}, longest stall (ms)`;
-        if (toolCases[id]?.needsWorkerCanvas === true && !workerCanvas) onPage.push(what);
-        else measured.push({ what, value: Math.round(stall), budget: budgets.mainThreadStall });
+        const isOnPage = ({ workerCanvas }: Times) =>
+          toolCases[id]?.needsWorkerCanvas === true && !workerCanvas;
+        const { runs, measured: decided } = await untilDecided(
+          () => run(id, browserName, type, size, files),
+          (times) =>
+            isOnPage(times)
+              ? []
+              : [{ what, value: Math.round(times.stall), budget: budgets.mainThreadStall }],
+        );
+        measured.push(...decided);
+        for (const [at, times] of runs.entries()) {
+          const { chosen, ready, work, stall } = times;
+          if (at === 0 && isOnPage(times)) onPage.push(what);
+          const cells = [ready - chosen, work, stall].map((value) => String(Math.round(value)));
+          rows.push(`| ${[id, browserName, size, ...cells, ''].join(' | ')} |`);
+        }
       }
     }
   }

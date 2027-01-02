@@ -150,9 +150,14 @@ test.describe('with the mouse', () => {
     const edge = { x: from.x, y: view.y + view.height - 6 };
     await page.mouse.move(edge.x, edge.y, { steps: 8 });
     await expect.poll(top).toBeGreaterThan(before + 100);
-    const middle = middleOf(await boxOf(ui.placed));
-    near(middle.x, edge.x, 3);
-    near(middle.y, edge.y, 30);
+    // The page still moves, and a slow computer sees the thing one picture behind it now and then. At the end of the
+    // page the pointer goes on without it.
+    await expect(async () => {
+      const middle = middleOf(await boxOf(ui.placed));
+      const [{ height }, sheet] = [await boxOf(ui.placed), await boxOf(ui.stage)];
+      near(middle.x, edge.x, 3);
+      near(middle.y, Math.min(edge.y, sheet.y + sheet.height - height / 2), 30);
+    }).toPass();
     await page.mouse.up();
     const now = await top();
     await page.waitForTimeout(150);
@@ -185,6 +190,39 @@ test.describe('with fingers', () => {
     const middle = middleOf(before);
     const to = { x: middle.x + 20, y: middle.y - 50 };
     await slideTwo(page, around(middle, 50), around(to, 50));
+    const after = await boxOf(ui.placed);
+    near(after.width, before.width, 2);
+    near(middleOf(after).x, to.x, 3);
+    near(middleOf(after).y, to.y, 3);
+  });
+
+  test('what two fingers did last counts, also when they go before the next picture @cross', async ({
+    page,
+  }) => {
+    const ui = await signed(page);
+    const before = await boxOf(ui.placed);
+    const middle = middleOf(before);
+    const to = { x: middle.x + 20, y: middle.y - 50 };
+    const fingers = await fingersOn(page, { isMade: true });
+    const putAround = async (at: Spot) => {
+      const [one, other] = around(at, 50);
+      await fingers.putAll({ 0: one, 1: other });
+    };
+    await putAround(middle);
+    await putAround(between(middle, to, 0.5));
+    await expect
+      .poll(async () => Math.round(middle.y - middleOf(await boxOf(ui.placed)).y))
+      .toBe(25);
+    // No picture comes until the fingers are gone.
+    await ui.frame.evaluate(() => {
+      const own = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = () => 1;
+      addEventListener('touchend', () => (window.requestAnimationFrame = own), { capture: true });
+    });
+    await putAround(to);
+    // One after the other, as a hand does.
+    await fingers.lift(0);
+    await fingers.lift(1);
     const after = await boxOf(ui.placed);
     near(after.width, before.width, 2);
     near(middleOf(after).x, to.x, 3);

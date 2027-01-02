@@ -139,6 +139,38 @@
       }
     },
     {
+      "test": "edit-pdf-window.spec.ts › en, 1024: the page goes aside for a panel in one go, and back @cross",
+      "seen": [
+        {
+          "session": "S47",
+          "project": "webkit",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53290349838"
+        }
+      ],
+      "cause": {
+        "session": "S47",
+        "of": "test",
+        "what": "It waited until the page stood still, and on a slow computer the page had not begun to move yet when it looked. It waits for the panel itself now, before it asks",
+        "isMended": true
+      }
+    },
+    {
+      "test": "edit-pdf-window.spec.ts › en, 1440: the page goes aside for a panel in one go, and back @cross",
+      "seen": [
+        {
+          "session": "S47",
+          "project": "webkit",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53290349838"
+        }
+      ],
+      "cause": {
+        "session": "S47",
+        "of": "test",
+        "what": "It waited until the page stood still, and on a slow computer the page had not begun to move yet when it looked. It waits for the panel itself now, before it asks",
+        "isMended": true
+      }
+    },
+    {
       "test": "first-window.spec.ts › /en/sanitize-pdf/: the file and the main control are in the first window at 390 x 844",
       "seen": [
         {
@@ -171,6 +203,59 @@
       }
     },
     {
+      "test": "open-file.spec.ts › a PDF with text opens in the editor at once, and nothing is asked for @cross",
+      "seen": [
+        {
+          "session": "S47",
+          "project": "firefox",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53307994069"
+        }
+      ],
+      "cause": {
+        "session": "S47",
+        "of": "test",
+        "what": "It expected the name of the tool as the second message. The frame was resized while it loaded, and then gives the window back a moment later, with a file or without one. It leaves that message out now, as the test of the other files did",
+        "isMended": true
+      }
+    },
+    {
+      "test": "placed-gestures.spec.ts › with fingers › two fingers carry it along as well @cross",
+      "seen": [
+        {
+          "session": "S47",
+          "project": "mobile",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53302229770"
+        }
+      ],
+      "cause": {
+        "session": "S47",
+        "of": "tool",
+        "what": "Two fingers that were lifted before the next picture lost their last movement: the thing stopped 6 pixels short. What they did last counts now, and a test holds the pictures back to show it",
+        "isMended": true
+      }
+    },
+    {
+      "test": "placed-gestures.spec.ts › with the mouse › the page scrolls under a thing that is held at its edge @cross",
+      "seen": [
+        {
+          "session": "S47",
+          "project": "firefox",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53290349838"
+        },
+        {
+          "session": "S47",
+          "project": "firefox",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53302229770"
+        }
+      ],
+      "cause": {
+        "session": "S47",
+        "of": "test",
+        "what": "The pointer was held so long that the page came to its end, where the thing stops at the edge of the page, 55 pixels above the pointer. The first cause, one picture behind, was only a part of it. The test knows the end of the page now",
+        "isMended": true
+      }
+    },
+    {
       "test": "scan-to-word.spec.ts › a file waits for a language that is still on its way, and for a second try",
       "seen": [
         {
@@ -199,6 +284,22 @@
         "session": "S46",
         "of": "tool",
         "what": "Most likely: a click on the choice to read scans was lost in the first moment after it was drawn, since nobody listened yet. The run says that the click did not change the box, and a test proves the fault, but the trace of that run is gone",
+        "isMended": true
+      }
+    },
+    {
+      "test": "tool-targets.spec.ts › split, at 390: the files that pages are picked for",
+      "seen": [
+        {
+          "session": "S47",
+          "project": "chromium",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53290349838"
+        }
+      ],
+      "cause": {
+        "session": "S47",
+        "of": "test",
+        "what": "It measured while the sheet with the files still slid in, so a part of the button was below the window and could not be pressed there. It waits for the sheet now",
         "isMended": true
       }
     }
