@@ -434,6 +434,7 @@ async function goByKeys(page: Page, target: Locator): Promise<void> {
     target.evaluate(() =>
       Array.from(document.querySelectorAll('*')).indexOf(document.activeElement ?? document.body),
     );
+  let arrow = 'ArrowDown';
   for (let step = 0; step < 150; step++) {
     const now = await where();
     if (now === 'there') return;
@@ -442,10 +443,14 @@ async function goByKeys(page: Page, target: Locator): Promise<void> {
       await page.keyboard.press('ArrowRight');
       continue;
     }
-    await page.keyboard.press(now === 'beside' ? 'ArrowDown' : 'Tab');
+    await page.keyboard.press(now === 'beside' ? arrow : 'Tab');
     if (now === 'away' || (await active()) !== before) continue;
     await page.keyboard.press('ArrowRight');
-    if ((await active()) === before) await page.keyboard.press('Tab');
+    if ((await active()) !== before) continue;
+    // At the last choice of a group Safari stays, where the others go on with the first.
+    const hasTriedBoth = arrow === 'ArrowUp';
+    arrow = hasTriedBoth ? 'ArrowDown' : 'ArrowUp';
+    if (hasTriedBoth) await page.keyboard.press('Tab');
   }
   throw new Error(`The keyboard does not get to ${String(target)}`);
 }
