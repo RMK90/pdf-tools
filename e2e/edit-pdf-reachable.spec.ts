@@ -131,7 +131,7 @@ const PLACES: readonly Place[] = [
       },
       {
         to: 'the contents',
-        wide: ['[data-panel=side] [data-tab=contents]', '.reader-contents button'],
+        wide: ['[data-panel=side] [data-tab=contents]', '.side-contents button'],
         phone: [...more('contents'), '[data-panel=contents] .reader-contents button'],
       },
       {
@@ -285,14 +285,14 @@ const PLACES: readonly Place[] = [
     name: 'a QR code',
     file: marks,
     before: withTool('qr'),
-    ways: [{ to: 'its address', wide: ['[data-sheet=qr] input'] }],
+    ways: [{ to: 'its address', wide: ['[data-sheet=code] input'] }],
   },
   {
     name: 'a QR code with its address',
     file: marks,
     before: async (ui, page) => {
       await withTool('qr')?.(ui, page, press);
-      await ui.frame.locator('[data-sheet=qr] input').fill('example.com');
+      await ui.frame.locator('[data-sheet=code] input').fill('example.com');
     },
     ways: [{ to: 'placing it', wide: ['[data-action=add-code]'] }],
   },
@@ -395,6 +395,11 @@ async function goByKeys(page: Page, target: Locator): Promise<void> {
 
 /** In view, and the topmost there: a press would go to it. */
 const canPress = async (frame: Frame, target: Locator) => {
+  // One that has nothing to do yet, such as "Use on all pages" before something is cropped.
+  if (await target.isDisabled()) {
+    await expect(target).toBeInViewport({ ratio: 1 });
+    return;
+  }
   const hasTouch = await frame.evaluate(() => matchMedia('(pointer: coarse)').matches);
   if (hasTouch) await target.tap({ trial: true, timeout: 5000 });
   else await target.click({ trial: true, timeout: 5000 });

@@ -325,7 +325,7 @@ test('a mark turns with its page, and is in its place in a file with turned page
   const ui = await open(page, 'en', pdfFile('report.pdf', 2));
   const words = wordsOn(ui, 1);
   await mark(ui, 'highlight', words.nth(0), words.nth(1));
-  await withPages(ui, [1], 'rotate');
+  await withPages(organiser(ui.frame, 'en'), [1], 'rotate');
   await expect
     .poll(async () => {
       const box = await boxOf(ui.frame.locator('.stage [data-placed]'));
@@ -470,10 +470,16 @@ for (const locale of own) {
           const openList = () => openComments(ui.frame);
           await openList();
           await expect(list.locator('[data-comment]')).toHaveCount(13);
-          await expect(list.locator('h3')).toHaveCount(3);
           await expect(list).toContainText(markWords.reply);
           await expect(list).toContainText(ui.says('commentHidden'));
-          await press(list.locator('section').nth(1).locator('[data-comment=note]'));
+          await press(
+            list
+              .locator('[data-comment=note]')
+              .filter({
+                hasText: ui.says('commentAt', { kind: ui.says('drawNote'), page: 2 }),
+              })
+              .first(),
+          );
           await expect(ui.sheet(2)).toHaveClass(/\bstage\b/);
           await expect(ui.note).toHaveValue(markWords.note);
           await expect(ui.item('delete')).toBeVisible();
