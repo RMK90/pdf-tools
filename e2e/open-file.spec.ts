@@ -11,6 +11,7 @@ import { expectNoNetwork } from './no-network.ts';
 import {
   cardOf,
   give,
+  homes,
   openCard,
   reachFor,
   seenByShell,
@@ -360,7 +361,8 @@ test.describe('with a finger', () => {
   });
 });
 
-for (const locale of toolLocales) {
+// Whether it fits depends on the words, so this is for every language.
+for (const { locale } of homes) {
   test(`${locale}: every choice is in view on a phone`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const frame = await openCard(page, locale);
@@ -378,7 +380,9 @@ for (const locale of toolLocales) {
       expect(hidden, `${locale}, ${kind}`).toBeLessThanOrEqual(0);
     }
   });
+}
 
+for (const locale of toolLocales) {
   test(`${locale}: the card has no accessibility problems, and fits a narrow phone in every state`, async ({
     page,
   }) => {
