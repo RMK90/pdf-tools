@@ -1,7 +1,7 @@
 # Session report: S47 long session, eight lanes. The look and the handling
 
 - Date: 2027-01-02
-- Branch: s47-b, s47-batch1, s47-batch2, s47-weekly, s47-report
+- Branch: s47-b, s47-batch1, s47-batch2, s47-weekly, s47-texts, s47-report
 - PR: [#170](https://github.com/RMK90/pdf-tools/pull/170), [#171](https://github.com/RMK90/pdf-tools/pull/171), [#172](https://github.com/RMK90/pdf-tools/pull/172), [#173](https://github.com/RMK90/pdf-tools/pull/173) (all merged), and the one that holds this report
 - Commit range: 6c1861f5..5c22f77c, and the commit of the last pull request
 

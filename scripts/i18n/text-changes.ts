@@ -62,8 +62,6 @@ function textsOf({ toolContent, catalogues, idPhotoWords, guideContent, ...rest 
       ]),
     ),
     'Messages of the interface': by((locale) => of(catalogues, locale)),
-    // A commit before S47 has none.
-    'Home page': by((locale) => of((rest as Partial<typeof rest>).homeWords, locale)),
     'ID photos': by((locale) => of(idPhotoWords, locale)),
     ...Object.fromEntries(
       Object.entries(guideContent).map(([id, guide]) => [
