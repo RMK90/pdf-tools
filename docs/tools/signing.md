@@ -48,7 +48,7 @@ is not seen by somebody who uses the keyboard, and is lost with one click too ma
 
 `touch-action` is `pan-x pan-y` on the pages and `none` on the chosen thing and its handles. Safari decides at the first touch, so the value cannot change during one.
 
-**What can be hit.** Handles look 12 pixels wide for a mouse and 22 for a finger, and answer in 44. They reach outwards from small things, and the frame keeps a
+**What can be hit.** Handles look 12 pixels wide for a mouse and 22 for a finger, and answer in 44. The frame has 1.5 pixels, or 2 for a finger, and keeps them while a hand stretches the thing. With the keys on the thing it has 3. They reach outwards from small things, and the frame keeps a
 distance from them. Where the 44 pixels lie over another thing, the press goes to what was really pressed (`pressed`): only within 12 pixels of the corner the corner wins.
 
 **What is shown meanwhile.** During a movement only `transform` changes, once for each picture of the screen. The tool hears of it when the hand lets go. So
@@ -62,6 +62,12 @@ which belong to their words.
 
 **The bar.** Colours as dots, then what fits the kind, then "Duplicate" and "Delete". It stands 12 pixels above the thing and its handles, below where there is no room, never
 over it, and is gone while something moves. What has no room goes behind "More". What has no colour of its own (a photo, a code) has no dots.
+On a phone it may be as wide as the window. On a computer it stays over the page, since the options of the tool stand beside that.
+
+**No look of a pointer where there is none.** After a tap a phone leaves `:hover` on what lies below the finger, also on what has only just come there. So every
+`:hover` of `packages/ui` stands in `@media (hover: hover)`, and `hover.test.ts` refuses another one. What is pressed shows it by `:active`.
+
+**The hint.** In the editor the first thing that is chosen says once in a visit how it is moved and resized (`thing.move`), for four seconds or until the next press.
 
 **Keys.** Tab goes through the things. The arrows move by 1 pixel of the page at 100 %, with Shift by 10. Plus and minus resize, Delete removes, Ctrl+D or Cmd+D
 duplicates, Enter opens a text or a note, Escape lets go. The help of the page names them.
