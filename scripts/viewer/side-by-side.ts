@@ -302,6 +302,15 @@ const SCREENS: readonly Screen[] = [
       await selectWords(visit, 'Orders', 'Please');
     },
   },
+  {
+    // Not in the design: a way for all that the strip has no room for.
+    id: 'P-look',
+    file: () => letter(),
+    async steps({ frame }) {
+      await useTool(frame, 'shape');
+      await press(frame.locator('[data-pick=look]'));
+    },
+  },
   { id: 'P-pages', file: () => letter(3), steps: (visit) => organise(visit, [2]) },
   { id: 'home-desktop', home: true, locales: ['en'] },
   { id: 'home-phone', home: true, size: 'phone' },
@@ -399,7 +408,9 @@ if (values.letters !== undefined) {
   const wanted = values.locale.split(',');
   const shots = SCREENS.filter(
     ({ id, home, file }) =>
-      (only?.includes(id) ?? true) && !(home && file !== undefined && !has('homeFile')),
+      (only?.includes(id) ?? true) &&
+      !(id === 'P-look' && look === LOOKS.s46) &&
+      !(home && file !== undefined && !has('homeFile')),
   ).flatMap((screen) =>
     (screen.locales ?? (['en', 'ar'] as const))
       .filter((locale) => wanted.includes(locale))
