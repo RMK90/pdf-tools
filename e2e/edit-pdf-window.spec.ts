@@ -196,8 +196,14 @@ for (const locale of ['en', 'ar'] as const)
           await press(toggle);
           await expect(comments).toHaveCount(0);
         },
-        'small pages hidden': () => press(frame.locator('[data-action=fold]')),
-        'small pages shown': () => press(frame.locator('[data-action=panel]')),
+        'small pages hidden': async () => {
+          await press(frame.locator('[data-action=fold]'));
+          await expect(frame.locator('[data-action=panel]')).toBeVisible();
+        },
+        'small pages shown': async () => {
+          await press(frame.locator('[data-action=panel]'));
+          await expect(frame.locator('[data-action=fold]')).toBeVisible();
+        },
       };
       const places: Record<string, number[]> = {};
       for (const [name, act] of Object.entries(ways)) places[name] = await wayAcross(frame, act);

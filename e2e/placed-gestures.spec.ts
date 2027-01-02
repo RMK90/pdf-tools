@@ -150,9 +150,12 @@ test.describe('with the mouse', () => {
     const edge = { x: from.x, y: view.y + view.height - 6 };
     await page.mouse.move(edge.x, edge.y, { steps: 8 });
     await expect.poll(top).toBeGreaterThan(before + 100);
-    const middle = middleOf(await boxOf(ui.placed));
-    near(middle.x, edge.x, 3);
-    near(middle.y, edge.y, 30);
+    // The page still moves, and a slow computer sees the thing one picture behind it now and then.
+    await expect(async () => {
+      const middle = middleOf(await boxOf(ui.placed));
+      near(middle.x, edge.x, 3);
+      near(middle.y, edge.y, 30);
+    }).toPass();
     await page.mouse.up();
     const now = await top();
     await page.waitForTimeout(150);
