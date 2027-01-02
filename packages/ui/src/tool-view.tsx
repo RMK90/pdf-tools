@@ -16,7 +16,6 @@ import { FilePicker } from './file-picker.tsx';
 import { FileView, useLookAtFile } from './file-view.tsx';
 import { cropProblem, marginsOf, noCrop, type CropProblem } from './crop.ts';
 import { CompareFiles } from './compare-files.tsx';
-import { CropStage } from './crop-stage.tsx';
 import { batesFirsts, batesNumber } from './bates.ts';
 import type { IdPhotoMode } from './id-photo-mode.ts';
 import type { EditorMode } from './editor-mode.ts';
@@ -24,18 +23,13 @@ import type { ExcelMode } from './excel-mode.ts';
 import type { ScanMode } from './scan-mode.ts';
 import type { PhotoWork } from './id-photo-plan.ts';
 import { cropTarget, startCrop, type CropTarget } from './picture-crop.ts';
-import { PictureCropStage } from './picture-crop-stage.tsx';
 import type { Box } from './placement.ts';
 import { inspectInput, inspectProblem, mayKeep, type InspectProblem } from './inspect-report.ts';
-import { InspectTool } from './inspect-tool.tsx';
 import { addBoxes, noBoxes, redactMarks } from './redact-boxes.ts';
-import { RedactTool } from './redact-tool.tsx';
 import { PropertiesForm } from './properties-form.tsx';
 import { PasswordPrompt, type PasswordPromptHandle } from './password-prompt.tsx';
 import { ResizePanel } from './resize-panel.tsx';
 import { SamplePage } from './sample-page.tsx';
-import { HeaderSlots, HeaderStarts } from './header-slots.tsx';
-import { FormFill } from './form-fill.tsx';
 import { formatBytes } from './format.ts';
 import { Answer, Result, Working, type NextTools } from './job.tsx';
 import type {
@@ -53,9 +47,8 @@ import { defaultsOf, OptionsPanel } from './options-panel.tsx';
 import { PageGrid } from './page-grid.tsx';
 import { PageNoticeText } from './page-notice.tsx';
 import { keptPages, type PageChoice, type PagesState } from './pages.ts';
-import { emptySigning, signingInput, SignTool } from './sign-tool.tsx';
+import { emptySigning, signingInput } from './signing.ts';
 import { emptyText, textInput } from './text-items.ts';
-import { TextTool } from './text-tool.tsx';
 import { StampPicture, StampPreview, stampProblem, type StampProblem } from './stamp-preview.tsx';
 import { FilesLine } from './split-files.tsx';
 import { splitProblem, type SplitProblem } from './split-parts.ts';
@@ -97,6 +90,8 @@ export interface ToolViewProps {
   readonly wordScan?: WordScanMode | undefined;
   /** Of the tools for ZIP files. */
   readonly archive?: ArchiveMode | undefined;
+  /** Of the tools that work on a large page or picture, see "stages.tsx". */
+  readonly stages?: typeof import('./stages.tsx') | undefined;
 }
 
 /** Shows any tool that takes files and makes one, from its registry entry (SPECS.md 5.2). */
@@ -147,6 +142,7 @@ function ToolView({
   editor,
   wordScan,
   archive,
+  stages,
 }: ToolViewProps) {
   const [state, setState] = useState(model.state);
   useEffect(() => model.subscribe(setState), [model]);
@@ -448,9 +444,9 @@ function ToolView({
         />
       );
     }
-    if (crop !== undefined) {
+    if (crop !== undefined && stages !== undefined) {
       return (
-        <PictureCropStage
+        <stages.PictureCropStage
           {...crop}
           isMoved={drawnCrop?.key === crop.key}
           onBox={(box) => {
@@ -471,33 +467,45 @@ function ToolView({
     const common = { key: fileKey, model, pages };
     switch (tool.run.stage) {
       case 'sign':
-        return <SignTool model={model} pages={pages} state={signing} onChange={setSigning} />;
+        return (
+          stages && (
+            <stages.SignTool model={model} pages={pages} state={signing} onChange={setSigning} />
+          )
+        );
       case 'text':
-        return <TextTool {...common} form={state.form} state={texts} onChange={setTexts} />;
+        return (
+          stages && (
+            <stages.TextTool {...common} form={state.form} state={texts} onChange={setTexts} />
+          )
+        );
       case 'editor':
         return null;
       case 'redact':
         return (
-          <RedactTool
-            {...common}
-            colour={String(options['colour'])}
-            state={redacted}
-            onChange={setRedacted}
-          >
-            {panel}
-          </RedactTool>
+          stages && (
+            <stages.RedactTool
+              {...common}
+              colour={String(options['colour'])}
+              state={redacted}
+              onChange={setRedacted}
+            >
+              {panel}
+            </stages.RedactTool>
+          )
         );
       case 'inspect':
         return (
-          <InspectTool
-            {...common}
-            inspection={state.inspection}
-            labels={labels.options}
-            options={options}
-            onOption={(thing, isWanted) => {
-              change({ [thing]: isWanted });
-            }}
-          />
+          stages && (
+            <stages.InspectTool
+              {...common}
+              inspection={state.inspection}
+              labels={labels.options}
+              options={options}
+              onOption={(thing, isWanted) => {
+                change({ [thing]: isWanted });
+              }}
+            />
+          )
         );
       case 'letters':
         return (
@@ -530,8 +538,9 @@ function ToolView({
         );
       case 'form':
         return (
+          stages &&
           state.form !== undefined && (
-            <FormFill
+            <stages.FormFill
               {...common}
               form={state.form}
               values={formValues}
@@ -540,22 +549,24 @@ function ToolView({
               }}
             >
               {panel}
-            </FormFill>
+            </stages.FormFill>
           )
         );
       case 'crop':
         return (
-          <CropStage
-            {...common}
-            state={cropping}
-            onChange={setCropping}
-            fields={tool.fields}
-            labels={labels.options}
-            options={options}
-            onOptions={change}
-          >
-            {which}
-          </CropStage>
+          stages && (
+            <stages.CropStage
+              {...common}
+              state={cropping}
+              onChange={setCropping}
+              fields={tool.fields}
+              labels={labels.options}
+              options={options}
+              onOptions={change}
+            >
+              {which}
+            </stages.CropStage>
+          )
         );
       case 'preview':
         return (
@@ -573,26 +584,33 @@ function ToolView({
         );
       case 'header':
         return (
-          <StampPreview
-            {...common}
-            options={options}
-            picture={undefined}
-            firstFile={undefined}
-            over={(shape, texts) => (
-              <HeaderSlots shape={shape} options={options} texts={texts} onOptions={change} />
-            )}
-          >
-            <HeaderStarts options={options} onOptions={change} />
-            <OptionsPanel
-              // The texts are written on the page.
-              fields={tool.fields.filter(({ type }) => type !== 'text')}
-              labels={labels.options}
-              values={options}
-              onChange={(name, value) => {
-                change({ [name]: value });
-              }}
-            />
-          </StampPreview>
+          stages && (
+            <StampPreview
+              {...common}
+              options={options}
+              picture={undefined}
+              firstFile={undefined}
+              over={(shape, texts) => (
+                <stages.HeaderSlots
+                  shape={shape}
+                  options={options}
+                  texts={texts}
+                  onOptions={change}
+                />
+              )}
+            >
+              <stages.HeaderStarts options={options} onOptions={change} />
+              <OptionsPanel
+                // The texts are written on the page.
+                fields={tool.fields.filter(({ type }) => type !== 'text')}
+                labels={labels.options}
+                values={options}
+                onChange={(name, value) => {
+                  change({ [name]: value });
+                }}
+              />
+            </StampPreview>
+          )
         );
       case undefined:
         return null;

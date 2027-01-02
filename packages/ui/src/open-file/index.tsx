@@ -234,10 +234,7 @@ function Choices(props: {
   const bytes = files.reduce((sum, { size }) => sum + size, 0);
   const named = says.filter((one) => one === 'scan' || one === 'image' || one === 'archive');
   const sentences = says.filter((one) => !named.includes(one as (typeof named)[number]));
-  const line = [
-    ...named.map((one) => formatMessage(locale, words[one])),
-    formatBytes(locale, bytes),
-  ];
+  const kinds = named.map((one) => `${formatMessage(locale, words[one])} · `).join('');
   return (
     <section
       class="open-choices"
@@ -253,7 +250,10 @@ function Choices(props: {
               formatMessage(locale, words.files, { count: files.length })
             )}
           </strong>
-          <span>{line.join(' · ')}</span>
+          <span>
+            {kinds}
+            <bdi class="open-size">{formatBytes(locale, bytes)}</bdi>
+          </span>
         </p>
         <Chooser label={formatMessage(locale, words.another)} onFiles={props.onAnother} />
       </header>

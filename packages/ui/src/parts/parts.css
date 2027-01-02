@@ -131,9 +131,24 @@
   user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--motion-fast) var(--motion-ease),
-    color var(--motion-fast) var(--motion-ease);
+}
+/* For the mouse that passes over them. On a phone each picture of it would cost time while a file is opened. */
+@media (hover: hover) {
+  :is(
+    .part-button,
+    .part-icon-button,
+    .part-text-button,
+    .part-action,
+    .part-tool,
+    .part-eye,
+    :where(button).part-chip,
+    .part-item,
+    .part-tab
+  ) {
+    transition:
+      background-color var(--motion-fast) var(--motion-ease),
+      color var(--motion-fast) var(--motion-ease);
+  }
 }
 :is(
   .part-button,
@@ -532,8 +547,13 @@
 .part-segment:last-child {
   padding-inline-end: 0.25rem;
 }
+/* All are as wide as each other, but none is narrower than its longest word. */
 .part-choice[data-wide] .part-segment {
   flex: 1 1 0;
+  min-inline-size: min-content;
+}
+.part-choice[data-wide] .part-segment-face {
+  min-inline-size: 2.5rem;
 }
 .part-segment > input,
 .part-dot > input {

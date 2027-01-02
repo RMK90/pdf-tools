@@ -76,12 +76,17 @@
           "session": "S45",
           "project": "dark",
           "where": "https://github.com/RMK90/pdf-tools/actions/runs/53082820708"
+        },
+        {
+          "session": "S47",
+          "project": "mobile",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53278592923"
         }
       ],
       "cause": {
-        "session": "S45",
+        "session": "S47",
         "of": "test",
-        "what": "It selected a line while the words of the page were being read again, and now waits for them",
+        "what": "It pressed the keys for copying while the listener for it was still on its way to the frame, two milliseconds later in the trace, so nothing answered. In S45 it also selected a line while the words were being read again",
         "isMended": true
       }
     },

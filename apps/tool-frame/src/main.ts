@@ -20,6 +20,7 @@ import { fillsWindow, mountTool, unmountTool, type IdPhotoMode } from '@pdf-tool
 import type { Outside } from '@pdf-tools/ui/editor.tsx';
 import { loadWords } from 'virtual:words';
 import { askedSize } from './asked-size.ts';
+import { needsStages } from './needs-stages.ts';
 import { nextTools } from './next.ts';
 import { readStampPicture } from './pictures/decode.ts';
 import { look, prepareLook } from './pictures/look.ts';
@@ -55,6 +56,7 @@ type WordScan = ReturnType<typeof import('./scan/word.ts').startWordScan>;
 type Excel = ReturnType<typeof import('./excel/index.ts').startExcel>;
 type Editor = ReturnType<typeof import('./editor/index.ts').startEditor>;
 type Archives = import('./archives/index.ts').Archives;
+type Stages = typeof import('@pdf-tools/ui/stages.tsx');
 
 /** Which page of the tool it is, as the shell says. */
 type Page = Pick<InitMessage, 'variant' | 'perf' | 'size'> & {
@@ -64,6 +66,7 @@ type Page = Pick<InitMessage, 'variant' | 'perf' | 'size'> & {
   readonly editor?: Editor | undefined;
   readonly wordScan?: WordScan | undefined;
   readonly archives?: Archives | undefined;
+  readonly stages?: Stages | undefined;
 };
 
 /** The one language of the page, and what every tool says in it. */
@@ -158,6 +161,10 @@ async function wordScanOf(
     ordinary,
   });
 }
+
+/** For the tools that work on a large page or picture. */
+const stagesOf = async ({ run }: FrameTool): Promise<Stages | undefined> =>
+  needsStages(run) ? import('@pdf-tools/ui/stages.tsx') : undefined;
 
 /** For the tools with ZIP files. Nothing of them is in a build without them. */
 async function archivesOf(tool: FrameTool, language: Language): Promise<Archives | undefined> {
@@ -270,6 +277,7 @@ function show(page: FrameTool, language: Language, own: Page): Workspace {
     editor: editor?.mode,
     wordScan: wordScan?.mode,
     archive: archives?.mode,
+    stages: own.stages,
   });
   shown = workspace;
   // The condition is known while building, so that no build for production holds the panel.
@@ -278,8 +286,25 @@ function show(page: FrameTool, language: Language, own: Page): Workspace {
       showDiagnostics(locale, workspace, () => session);
     });
   }
-  scheduleWarmUp(warmUpPage(root), () => void workspace.warmUp());
+  scheduleWarmUp(warmUpPage(root), () => {
+    void workspace.warmUp();
+    warmUpLetters();
+  });
   return workspace;
+}
+
+/**
+ * Lets the browser find the letters of the labels while the page is at rest. An empty tool has none in this
+ * weight, and looking for them in the moment in which a file is opened held a phone up (bench:mobile).
+ */
+function warmUpLetters(): void {
+  const { fontFamily, fontSize } = getComputedStyle(document.body);
+  const weight = getComputedStyle(html).getPropertyValue('--weight-strong');
+  const pen = document.createElement('canvas').getContext('2d');
+  if (pen === null) return;
+  pen.font = `${weight} ${fontSize} ${fontFamily}`;
+  // Each letter once, as the labels of this language have them.
+  pen.measureText([...new Set(document.title)].join(''));
 }
 
 /** Bold is as much again to load, so only tools that offer it do. */
@@ -367,9 +392,19 @@ function waitForShell(): void {
         const excel = await excelOf(tool, language, wordScan);
         const editor = await editorOf(tool, language);
         const archives = await archivesOf(tool, language);
-        start(tool, language, { ...message, idPhoto, scan, excel, editor, wordScan, archives });
+        const stages = await stagesOf(tool);
+        const own = { idPhoto, scan, excel, editor, wordScan, archives, stages };
+        start(tool, language, { ...message, ...own });
+        loadStages();
       });
     },
+  });
+}
+
+/** A result can go on to a tool with a large page, and nothing is asked for while a file is open. */
+function loadStages(): void {
+  import('@pdf-tools/ui/stages.tsx').catch(() => {
+    // Whoever goes on to such a tool asks for it again.
   });
 }
 
@@ -382,9 +417,10 @@ async function showCard(language: Language): Promise<void> {
     locale: language.locale,
     tools,
     maxBytes: __LIMITS__.refuseAboveBytes,
-    prepare: () => Promise.all([import('./editor/index.ts'), pageFonts()]),
+    prepare: () =>
+      Promise.all([import('./editor/index.ts'), import('@pdf-tools/ui/stages.tsx'), pageFonts()]),
     open: (id, files, own) => {
-      openTool(id, language, files, own);
+      void openTool(id, language, files, own);
     },
     release: () => {
       tellShell({ type: 'release' });
@@ -410,7 +446,8 @@ function start(tool: FrameTool, language: Language, message: Page): Workspace {
 /**
  * Goes on in another tool, with the result or with the file that was chosen, because a person clicked its
  * name here. The files go from one tool to the other in the memory of this page and are stored nowhere. The
- * page around the frame hears only which tool it is, to show its texts.
+ * page around the frame hears only which tool it is, to show its texts. This tool ends when all that the other
+ * one needs is here: if something does not arrive, the result is still there, and the button to try again.
  */
 function goOn(
   from: Workspace,
@@ -418,37 +455,51 @@ function goOn(
   language: Language,
   files: readonly File[] = from.results(),
 ): void {
-  if (findTool(id) === undefined || files.length === 0) return;
-  stopReports();
-  from.end();
-  unmountTool(placeOfTool());
-  openTool(id, language, files);
+  if (isGoingOn || findTool(id) === undefined || files.length === 0) return;
+  isGoingOn = true;
+  const leave = () => {
+    stopReports();
+    from.end();
+    unmountTool(placeOfTool());
+  };
+  openTool(id, language, files, { leave })
+    .catch(() => {
+      // Nothing has changed on the screen.
+    })
+    .finally(() => {
+      isGoingOn = false;
+    });
 }
+
+/** Somebody has clicked the name of a tool, and what it needs is on its way. */
+let isGoingOn = false;
 
 /** Which page of the tool it is, if not the tool itself, and what the page around the frame calls it. */
 interface Opened {
   readonly variant?: string | undefined;
   readonly said?: string;
+  /** Ends the tool before, once this one can start. */
+  readonly leave?: () => void;
 }
 
 /** Starts a tool with files in the empty frame, and tells the page around it which one. */
-function openTool(
+async function openTool(
   id: string,
   language: Language,
   files: readonly File[],
-  { variant, said = id }: Opened = {},
-): void {
+  { variant, said = id, leave }: Opened = {},
+): Promise<void> {
   const tool = findTool(id);
   if (tool === undefined) return;
+  const own = await followingPage(tool, language, variant);
+  leave?.();
   const root = placeOfTool();
   tellShell({ type: 'open', tool: said });
-  void followingPage(tool, language, variant).then((own) => {
-    const next = start(tool, language, own);
-    // Nothing is loaded while a file is open, and these load a language first.
-    if (tool.run.recognises !== true && own.wordScan === undefined) next.add(files);
-    // The button that was clicked is gone.
-    root.querySelector<HTMLElement>('input[type=file]')?.focus();
-  });
+  const next = start(tool, language, own);
+  // Nothing is loaded while a file is open, and these load a language first.
+  if (tool.run.recognises !== true && own.wordScan === undefined) next.add(files);
+  // The button that was clicked is gone.
+  root.querySelector<HTMLElement>('input[type=file]')?.focus();
 }
 
 /** What a tool needs beside the files that it gets. */
@@ -466,6 +517,7 @@ async function followingPage(
     excel: await excelOf(tool, language),
     editor: await editorOf(tool, language),
     archives: await archivesOf(tool, language),
+    stages: await stagesOf(tool),
   };
 }
 
