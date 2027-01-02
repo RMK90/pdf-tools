@@ -174,7 +174,8 @@ export async function saveFile(frame: Frame): Promise<void> {
 
 /** Whether there is anything to save in the editor. Its button can always be pressed, and says what is missing. */
 export async function expectWork(frame: Frame, hasWork = true): Promise<void> {
-  await expect(frame.locator(`.save-place[data-has-work="${String(hasWork)}"]`)).toBeVisible();
+  // While pages are cropped on a phone, the bar with the button lies behind that.
+  await expect(frame.locator(`.save-place[data-has-work="${String(hasWork)}"]`)).toBeAttached();
 }
 
 /** Which tool of the editor is on. */

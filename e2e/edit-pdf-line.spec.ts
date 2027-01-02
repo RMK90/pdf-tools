@@ -358,7 +358,7 @@ test('names where the old words still are, and which tool removes them', async (
 async function saveSome(ui: Editor, first: number, second: number) {
   await press(ui.tile(first));
   await ui.tile(second).click({ modifiers: ['ControlOrMeta'] });
-  await act(ui, 'save');
+  await act(ui, 'extract');
 }
 
 /** What a person gets who copies now. */

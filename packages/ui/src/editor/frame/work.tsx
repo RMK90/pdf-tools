@@ -264,12 +264,7 @@ export function Work(props: WorkProps) {
     ...(state.parts.line.open === undefined
       ? {}
       : {
-          settings: (
-            <>
-              {lines.tools}
-              {lines.isTold && <p role="status">{lines.note}</p>}
-            </>
-          ),
+          settings: lines.tools,
         }),
   };
   const all = [
@@ -702,6 +697,11 @@ export function Work(props: WorkProps) {
             {problem !== undefined && <p>{problem}</p>}
           </div>
           <Hint of={hint?.of} text={hint?.text ?? ''} />
+          {lines.isTold && (
+            <p role="status" class="part-hint editor-told">
+              {lines.note}
+            </p>
+          )}
           {isPhone && !isOrganising && (
             <PageChip {...{ says, total: order.length }} at={at + 1} onGo={goToNumber} />
           )}

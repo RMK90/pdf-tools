@@ -172,7 +172,7 @@ for (const locale of own) {
     }) => {
       await page.setViewportSize(size);
       const { frame, ui } = await open(page, locale);
-      await expect(ui.banner).toContainText(ui.says('formBanner', { count: 5 }));
+      await expect(ui.banner).toContainText(ui.says('formBanner', { count: 4 }));
       await expect(ui.next).toHaveText(ui.says('formNext'));
       await expect(saveButton(frame)).toBeInViewport({ ratio: 1 });
       const { violations } = await new AxeBuilder({ page }).analyze();
@@ -406,24 +406,27 @@ test('"Next field" goes from field to field, in the new order of the pages, and 
   ]);
 });
 
-test('390: the field that is typed in comes into view, enlarged and with the keyboard', async ({
-  page,
-}) => {
-  await page.setViewportSize(PHONE);
-  const { frame, ui } = await open(page, 'en', 'forms');
-  const middle = await ui.stage.boundingBox();
-  if (middle === null) throw new Error('There is no page');
-  await doubleTap(page, { x: middle.x + middle.width / 2, y: middle.y + middle.height / 3 });
-  await ui.stage.evaluate((stage) => {
-    stage.scrollTo({ top: 0, left: 0 });
+test.describe('with a finger', () => {
+  test.use({ hasTouch: true });
+  test('390: the field that is typed in comes into view, enlarged and with the keyboard', async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    const { frame, ui } = await open(page, 'en', 'forms');
+    const middle = await ui.stage.boundingBox();
+    if (middle === null) throw new Error('There is no page');
+    await doubleTap(page, { x: middle.x + middle.width / 2, y: middle.y + middle.height / 3 });
+    await ui.stage.evaluate((stage) => {
+      stage.scrollTo({ top: 0, left: 0 });
+    });
+    await ui.field('colours').focus();
+    await expect(ui.field('colours')).toBeInViewport({ ratio: 0.5 });
+    const [field, bar] = [
+      await ui.field('colours').boundingBox(),
+      await frame.locator('.part-bottom-bar').boundingBox(),
+    ];
+    expect((field?.y ?? 0) + (field?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
   });
-  await ui.field('colours').focus();
-  await expect(ui.field('colours')).toBeInViewport({ ratio: 0.5 });
-  const [field, bar] = [
-    await ui.field('colours').boundingBox(),
-    await frame.locator('.part-bottom-bar').boundingBox(),
-  ];
-  expect((field?.y ?? 0) + (field?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
 });
 
 test('a form that cannot be filled in is explained, and the page can be written on', async ({

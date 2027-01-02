@@ -170,6 +170,16 @@ body:has([data-window]) > #tool {
   inset-block-end: 0.75rem;
   inset-inline-start: 0.75rem;
 }
+/* What is said about the line that is open, for as long as it is so. */
+.editor-told {
+  position: absolute;
+  z-index: var(--layer-hint);
+  inset-block-end: calc(var(--space-4) + var(--hint-floor, 0px));
+  inset-inline: var(--space-3);
+  inline-size: fit-content;
+  margin-inline: auto;
+  pointer-events: none;
+}
 .editor-alert {
   position: absolute;
   z-index: var(--layer-hint);

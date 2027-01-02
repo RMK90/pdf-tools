@@ -1,6 +1,7 @@
 import type { Thing } from '@pdf-tools/pdf-core';
 import type { Locale } from '@pdf-tools/i18n/words';
 import type { PageGridSetup } from '@pdf-tools/tools';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { EditorFrameProps } from '../../editor-mode.ts';
 import { useDroppedFiles } from '../../file-drop.ts';
@@ -20,7 +21,7 @@ import { usableName } from './file-menu.tsx';
 import { LeaveQuestion, type Leaving } from './leave.tsx';
 import type { Outside } from './outside.ts';
 import { BeforeSaving, passwordProblem, Refused, SaveButton, Saved, Saving } from './save.tsx';
-import { isUnsaved, savedNow, type SavedWork } from './saved.ts';
+import { isSaved, isUnsaved, savedNow, type SavedWork } from './saved.ts';
 import { NotOpen } from './states.tsx';
 import { Work } from './work.tsx';
 
@@ -35,7 +36,7 @@ interface Props extends EditorFrameProps {
 /** The whole window while a file is open: the file, its work, and what becomes of both. */
 export function EditorWindow(props: Props) {
   const { says, locale, setup, words, outside, model, state, edited, onState } = props;
-  const { next, accepts, comfortable } = props;
+  const { next, accepts, comfortable, told } = props;
   const { t } = useLanguage();
   const isPhone = useMedia('(width < 48rem)');
   const input = useRef<HTMLInputElement>(null);
@@ -45,7 +46,7 @@ export function EditorWindow(props: Props) {
   const [isSaveOpen, setIsSaveOpen] = useState(false);
   const [isResultOpen, setIsResultOpen] = useState(true);
   const [given, setGiven] = useState<string>();
-  const [notice, setNotice] = useState<string>();
+  const [notice, setNotice] = useState<ComponentChildren>();
   /** A new password, for every save until the file is closed. Never in the state of the tool. */
   const typed = useRef('');
   const [wrong, setWrong] = useState<string>();
@@ -54,6 +55,7 @@ export function EditorWindow(props: Props) {
   const running = useRef<{
     readonly work: SavedWork;
     readonly finish: EditorState['finish'];
+    readonly isPermanent: boolean;
     readonly only: readonly number[] | undefined;
   }>(undefined);
   /** What was asked for before the save, and goes on once it is there. */
@@ -107,7 +109,8 @@ export function EditorWindow(props: Props) {
       return;
     }
     const wish = finishInput(work.finish, work.parts);
-    running.current = { work: savedNow(work, pages), finish: work.finish, only };
+    const { isPermanent } = work.parts.form;
+    running.current = { work: savedNow(work, pages), finish: work.finish, isPermanent, only };
     setNotice(undefined);
     setIsSaveOpen(false);
     setIsResultOpen(true);
@@ -127,7 +130,9 @@ export function EditorWindow(props: Props) {
     // Nothing was done since: the file is there already.
     const made = running.current;
     const isThere = job.type === 'done' && made?.only === undefined && !isOpenUnsaved;
-    if (only === undefined && isThere && made?.finish === edited.finish && typed.current === '') {
+    const isSame =
+      made?.finish === edited.finish && made.isPermanent === edited.parts.form.isPermanent;
+    if (only === undefined && isThere && isSame && typed.current === '') {
       setIsSaveOpen(false);
       setIsResultOpen(true);
     } else start(edited, only);
@@ -174,7 +179,7 @@ export function EditorWindow(props: Props) {
   useEffect(() => {
     const made = running.current?.work;
     if (job.type !== 'done' || made === undefined) return;
-    if (made.past !== edited.past || made.items !== pages?.items) model.edit();
+    if (!isSaved(made, edited, pages)) model.edit();
   }, [job.type, edited.past, pages?.items]);
 
   const onBack = useRef(() => {});
@@ -211,6 +216,9 @@ export function EditorWindow(props: Props) {
   });
   useDroppedFiles(onDropped);
 
+  useEffect(() => {
+    if (told !== undefined) setNotice(told.text);
+  }, [told]);
   useLayoutEffect(() => {
     if (notice === undefined) return undefined;
     const timer = setTimeout(() => {
