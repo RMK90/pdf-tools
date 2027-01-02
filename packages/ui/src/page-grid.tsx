@@ -799,7 +799,7 @@ export function PageGrid({
             </label>
           )}
           {/* Drawn by CSS, so that the name of the page is all that its text says. */}
-          {owner !== undefined && <span class="part-badge" data-text={owner + 1} />}
+          {owner !== undefined && <span class="file-badge" data-text={owner + 1} />}
           {/* A state, not a part of the name: drawn by CSS, read from the description. */}
           {isMarked && <span class="page-mark" data-text={t('pages.willGo')} />}
           {setup.canRotate && !setup.canMove && (

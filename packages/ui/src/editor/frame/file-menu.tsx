@@ -107,6 +107,14 @@ export const usableName = (typed: string, before: string): string => {
   return name === '' ? before : name;
 };
 
+/** The four squares of `apps/web/src/lib/mark.ts`, where each begins. */
+const MARK = [
+  [0, 0],
+  [15, 0],
+  [0, 15],
+  [15, 15],
+] as const;
+
 /** The mark of the site, which leads home. */
 export function HomeButton({
   says,
@@ -124,7 +132,11 @@ export function HomeButton({
       title={says('home')}
       onClick={onPress}
     >
-      <span class="editor-mark" aria-hidden="true" />
+      <svg aria-hidden="true" viewBox="0 0 27 27" class="editor-mark">
+        {MARK.map(([x, y], at) => (
+          <rect key={at} {...{ x, y }} width={12} height={12} rx={3} fill={`var(--mark-${String(at)})`} />
+        ))}
+      </svg>
     </button>
   );
 }

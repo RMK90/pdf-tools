@@ -657,7 +657,7 @@
 .page-cell[data-part][aria-selected='true'] .page-sheet {
   outline-width: 4px;
 }
-.part-badge,
+.file-badge,
 .part-swatch {
   display: grid;
   place-items: center;
@@ -669,10 +669,10 @@
   color: var(--color-on-accent);
   font-weight: var(--weight-strong);
 }
-.part-badge::after {
+.file-badge::after {
   content: attr(data-text);
 }
-.part-badge {
+.file-badge {
   position: absolute;
   inset-block-end: calc(var(--space-8) + var(--space-2));
   inset-inline-start: var(--space-2);
