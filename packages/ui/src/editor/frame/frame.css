@@ -409,7 +409,10 @@ body:has([data-window]) > #tool {
     gap: 0;
   }
   .editor-area .stage-scroller {
-    padding-block: calc(0.75rem + var(--room-left, 0px)) 0.75rem;
+    padding-block: calc(0.75rem + var(--room-left, 0px) + var(--room-search, 0px)) 0.75rem;
+  }
+  .editor-area[data-search] {
+    --room-search: calc(var(--size-control) + 0.75rem);
   }
   /* The strip lies over the end of the last page. So there is room to scroll it free. */
   .editor-area[data-strip] .stage-scroller {

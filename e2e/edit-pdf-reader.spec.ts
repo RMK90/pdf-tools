@@ -609,6 +609,24 @@ test.describe('search', () => {
     }
   }
 
+  test('on a phone lies over no word that it finds, and opening it moves no page', async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    const ui = await open(page, 'en', book);
+    const before = await boxOf(ui.sheet(1));
+    await openSearch(ui.frame);
+    await expect(ui.frame.getByRole('searchbox')).toBeFocused();
+    expect((await boxOf(ui.sheet(1))).y).toBeCloseTo(before.y, 0);
+    await page.keyboard.insertText('Reading');
+    const found = ui.sheet(1).locator('.page-found[data-now=true]');
+    await expect(found).toBeInViewport();
+    const bar = await boxOf(ui.frame.locator('[data-panel=search]'));
+    await expect.poll(async () => (await boxOf(found)).y).toBeGreaterThan(bar.y + bar.height);
+    await page.keyboard.press('Escape');
+    await expect.poll(async () => (await boxOf(ui.sheet(1))).y).toBeCloseTo(before.y, 0);
+  });
+
   test('of a scan says that it has no text', async ({ page }) => {
     await page.setViewportSize(WIDE);
     const ui = await open(page, 'en', fixtureFile('scanned'));

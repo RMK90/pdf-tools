@@ -974,6 +974,7 @@
 @media (width < 30rem) {
   .part-answers {
     display: grid;
+    justify-content: stretch;
   }
 }
 
