@@ -338,6 +338,11 @@
   color: var(--color-text);
   font: inherit;
 }
+/* The grey of the browser is too weak on a dark ground. */
+.text-input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
 
 .options {
   display: grid;
