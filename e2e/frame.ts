@@ -128,7 +128,11 @@ export async function useTool(frame: Frame, tool: string): Promise<void> {
   await expect(own.or(more).first()).toBeVisible();
   // On a phone nothing stands for it: the tool that is on ends with another press.
   if (tool === 'select' && (await own.count()) === 0) {
-    await press(editor.locator('[data-tool][aria-pressed=true]'));
+    await press(editor.locator('[data-action=tool-done]'));
+  } else if (tool === 'draw' && (await own.count()) === 0) {
+    // "Mark" holds the pen as well.
+    if ((await isOn()) !== 'highlight') await press(editor.locator('[data-tool=highlight]'));
+    await press(editor.locator('.tool-settings label:has(input[value=pen])'));
   } else if ((await own.count()) > 0) await press(own);
   else {
     await press(more);

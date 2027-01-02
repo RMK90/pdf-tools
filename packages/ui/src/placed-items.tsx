@@ -419,23 +419,3 @@ export function StillItems({ items, page }: Pick<PlacedProps, 'items' | 'page'>)
     </div>
   ));
 }
-
-/** What can be done to the chosen item. The room is there all the time, so that the page stays. */
-export function ItemTools({
-  isShown,
-  children,
-}: {
-  readonly isShown: boolean;
-  readonly children: ComponentChildren;
-}) {
-  const { t } = useLanguage();
-  return (
-    <div class="item-tools">
-      {isShown && (
-        <div class="stage-tools" role="group" aria-label={t('sign.chosen')}>
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}

@@ -649,7 +649,7 @@ test.describe('390, by a finger', () => {
   }) => {
     test.skip(browserName !== 'chromium', 'Only Chromium can be told to touch.');
     const ui = await open(page, 'en', 3);
-      const top = () => ui.stage.evaluate((view) => view.scrollTop);
+    const top = () => ui.stage.evaluate((view) => view.scrollTop);
     const { x, y } = await boxOf(ui.stage);
     const up = [
       { x: x + 150, y: y + 200 },
@@ -666,7 +666,7 @@ test.describe('390, by a finger', () => {
     await expect.poll(top).toBeGreaterThan(before + 50);
     // The page that fills the view then is open, also when something was chosen while it still moved.
     await choose(ui, 'select');
-      await expect(opened(ui, 1)).toHaveCount(0);
+    await expect(opened(ui, 1)).toHaveCount(0);
     await movePages(ui.frame, -1);
     const start = await top();
     await swipe(page, ...up);
@@ -677,7 +677,7 @@ test.describe('390, by a finger', () => {
     page,
   }) => {
     const ui = await open(page, 'en', 3);
-      await expect(opened(ui, 1)).toBeVisible();
+    await expect(opened(ui, 1)).toBeVisible();
     await ui.stage.evaluate(async (view) => {
       const frames = () =>
         new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
@@ -698,7 +698,7 @@ test.describe('390, by a finger', () => {
   }) => {
     test.skip(browserName !== 'chromium', 'Only Chromium can be told to touch.');
     const ui = await open(page, 'en', 3);
-      await showNext(ui);
+    await showNext(ui);
     const word = await middleOf(wordsOn(ui, 2).first());
     await page.touchscreen.tap(word.x, word.y);
     await expect(opened(ui, 2)).toBeVisible();
@@ -711,7 +711,7 @@ test.describe('390, by a finger', () => {
     expect(await selected(ui)).toBe('');
 
     await choose(ui, 'note');
-      const spot = await middleOf(wordsOn(ui, 2).nth(3));
+    const spot = await middleOf(wordsOn(ui, 2).nth(3));
     await page.touchscreen.tap(spot.x + 150, spot.y);
     await expect(ui.note).toBeFocused();
     await page.keyboard.type('Here');
@@ -741,7 +741,7 @@ test.describe('390, by a finger', () => {
       ] as const),
     ] as const) {
       await choose(ui, name);
-          // No browser on a computer selects with a finger, so this is what the one of a phone asks.
+      // No browser on a computer selects with a finger, so this is what the one of a phone asks.
       const meets = await wordsOn(ui, 1)
         .nth(1)
         .evaluate((word) => {
@@ -768,7 +768,7 @@ test.describe('390, by a finger', () => {
   }) => {
     test.skip(browserName !== 'chromium', 'Only Chromium can be told to touch.');
     const ui = await open(page);
-      const { x, y, width, height } = await boxOf(ui.stage);
+    const { x, y, width, height } = await boxOf(ui.stage);
     const before = await boxOf(ui.paper);
     const middle = { x: x + width / 2, y: y + height / 2 };
     const cdp = await page.context().newCDPSession(page);

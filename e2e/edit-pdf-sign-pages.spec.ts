@@ -17,16 +17,7 @@ import {
 import { openOther, withPages } from './editor-ui.ts';
 import { organiser } from './organise-ui.ts';
 import { expectNoNetwork } from './no-network.ts';
-import {
-  download,
-  openPdf,
-  pageNumbers,
-  press,
-  pull,
-  rotations,
-  tick,
-  tool,
-} from './pages-ui.ts';
+import { download, openPdf, pageNumbers, press, pull, rotations, tick, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
 /** Signing, and turning and deleting pages, in the editor. See docs/tools/edit-pdf.md. */

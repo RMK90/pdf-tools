@@ -162,7 +162,6 @@ export function Work(props: WorkProps) {
     lines: state.parts.line.changes,
     onGo: go,
   });
-  const selecting = useSelecting({ root, pages, reads: reader.reads });
   /** Whether the pages did change. */
   const changePages = (edit: PageEdit) => {
     const before = model.state.pages;
@@ -203,6 +202,7 @@ export function Work(props: WorkProps) {
     reads: reader.reads,
     onGo: go,
   });
+  const selecting = useSelecting({ root, pages, reads: reader.reads, marker: marks.marker });
   const fields = useFormTab({
     ...{ pages, form, root, ...part('form'), positionOf: common.positionOf },
     onPage: go,
@@ -323,10 +323,6 @@ export function Work(props: WorkProps) {
     views.find(({ view: one }) => one.things?.items.some((item) => item.key === key) === true);
   const problem = views.find(({ view: one }) => one.problem !== undefined)?.view.problem;
   const bar = views.find(({ view: one }) => one.bar !== undefined)?.view.bar;
-  /** Of a part that has no list of actions yet. */
-  const oldTools = views
-    .map(({ view: one }) => one.tools)
-    .find((one) => one !== undefined && one !== false && one !== null);
   const sheet = views.find(({ view: one }) => one.sheet !== undefined)?.view.sheet;
   const act = (id: 'duplicate' | 'delete') =>
     bar?.actions.find((action) => action.id === id && action.isOff !== true)?.onPress;
@@ -379,7 +375,12 @@ export function Work(props: WorkProps) {
     if (number !== undefined) go(number);
   };
   const percent = percentOf(seen.scale);
-  const settings = selected === undefined && !isOrganising ? now?.settings : undefined;
+  const own = selected === undefined ? now?.settings : undefined;
+  const settings = own === false || own === null ? undefined : own;
+  /** On a phone also for a tool without any, since "Done" there ends it. */
+  const hasStrip =
+    settings !== undefined ||
+    (isPhone && now !== undefined && selected === undefined && sheet === undefined);
   const history = (
     <>
       {(['undo', 'redo'] as const).map((way) => (
@@ -570,7 +571,7 @@ export function Work(props: WorkProps) {
         )}
         <div
           class="editor-area"
-          data-strip={isPhone && settings !== undefined ? '' : undefined}
+          data-strip={isPhone && hasStrip ? '' : undefined}
           onContextMenu={(event) => {
             // A finger that is held has the menu of its phone, for words.
             if ('pointerType' in event && event.pointerType === 'touch') return;
@@ -663,7 +664,7 @@ export function Work(props: WorkProps) {
               ) : undefined
             }
           />
-          {settings !== undefined && (
+          {hasStrip && (
             <ToolSettings
               {...{ says, isPhone }}
               label={says(TOOLS[tool].label)}
@@ -671,13 +672,8 @@ export function Work(props: WorkProps) {
                 setTool('select');
               }}
             >
-              {settings}
+              {settings ?? <span class="strip-says">{says(TOOLS[tool].label)}</span>}
             </ToolSettings>
-          )}
-          {bar === undefined && oldTools !== undefined && (
-            <div class="old-tools" role="group" aria-label={t('sign.chosen')}>
-              {oldTools}
-            </div>
           )}
           {marks.bar}
           {reader.panel}

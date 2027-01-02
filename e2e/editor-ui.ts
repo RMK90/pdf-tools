@@ -67,7 +67,10 @@ export async function openOther(
   page: Page,
   frame: Frame,
   file: ReturnType<typeof pdfFile>,
-  { isUnsaved = true, locale = 'en' }: { readonly isUnsaved?: boolean; readonly locale?: Locale } = {},
+  {
+    isUnsaved = true,
+    locale = 'en',
+  }: { readonly isUnsaved?: boolean; readonly locale?: Locale } = {},
 ): Promise<void> {
   const says = createSays(locale, toolContent['edit-pdf']?.labels[locale].says);
   await press(frame.locator('.file-name'));

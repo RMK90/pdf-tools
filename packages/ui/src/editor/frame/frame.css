@@ -196,22 +196,6 @@ body:has([data-window]) > #tool {
   box-shadow: var(--shadow-tile);
 }
 
-/* What can be done with a chosen mark of the file, until it has a bar beside it. */
-.old-tools {
-  display: flex;
-  position: absolute;
-  z-index: var(--layer-options);
-  inset-block-end: 0;
-  inset-inline: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  padding: 0.25rem 0.75rem;
-  border-block-start: 1px solid var(--color-border);
-  background: var(--color-surface);
-  font-size: var(--text-small);
-}
-
 /* A name or a password in another language than the editor begins where its own letters do. */
 .tool[data-window] .part-field-box > input {
   unicode-bidi: plaintext;

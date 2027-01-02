@@ -14,7 +14,7 @@ import { useFocusPlaced } from '../../focus-placed.ts';
 import { placeStyle } from '../../page-stage.tsx';
 import { Picture, TurnedPicture } from '../../picture.tsx';
 import { PicturePicker } from '../../picture-picker.tsx';
-import { PickButton, toolsOf } from '../../object-tools.tsx';
+import { PickButton } from '../../object-tools.tsx';
 import {
   Button,
   ColourDots,
@@ -907,7 +907,6 @@ export function useDrawing({
         )}
       </>
     ),
-    tools: toolsOf(bar),
     problem: sheet === undefined ? problemHere : undefined,
     ...(canDraw(tool) && tool !== 'pen' ? { onPlace: addInTheMiddle } : {}),
     first: { text: says(HOW[tool]), isNeeded: true },

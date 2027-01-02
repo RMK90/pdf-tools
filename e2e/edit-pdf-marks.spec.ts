@@ -1,21 +1,22 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
-import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
+import type { Locale } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
 import { marksPdf, markAuthors, markWords } from '../fixtures/marks.ts';
 import { readerPdf, readerText } from '../fixtures/reader.ts';
 import {
   chooseFiles,
-  openTab,
   openTool,
   pdfFile,
   resultLink,
   saveFile,
   toolPages,
+  useTool,
 } from './frame.ts';
-import { fromMore } from './editor-ui.ts';
+import { fromMore, withPages } from './editor-ui.ts';
+import { organiser } from './organise-ui.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { controls, download, openPdf, press, pull, tool } from './pages-ui.ts';
+import { download, openPdf, press, pull, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
 /** Marks along words, marks that a file has, and the list of them. See docs/tools/edit-pdf-marks.md. */
@@ -38,12 +39,8 @@ const marked = asPdf('marked.pdf', marksPdf());
 const book = asPdf('book.pdf', readerPdf());
 
 function editor(frame: Frame, locale: Locale) {
-  const ui = controls(frame, locale, ID);
   return {
-    ...ui,
-    frame,
-    t: createTranslator(locale),
-    says: createSays(locale, ui.labels.says),
+    ...organiser(frame, locale),
     view: frame.locator('.stage-scroller'),
     sheet: (number: number) => frame.locator(`.stage-page[data-number="${String(number - 1)}"]`),
     bar: frame.locator('.word-bar-room .part-floating-bar'),
@@ -251,7 +248,7 @@ test.describe('the bar', () => {
     await expect(ui.item('delete')).toHaveCount(0);
     await click(words.x + 10, words.y + words.height / 2);
     await expect(ui.note).toHaveValue('Is it?');
-    await ui.frame.locator('.item-tools label:has(input[value=green])').click();
+    await ui.frame.locator('.part-floating-bar label:has(input[value=green])').click();
     const pdf = await save(page, ui);
     const [only] = marksOn(pdf, 1);
     expect(only?.getContents()).toBe('Is it?');
@@ -313,7 +310,8 @@ test.describe('the bar', () => {
       (await hasFinger(ui))
         ? page.touchscreen.tap(word.x + 9, word.y + word.height / 2)
         : page.mouse.click(word.x + 9, word.y + word.height / 2);
-    // It is chosen already, so the click is for the words.
+    // With the tool for lines the click is for the words.
+    await useTool(ui.frame, 'line');
     await click();
     await expect(ui.frame.locator('.line-field input')).toBeFocused();
   });
@@ -326,8 +324,7 @@ test('a mark turns with its page, and is in its place in a file with turned page
   const ui = await open(page, 'en', pdfFile('report.pdf', 2));
   const words = wordsOn(ui, 1);
   await mark(ui, 'highlight', words.nth(0), words.nth(1));
-  await openTab(ui.frame, 'pages');
-  await press(ui.button(ui.t('pages.rotateRight')));
+  await withPages(ui, [1], 'rotate');
   await expect
     .poll(async () => {
       const box = await boxOf(ui.frame.locator('.stage [data-placed]'));
@@ -419,7 +416,7 @@ test.describe('a mark that the file has', () => {
     await expect(box).toContainText(markAuthors.first);
     await expect(box).toContainText('May 17, 2024');
     await expect(box).toContainText(markWords.reply);
-    await ui.frame.locator('.item-tools label:has(input[value=blue])').click();
+    await ui.frame.locator('.part-floating-bar label:has(input[value=blue])').click();
     await expect.poll(() => pictureAt(ui, 100, 52)).toEqual([255, 255, 255]);
     await press(ui.item('note'));
     await expect(ui.note).toBeFocused();
@@ -449,7 +446,7 @@ test.describe('a mark that the file has', () => {
     await clickAt(ui, 100, 330);
     await expect(fileMark(ui, 'Text box')).toBeFocused();
     await expect(ui.item('note')).toHaveCount(0);
-    await expect(ui.frame.locator('.item-tools')).toContainText(ui.says('commentFixed'));
+    await expect(ui.frame.locator('.part-floating-bar')).toContainText(ui.says('commentFixed'));
     await press(ui.item('delete'));
     const pdf = await save(page, ui);
     expect(marksOn(pdf, 1).map((one) => one.getType())).not.toContain('FreeText');
