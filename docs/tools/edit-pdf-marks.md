@@ -7,7 +7,11 @@ Code: `packages/ui/src/editor/marks/`, `packages/pdf-core/src/annotate/` with `i
 
 ## Marks along words
 
-- Select words in any tab and a small bar offers to highlight, underline or strike them through, to put a note on them, or to copy them.
+- Select words with "Select" and a small bar offers to highlight, underline or strike them through, to put a note on them, or to copy them.
+- **With "Highlight" as the tool, pulling over words marks them at once**, in the colour and the way that were used last, and no bar appears. Nothing is chosen
+  afterwards, so the next words can follow. The strip of the tool changes the way and the colour. A double click marks one word.
+- On a phone one finger that begins on a word, or within 22 pixels of one, marks. Further away it scrolls, and two fingers always scroll and zoom (`selecting.ts`).
+- A chosen mark has the bar of everything on a page (`signing.md`, "Handling"): its colours, a note, and "Delete". It is never moved.
 - **The bar lies above or below the words, never over them.** With a finger it stands at the lower edge of the view, or at the upper one when the words
   are down there, and leaves 32 pixels for the handles and the menu of the phone.
 - **Without a mouse:** Shift and the arrows select by words and by lines, from the last place that was searched or the first word in view.

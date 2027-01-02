@@ -74,7 +74,7 @@ export function usePinch(
     let held: FingerHold | undefined;
     let pinch: { readonly apart: number; readonly zoom: number } | undefined;
     /** Where the middle between them was when the page was last put there. */
-    let shown: Spot | undefined;
+    let shown: { x: number; y: number } | undefined;
     /** What the last frame has not shown yet. A screen reports fingers more often than it draws. */
     let next: { readonly zoom: number; readonly middle: Spot } | undefined;
     let frame = 0;
@@ -83,11 +83,21 @@ export function usePinch(
       if (next === undefined) return;
       const { zoom, middle } = next;
       next = undefined;
-      if (shown !== undefined) {
-        element.scrollLeft += shown.x - middle.x;
-        element.scrollTop += shown.y - middle.y;
+      const by = shown && { x: shown.x - middle.x, y: shown.y - middle.y };
+      shown = { ...middle };
+      if (by !== undefined) {
+        const { scrollLeft, scrollTop } = element;
+        element.scrollLeft += by.x;
+        element.scrollTop += by.y;
+        // A browser scrolls by whole pixels of the screen. What it leaves out goes into the next step, or the page
+        // would fall behind the fingers. Much more than that is the end of the pages.
+        const [x, y] = [
+          by.x - (element.scrollLeft - scrollLeft),
+          by.y - (element.scrollTop - scrollTop),
+        ];
+        if (Math.abs(x) < 1) shown.x += x;
+        if (Math.abs(y) < 1) shown.y += y;
       }
-      shown = middle;
       latest.current.zoomTo(zoom, middle);
     };
     const fingersOf = ({ touches }: TouchEvent): Finger[] =>

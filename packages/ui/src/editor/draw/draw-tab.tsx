@@ -463,7 +463,8 @@ export function useDrawing({
               (one) => kinIn([chosenMade], chosenMade, TEXT_COLOURS[one]) !== undefined,
             ) ?? 'black')
           : undefined;
-  const isCompact = isPhone && hasLine;
+  /** Beside the colours a phone has no room for words. */
+  const isCompact = isPhone && ownColour !== undefined;
   const bar: ObjectBar | undefined = current && {
     label: nameOf(current),
     lead: ownColour !== undefined && (
@@ -485,7 +486,7 @@ export function useDrawing({
           ]
         : []),
       {
-        ...{ id: 'duplicate', label: t('thing.duplicate'), icon: 'copy' },
+        ...{ id: 'duplicate', label: t('thing.duplicate'), icon: 'copy', isIconOnly: isCompact },
         onPress: () => {
           duplicate(current.key);
         },

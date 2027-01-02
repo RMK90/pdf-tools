@@ -7,22 +7,73 @@ Code: `packages/pdf-core/src/stamp/`, `packages/pdf-core/src/forms/`, `packages/
 
 ## Putting things on a page
 
-- `PageStage` shows one page, large, with buttons for the page and the size. `PlacedItems` lies on top:
-  things are dragged by mouse or finger, resized at the corner, and moved with the arrow keys (Shift for
-  larger steps), plus, minus and Delete. The buttons below the page do the same.
-- A new signature or date goes to the free place nearest to the middle of what is in view, and beside the last one on a full page (`placement.ts`).
+- `PageStage` shows one page, large, with buttons for the page and the size. `PlacedItems` lies on top, and everything on it is handled as
+  the next section says.
 - Places are in points from the top left corner of the page as it is seen, turned pages included. The
   stage does not mirror in Arabic, because a place on paper is the same in every language.
 - The tool fills the window as `workspace.md` says, so the page around it learns nothing about the file.
 - What is on the stage is drawn by the engine from the same content that goes into the file.
+
+## Handling
+
+One way for everything that lies on a page: text, tick, cross, dot, date, signature, image, stamp, QR code, shape, note, drawing, and the boxes of
+`redact` and `crop`. It is the same in every tool (S47). Code in `packages/ui/src/`: `placed-geometry.ts` works out places without a browser,
+`use-holding.ts` follows a hand, `pinch.ts` shares fingers out, `placed-items.tsx` draws the frame and the handles, `object-tools.tsx` the bar. Boxes have
+`box-frame.tsx`, on the same geometry of fingers. Proof: the tests beside them, `e2e/placed-gestures.spec.ts`, `e2e/box.spec.ts` and `e2e/edit-pdf-things.spec.ts`.
+
+**Placing.** Where the page is clicked or tapped. What is made in a panel (a signature, a stamp, a code, an image) goes with "Place on the page" to the free
+place nearest to the middle of what is in view (`placement.ts`), and is chosen. That is so on a computer as well: a thing that hangs on the mouse until the next click
+is not seen by somebody who uses the keyboard, and is lost with one click too many. With the keyboard, Enter on the page does the same.
+
+**Mouse and pen.**
+
+- Dragging moves. A corner keeps the proportions, and the one across from it stays. It follows the side that was pulled further. Shapes change freely.
+  A text has a handle at each side as well, which changes its width, and the lines break anew.
+- Less than 4 pixels are a click. Escape during a movement puts the thing back.
+- While a pen writes, a second touch is the palm of the hand and is ignored.
+
+**Fingers.**
+
+| What the fingers do | What happens |
+| --- | --- |
+| One finger on a thing that is not chosen | The page scrolls. A tap chooses the thing. So a page full of things can be read |
+| One finger on the chosen thing | It moves, after 8 pixels |
+| Two fingers on a thing, chosen or not | It gets larger and smaller around the place between them, and follows them |
+| One finger on the chosen thing and one beside it, or the chosen thing between them | The same. A small signature has no room for two |
+| Two fingers beside it | The page gets larger and smaller, or scrolls when they move together |
+| Two fingers on a thing that is not chosen and covers more than half of the view | The page. Or nobody could make it larger there |
+| A second finger comes during a drag | The thing is resized from there on, without a jump |
+| One of two fingers is lifted | The other one goes on moving the thing, but only after 8 pixels, since it trembles when the first one leaves |
+| A second finger comes while the thing is over another page | It waits until the thing was put down |
+
+`touch-action` is `pan-x pan-y` on the pages and `none` on the chosen thing and its handles. Safari decides at the first touch, so the value cannot change during one.
+
+**What can be hit.** Handles look 12 pixels wide for a mouse and 22 for a finger, and answer in 44. They reach outwards from small things, and the frame keeps a
+distance from them. Where the 44 pixels lie over another thing, the press goes to what was really pressed (`pressed`): only within 12 pixels of the corner the corner wins.
+
+**What is shown meanwhile.** During a movement only `transform` changes, once for each picture of the screen. The tool hears of it when the hand lets go. So
+no page is drawn, nothing is laid out, and one movement is one step for undo. Text at a side handle and lines are drawn anew, since stretching them would look wrong.
+
+**At the edge.** Within 56 pixels of an edge the pages scroll, faster the nearer the hand is, and the thing stays under it. Not at once for a thing that was
+taken hold of there: only on the way to the edge.
+
+**Onto another page.** In the editor a thing can be dropped on any page in view, and keeps its size, or as much of it as that page has room for. Not marks along words,
+which belong to their words.
+
+**The bar.** Colours as dots, then what fits the kind, then "Duplicate" and "Delete". It stands 12 pixels above the thing and its handles, below where there is no room, never
+over it, and is gone while something moves. What has no room goes behind "More". What has no colour of its own (a photo, a code) has no dots.
+
+**Keys.** Tab goes through the things. The arrows move by 1 pixel of the page at 100 %, with Shift by 10. Plus and minus resize, Delete removes, Ctrl+D or Cmd+D
+duplicates, Enter opens a text or a note, Escape lets go. The help of the page names them.
 
 ## Sign
 
 - Three ways: drawing (smoothed with curves, saved as lines, not as a picture), typing, or a picture.
   The paper of a picture can be taken out: what counts as paper is measured, since photographed paper is
   rarely white. Then the picture is cut to the ink.
-- The date is ordinary text that people can change. It starts with today, in the language of the page.
-- `useSigning` in `sign-tool.tsx` is all of it but the layout, and the tab "Sign" of `edit-pdf` runs the same (`edit-pdf.md`).
+- The date is ordinary text that people can change. It starts with today, in the language of the page. In the editor it is a text or a stamp.
+- The ink is chosen where the signature is made, and again in the bar beside it. A signature with a new ink keeps its place and its size.
+- `useSigning` in `sign-tool.tsx` is all of it but the layout, and the tool "Sign" of `edit-pdf` runs the same (`edit-pdf.md`).
 - Signatures live in the memory of the frame. "Start again" keeps them, closing the page does not.
 - **A drawn signature can be saved as a file** and added again as an image. The site keeps nothing of it, in no storage of the browser
   either, and a line beside the button says so. Only for a drawn one: a typed one is typed again, and an image is a file already.

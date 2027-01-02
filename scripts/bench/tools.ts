@@ -74,7 +74,7 @@ const workFrom = (from: string, start: string) => `new Promise((resolve, reject)
   const tool = document.querySelector('#tool');
   const from = ${from};
   new MutationObserver(() => {
-    if (tool.querySelector('.job-actions')) resolve({
+    if (tool.querySelector('.job-actions, .saved')) resolve({
       work: performance.now() - from,
       workerCanvas: typeof OffscreenCanvas !== 'undefined',
       ...window.benchWatch,
@@ -86,7 +86,7 @@ const workFrom = (from: string, start: string) => `new Promise((resolve, reject)
 })`;
 const START = workFrom(
   'performance.now()',
-  "document.querySelector('[data-action=start]').click();",
+  "document.querySelector('[data-action=start], [data-split=main]').click();",
 );
 /** From choosing the files, for a tool without a button. It cannot say when they were open. */
 const WAIT = workFrom('window.benchWatch.chosen', '');
@@ -187,7 +187,11 @@ async function run(
     if (!startsItself) {
       await frame.evaluate(READY);
       await prepare?.(frame);
-      await frame.locator('[data-action=start]:enabled').waitFor();
+      // The one of the editor can always be pressed, and says around it whether there is anything to save.
+      await frame
+        .locator('[data-action=start]:enabled, [data-has-work=true] [data-split=main]')
+        .first()
+        .waitFor();
     }
     const times = await frame.evaluate<Times>(startsItself ? WAIT : START);
     await saveStallTrace(frame, {

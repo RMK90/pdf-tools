@@ -15,7 +15,7 @@ import {
 } from './ink-colours.ts';
 import type { ObjectBar } from './editor/contract.ts';
 import { ObjectTools } from './object-tools.tsx';
-import { ColourDots } from './parts/index.ts';
+import { ColourDots, useIsPhone } from './parts/index.ts';
 import type { StampInput, ToolModel } from './model.ts';
 import { PageStage } from './page-stage.tsx';
 import type { PagesState } from './pages.ts';
@@ -284,6 +284,7 @@ export function useSigning({
   };
   const current = placed.find(({ key }) => key === selected);
   const chosen = made.find(({ id }) => id === current?.made);
+  const isPhone = useIsPhone();
   /** Counts what was asked for, as the engine answers later and only the last answer is wanted. */
   const asked = useRef(0);
   /** For the chosen one, and for whatever is made next. */
@@ -404,6 +405,8 @@ export function useSigning({
         return [{ key: one.key, box, turn, picture: own.picture, name: labelOf(one.made) }];
       });
   };
+  /** Beside the colours a phone has no room for words. */
+  const isCompact = isPhone && chosen !== undefined && hasColour(chosen.content);
   const bar: ObjectBar | undefined = current &&
     chosen && {
       label: labelOf(current.made),
@@ -419,7 +422,7 @@ export function useSigning({
       ),
       actions: [
         {
-          ...{ id: 'duplicate', label: t('thing.duplicate'), icon: 'copy' },
+          ...{ id: 'duplicate', label: t('thing.duplicate'), icon: 'copy', isIconOnly: isCompact },
           onPress: () => {
             duplicate(current.key);
           },
@@ -439,7 +442,7 @@ export function useSigning({
         { id: 'everyPage', label: t('sign.everyPage'), icon: 'pages', onPress: onEveryPage },
         {
           ...{ id: 'delete', label: t('thing.delete'), icon: 'delete' },
-          ...{ startsGroup: true, isKept: true },
+          ...{ startsGroup: true, isKept: true, isIconOnly: isCompact },
           onPress: () => {
             remove(current.key);
           },

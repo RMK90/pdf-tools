@@ -7,8 +7,11 @@ tests beside the code, the `add-text-*` golden cases with `packages/golden/test/
 
 ## What it does
 
-- Text, a tick, a cross, a dot, or today's date, where the page is clicked or, with the button, in the free
-  place nearest to the middle of what is in view. Things are moved, resized and removed as in the sign tool (`docs/tools/signing.md`).
+- Text, a tick, a cross, a dot, or today's date, where the page is clicked. With the keyboard, Enter on the page puts it in the free
+  place nearest to the middle of what is in view. Things are moved, resized, duplicated and removed as `signing.md`, "Handling", says.
+- The size, the colour, bold and the white background of a chosen text are in the bar beside it, and the alignment too, on a phone behind "More".
+  The same choices beside the page are for the next text.
+- A corner makes the letters larger. A handle at the side changes the width alone, and the lines break anew.
 - Text is typed on the page itself. Escape or a click elsewhere finishes it. Enter, or a click on the
   chosen text, opens it again. An empty box is not kept.
 - The date is ordinary text. Marks are lines, not letters, so they are not found as text.

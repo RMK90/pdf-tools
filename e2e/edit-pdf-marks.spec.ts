@@ -45,7 +45,8 @@ function editor(frame: Frame, locale: Locale) {
     sheet: (number: number) => frame.locator(`.stage-page[data-number="${String(number - 1)}"]`),
     bar: frame.locator('.word-bar-room .part-floating-bar'),
     act: (name: string) => frame.locator(`.word-bar-room [data-action=${name}]`),
-    item: (name: string) => frame.locator(`[data-item="${name}"]`),
+    /** In the bar beside a chosen mark. That of selected words stands outside of what scrolls. */
+    item: (name: string) => frame.locator(`.stage-scroller [data-action=${name}]`),
     placed: frame.locator('.stage [data-placed]'),
     chosen: frame.locator('.stage [data-placed][data-selected=true], .stage [data-placed]:focus'),
     note: frame.locator('.mark-box textarea'),

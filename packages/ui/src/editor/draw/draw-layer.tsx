@@ -87,7 +87,10 @@ export function DrawLayer({ tool, style, page, onBegin, onStroke, onShape }: Pro
           if (pointer.current?.type === 'touch') stop();
           return;
         }
-        if (event.button !== 0 || pointer.current !== undefined) return;
+        if (event.button !== 0) return;
+        // The hand that holds a pen comes down first. What it has begun by then is no stroke.
+        if (event.pointerType === 'pen' && pointer.current?.type === 'touch') stop();
+        if (pointer.current !== undefined) return;
         pointer.current = { id: event.pointerId, type: event.pointerType };
         // Words that were selected before are no longer what somebody works on.
         getSelection()?.removeAllRanges();
