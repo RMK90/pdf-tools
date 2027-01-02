@@ -11,7 +11,8 @@ import {
   type Page,
 } from '@playwright/test';
 import type { Locale } from '@pdf-tools/i18n';
-import { chooseFiles, openTool, press } from '../../e2e/frame.ts';
+import { dragTouch } from '../../e2e/fingers.ts';
+import { chooseFiles, openTool, press, useTool } from '../../e2e/frame.ts';
 import { pull, tool } from '../../e2e/pages-ui.ts';
 import { config, pages as sitePages } from '../../e2e/site.ts';
 import { photoJpeg } from '../../fixtures/pictures.ts';
@@ -71,32 +72,31 @@ const LOOKS = {
     homeFile: '',
     homeAnswer: '',
   },
-  // A draft from the design pack. To be set right when the lanes are joined.
   s47: {
     folder: 'built',
     ready: '.stage[data-drawn=true]',
     sheetOfPage: '.stage-page[data-number="0"]',
     sign: '[data-tool=sign]',
     signDraw: '',
-    blue: '[data-colour=blue]',
+    blue: '[data-sheet] label:has(input[value=blue])',
     pad: '.sign-pad',
     placeDrawing: '[data-action=add-drawing]',
     placed: '.stage [data-placed]',
-    corner: '.stage [data-corner="se"]',
-    comments: '[data-action=comments]',
+    corner: '.placed-handle[data-handle=bottom-right]',
+    comments: '[data-reader=comments]',
     words: '[data-word]',
-    highlight: '[data-words=highlight]',
-    wordBar: '.word-bar',
+    highlight: '.word-bar-room [data-action=highlight]',
+    wordBar: '.word-bar-room .part-floating-bar',
     mark: '[data-tool=highlight]',
-    organise: '[data-tool=organise]',
+    organise: '[data-action=organise]',
     choosePages: '',
-    pageCell: '.page-cell',
+    pageCell: '.organise .tile',
     pageChoice: '',
-    saveMenu: '[data-action=save-menu]',
+    saveMenu: ':is([data-split=more], [data-action=save-sheet])',
     password: '[data-option=password]',
-    passwordField: '.new-password input:not([type=checkbox])',
-    homeFile: '#open-file iframe',
-    homeAnswer: '[data-answers]',
+    passwordField: 'input[data-option=new-password], [data-option=new-password] input',
+    homeFile: ':is([data-open-card], #tool-frame) iframe',
+    homeAnswer: ':is(.open-choices, .stage[data-drawn=true])',
   },
 } as const;
 const look = values.look === 's46' ? LOOKS.s46 : LOOKS.s47;
@@ -151,6 +151,8 @@ async function drawSignature(visit: Visit) {
   await at(visit, 'blue').first().click();
   const pad = at(visit, 'pad');
   await pad.scrollIntoViewIfNeeded();
+  // A sheet slides in, and its places are only right when it stands.
+  await visit.page.waitForTimeout(500);
   const box = await boxOf(pad);
   const { mouse } = visit.page;
   for (const [nth, [x, y]] of STROKE.entries()) {
@@ -211,6 +213,22 @@ async function selectWords(visit: Visit, from: string, to: string) {
   });
   await pull(visit.page, spot(start, 0.02), spot(end, 0.92));
 }
+/** With the tool "Highlight" on a phone: a finger over the words marks them at once. */
+async function markWithFinger(visit: Visit, from: string, to: string) {
+  await press(at(visit, 'mark'));
+  const words = at(visit, 'sheetOfPage').locator(look.words);
+  await expect(words.filter({ hasText: to }).first()).toBeVisible();
+  const all = (await words.allTextContents()).map((one) => one.trim());
+  const [start, end] = [
+    await boxOf(words.nth(all.indexOf(from))),
+    await boxOf(words.nth(all.indexOf(to))),
+  ];
+  await dragTouch(
+    visit.page,
+    { x: start.x + 1, y: start.y + start.height / 2 },
+    { x: end.x + end.width - 1, y: end.y + end.height / 2 },
+  );
+}
 async function highlight(visit: Visit) {
   await selectWords(visit, 'that', 'category.');
   await at(visit, 'wordBar').waitFor();
@@ -219,7 +237,8 @@ async function highlight(visit: Visit) {
 }
 
 async function organise(visit: Visit, chosen: readonly number[]) {
-  await press(at(visit, 'organise'));
+  if (look === LOOKS.s47) await useTool(visit.frame, 'organise');
+  else await press(at(visit, 'organise'));
   if (has('choosePages')) await press(at(visit, 'choosePages'));
   await expect(at(visit, 'pageCell').first()).toBeVisible();
   for (const [nth, number] of chosen.entries()) {
@@ -275,9 +294,12 @@ const SCREENS: readonly Screen[] = [
     id: 'P-mark',
     file: () => letter(),
     async steps(visit) {
-      if (has('mark')) await press(at(visit, 'mark'));
+      if (has('mark')) {
+        await markWithFinger(visit, 'that', 'category.');
+        return;
+      }
       await highlight(visit);
-      if (!has('mark')) await selectWords(visit, 'Orders', 'Please');
+      await selectWords(visit, 'Orders', 'Please');
     },
   },
   { id: 'P-pages', file: () => letter(3), steps: (visit) => organise(visit, [2]) },
@@ -331,9 +353,16 @@ async function take(browser: Browser, screen: Screen, locale: Locale) {
       const home = sitePages.find((one) => one.id === 'home' && one.locale === locale)?.path ?? '/';
       await page.goto(encodeURI(home), { waitUntil: 'networkidle' });
       if (file) {
+        await page.locator('[data-open-card][data-frame=ready]').waitFor();
         const frame = page.frameLocator(look.homeFile);
         await frame.locator('input[type=file]').first().setInputFiles(file);
         await frame.locator(look.homeAnswer || 'body').waitFor();
+        // A PDF with text opens the editor in the window, which is no longer a page to be seen whole.
+        if ((await frame.locator('.stage').count()) > 0) {
+          await page.waitForTimeout(1200);
+          await page.screenshot({ path: out });
+          return undefined;
+        }
       }
       const height = await page.evaluate<number>('document.documentElement.scrollHeight');
       const width = page.viewportSize()?.width ?? 0;
