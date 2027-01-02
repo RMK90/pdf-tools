@@ -94,8 +94,9 @@ async function drawn(ui: Editor) {
     ['box', [0.12, 0.2], [0.35, 0.28]],
     ['oval', [0.45, 0.2], [0.7, 0.28]],
   ] as const;
-  await ui.use('shape');
   for (const [name, from, to] of shapes) {
+    // After each of them the tool is put down again.
+    await ui.use('shape');
     await ui.choose(name);
     if (name === 'oval') {
       await press(ui.frame.locator('.tool-settings [data-pick=fill]'));
@@ -116,7 +117,7 @@ async function drawn(ui: Editor) {
 /** By itself: what has an address in it is not clicked in the other viewer, which would ask for the network. */
 async function coded(ui: Editor) {
   await ui.use('qr');
-  await ui.sheet.locator('input[inputmode=url]').fill('example.com');
+  await ui.sheet.locator('input').first().fill('example.com');
   await press(ui.act('add-code'));
   await expect(ui.placed).toHaveCount(1);
 }
