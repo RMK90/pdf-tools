@@ -8,8 +8,8 @@ import path from 'node:path';
 interface Screen {
   readonly id: string;
   readonly title: string;
-  /** In spike-files/design. */
-  readonly mockup: string;
+  /** In spike-files/design, where the design has this screen. */
+  readonly mockup?: string;
   readonly isPhone?: true;
   readonly isTall?: true;
   /** The picture of Acrobat, where several screens show the same step. */
@@ -32,6 +32,7 @@ const SCREENS: readonly Screen[] = [
     ...{ id, title, acrobat, mockup: `editor/${id}` },
     isPhone: true as const,
   })),
+  { id: 'P-look', title: 'Phone: colour, thickness and fill of a shape', isPhone: true },
   { id: 'home-desktop', title: 'Home page: desktop', mockup: 'home/home-desktop', isTall: true },
   {
     ...{ id: 'home-phone', title: 'Home page: phone', mockup: 'home/home-phone' },
@@ -56,7 +57,7 @@ const SCREENS: readonly Screen[] = [
 
 interface Note {
   /** What a look at the pair came to. */
-  state: 'open' | 'right' | 'close' | 'wrong';
+  state: 'open' | 'right' | 'close' | 'wrong' | 'added';
   /** What differs, and why. */
   differs: { what: string; why: string }[];
   /** On the picture of Acrobat, or why there is none. */
@@ -71,6 +72,7 @@ const STATES: Record<Note['state'], string> = {
   right: 'As designed',
   close: 'Small differences',
   wrong: 'Has a fault to mend',
+  added: 'Not in the design',
 };
 const escape = (words: string) =>
   words.replace(/[&<>"]/g, (one) => `&#${String(one.charCodeAt(0))};`);
@@ -86,8 +88,8 @@ const COLUMNS = [
 function section(out: string, screen: Screen, note: Note): string {
   const { id, title, mockup, isPhone, isTall, acrobat = id } = screen;
   mkdirSync(path.join(out, 'design'), { recursive: true });
-  const design = `design/${path.basename(mockup)}.png`;
-  if (!existsSync(path.join(out, design)))
+  const design = `design/${path.basename(mockup ?? id)}.png`;
+  if (mockup !== undefined && !existsSync(path.join(out, design)))
     copyFileSync(path.join(out, '../design', `${mockup}.png`), path.join(out, design));
   const pictures: Record<(typeof COLUMNS)[number][0], string> = {
     design,
@@ -112,14 +114,15 @@ function section(out: string, screen: Screen, note: Note): string {
     .map(({ what, why }) => `<li><b>${escape(what)}</b> ${escape(why)}</li>`)
     .join('');
   const others = there.filter(([name]) => name !== 'design');
-  const over = others.length
+  const hasBoth = mockup !== undefined && others.length > 0;
+  const over = hasBoth
     ? `<div class="over" hidden><label>Left: the design. Right: <select>${others.map(([name, label]) => `<option value="${pictures[name]}">${label}</option>`).join('')}</select></label>
 <div class="stack"><img src="${design}" alt="" loading="lazy"><img class="top" src="${others[0] ? pictures[others[0][0]] : ''}" alt="" loading="lazy"><i></i></div>
 <input type="range" min="0" max="100" value="50" aria-label="How much of the design is seen"></div>`
     : '';
   return `<section id="${id}" class="${isPhone ? 'phone' : 'desktop'}${isTall ? ' tall' : ''}">
 <header><h2>${escape(title)}</h2><span class="state" data-state="${note.state}">${STATES[note.state]}</span>
-${others.length ? '<div class="switch"><button type="button" aria-pressed="true" data-view="beside">Side by side</button><button type="button" aria-pressed="false" data-view="over">Over one another</button></div>' : ''}</header>
+${hasBoth ? '<div class="switch"><button type="button" aria-pressed="true" data-view="beside">Side by side</button><button type="button" aria-pressed="false" data-view="over">Over one another</button></div>' : ''}</header>
 <div class="row">${figures.join('')}</div>${over}
 <div class="notes"><div><h3>What differs, and why</h3>${differs ? `<ul>${differs}</ul>` : '<p>Nothing written yet.</p>'}${note.design ? `<p>${escape(note.design)}</p>` : ''}</div>
 <div><h3>Acrobat</h3><p>${escape(note.acrobat || 'Nothing written yet.')}</p></div></div></section>`;
