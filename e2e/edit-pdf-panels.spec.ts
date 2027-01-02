@@ -143,6 +143,12 @@ for (const size of [WIDE, PHONE])
       await expect(panel).toHaveCount(0);
       return;
     }
+    // Up to the edge of the window, without a strip beside it.
+    const place = await panel.locator('.part-panel').evaluate((one) => {
+      const { width, right } = one.getBoundingClientRect();
+      return { width, beside: document.documentElement.clientWidth - right };
+    });
+    expect(place).toEqual({ width: 320, beside: 0 });
     await expect(panel.locator('.comment-card[data-chosen]')).toHaveCount(1);
     await expect(panel.locator('.comment-card[data-chosen]')).toBeInViewport();
     await cards.nth(1).focus();

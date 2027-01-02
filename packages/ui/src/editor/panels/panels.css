@@ -92,6 +92,10 @@
   inline-size: 100%;
   background: var(--color-surface);
 }
+/* Its own size, or it is as wide as its longest line and leaves a strip beside itself. */
+.comments-panel[data-wide] {
+  inline-size: min(var(--panel-end), 100%);
+}
 .comments-panel[data-wide] .part-panel-body {
   padding: 0.875rem;
   overflow-y: auto;
