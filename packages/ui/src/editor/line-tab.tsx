@@ -670,7 +670,9 @@ function useReading(
         setCount((before) => before + 1);
       });
   }, [items, page, isWanted, count]);
-  return { reading: known.get(page), isComing: () => !known.has(page) && !failed.has(page) };
+  const reading = known.get(page);
+  // Of this drawing, as the lines can come before its effects run. A press would then look for its line among none.
+  return { reading, isComing: () => reading === undefined && !failed.has(page) };
 }
 
 /** The same lines, with the number that their page has in its own file. */
