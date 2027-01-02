@@ -92,6 +92,10 @@ try {
       });
       const page = await context.newPage();
       page.setDefaultTimeout(8000);
+      // What goes wrong in the tool is no reason to stop, and is said.
+      page.on('pageerror', (error) => {
+        console.log(`${view}, ${locale}: ${error.stack ?? error.message}`);
+      });
       const shot = async (step: string) => {
         await page.waitForTimeout(350);
         await page.screenshot({
