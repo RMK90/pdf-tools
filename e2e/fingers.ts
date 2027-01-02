@@ -27,14 +27,20 @@ export interface Fingers {
   readonly put: (id: number, at: Spot) => Promise<void>;
   /** Several at once, as the glass reports them. */
   readonly putAll: (at: Readonly<Record<number, Spot>>) => Promise<void>;
+  /** One of several. Real ones can only be lifted together, so that needs `isMade`. */
   readonly lift: (id: number) => Promise<void>;
+  readonly liftAll: () => Promise<void>;
   /** The phone takes the gesture away, as when a call comes in. */
   readonly cancel: () => Promise<void>;
 }
 
-export async function fingersOn(page: Page): Promise<Fingers> {
+/** With `isMade`, Chromium gets made events as well. */
+export async function fingersOn(
+  page: Page,
+  { isMade = false }: { readonly isMade?: boolean } = {},
+): Promise<Fingers> {
   const engine = page.context().browser()?.browserType().name();
-  return engine === 'chromium' ? realFingers(page) : madeFingers(page);
+  return engine === 'chromium' && !isMade ? realFingers(page) : madeFingers(page);
 }
 
 async function realFingers(page: Page): Promise<Fingers> {
@@ -60,6 +66,11 @@ async function realFingers(page: Page): Promise<Fingers> {
     put: (id, at) => putAll({ [id]: at }),
     lift: async (id) => {
       down.delete(id);
+      if (down.size > 0) throw new Error('Real fingers are lifted together. Use "isMade".');
+      await send('touchEnd');
+    },
+    liftAll: async () => {
+      down.clear();
       await send('touchEnd');
     },
     cancel: async () => {
@@ -119,6 +130,11 @@ function madeFingers(page: Page): Fingers {
       ids.delete(id);
       await send('lift', { [id]: { x: 0, y: 0 } });
       if (ids.size === 0) place = undefined;
+    },
+    liftAll: async () => {
+      await send('lift', Object.fromEntries([...ids].map((id) => [id, { x: 0, y: 0 }])));
+      ids.clear();
+      place = undefined;
     },
     cancel: async () => {
       await send('cancel', {});
@@ -245,7 +261,8 @@ function dispatch({ type, at }: Made): void {
   }
 }
 
-const between = (from: Spot, to: Spot, share: number): Spot => ({
+/** A share of the way from one place to another. */
+export const between = (from: Spot, to: Spot, share: number): Spot => ({
   x: from.x + (to.x - from.x) * share,
   y: from.y + (to.y - from.y) * share,
 });
@@ -294,8 +311,24 @@ export async function pinch(
   await fingers.putAll(at(from));
   for (let step = 1; step <= steps; step++)
     await fingers.putAll(at(from + ((to - from) * step) / steps));
-  await fingers.lift(1);
-  await fingers.lift(0);
+  await fingers.liftAll();
+}
+
+/** Two fingers, each from one place to another: a pinch that wanders, or two that scroll. */
+export async function slideTwo(
+  page: Page,
+  from: readonly [Spot, Spot],
+  to: readonly [Spot, Spot],
+  steps = 8,
+): Promise<void> {
+  const fingers = await fingersOn(page);
+  await fingers.putAll({ 0: from[0], 1: from[1] });
+  for (let step = 1; step <= steps; step++)
+    await fingers.putAll({
+      0: between(from[0], to[0], step / steps),
+      1: between(from[1], to[1], step / steps),
+    });
+  await fingers.liftAll();
 }
 
 /** Rests on one place, and may then go on to another before it is lifted. */
