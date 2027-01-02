@@ -35,7 +35,7 @@ const paths = {
   stamp: 'M9 3h6v5l3 4v3H6v-3l3-4zM4 20h16',
   image: 'M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M16 8.5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0z',
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2',
-  pages: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  pages: 'M3.5 3.5h6.5v6.5H3.5zM14 3.5h6.5v6.5H14zM3.5 14h6.5v6.5H3.5zM14 14h6.5v6.5H14z',
   contents: 'M4 6h16M4 12h16M4 18h10',
   panel: 'M3 4h18v16H3zM9 4v16',
   form: 'M3 5h18v6H3zM3 16h7M14 16h7M3 20h7',
@@ -57,7 +57,7 @@ const paths = {
   rectangle: 'M3 5h18v14H3z',
   ellipse: 'M21 12a9 7 0 1 1-18 0a9 7 0 0 1 18 0z',
   date: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',
-  dot: 'M13 12a1 1 0 1 1-2 0a1 1 0 0 1 2 0z',
+  dot: 'M14 12a2 2 0 1 1-4 0a2 2 0 0 1 4 0zM12 12h.01',
   // Fields and sentences
   show: 'M2.5 12c5-8.5 14-8.5 19 0c-5 8.5-14 8.5-19 0zM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
   hide: 'M2.5 12c5-8.5 14-8.5 19 0c-5 8.5-14 8.5-19 0zM5 20L19 4',
@@ -91,6 +91,7 @@ export function PartIcon({ name }: { readonly name: PartIconName }) {
       class="part-icon"
       viewBox="0 0 24 24"
       aria-hidden="true"
+      data-heavy={name === 'more' || undefined}
       data-flip={alongTheLine.has(name) || undefined}
     >
       <path d={paths[name]} />
