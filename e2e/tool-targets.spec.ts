@@ -29,7 +29,9 @@ for (const size of windows) {
     expect((await measured(frame)).small).toEqual([]);
   });
 
-  test(`watermark, ${at}: the field for a picture comes below the choice, which stays`, async ({ page }) => {
+  test(`watermark, ${at}: the field for a picture comes below the choice, which stays`, async ({
+    page,
+  }) => {
     await page.setViewportSize(size);
     const frame = await openTool(page, path('watermark'));
     await chooseFiles(frame, filesFor('watermark'));
