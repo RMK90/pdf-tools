@@ -261,6 +261,7 @@ export const editPdf: LocalContent = {
         'Para marcar palabras con el teclado, selecciónalas con Mayús y las flechas y pulsa Tab.',
       comments: 'Comentarios',
       commentsNone: 'Este PDF no tiene comentarios ni marcas.',
+      commentsCount: 'Comentarios: {count}',
       commentsSome: 'Solo aparecen los primeros {count}.',
       commentReplies: 'Respuestas',
       commentHidden: 'No se ve en la página',

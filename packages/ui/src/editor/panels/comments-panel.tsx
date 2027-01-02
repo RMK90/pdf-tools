@@ -34,7 +34,13 @@ export function CommentsPanel({ says, isWide, positionOf, onClose, ...list }: Co
       }}
     >
       {isWide ? (
-        <Panel side="end" title={says('comments')} closeLabel={t('viewer.close')} onClose={onClose}>
+        <Panel
+          side="end"
+          title={says('comments')}
+          count={hasAny ? list.comments.length : undefined}
+          closeLabel={t('viewer.close')}
+          onClose={onClose}
+        >
           {cards}
         </Panel>
       ) : (

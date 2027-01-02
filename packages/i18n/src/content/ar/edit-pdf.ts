@@ -260,6 +260,7 @@ export const editPdf: LocalContent = {
       markKeys: 'لتعليم الكلمات بلوحة المفاتيح، حددها بمفتاح Shift مع الأسهم، ثم اضغط Tab.',
       comments: 'التعليقات',
       commentsNone: 'لا توجد تعليقات أو علامات في هذا الملف.',
+      commentsCount: 'التعليقات: {count}',
       commentsSome: 'تظهر أول {count} فقط.',
       commentReplies: 'الردود',
       commentHidden: 'لا يظهر على الصفحة',

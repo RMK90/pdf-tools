@@ -260,6 +260,7 @@ export const editPdf: LocalContent = {
         'Per segnare le parole con la tastiera, selezionale con Maiusc e le frecce, poi premi Tab.',
       comments: 'Commenti',
       commentsNone: 'Questo PDF non ha commenti né segni.',
+      commentsCount: 'Commenti: {count}',
       commentsSome: 'Sono elencati solo i primi {count}.',
       commentReplies: 'Risposte',
       commentHidden: 'Non visibile sulla pagina',
