@@ -413,7 +413,10 @@ async function goByKeys(page: Page, target: Locator): Promise<void> {
       const groups =
         '[role=toolbar], [role=menu], [role=radiogroup], [role=tablist], [role=listbox], fieldset';
       const group = own.closest(groups);
-      // Colours in a bar are a group of their own, in which the arrows choose.
+      // Colours in a bar are a group of their own, in which the arrows choose, and in a field they count.
+      const isInBar = group?.getAttribute('role') === 'toolbar';
+      if (isInBar && active?.closest(groups) === group)
+        return active instanceof HTMLButtonElement ? 'in its bar' : 'away';
       const isBeside =
         (group !== null && active?.closest(groups) === group) ||
         (own instanceof HTMLInputElement &&
@@ -430,6 +433,10 @@ async function goByKeys(page: Page, target: Locator): Promise<void> {
     const now = await where();
     if (now === 'there') return;
     const before = await active();
+    if (now === 'in its bar') {
+      await page.keyboard.press('ArrowRight');
+      continue;
+    }
     await page.keyboard.press(now === 'beside' ? 'ArrowDown' : 'Tab');
     if (now === 'away' || (await active()) !== before) continue;
     await page.keyboard.press('ArrowRight');

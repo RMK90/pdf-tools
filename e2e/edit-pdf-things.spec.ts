@@ -273,7 +273,7 @@ function differs(one: ReturnType<typeof drawn>, other: ReturnType<typeof drawn>)
   };
 }
 
-async function expectSavedWhereSeen(ui: Ui, before: Uint8Array) {
+async function expectSavedWhereSeen(ui: Ui, before: Uint8Array, kind: Kind) {
   const [sheet, thing] = [await boxOf(ui.sheet), await boxOf(ui.placed)];
   const seen = {
     left: (thing.x - sheet.x) / sheet.width,
@@ -290,8 +290,9 @@ async function expectSavedWhereSeen(ui: Ui, before: Uint8Array) {
   expect(saved.right, told).toBeLessThan(seen.right + SLACK);
   expect(saved.top, told).toBeGreaterThan(seen.top - SLACK);
   expect(saved.bottom, told).toBeLessThan(seen.bottom + SLACK);
-  // All of it is there, and not only a part: ink leaves little of its box free.
-  expect((saved.right - saved.left) / (seen.right - seen.left), told).toBeGreaterThan(0.8);
+  // All of it is there, and not only a part: ink leaves little of its box free, and a code a white edge around it.
+  const least = kind === 'code' ? 0.7 : 0.8;
+  expect((saved.right - saved.left) / (seen.right - seen.left), told).toBeGreaterThan(least);
 }
 
 const plain = pdfFile('report.pdf', 2);
@@ -305,7 +306,7 @@ for (const way of ['mouse', 'keyboard'] as const) {
         const ui = await open(page);
         await place(ui, kind, way);
         await handle(ui, kind, way);
-        await expectSavedWhereSeen(ui, plain.buffer);
+        await expectSavedWhereSeen(ui, plain.buffer, kind);
       });
     }
   });
@@ -319,7 +320,7 @@ test.describe('with fingers', () => {
       const ui = await open(page);
       await place(ui, kind, 'finger');
       await handle(ui, kind, 'finger');
-      await expectSavedWhereSeen(ui, plain.buffer);
+      await expectSavedWhereSeen(ui, plain.buffer, kind);
     });
   }
 });

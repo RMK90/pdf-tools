@@ -40,7 +40,8 @@ export function useFrameKeys(keys: FrameKeys): void {
         onSave();
         return;
       }
-      if (isOrganising || isTyping(event.target)) return;
+      if (isTyping(event.target)) return;
+      if (isOrganising && event.key !== 'Escape') return;
       if (isCommand) {
         if (letter !== 'd' || event.shiftKey || onDuplicate === undefined) return;
         event.preventDefault();

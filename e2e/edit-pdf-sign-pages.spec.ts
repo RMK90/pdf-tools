@@ -361,7 +361,6 @@ test('the keys sign, turn and delete, without a mouse @cross', async ({ page }) 
   await page.keyboard.press('Delete');
   await expect(ui.tiles).toHaveCount(4);
   await page.keyboard.press('Escape');
-  await page.keyboard.press('Escape');
   await expect(ui.view).toHaveCount(0);
   await expect.poll(async () => (await boxOf(ui.placed)).height).toBeGreaterThan(before.height * 2);
   await saveButton(ui.frame).focus();
