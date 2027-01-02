@@ -61,6 +61,7 @@ export const fr = typeset({
   'tool.notStarted': "L'outil ne s'est pas chargé. Vérifiez votre connexion.",
   'tool.retry': 'Réessayer',
   'tool.tryRepair': 'Ce fichier est endommagé. Il est peut-être réparable ici : {page}',
+  'tool.needsScripts': 'Pour utiliser cet outil, activez JavaScript dans votre navigateur.',
   'tool.readMore': 'Lire la suite',
   'tool.readLess': 'Afficher moins',
   'tool.faq': 'Questions fréquentes',

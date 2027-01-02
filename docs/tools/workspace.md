@@ -24,6 +24,8 @@ those that show a page to work on, at 1280x900 and 390x844, in all three engines
 
 - A tool fills the window as soon as it has a file, in every state, also while it works and with its result. That
   never depends on what is in the file. The frame sends `fill`, without a value; the page around it takes the height from the window.
+- Without scripts the place of the tool says in one line that it needs them (`tool.needsScripts`, `<noscript>` in `ToolPage.astro`, the only
+  component that has the frame). The line "The tool didn't load" stays away then (`global.css`). Proof: `e2e/recovery.spec.ts`.
 - Every part of a tool stands in `Workspace`, as `stage` or as `side`. Both share one root, so that a tool finds
   its parts in either.
 - Messages of the tool and problems stand in one place (`.says`), which does not move the page.

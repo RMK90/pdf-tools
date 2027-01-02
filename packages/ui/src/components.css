@@ -2177,7 +2177,8 @@ html:has(.files-sheet[open]) {
   inset-inline-start: 0;
   display: none;
   inline-size: max-content;
-  max-inline-size: min(17rem, 60cqi);
+  /* Half of the page always fits, from either end of a field. */
+  max-inline-size: min(17rem, 50cqi);
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--color-paper-mark);
   border-radius: var(--radius-small);
@@ -2186,6 +2187,9 @@ html:has(.files-sheet[open]) {
   font-size: 0.8125rem;
   line-height: 1.35;
 }
+.form-note > span {
+  display: block;
+}
 .form-note[data-at='end'] {
   inset-inline: auto 0;
 }
@@ -2193,7 +2197,7 @@ html:has(.files-sheet[open]) {
   inset-block: auto calc(100% + 0.375rem);
 }
 .form-control:focus + .form-note,
-.form-control[data-filled] + .form-note {
+.form-control[data-kept] + .form-note {
   display: block;
 }
 .form-control[type='checkbox'],

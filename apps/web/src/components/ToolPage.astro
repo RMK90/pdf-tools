@@ -205,6 +205,10 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
           <p role="status"></p>
           <button class="min-h-(--size-control) rounded-(--radius-button) bg-(--color-accent) px-6 py-2 font-semibold text-(--color-on-accent) hover:bg-(--color-accent-strong)"></button>
         </form>
+        {/* True for a reader of any kind, so it may stand in the page, unlike the words above. */}
+        <noscript class="grid place-items-center p-4 text-center [grid-area:1/1]">
+          <p data-needs-scripts>{t('tool.needsScripts')}</p>
+        </noscript>
       </section>
       <AdSlot name="tool-beside" locale={locale} />
     </div>

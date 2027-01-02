@@ -294,17 +294,16 @@ interface ControlProps {
 }
 
 /** What goes for a field alone, below it, or above it near the foot of the page. */
-function FieldNote({ id, box: [x, y], page, text }: NoteProps) {
+function FieldNote({ id, box: [x, y, width], page, text }: NoteProps) {
   return (
     <span
       id={id}
       class="form-note"
-      // The page does not mirror, but the sentence has a direction of its own.
-      dir="auto"
-      data-at={x > page.width / 2 ? 'end' : 'start'}
-      data-above={y > page.height * 0.85 || undefined}
+      data-at={x + width / 2 > page.width / 2 ? 'end' : 'start'}
+      data-above={y > page.height * 0.75 || undefined}
     >
-      {text}
+      {/* The page does not mirror, so its place must not follow the direction of the sentence. */}
+      <span dir="auto">{text}</span>
     </span>
   );
 }
@@ -343,7 +342,8 @@ function Control({ field, value, onChange, stillOn, page }: ControlProps) {
             {...text}
             type="password"
             autocomplete="off"
-            data-filled={value !== '' || undefined}
+            // What the file had goes too, and nobody has to come here for that.
+            data-kept={(value !== '' && value === field.value) || undefined}
             aria-describedby={noteId}
           />
           <FieldNote id={noteId} box={field.box} page={page} text={t('form.secret')} />
