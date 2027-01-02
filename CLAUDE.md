@@ -279,6 +279,7 @@ See `docs/TESTING.md`. In short:
 
 ## Tool frame rules
 
+- The tools that work on a large page or picture are a script of their own, `packages/ui/src/stages.tsx`, so that "Merge" does not carry them. A new one goes there, and into `apps/tool-frame/src/needs-stages.ts`: then its page names that script from the start. Never import such a tool in `tool-view.tsx`. After a change of what every tool loads, run `pnpm bench:mobile`.
 - Load a file that a tool needs with `fetchWhole` (`packages/pdf-core/src/load-file.ts`), never with `fetch` alone: it has the time limit and the second try (D-198). `e2e/poor-line.spec.ts` goes through every tool.
 - Documents are handled only in `apps/tool-frame`. The shell page is treated as hostile: see `docs/THREAT_MODEL.md`.
 - Nothing about a document crosses to the shell. The frame grows with the list and shrinks only when the list is empty. Its height must not depend on what a file holds. A new message type needs that check, in `packages/frame-protocol`.

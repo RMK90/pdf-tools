@@ -205,7 +205,9 @@ or only the weekly run finds out.
 **Its benchmarks are judged more mildly.** The computers of GitHub were two to three times slower than the owner's in the
 first run (S27b): `bench:mobile`, `bench:ui`, `bench:pages` and `bench:tools` were over their budgets there, with nothing wrong. So
 `BENCH_SLOWER=4` makes a time over its budget a warning on the page of the run, and only four times the budget fails.
-Memory has to keep to its budget. The budgets of `SPECS.md` 5.3 themselves hold on this computer: run the
+Memory has to keep to its budget. `bench:tools` measures a stall over its limit again in a new browser, as the others
+do, and what comes back counts: the first window of WebKit on a computer that has just started took 286 to 343 ms there, and the
+same window 77 to 157 ms after that, whatever part of it was left out (S47). The budgets of `SPECS.md` 5.3 themselves hold on this computer: run the
 benchmark here when a warning grows from week to week, and after a change that can alter speed. `bench:live`, which has no
 budgets and measures staging, stays by hand.
 
