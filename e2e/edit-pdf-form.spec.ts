@@ -18,6 +18,7 @@ import { openOther } from './editor-ui.ts';
 import { doubleTap } from './fingers.ts';
 import { act, orderOf, organise, organiser } from './organise-ui.ts';
 import { expectNoNetwork } from './no-network.ts';
+import { expectNothingMoves } from './screen-measures.ts';
 import { download, openPdf, press, tick, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
@@ -171,7 +172,7 @@ for (const locale of own) {
     }) => {
       await page.setViewportSize(size);
       const { frame, ui } = await open(page, locale);
-      await expect(ui.banner).toContainText(ui.says('formBanner', { count: 5 }));
+      await expect(ui.banner).toContainText(ui.says('formBanner', { count: 4 }));
       await expect(ui.next).toHaveText(ui.says('formNext'));
       await expect(saveButton(frame)).toBeInViewport({ ratio: 1 });
       const { violations } = await new AxeBuilder({ page }).analyze();
@@ -182,7 +183,11 @@ for (const locale of own) {
       expect(sideways).toBe(0);
       await press(ui.next);
       await expect(ui.field('agree')).toBeFocused();
-      await press(ui.banner.getByRole('button', { name: ui.t('viewer.close') }));
+      // One line, and nothing moves below the hand when it goes.
+      expect((await ui.banner.boundingBox())?.height).toBeLessThanOrEqual(46);
+      await expectNothingMoves(ui.field('agree'), () =>
+        press(ui.banner.getByRole('button', { name: ui.t('viewer.close') })),
+      );
       await expect(ui.banner).toHaveCount(0);
       // The fields are there as before.
       await expect(ui.field('agree')).toBeVisible();
@@ -401,24 +406,27 @@ test('"Next field" goes from field to field, in the new order of the pages, and 
   ]);
 });
 
-test('390: the field that is typed in comes into view, enlarged and with the keyboard', async ({
-  page,
-}) => {
-  await page.setViewportSize(PHONE);
-  const { frame, ui } = await open(page, 'en', 'forms');
-  const middle = await ui.stage.boundingBox();
-  if (middle === null) throw new Error('There is no page');
-  await doubleTap(page, { x: middle.x + middle.width / 2, y: middle.y + middle.height / 3 });
-  await ui.stage.evaluate((stage) => {
-    stage.scrollTo({ top: 0, left: 0 });
+test.describe('with a finger', () => {
+  test.use({ hasTouch: true });
+  test('390: the field that is typed in comes into view, enlarged and with the keyboard', async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    const { frame, ui } = await open(page, 'en', 'forms');
+    const middle = await ui.stage.boundingBox();
+    if (middle === null) throw new Error('There is no page');
+    await doubleTap(page, { x: middle.x + middle.width / 2, y: middle.y + middle.height / 3 });
+    await ui.stage.evaluate((stage) => {
+      stage.scrollTo({ top: 0, left: 0 });
+    });
+    await ui.field('colours').focus();
+    await expect(ui.field('colours')).toBeInViewport({ ratio: 0.5 });
+    const [field, bar] = [
+      await ui.field('colours').boundingBox(),
+      await frame.locator('.part-bottom-bar').boundingBox(),
+    ];
+    expect((field?.y ?? 0) + (field?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
   });
-  await ui.field('colours').focus();
-  await expect(ui.field('colours')).toBeInViewport({ ratio: 0.5 });
-  const [field, bar] = [
-    await ui.field('colours').boundingBox(),
-    await frame.locator('.part-bottom-bar').boundingBox(),
-  ];
-  expect((field?.y ?? 0) + (field?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
 });
 
 test('a form that cannot be filled in is explained, and the page can be written on', async ({

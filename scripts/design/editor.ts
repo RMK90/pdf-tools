@@ -190,6 +190,8 @@ try {
           await drawn(frame);
           await frame.locator(':is([data-split=more], [data-action=save-sheet])').click();
           await shot('save');
+          // Without a change there is nothing to save.
+          await frame.locator('[data-option=permanent]').check();
           await frame.locator('[data-action=start]').click();
           await frame.locator('a[download]').waitFor();
           await shot('saved');

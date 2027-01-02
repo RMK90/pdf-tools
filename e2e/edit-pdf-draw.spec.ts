@@ -53,7 +53,7 @@ function editor(frame: Frame, locale: Locale) {
     note: frame.locator('.note-box textarea'),
     typing: frame.getByRole('textbox', { name: t('text.typing') }),
     link: frame.locator('[data-sheet=code] input'),
-    problem: frame.locator('[data-sheet] [role=alert], .editor-alert'),
+    problem: frame.locator(':is([data-sheet] [role=alert], .editor-alert):not(:empty)'),
     act: (name: string) => frame.locator(`[data-action="${name}"]`),
     item: (name: string) => frame.locator(`[data-item="${name}"]`),
     undo: frame.locator('[data-history=undo]').first(),

@@ -329,6 +329,19 @@ function ToolView({
   const isIdle = job.type === 'idle' || job.type === 'failed';
   const fills = fillsWindow(state);
   const onLook = useLookAtFile(model, files);
+  const noticeProps = {
+    maxBytes,
+    multiple: tool.multiFile,
+    choice: grid?.choice,
+    firstOnly: undefined,
+  };
+  const told = useMemo(
+    () =>
+      notice !== undefined && isToldAll(notice)
+        ? { text: <NoticeText {...noticeProps} notice={notice} /> }
+        : undefined,
+    [notice],
+  );
   const change = (some: OptionValues) => {
     if (some['format'] !== undefined) setHasFormat(true);
     setOptions((current) => ({ ...current, ...some, ...inStep(some, locale, tool.fields) }));
@@ -634,12 +647,13 @@ function ToolView({
     return (
       <div class="tool" data-window="" ref={root}>
         <editor.Window
-          {...{ model, state, edited, next, comfortable }}
+          {...{ model, state, edited, next, comfortable, told }}
           accepts={tool.accepts}
           onState={(by) => {
             setEdited((now) => now && by(now));
           }}
         />
+        <Announcement {...noticeProps} notice={told === undefined ? notice : undefined} />
       </div>
     );
   }
@@ -1009,6 +1023,12 @@ function Problem({ job, isLost, errorOf, onRetry }: ProblemProps) {
   );
 }
 
+/** Everyone can see that a file moved. Why something did not happen has to be said. */
+const isToldAll = (notice: Notice | undefined): boolean =>
+  notice?.type === 'too-large' ||
+  notice?.type === 'cancelled' ||
+  (notice?.type === 'added' && (notice.wrongType !== undefined || notice.isFirstOnly === true));
+
 /** Always present, because screen readers only follow a region that was there before its text. */
 interface AnnouncementProps {
   readonly notice: Notice | undefined;
@@ -1020,11 +1040,7 @@ interface AnnouncementProps {
 
 function Announcement(props: AnnouncementProps) {
   const { notice } = props;
-  // Everyone can see that a file moved. Why something did not happen has to be said.
-  const isVisible =
-    notice?.type === 'too-large' ||
-    notice?.type === 'cancelled' ||
-    (notice?.type === 'added' && (notice.wrongType !== undefined || notice.isFirstOnly === true));
+  const isVisible = isToldAll(notice);
   return (
     <p role="status" class={isVisible ? 'notice' : 'visually-hidden'}>
       {notice !== undefined && <NoticeText {...props} notice={notice} />}

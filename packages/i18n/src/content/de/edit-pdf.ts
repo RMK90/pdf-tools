@@ -113,6 +113,7 @@ export const editPdf: LocalContent = {
       panelShow: 'Seiten einblenden',
       thingMenu: 'Aktionen für {name}',
       formNext: 'Nächstes Feld',
+      helpFingers: 'Zwei Finger bewegen die Seite und ändern ihre Größe.',
       helpKeys: 'Tastenkürzel',
       helpCant: 'Was hier nicht geht',
       helpHides: 'Eine Form über Wörtern entfernt sie nicht. Dafür gibt es „PDF schwärzen“.',
@@ -121,8 +122,8 @@ export const editPdf: LocalContent = {
       keyDuplicate: 'Ausgewähltes duplizieren',
       finishEmail: 'Für eine E-Mail',
       formBanner: {
-        one: 'Diese PDF enthält ein Formular mit {count} Feld.',
-        other: 'Diese PDF enthält ein Formular mit {count} Feldern.',
+        one: 'Formular mit {count} Feld',
+        other: 'Formular mit {count} Feldern',
       },
       tabText: 'Text',
       pages: 'Seiten',
@@ -158,7 +159,7 @@ export const editPdf: LocalContent = {
       finishNothing: 'Von den versteckten Daten, nach denen wir suchen, war nichts vorhanden.',
       // In “Text”, where the line above the page says what to do.
       lineHow: 'Klicken Sie auf eine Zeile, um ihren Text zu ändern.',
-      lineHowTap: 'Tippen Sie auf eine Zeile, um ihren Text zu ändern.',
+      lineHowTap: 'Tippen Sie auf die Zeile zum Ändern.',
       // Lines that are in the file already.
       lines: 'Zeilen dieser Seite',
       lineKeys:
@@ -215,9 +216,9 @@ export const editPdf: LocalContent = {
       drawGreen: 'Grün',
       drawBlue: 'Blau',
       drawPink: 'Rosa',
-      drawPenHow: 'Zeichnen Sie mit Maus, Stift oder Finger auf die Seite.',
+      drawPenHow: 'Zeichnen Sie auf die Seite.',
       drawShapeHow: 'Ziehen Sie über die Seite, um zu zeichnen.',
-      drawNoteHow: 'Wählen Sie eine Stelle auf der Seite und schreiben Sie Ihre Notiz.',
+      drawNoteHow: 'Wählen Sie eine Stelle für Ihre Notiz.',
       drawAddHow: 'Wählen Sie etwas aus und ziehen Sie es an seinen Platz.',
       drawCodeHow: 'Geben Sie eine Adresse ein. Beim Scannen öffnet das Handy sie.',
       drawSelectHow:
@@ -250,8 +251,7 @@ export const editPdf: LocalContent = {
       markCopy: 'Kopieren',
       markWith: 'Markieren mit',
       markHow: 'Ziehen Sie über Wörter, um sie zu markieren.',
-      markHowTouch:
-        'Streichen Sie mit einem Finger über Wörter, um sie zu markieren. Zwei Finger bewegen die Seite.',
+      markHowTouch: 'Streichen Sie über Wörter zum Markieren.',
       markNamed: '{kind}: {text}',
       markDone: 'Die Wörter sind markiert.',
       markTooMany:

@@ -113,6 +113,8 @@ export function Work(props: WorkProps) {
   const [sideTab, setSideTab] = useState<SideTab>('pages');
   const [outline, setOutline] = useState<readonly OutlineEntry[]>();
   const [hasBanner, setHasBanner] = useState(true);
+  /** The room of a banner that was closed stays above the pages, so that nothing moves below the hand. */
+  const [roomLeft, setRoomLeft] = useState(0);
   const { page } = state;
   const order = useMemo(() => pages.items.map((item) => item.page), [pages.items]);
 
@@ -263,12 +265,7 @@ export function Work(props: WorkProps) {
     ...(state.parts.line.open === undefined
       ? {}
       : {
-          settings: (
-            <>
-              {lines.tools}
-              {lines.isTold && <p role="status">{lines.note}</p>}
-            </>
-          ),
+          settings: lines.tools,
         }),
   };
   const all = [
@@ -553,6 +550,9 @@ export function Work(props: WorkProps) {
           count={fields.count}
           onNext={fields.onNext}
           onClose={() => {
+            setRoomLeft(
+              root.current?.querySelector<HTMLElement>('.part-banner')?.offsetHeight ?? 0,
+            );
             setHasBanner(false);
           }}
         />
@@ -581,6 +581,7 @@ export function Work(props: WorkProps) {
         <div
           class="editor-area"
           data-strip={isPhone && hasStrip ? '' : undefined}
+          style={{ '--room-left': `${String(roomLeft)}px` }}
           onContextMenu={(event) => {
             // A finger that is held has the menu of its phone, for words.
             if ('pointerType' in event && event.pointerType === 'touch') return;
@@ -704,6 +705,11 @@ export function Work(props: WorkProps) {
             {problem !== undefined && <p>{problem}</p>}
           </div>
           <Hint of={hint?.of} text={hint?.text ?? ''} />
+          {lines.isTold && (
+            <p role="status" class="part-hint editor-told">
+              {lines.note}
+            </p>
+          )}
           {isPhone && !isOrganising && (
             <PageChip {...{ says, total: order.length }} at={at + 1} onGo={goToNumber} />
           )}

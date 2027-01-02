@@ -51,7 +51,7 @@ function editor(frame: Frame, locale: Locale) {
     stage: frame.locator('.stage-scroller'),
     done: frame.locator('.finish-done > li'),
     removed: frame.locator('[data-removed]'),
-    stays: frame.locator('[data-stays]'),
+    stays: frame.locator('ul[data-stays]'),
     t,
   };
 }

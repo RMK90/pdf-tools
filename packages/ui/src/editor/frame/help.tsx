@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { DropOrSheet, type Place } from '../../parts/index.ts';
+import { useMedia } from '../../media.ts';
 import { useLanguage } from '../../text.tsx';
 import type { Says } from '../contract.ts';
 import { TOOLS } from './tools.ts';
@@ -15,6 +16,7 @@ interface Props {
 /** "Help": the keys, and what the editor cannot do. */
 export function HelpPanel({ says, by, hasForm, isWide, onClose }: Props) {
   const { t } = useLanguage();
+  const isTouch = useMedia('(pointer: coarse)');
   const letters = Object.values(TOOLS).flatMap(({ key, label }) =>
     key === undefined ? [] : [{ keys: key.toUpperCase(), text: says(label) }],
   );
@@ -42,6 +44,7 @@ export function HelpPanel({ says, by, hasForm, isWide, onClose }: Props) {
             ))}
           </ul>
         </Part>
+        {isTouch && <p>{says('helpFingers')}</p>}
         {/* A phone with a keyboard is rare, and a small window on a computer is not. So they are always there. */}
         <Part title={says('helpKeys')}>
           <dl class="editor-keys">

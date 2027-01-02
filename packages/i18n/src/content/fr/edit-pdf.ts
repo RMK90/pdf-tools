@@ -113,6 +113,7 @@ export const editPdf: LocalContent = {
       panelShow: 'Afficher les pages',
       thingMenu: 'Actions pour {name}',
       formNext: 'Champ suivant',
+      helpFingers: 'Deux doigts déplacent la page et changent sa taille.',
       helpKeys: 'Raccourcis clavier',
       helpCant: "Ce qui n'est pas possible",
       helpHides:
@@ -122,9 +123,9 @@ export const editPdf: LocalContent = {
       keyDuplicate: "Dupliquer l'élément sélectionné",
       finishEmail: 'Pour un e-mail',
       formBanner: {
-        one: 'Ce PDF contient un formulaire de {count} champ.',
-        many: 'Ce PDF contient un formulaire de {count} champs.',
-        other: 'Ce PDF contient un formulaire de {count} champs.',
+        one: 'Formulaire de {count} champ',
+        many: 'Formulaire de {count} champs',
+        other: 'Formulaire de {count} champs',
       },
       tabText: 'Texte',
       pages: 'Pages',
@@ -219,9 +220,9 @@ export const editPdf: LocalContent = {
       drawGreen: 'Vert',
       drawBlue: 'Bleu',
       drawPink: 'Rose',
-      drawPenHow: 'Dessinez sur la page à la souris, au stylet ou au doigt.',
+      drawPenHow: 'Dessinez sur la page.',
       drawShapeHow: 'Faites glisser sur la page pour dessiner.',
-      drawNoteHow: 'Choisissez un endroit sur la page et écrivez votre note.',
+      drawNoteHow: "Choisissez l'endroit de votre note.",
       drawAddHow: 'Choisissez quoi ajouter, puis faites-le glisser à sa place.',
       drawCodeHow: "Saisissez une adresse. Le téléphone l'ouvre en scannant le code.",
       drawSelectHow: 'Sélectionnez un dessin pour le déplacer, le modifier ou le retirer.',
@@ -252,8 +253,7 @@ export const editPdf: LocalContent = {
       markCopy: 'Copier',
       markWith: 'Marquer avec',
       markHow: 'Faites glisser la souris sur des mots pour les marquer.',
-      markHowTouch:
-        'Faites glisser un doigt sur des mots pour les marquer. Deux doigts déplacent la page.',
+      markHowTouch: 'Glissez un doigt sur les mots à marquer.',
       markNamed: '{kind} : {text}',
       markDone: 'Les mots sont marqués.',
       markTooMany:
