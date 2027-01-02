@@ -197,3 +197,29 @@ for (const locale of siteLocales)
       expect((hint?.y ?? 0) + (hint?.height ?? 0), name).toBeLessThanOrEqual(chip?.y ?? 0);
     }
   });
+
+test('the right mouse button has the actions of a thing and of words @cross', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 768, 'With a mouse');
+  const frame = await open(page);
+  await write(page, frame);
+  const thing = frame.locator('[data-placed]');
+  const bar = frame.locator('.part-floating-bar [data-action]');
+  await expect(bar.first()).toBeVisible();
+  await frame.locator('.stage .placed').click({ button: 'right' });
+  const entries = frame.locator('[role=menu] [data-item]');
+  await expect(entries.first()).toBeFocused();
+  for (const id of ['edit', 'duplicate', 'delete'])
+    await expect(frame.locator(`[role=menu] [data-item=${id}]`)).toBeVisible();
+  // Escape takes the menu away alone, and the thing has the keys again.
+  await page.keyboard.press('Escape');
+  await expect(entries).toHaveCount(0);
+  await expect(thing).toBeFocused();
+  await frame.locator('.stage .placed').click({ button: 'right' });
+  await press(frame.locator('[role=menu] [data-item=delete]'));
+  await expect(thing).toHaveCount(0);
+  // A word that is pressed is selected, and its bar is the menu.
+  const word = frame.locator('.stage-page[data-number="0"] [data-word]').first();
+  await word.click({ button: 'right', position: { x: 4, y: 4 } });
+  await expect(frame.locator('.word-bar-room [data-action=highlight]')).toBeVisible();
+  expect(await frame.evaluate(() => getSelection()?.toString().trim())).not.toBe('');
+});
