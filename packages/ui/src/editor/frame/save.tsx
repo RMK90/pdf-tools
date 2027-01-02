@@ -38,18 +38,20 @@ interface SaveButtonProps {
   readonly isOpen: boolean;
   /** How many choices are made for the save. */
   readonly count: number;
+  /** Something would change. The button can be pressed in any case, and says what is missing. */
+  readonly hasWork: boolean;
   readonly onSave: () => void;
   readonly onMore: () => void;
 }
 
 /** On a phone it opens the choices. Elsewhere it saves at once, and the arrow beside it opens them. */
 export function SaveButton(props: SaveButtonProps) {
-  const { says, place, isPhone, isBusy, isOpen, count, onSave, onMore } = props;
+  const { says, place, isPhone, isBusy, isOpen, count, hasWork, onSave, onMore } = props;
   const more =
     count === 0 ? says('saveOptions') : `${says('saveOptions')}, ${says('finishCount', { count })}`;
   if (isPhone)
     return (
-      <div ref={place} class="save-place">
+      <div ref={place} class="save-place" data-has-work={hasWork}>
         <Button
           kind="primary"
           isSlim
@@ -64,7 +66,7 @@ export function SaveButton(props: SaveButtonProps) {
       </div>
     );
   return (
-    <div class="save-place" data-count={count === 0 ? undefined : count}>
+    <div class="save-place" data-has-work={hasWork} data-count={count === 0 ? undefined : count}>
       <SplitButton
         icon="download"
         isSlim

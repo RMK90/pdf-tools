@@ -267,6 +267,7 @@ export function EditorWindow(props: Props) {
               {...{ says, place, isPhone, isBusy }}
               isOpen={isSaveOpen}
               count={countOf(edited.finish)}
+              hasWork={missing() === undefined}
               onSave={() => {
                 save();
               }}

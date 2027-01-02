@@ -148,6 +148,36 @@ export async function openTab(frame: Frame, name: string): Promise<void> {
   await useTool(frame, TAB_TOOLS[name] ?? name);
 }
 
+/** The button of the editor that saves, or on a phone the one that opens the choices for it. */
+export const saveButton = (frame: Frame): Locator =>
+  frame.locator(':is([data-split=main], [data-action=save-sheet])');
+
+/** Saves in the editor: with one press, and on a phone with a second one in its sheet. */
+export async function pressSave(frame: Frame): Promise<void> {
+  const open = frame.locator('[data-action=start]');
+  if ((await open.count()) === 0) {
+    await press(saveButton(frame));
+    if ((await frame.locator('[data-action=save-sheet]').count()) === 0) return;
+  }
+  await press(open);
+}
+
+/** The same, until the file is there. */
+export async function saveFile(frame: Frame): Promise<void> {
+  await pressSave(frame);
+  await expect(resultLink(frame)).toBeVisible({ timeout: 30_000 });
+}
+
+/** Whether there is anything to save in the editor. Its button can always be pressed, and says what is missing. */
+export async function expectWork(frame: Frame, hasWork = true): Promise<void> {
+  await expect(frame.locator(`.save-place[data-has-work="${String(hasWork)}"]`)).toBeVisible();
+}
+
+/** Which tool of the editor is on. */
+export async function expectTool(frame: Frame, name: string): Promise<void> {
+  await expect(frame.locator('[data-editor]')).toHaveAttribute('data-tool', TAB_TOOLS[name] ?? name);
+}
+
 /** Opens the pages where they are folded away, as those of "PDF to images" are on a phone. */
 export async function openPages(frame: Frame): Promise<void> {
   await expect(

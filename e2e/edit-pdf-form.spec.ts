@@ -2,15 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
-import {
-  chooseFiles,
-  fixtureFile,
-  openPages,
-  openTab,
-  openTool,
-  resultLink,
-  toolPages,
-} from './frame.ts';
+import { chooseFiles, expectTool, expectWork, fixtureFile, openPages, openTab, openTool, resultLink, saveButton, saveFile, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { controls, download, dragPage, openPdf, press, tick, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
@@ -37,7 +29,7 @@ function editor(frame: Frame, locale: Locale) {
     placed: frame.locator('[data-placed]'),
     layer: frame.locator('.placed-layer'),
     stage: frame.locator('.stage-scroller'),
-    at: frame.locator('.stage-pages [aria-live]'),
+    at: frame.locator('.stage-at'),
     strip: frame.locator('.editor-strip'),
     tab: (name: string) => frame.locator(`[data-tab="${name}"]`),
     permanent: frame.locator('[data-option=permanent]'),
@@ -66,8 +58,7 @@ async function clickPage(ui: Editor, [x, y]: readonly [number, number]) {
 const later = (frame: Frame) => press(frame.locator('[data-page=later]'));
 
 async function saved(page: Page, frame: Frame, ui: Editor) {
-  await press(ui.start);
-  await expect(resultLink(frame)).toBeVisible(WORK);
+  await saveFile(frame);
   return openPdf((await download(page, resultLink(frame))).bytes);
 }
 
@@ -102,13 +93,13 @@ for (const locale of own) {
         const strip = ui.strip.locator('[data-close]');
         if ((await strip.count()) > 0) await press(strip);
         await ui.field('name').click();
-        await expect(ui.tab('form')).toHaveAttribute('aria-selected', 'true');
+        await expectTool(frame, 'form');
         // Arabic for the form in every language, as its name is written.
         await ui.field('name').fill('منى أحمد');
         await tick(ui.field('size'));
         await clickPage(ui, [0.3, 0.6]);
         await expect(ui.typing).toBeFocused();
-        await expect(ui.tab('text')).toHaveAttribute('aria-selected', 'true');
+        await expectTool(frame, 'text');
         await page.keyboard.insertText(beside);
         await page.keyboard.press('Escape');
         await expect(ui.placed).toHaveCount(1);
@@ -142,20 +133,20 @@ for (const locale of own) {
     test(`${locale}, ${width}: a first visit takes a field and one button`, async ({ page }) => {
       await page.setViewportSize(size);
       const { frame, ui } = await open(page, locale, 'forms');
-      await expect(ui.start).toBeDisabled();
-      await expect(ui.start).toBeInViewport({ ratio: 1 });
+      await expectWork(frame, false);
+      await expect(saveButton(frame)).toBeInViewport({ ratio: 1 });
       await expect(ui.permanent).toBeInViewport({ ratio: 1 });
       await expect(ui.permanent).not.toBeChecked();
       const before = await ui.stage.boundingBox();
       await ui.field('name').click();
       await expect(ui.field('name')).toBeFocused();
-      await expect(ui.tab('form')).toHaveAttribute('aria-selected', 'true');
+      await expectTool(frame, 'form');
       // The page stays under the pointer, and nothing lies over it.
       expect((await ui.stage.boundingBox())?.y).toBe(before?.y);
       if (size === PHONE) await expect(ui.strip).toHaveCount(0);
       await ui.field('name').fill(name);
       await expect(ui.field('name')).toBeInViewport({ ratio: 1 });
-      await expect(ui.start).toBeEnabled();
+      await expectWork(frame);
       expect(answersIn(await saved(page, frame, ui))[0]?.[0]).toEqual(['name', name]);
     });
 
@@ -167,7 +158,7 @@ for (const locale of own) {
       await openTab(frame, 'form');
       await expect(ui.strip).toContainText(ui.says('formHow'));
       await expect(ui.strip.locator('[data-action=next-fields]')).toBeInViewport({ ratio: 1 });
-      await expect(ui.start).toBeInViewport({ ratio: 1 });
+      await expect(saveButton(frame)).toBeInViewport({ ratio: 1 });
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
       const sideways = await frame.evaluate(
@@ -188,7 +179,7 @@ for (const locale of own) {
       if ((await close.count()) > 0) await press(close);
       await clickPage(ui, [0.6, 0.2]);
       await expect(ui.typing).toBeFocused();
-      await expect(ui.tab('text')).toHaveAttribute('aria-selected', 'true');
+      await expectTool(frame, 'text');
     });
   }
 }
@@ -229,7 +220,7 @@ test('a click on a field goes to the field, whatever is open, and one beside it 
     await openTab(frame, from);
     await ui.field('country').scrollIntoViewIfNeeded();
     await ui.field('agree').click();
-    await expect(ui.tab('form')).toHaveAttribute('aria-selected', 'true');
+    await expectTool(frame, 'form');
     await expect(ui.placed).toHaveCount(0);
   }
   // Ticked off and on again: every click arrived.
@@ -259,19 +250,19 @@ test('a click on a radio button of the open page opens the tab "Form" @cross', a
   await button.click();
   await expect(button).toBeChecked();
   await expect(button).toBeFocused();
-  await expect(ui.tab('form')).toHaveAttribute('aria-selected', 'true');
+  await expectTool(frame, 'form');
 });
 
 test('the main button waits until an answer differs from the file', async ({ page }) => {
   const { frame, ui } = await open(page, 'en', 'forms');
-  await expect(ui.start).toBeDisabled();
+  await expectWork(frame, false);
   await ui.field('name').fill('Mona');
-  await expect(ui.start).toBeEnabled();
+  await expectWork(frame);
   await ui.field('name').fill('Sample value');
-  await expect(ui.start).toBeDisabled();
+  await expectWork(frame, false);
   // Answers that the file has already can be made permanent.
   await tick(ui.permanent);
-  await expect(ui.start).toBeEnabled();
+  await expectWork(frame);
   const pdf = await saved(page, frame, ui);
   expect(answersIn(pdf)).toEqual([[]]);
   expect(textOf(pdf, 0)).toContain('Sample value');
@@ -320,7 +311,7 @@ test('a form of three pages is filled in with the keyboard alone @cross', async 
   const { frame, ui } = await open(page, 'en', 'form-pages');
   const at = () => frame.evaluate(() => document.activeElement?.getAttribute('data-field'));
   await ui.field('agree').focus();
-  await expect(ui.tab('form')).toHaveAttribute('aria-selected', 'true');
+  await expectTool(frame, 'form');
   await page.keyboard.press('Space');
   await expect(ui.field('agree')).not.toBeChecked();
   await page.keyboard.press('Tab');
@@ -347,7 +338,7 @@ test('a form of three pages is filled in with the keyboard alone @cross', async 
   await page.keyboard.press('Tab');
   await expect.poll(at).not.toBe('notes');
   await expect(ui.at).toHaveText('Page 3 of 3');
-  await ui.start.focus();
+  await saveButton(frame).focus();
   await page.keyboard.press('Enter');
   await expect(resultLink(frame)).toBeVisible(WORK);
   const { bytes } = await download(page, resultLink(frame));
@@ -431,7 +422,7 @@ test('the answers go with the file, and the choice at the save, too', async ({ p
   await expect(frame.locator('[data-file] [data-name]')).toHaveText(['other.pdf']);
   await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
   await expect(ui.permanent).not.toBeChecked();
-  await expect(ui.start).toBeDisabled();
+  await expectWork(frame, false);
 });
 
 for (const size of [WIDE, PHONE]) {

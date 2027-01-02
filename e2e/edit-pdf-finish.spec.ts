@@ -5,7 +5,7 @@ import * as mupdf from 'mupdf';
 import { PdfBuilder } from '../fixtures/builder.ts';
 import { manyHiddenPdf } from '../fixtures/hidden.ts';
 import { draw } from './draw.ts';
-import { chooseFiles, openTab, openTool, pdfFile, resultLink } from './frame.ts';
+import { chooseFiles, expectWork, openTab, openTool, pdfFile, pressSave, resultLink, saveButton, saveFile } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { controls, download, openPdf, press, pull, putOnPage, tick, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
@@ -86,8 +86,7 @@ async function setPassword(ui: Editor, password = PASSWORD) {
   for (const field of [ui.first, ui.again]) await field.fill(password);
 }
 async function save(page: Page, ui: Editor) {
-  await press(ui.start);
-  await expect(resultLink(ui.frame)).toBeVisible(WORK);
+  await saveFile(ui.frame);
   return download(page, resultLink(ui.frame));
 }
 const boxOf = async (locator: Locator) => {
@@ -136,8 +135,7 @@ for (const locale of toolLocales) {
         await tick(ui.size('smaller'));
         await tick(ui.option('hidden'));
         await expect(ui.count).toHaveText('3');
-        await press(ui.start);
-        await expect(resultLink(ui.frame)).toBeVisible(WORK);
+        await saveFile(ui.frame);
       },
     });
     await expect(ui.done).toHaveCount(3);
@@ -161,16 +159,16 @@ for (const locale of toolLocales) {
       const ui = await open(page, locale, hiding());
       // One button as before, and nothing to decide.
       await expect(ui.panel).toBeHidden();
-      await expect(ui.start).toBeDisabled();
+      await expectWork(ui.frame, false);
       await expect(ui.more).toBeInViewport({ ratio: 1 });
       await openMore(ui);
       await expect(ui.panel).toBeInViewport({ ratio: 1 });
-      await expect(ui.start).toBeInViewport({ ratio: 1 });
+      await expect(saveButton(ui.frame)).toBeInViewport({ ratio: 1 });
       await tick(ui.option('password'));
       await tick(ui.size('email'));
       await tick(ui.option('hidden'));
       // It never covers the button, however much it holds.
-      const [panel, button] = [await boxOf(ui.panel), await boxOf(ui.start)];
+      const [panel, button] = [await boxOf(ui.panel), await boxOf(saveButton(ui.frame))];
       expect(
         panel.y >= button.y + button.height ||
           panel.y + panel.height <= button.y ||
@@ -182,7 +180,7 @@ for (const locale of toolLocales) {
       expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([]);
       await ui.option('password').uncheck();
       await tick(ui.size('same'));
-      await expect(ui.start).toBeEnabled();
+      await expectWork(ui.frame);
       const { bytes } = await save(page, ui);
       // Only what was done is said.
       await expect(ui.done).toHaveText([ui.says('finishCleaned')]);
@@ -197,7 +195,7 @@ test('a password that was typed stays while the options are folded away, and say
   const ui = await open(page);
   await openMore(ui);
   await tick(ui.option('password'));
-  await press(ui.start);
+  await pressSave(ui.frame);
   await expect(ui.note).toHaveText(ui.t('newPassword.empty'));
   await expect(ui.first).toBeFocused();
   await ui.first.fill('secret');
@@ -205,7 +203,7 @@ test('a password that was typed stays while the options are folded away, and say
   await page.keyboard.press('Escape');
   await expect(ui.panel).toBeHidden();
   await expect(ui.more).toBeFocused();
-  await press(ui.start);
+  await pressSave(ui.frame);
   await expect(ui.panel).toBeVisible();
   await expect(ui.note).toHaveText(ui.t('newPassword.different'));
   await expect(ui.again).toBeFocused();
@@ -226,7 +224,7 @@ test('the next save begins with the same options, and asks for the password agai
   await press(ui.change);
   await expect(ui.count).toHaveText('2');
   await expect(ui.panel).toBeHidden();
-  await press(ui.start);
+  await pressSave(ui.frame);
   await expect(ui.first).toBeFocused();
   await expect(ui.first).toHaveValue('');
   await expect(ui.size('smaller')).toBeChecked();
@@ -363,9 +361,9 @@ for (const locale of toolLocales) {
       async operate() {
         await openCrop(ui);
         await expect(ui.frame.locator('.grip')).toHaveCount(8);
-        await expect(ui.start).toBeDisabled();
+        await expectWork(ui.frame, false);
         await pullGrip(page, ui, 'left', [0.25, 0]);
-        await expect(ui.start).toBeEnabled();
+        await expectWork(ui.frame);
         await press(ui.frame.locator('[data-action=crop-all]'));
         // The other pages are shown as they will be, and so are all small ones.
         await expect(ui.frame.locator('.page-cell [data-cropped]')).toHaveCount(3);
@@ -377,8 +375,7 @@ for (const locale of toolLocales) {
         // Folded away, the open page is shown as it will be too.
         await press(ui.frame.locator('[data-panel=crop]'));
         await expect(ui.frame.locator('.stage [data-cropped]')).toBeVisible();
-        await press(ui.start);
-        await expect(resultLink(ui.frame)).toBeVisible(WORK);
+        await saveFile(ui.frame);
       },
     });
     const { bytes } = await download(page, resultLink(ui.frame));
@@ -395,13 +392,13 @@ test('on a phone, a finger pulls a handle, and a page that was cropped can be sh
   await page.setViewportSize({ width: 390, height: 844 });
   const ui = await open(page);
   await openCrop(ui);
-  await expect(ui.start).toBeInViewport({ ratio: 1 });
+  await expect(saveButton(ui.frame)).toBeInViewport({ ratio: 1 });
   await pullGrip(page, ui, 'right', [-0.3, 0]);
   const none = ui.frame.locator('[data-action=crop-none]');
   await expect(none).toHaveAttribute('aria-disabled', 'false');
   await press(none);
   await expect(none).toHaveAttribute('aria-disabled', 'true');
-  await expect(ui.start).toBeDisabled();
+  await expectWork(ui.frame, false);
 });
 
 test('what is added to a cropped page lies on the part that stays', async ({ page }) => {

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { photoJpeg } from '../fixtures/pictures.ts';
-import { fixtureFile, pdfFile, resultLink } from './frame.ts';
+import { fixtureFile, pdfFile, resultLink, saveFile } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import {
   act,
@@ -51,8 +51,7 @@ const pagesOf = (pdf: ReturnType<typeof openPdf>) =>
   textsOf(pdf).map((text) => Number(/page (\d+) line/.exec(text)?.[1] ?? 0) || text);
 async function saved(page: Page, ui: Organiser) {
   await press(ui.act('done'));
-  await press(ui.start);
-  await expect(resultLink(ui.frame)).toBeVisible(WORK);
+  await saveFile(ui.frame);
   const { name, bytes } = await download(page, resultLink(ui.frame));
   return { name, bytes, pdf: openPdf(bytes) };
 }
@@ -81,8 +80,7 @@ for (const locale of toolLocales)
           await expect(ui.chosen).toHaveCount(1);
           await expect(ui.tile(7).locator('img')).toBeVisible(WORK);
           await press(ui.act('done'));
-          await press(ui.start);
-          await expect(resultLink(ui.frame)).toBeVisible(WORK);
+          await saveFile(ui.frame);
         },
       });
       const { name, bytes } = await download(page, resultLink(ui.frame));

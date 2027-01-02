@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { fixtureFile, pdfFile, resultLink } from './frame.ts';
+import { fixtureFile, pdfFile, resultLink, saveFile } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import {
   act,
@@ -26,8 +26,7 @@ const PHONE = { width: 390, height: 844 };
 /** Saves the whole file, from the view of one page. */
 async function saved(page: Page, ui: Organiser) {
   await press(ui.act('done'));
-  await press(ui.start);
-  await expect(resultLink(ui.frame)).toBeVisible(WORK);
+  await saveFile(ui.frame);
   const { name, bytes } = await download(page, resultLink(ui.frame));
   return { name, pdf: openPdf(bytes) };
 }
@@ -66,8 +65,7 @@ for (const locale of toolLocales) {
         await act(ui, 'delete');
         await expect.poll(() => orderOf(ui)).toEqual([3, 4, 1, 2, 5, 6]);
         await press(ui.act('done'));
-        await press(ui.start);
-        await expect(resultLink(ui.frame)).toBeVisible(WORK);
+        await saveFile(ui.frame);
       },
     });
     const { name, bytes } = await download(page, resultLink(ui.frame));
