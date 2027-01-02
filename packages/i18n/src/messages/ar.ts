@@ -71,6 +71,7 @@ export const ar = {
   'tool.notStarted': 'لم تُفتح الأداة. تحقق من اتصالك.',
   'tool.retry': 'حاول مرة أخرى',
   'tool.tryRepair': 'هذا الملف تالف. قد تتمكن من إصلاحه هنا: {page}',
+  'tool.needsScripts': 'لاستخدام هذه الأداة، فعِّل JavaScript في متصفحك.',
   'tool.readMore': 'اقرأ المزيد',
   'tool.readLess': 'اعرض أقل',
   'tool.faq': 'الأسئلة الشائعة',

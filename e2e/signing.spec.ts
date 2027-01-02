@@ -299,6 +299,10 @@ for (const id of ['fill-form', 'edit-pdf']) {
       await expect(note).toBeHidden();
       await field.focus();
       await expect(note).toBeVisible();
+      // All of it: without its beginning or its end the sentence could say the opposite.
+      const [paper, said] = [await boxOf(frame.locator('.form-layer')), await boxOf(note)];
+      expect(said.x).toBeGreaterThanOrEqual(paper.x);
+      expect(said.x + said.width).toBeLessThanOrEqual(paper.x + paper.width);
       await page.keyboard.type('geheim-9');
       await ui.field('solid').fill('seen');
       const { bytes } = await save(page, frame, ui);
