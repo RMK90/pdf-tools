@@ -138,10 +138,12 @@ const readOf = (ui: Ui) => async () =>
         const { data } = canvas
           .getContext('2d')
           ?.getImageData(0, 0, canvas.width, canvas.height) ?? { data: [] };
+        // Thin lines cover no pixel whole, so the one that is covered most says the colour.
+        let most = 0;
         for (let at = 0; at < data.length; at += 4)
-          if (data[at + 3] === 255) {
-            ink = Array.from(data.slice(at, at + 3)).join();
-            break;
+          if ((data[at + 3] ?? 0) > most) {
+            most = data[at + 3] ?? 0;
+            ink = Array.from(data.slice(at, at + 3), (part) => Math.round(part / 32)).join();
           }
       }
       const share = (value: number, whole: number) => Math.round((value / whole) * 1000);
