@@ -138,10 +138,12 @@ const readOf = (ui: Ui) => async () =>
         const { data } = canvas
           .getContext('2d')
           ?.getImageData(0, 0, canvas.width, canvas.height) ?? { data: [] };
+        // Thin lines cover no pixel whole, so the one that is covered most says the colour.
+        let most = 0;
         for (let at = 0; at < data.length; at += 4)
-          if (data[at + 3] === 255) {
-            ink = Array.from(data.slice(at, at + 3)).join();
-            break;
+          if ((data[at + 3] ?? 0) > most) {
+            most = data[at + 3] ?? 0;
+            ink = Array.from(data.slice(at, at + 3), (part) => Math.round(part / 32)).join();
           }
       }
       const share = (value: number, whole: number) => Math.round((value / whole) * 1000);
@@ -481,6 +483,28 @@ test.describe('the marker', () => {
       await expect(marks(ui)).toHaveCount(0);
     });
   });
+});
+
+test('a text stays where it is while it gets another colour', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const ui = await open(page);
+  await place(ui, 'text', 'mouse');
+  await choose(ui, 'mouse');
+  await ui.sheet.evaluate((sheet) => {
+    new MutationObserver((changes) => {
+      const gone = changes.flatMap(({ removedNodes }) => Array.from(removedNodes));
+      const isThing = (node: Node) =>
+        node instanceof Element &&
+        (node.matches('[data-placed]') || node.querySelector('[data-placed]') !== null);
+      if (gone.some(isThing)) document.documentElement.dataset.vanished = '';
+    }).observe(sheet, { childList: true, subtree: true });
+  });
+  const ink = async () => (await readOf(ui)())[0]?.at(-1);
+  const before = await ink();
+  await press(ui.bar.locator('label:has(input[value=red])'));
+  await expect.poll(ink).not.toBe(before);
+  await expect(ui.frame.locator('html')).not.toHaveAttribute('data-vanished');
+  await expect(ui.chosen).toBeVisible();
 });
 
 test('two clicks on the gap between two words choose one of them', async ({ page }) => {

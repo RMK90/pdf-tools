@@ -291,6 +291,49 @@ test('the main button waits until an answer differs from the file', async ({ pag
   expect(textOf(pdf, 0)).toContain('Sample value');
 });
 
+// On page 2, with its field at the lower edge, the end of page 1 fills more of the view and is about to open.
+for (const what of ['a field', 'an empty place'])
+  test(`a press on ${what} of the open page keeps it open, whatever fills the view @cross`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(WIDE);
+    const { frame, ui } = await open(page);
+    await later(frame);
+    await expect(ui.at).toHaveText('Page 2 of 3');
+    const size = ui.field('size');
+    // In one go, as a quick hand does it: the other page opens after 100 ms.
+    await size.evaluate((field, isField) => {
+      field.scrollIntoView({ block: 'end' });
+      const { right, top } = field.getBoundingClientRect();
+      const there = document.elementFromPoint(right + 120, top + 10);
+      const pressed = isField ? field : there;
+      const at = { bubbles: true, cancelable: true, button: 0, clientX: right + 120, clientY: top };
+      pressed?.dispatchEvent(new PointerEvent('pointerdown', { ...at, pointerType: 'mouse' }));
+      if (pressed instanceof HTMLElement) pressed.click();
+    }, what === 'a field');
+    const [first, second] = [0, 1].map((number) =>
+      frame.locator(`[data-number="${String(number)}"]`),
+    );
+    const seen = async (one = first) => {
+      const [box, view] = [await one?.boundingBox(), await ui.stage.boundingBox()];
+      if (!box || !view) return 0;
+      return Math.min(box.y + box.height, view.y + view.height) - Math.max(box.y, view.y);
+    };
+    await expect.poll(async () => (await seen()) - (await seen(second))).toBeGreaterThan(50);
+    // Longer than it takes another page to open.
+    await page.waitForTimeout(400);
+    await expect(second ?? ui.stage).toHaveClass(/\bstage\b(?!-)/);
+    await expect(ui.at).toHaveText('Page 2 of 3');
+    if (what === 'a field') await expect(size).toBeChecked();
+    // Once the view moves on, the page that fills it opens as before.
+    await ui.stage.evaluate((view) => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      view.scrollTop -= 40;
+    });
+    await expect(ui.at).toHaveText('Page 1 of 3');
+    await expect(first ?? ui.stage).toHaveClass(/\bstage\b(?!-)/);
+  });
+
 test('one undo goes back through fields, text and pages, and shows where', async ({ page }) => {
   await page.setViewportSize(WIDE);
   const { frame, ui } = await open(page);
