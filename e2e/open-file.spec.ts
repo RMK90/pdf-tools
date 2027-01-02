@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
 import { createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
+import { iconOf } from '@pdf-tools/tools';
 import { openChoices, openVariants, type OpenKind } from '@pdf-tools/tools/open-file';
 import { photoJpeg } from '../fixtures/pictures.ts';
 import { formatBytes } from '../packages/ui/src/format.ts';
@@ -193,7 +194,10 @@ test('a tool that loads a language first opens without the file, and the card sa
 test('a passport photo opens the page for ID photos', async ({ page }) => {
   const frame = await openCard(page);
   await choose(frame, kinds.image);
-  await press(frame.getByRole('button', { name: nameOf('id-photo', 'en') }));
+  const button = frame.getByRole('button', { name: nameOf('id-photo', 'en') });
+  // A portrait, and not the drawing of "Crop image", whose page it is.
+  await expect(button.locator('path').first()).toHaveAttribute('d', iconOf('id-photo').path);
+  await press(button);
   await expect(page.locator('h1')).toHaveText(
     toolContent['crop-image']?.variants['id-photo']?.en?.h1 ?? '-',
   );

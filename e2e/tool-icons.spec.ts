@@ -1,11 +1,15 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { createTranslator, locales, toolContent } from '@pdf-tools/i18n';
-import { iconOf, toolIcons, tools } from '@pdf-tools/tools';
+import { createTranslator, homeWords, locales, toolContent } from '@pdf-tools/i18n';
+import { iconOf, pageIcons, toolIcons, tools, type Page as SitePage } from '@pdf-tools/tools';
 import { likenessOf } from '../scripts/design/icon-likeness.ts';
 import { chooseFiles, merge, mergePages, openTool, pdfFile, toolPages } from './frame.ts';
 import { isNewHome, pages, toolLocales } from './site.ts';
 
 /** The icon of each tool: where it stands, which way it points, and that no two are alike. */
+
+/** The icon of a page in a list. On the new site a page that stands there by itself has its own. */
+const entryIcon = (tool: SitePage['tool'], variant: SitePage['variant']): string =>
+  isNewHome && variant !== undefined && variant.id in pageIcons ? variant.id : (tool?.id ?? '');
 
 /** Drawn and in the right direction, and nothing that is read out. */
 async function expectIcon(icon: Locator, id: string, locale: keyof typeof locales): Promise<void> {
@@ -30,12 +34,15 @@ for (const { path, locale } of pages.filter((page) => page.id === 'home')) {
     );
     expect(ids.length).toBeGreaterThan(30);
     for (const [at, id] of ids.entries()) {
-      const [tool = ''] = id.split('/');
+      const own = pages.find((one) => one.id === id && one.locale === locale);
+      const name = entryIcon(own?.tool, own?.variant);
       const icon = rows.nth(at).locator('svg').first();
-      await expectIcon(icon, tool, locale);
-      const shape = id === tool ? icon.locator('path').first() : icon.locator('use');
-      if (id === tool) await expect(shape).toHaveAttribute('d', iconOf(tool).path);
-      else await expect(shape).toHaveAttribute('href', `#icon-${tool}`);
+      await expectIcon(icon, name, locale);
+      // A page without an icon of its own points to the one in the row of its tool.
+      const isDrawn = own?.variant === undefined || name === own.variant.id;
+      const shape = isDrawn ? icon.locator('path').first() : icon.locator('use');
+      if (isDrawn) await expect(shape).toHaveAttribute('d', iconOf(name).path);
+      else await expect(shape).toHaveAttribute('href', `#icon-${name}`);
     }
     // Everything else on the page shows the drawing of the row, so none is sent twice.
     const html = await (await request.get(path)).text();
@@ -43,6 +50,28 @@ for (const { path, locale } of pages.filter((page) => page.id === 'home')) {
       const times = html.split(`d="${iconOf(id).path}"`).length - 1;
       expect(times, id).toBe(ids.includes(id) ? 1 : 0);
     }
+    for (const [id, { path: shape }] of Object.entries(pageIcons))
+      expect(html.split(`d="${shape}"`).length - 1, id).toBe(isNewHome ? 1 : 0);
+  });
+
+  test(`${path} shows the portrait for ID photos in the search and with the favourites`, async ({
+    page,
+  }) => {
+    test.skip(!isNewHome, 'The public site keeps its home page');
+    await page.addInitScript(() => {
+      localStorage.setItem('favourites', JSON.stringify(['crop-image/id-photo', 'crop-image']));
+    });
+    await page.goto(path);
+    const chips = page.locator('[data-your-tools] li svg');
+    await expect(chips).toHaveCount(2);
+    for (const [at, id] of ['id-photo', 'crop-image'].entries()) {
+      await expectIcon(chips.nth(at), id, locale);
+      await expect(chips.nth(at).locator('use')).toHaveAttribute('href', `#icon-${id}`);
+    }
+    await page.getByRole('combobox', { name: t('search.label') }).fill(homeWords[locale].idPhoto);
+    const found = page.locator('[data-find] [role=option][data-variant=id-photo] svg');
+    await expectIcon(found, 'id-photo', locale);
+    await expect(found.locator('use')).toHaveAttribute('href', '#icon-id-photo');
   });
 
   test(`${path} shows icons in the search and with the tools used last`, async ({ page }) => {
@@ -92,7 +121,7 @@ for (const locale of toolLocales) {
           const of =
             other?.tool ??
             tools.find(({ variants = [] }) => variants.some((one) => one === other?.tablesOf));
-          expectDrawing(item, of?.id ?? '', path);
+          expectDrawing(item, entryIcon(of, other?.variant), path);
         }
       }
     }
@@ -127,7 +156,7 @@ for (const locale of toolLocales) {
     await page.goto(`/${locale}/tool-icons/`);
     await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
     const rows = page.locator('[data-icon]');
-    await expect(rows).toHaveCount(tools.length);
+    await expect(rows).toHaveCount(tools.length + Object.keys(pageIcons).length);
     for (const row of await rows.all()) {
       const id = (await row.getAttribute('data-icon')) ?? '';
       // Three sizes, light and dark, in both directions.
@@ -143,6 +172,6 @@ for (const locale of toolLocales) {
 test('no two icons are alike at 20 px', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'The limit is for the pixels of one engine');
   await page.goto('about:blank');
-  const [nearest] = await likenessOf(page, toolIcons);
+  const [nearest] = await likenessOf(page, { ...toolIcons, ...pageIcons });
   expect(nearest?.alike, nearest?.pair.join(' and ')).toBeLessThan(0.8);
 });

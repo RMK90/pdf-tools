@@ -1,5 +1,5 @@
 import type { Locale, ToolContent } from '@pdf-tools/i18n';
-import { iconOf, type ToolIcon } from './icons.ts';
+import { iconOf, pageIcons, type ToolIcon } from './icons.ts';
 import { openIds, openVariants } from './open-file.ts';
 import type { ToolDefinition } from './types.ts';
 
@@ -31,6 +31,7 @@ export function openTexts(
     const summary = (own?.isNamed === true ? page?.summary : undefined) ?? text.summary[locale];
     // Some tools are written in some languages alone, and have empty texts in the others.
     if (!name || !summary) return [];
-    return [{ id, name, summary, icon: iconOf(tool.id), group: tool.group }];
+    const icon = iconOf(id in pageIcons ? id : tool.id);
+    return [{ id, name, summary, icon, group: tool.group }];
   });
 }

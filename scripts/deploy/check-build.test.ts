@@ -1,7 +1,7 @@
 import { loadSiteConfig, type SiteConfig } from '@pdf-tools/config';
 import { exampleProduction } from '@pdf-tools/config/example';
 import { guideContent, homeWords, toolContent } from '@pdf-tools/i18n';
-import { toolIcons, tools, type VariantDefinition } from '@pdf-tools/tools';
+import { pageIcons, toolIcons, tools, type VariantDefinition } from '@pdf-tools/tools';
 import { expect, test } from 'vitest';
 import { checkBuild, type BuiltFiles } from './check-build.ts';
 
@@ -80,6 +80,18 @@ test('refuses a tool on the public site that only staging may have', () => {
     // Published since D-123.
     expect(checkBuild(site, files, production)).not.toContain(expected);
   }
+});
+
+test('refuses the icon of a page of a tool while the public site keeps its home page', () => {
+  const files = new Map([
+    ['en/index.html', `<path d="${pageIcons['id-photo']?.path ?? '-'}"></path>`],
+  ]);
+  const found = (one: SiteConfig) =>
+    checkBuild('shell', files, one).filter((problem) => / icon\b/.test(problem));
+  expect(found(loadSiteConfig(exampleProduction))).toEqual([
+    'en/index.html has the icon of "id-photo", which is not published yet',
+  ]);
+  expect(found(config)).toEqual([]);
 });
 
 test('refuses the icon of a tool that is not published yet, and the page of all icons', () => {

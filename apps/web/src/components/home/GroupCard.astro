@@ -1,7 +1,14 @@
 ---
 import { createTranslator, idPhotoWords } from '@pdf-tools/i18n';
 import type { Page, ToolGroup } from '@pdf-tools/tools';
-import { groupName, nameOf, summaryOf, tablesPage } from '../../lib/site.ts';
+import {
+  groupName,
+  hasOwnIcon,
+  iconNameOf,
+  nameOf,
+  summaryOf,
+  tablesPage,
+} from '../../lib/site.ts';
 import Icon from '../Icon.astro';
 import ToolIcon from '../ToolIcon.astro';
 
@@ -27,17 +34,11 @@ const t = createTranslator(locale);
   <ul>
     {pages.map((page) => {
       const tables = tablesPage(page);
-      const { tool, variant } = page;
+      // A page without an icon of its own shows the drawing in the row of its tool.
+      const isDrawn = page.variant === undefined || hasOwnIcon(page);
       return (
         <li data-tool-card={page.id}>
-          {tool && (
-            <ToolIcon
-              tool={tool.id}
-              isDrawnFor={variant === undefined}
-              isCopy={variant !== undefined}
-              class="size-5"
-            />
-          )}
+          <ToolIcon tool={iconNameOf(page)} isDrawnFor={isDrawn} isCopy={!isDrawn} class="size-5" />
           {/* The link covers the whole row, so that it can be chosen anywhere on it. */}
           <a href={encodeURI(page.path)} class="name">
             {nameOf(page)}

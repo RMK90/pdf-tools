@@ -1,6 +1,6 @@
 ---
 import { createTranslator, homeWords, type Locale } from '@pdf-tools/i18n';
-import { searchEntries, summaryOf } from '../../lib/site.ts';
+import { iconNameOf, searchEntries, summaryOf } from '../../lib/site.ts';
 import ToolIcon from '../ToolIcon.astro';
 
 /**
@@ -63,7 +63,7 @@ const { search } = homeWords[locale];
         data-words={words}
         data-own={ownWords}
       >
-        <ToolIcon tool={tool} isCopy class="size-5" />
+        <ToolIcon tool={iconNameOf(page)} isCopy class="size-5" />
         <span>
           <strong>{name}</strong>
           {(variant === undefined || page.variant?.hasCard) && <small>{summaryOf(page)}</small>}
