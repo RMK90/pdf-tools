@@ -109,54 +109,57 @@ export function PageMoves(props: FieldProps) {
 }
 
 /** On a phone: "1 / 2" over the corner of the page. A tap on it asks for a number. */
-export function PageChip(props: FieldProps) {
-  const { says, at, total, onGo } = props;
+export function PageChip({
+  says,
+  at,
+  total,
+  onOpen,
+}: Omit<FieldProps, 'onGo'> & { readonly onOpen: () => void }) {
   const { t } = useLanguage();
-  const place = useRef<HTMLDivElement>(null);
-  const [isOpen, setIsOpen] = useState(false);
-  const close = () => {
-    setIsOpen(false);
-  };
   return (
-    <div ref={place} class="page-chip">
+    <div class="page-chip">
       <CountChip
         on="floating"
         data-page="chip"
         aria-haspopup="dialog"
         label={says('pageGo')}
-        onPress={() => {
-          setIsOpen(true);
-        }}
+        onPress={onOpen}
       >
         {t('stage.pageShort', { page: at, total })}
       </CountChip>
       <span class="part-unseen stage-at" aria-live="polite">
         {t('stage.page', { page: at, total })}
       </span>
-      {isOpen && (
-        <DropOrSheet
-          title={says('pageGo')}
-          by={place}
-          closeLabel={t('viewer.close')}
-          onClose={close}
-        >
-          <div class="page-go">
-            <PageNumber
-              {...props}
-              takesFocus
-              onGo={(to) => {
-                onGo(to);
-                close();
-              }}
-            />
-            <span>{says('pageOf', { total })}</span>
-            <Button kind="primary" data-action="go" onPress={close}>
-              {says('pageGoNow')}
-            </Button>
-          </div>
-        </DropOrSheet>
-      )}
     </div>
+  );
+}
+
+/** The number that the chip asks for. It stands beside the bars of the window, which would cover it in the chip. */
+export function PageSheet({ onClose, ...props }: FieldProps & { readonly onClose: () => void }) {
+  const { says, total, onGo } = props;
+  const chip = {
+    get current() {
+      return document.querySelector<HTMLElement>('.page-chip');
+    },
+  };
+  const { t } = useLanguage();
+  return (
+    <DropOrSheet title={says('pageGo')} by={chip} closeLabel={t('viewer.close')} onClose={onClose}>
+      <div class="page-go">
+        <PageNumber
+          {...props}
+          takesFocus
+          onGo={(to) => {
+            onGo(to);
+            onClose();
+          }}
+        />
+        <span>{says('pageOf', { total })}</span>
+        <Button kind="primary" data-action="go" onPress={onClose}>
+          {says('pageGoNow')}
+        </Button>
+      </div>
+    </DropOrSheet>
   );
 }
 
