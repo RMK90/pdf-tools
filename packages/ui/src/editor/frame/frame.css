@@ -87,6 +87,11 @@ body:has([data-window]) > #tool {
   display: flex;
   align-items: center;
 }
+.page-number {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--size-control);
+}
 .page-field {
   box-sizing: content-box;
   min-inline-size: 1.5rem;

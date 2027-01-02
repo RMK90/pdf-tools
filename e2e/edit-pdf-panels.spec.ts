@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readerPdf } from '../fixtures/reader.ts';
-import { fromMore } from './editor-ui.ts';
+import { openComments } from './editor-ui.ts';
 import { fixtureFile, pdfFile } from './frame.ts';
 import { middleOf, openEditor, WORK, type Organiser } from './organise-ui.ts';
 import { press } from './pages-ui.ts';
@@ -130,8 +130,7 @@ for (const size of [WIDE, PHONE])
   }) => {
     await page.setViewportSize(size);
     const ui = await openEditor(page, 'en', fixtureFile('marks'));
-    if (size === PHONE) await fromMore(ui.frame, 'comments');
-    else await press(ui.frame.locator('[data-reader=comments]'));
+    await openComments(ui.frame);
     const panel = ui.frame.locator('.comments-panel');
     const cards = panel.locator('[data-comment]');
     await expect(cards.first()).toBeVisible(WORK);

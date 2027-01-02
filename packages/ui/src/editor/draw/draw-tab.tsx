@@ -8,8 +8,7 @@ import {
   type RemoteContent,
   type StampName,
 } from '@pdf-tools/pdf-core';
-import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Chips } from '../../chips.tsx';
+import { useRef, useState } from 'preact/hooks';
 import { useFocusPlaced } from '../../focus-placed.ts';
 import { placeStyle } from '../../page-stage.tsx';
 import { Picture, TurnedPicture } from '../../picture.tsx';
@@ -77,7 +76,6 @@ const TOOLS = {
   select: 'drawSelect',
 } as const;
 type Tool = keyof typeof TOOLS;
-const toolNames = Object.keys(TOOLS) as readonly Tool[];
 /** For the tools of the editor. With every other one, what is drawn can only be chosen. */
 const OF_TOOL: Partial<Record<EditorTool, Tool>> = {
   ...{ draw: 'pen', note: 'note', image: 'image', stamp: 'stamp', qr: 'code' },
@@ -142,7 +140,6 @@ export function useDrawing({
   positionOf,
   say: setSaid,
   surroundings,
-  onChosen,
   state,
   onChange,
   says,
@@ -152,19 +149,14 @@ export function useDrawing({
   onPlaced,
 }: Setup): StageView {
   const { locale, t } = useLanguage();
-  const id = useId();
-  const [ownTool, setTool] = useState<Tool>('pen');
   const [shapeKind, setShapeKind] = useState<ShapeKind>('box');
-  /** The tool of the editor, or the one that was chosen here. */
-  const tool: Tool =
-    inUse === undefined ? ownTool : inUse === 'shape' ? shapeKind : (OF_TOOL[inUse] ?? 'select');
+  const tool: Tool = inUse === 'shape' ? shapeKind : (OF_TOOL[inUse ?? 'select'] ?? 'select');
   const isPhone = useIsPhone();
   const [colour, setColour] = useState<TextColour>('red');
   const [line, setLine] = useState<LineName>('medium');
   const [fill, setFill] = useState<Fill>();
   const [link, setLink] = useState('');
   const [problem, setProblem] = useState<string>();
-  const isPressed = useRef(false);
   /** The note whose words are about to be typed. */
   const typesIn = useRef<number>(undefined);
   const { made, items, page } = state;
@@ -173,11 +165,6 @@ export function useDrawing({
   const focusPlaced = useFocusPlaced(root, isOpen);
 
   const current = items.find(({ key }) => key === selected);
-  // Somebody pressed a drawing with another tab open, to change it. The next press is not to draw.
-  const isChosen = current !== undefined;
-  useLayoutEffect(() => {
-    if (isOpen && isChosen) setTool('select');
-  }, [isOpen]);
   const style = { colour, line, fill };
   const madeOf = (item: NewDrawing) =>
     item.kind === 'stamp' ? made.find((one) => one.id === item.made) : undefined;
@@ -411,7 +398,6 @@ export function useDrawing({
   };
   const hasFill = kind === 'box' || kind === 'oval';
   const hasLine = hasFill || kind === 'pen' || kind === 'line' || kind === 'arrow';
-  const showsColour = hasLine || kind === 'note' || (tool === 'stamp' && current === undefined);
 
   const again = onePerKin(made).filter(({ name }) =>
     tool === 'code'
@@ -425,12 +411,6 @@ export function useDrawing({
     const { box, turn } = seen(item, on);
     return { box, turn, picture: madeOf(item)?.picture };
   };
-
-  const chosen = [
-    says(TOOLS[current?.kind !== 'stamp' ? kind : isPlacing ? tool : 'image']),
-    ...(showsColour ? [t(`colour.${shown.colour}`)] : []),
-    ...(hasLine ? [says(LINE_LABELS[shown.line])] : []),
-  ];
 
   const dots = (size: 'bar' | 'sheet', value: TextColour | undefined) => (
     <ColourDots
@@ -661,147 +641,7 @@ export function useDrawing({
   return {
     ...{ bar, settings, sheet },
     ...(inUse !== undefined && canDraw(tool) ? { hint: says(HOW[tool]) } : {}),
-    chosen: `${says('drawWith')}: ${new Intl.ListFormat(locale, { type: 'unit' }).format(chosen)}`,
-    options: (
-      <>
-        {/* With a finger or the mouse, a tool is chosen once. The arrow keys go through all of them. */}
-        <div
-          class="draw-tools"
-          onPointerDown={() => {
-            isPressed.current = true;
-          }}
-          onKeyDown={() => {
-            isPressed.current = false;
-          }}
-          onClick={({ target }) => {
-            if (!isPressed.current || !(target instanceof HTMLInputElement)) return;
-            // What is put on the page with a button of its own still needs that.
-            if (!['image', 'stamp', 'code'].includes(target.value)) setTimeout(() => onChosen?.());
-          }}
-        >
-          <Chips
-            label={says('drawWith')}
-            chips={toolNames.map((one) => ({ value: one, label: says(TOOLS[one]) }))}
-            value={tool}
-            onChange={(one) => {
-              setTool(one);
-              setProblem(undefined);
-              setSelected(undefined);
-            }}
-          />
-        </div>
-        {hasFill && <p class="hint draw-says">{says('drawHides')}</p>}
-        {showsColour && (
-          <Chips
-            label={t('text.colour')}
-            chips={colourNames.map((one) => ({ value: one, label: t(`colour.${one}`) }))}
-            value={shown.colour}
-            onChange={recolour}
-          />
-        )}
-        {hasLine && (
-          <Chips
-            label={says('drawWidth')}
-            chips={lineNames.map((one) => ({ value: one, label: says(LINE_LABELS[one]) }))}
-            value={shown.line}
-            onChange={thicken}
-          />
-        )}
-        {hasFill && (
-          <Chips
-            label={says('drawFill')}
-            chips={fillNames.map((one) => ({
-              value: one,
-              label: says(one === 'none' ? 'drawNoFill' : FILL_LABELS[one]),
-            }))}
-            value={shown.fill ?? 'none'}
-            onChange={(one) => {
-              refill(one === 'none' ? undefined : one);
-            }}
-          />
-        )}
-        {tool === 'stamp' && (
-          <div class="stage-tools">
-            {words.map((name) => (
-              <button
-                key={name}
-                type="button"
-                class="button"
-                data-kind="plain"
-                data-stamp={name}
-                onClick={() => {
-                  stampWith(name, says(WORDS[name]));
-                }}
-              >
-                {says(WORDS[name])}
-              </button>
-            ))}
-            <button
-              type="button"
-              class="button"
-              data-kind="plain"
-              data-stamp="Date"
-              onClick={() => {
-                stampWith('Date', longDate(locale, new Date()));
-              }}
-            >
-              {says('drawToday')}
-            </button>
-          </div>
-        )}
-        {(tool === 'stamp' || tool === 'image') && (
-          <div class="draw-image">
-            <PicturePicker
-              // The paper around ink is no part of a stamp, but white is a colour of a photo.
-              key={tool}
-              model={model}
-              label={says(tool === 'stamp' ? 'drawOwnStamp' : 'drawChooseImage')}
-              cutsPaper={tool === 'stamp'}
-              onDone={(picture) => {
-                if (picture === undefined) setProblem(t('sign.noPicture'));
-                else void make('Image', { type: 'picture', picture });
-              }}
-            />
-          </div>
-        )}
-        {tool === 'code' && (
-          <div class="sign-row">
-            <label for={`${id}-link`}>{says('drawLink')}</label>
-            <input
-              id={`${id}-link`}
-              class="text-input"
-              type="text"
-              inputMode="url"
-              dir="ltr"
-              autocomplete="off"
-              autocapitalize="off"
-              spellcheck={false}
-              value={link}
-              onInput={({ currentTarget }) => {
-                setLink(currentTarget.value);
-                setProblem(undefined);
-              }}
-              onKeyDown={(event) => {
-                // Enter also ends a word that an input method is still composing.
-                if (event.key !== 'Enter' || event.isComposing) return;
-                event.preventDefault();
-                addCode();
-              }}
-            />
-            <button
-              type="button"
-              class="button"
-              data-kind="plain"
-              data-action="add-code"
-              onClick={addCode}
-            >
-              {says('drawAddCode')}
-            </button>
-          </div>
-        )}
-        {usedBefore}
-      </>
-    ),
+    options: null,
     things: {
       items: items
         .filter((item) => item.page === page)

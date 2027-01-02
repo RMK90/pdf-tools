@@ -35,7 +35,7 @@ export interface StageSetup {
 
 /**
  * What such a part shows. A hook makes it, so that the same code is a tool of its own and a tab of the
- * editor (docs/tools/edit-pdf.md, "A new tab").
+ * editor (docs/tools/edit-pdf.md, "A new tool").
  */
 export interface StageView {
   readonly options: ComponentChildren;

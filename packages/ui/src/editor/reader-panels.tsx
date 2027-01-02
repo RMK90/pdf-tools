@@ -2,7 +2,7 @@ import type { OutlineEntry, PageGoal } from '@pdf-tools/pdf-core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { copyText } from '../copy-text.ts';
-import { Icon, type IconName } from '../icon.tsx';
+import { Button, IconButton, type PartIconName } from '../parts/index.ts';
 import { useLanguage } from '../text.tsx';
 import type { Hits } from './find-all.ts';
 
@@ -33,15 +33,9 @@ export function Panel({ name, label, onClose, children }: PanelProps) {
       }}
     >
       {children}
-      <button
-        type="button"
-        class="icon-button reader-close"
-        data-reader="close"
-        aria-label={t('viewer.close')}
-        onClick={onClose}
-      >
-        <Icon name="remove" />
-      </button>
+      <span class="reader-close">
+        <IconButton icon="close" label={t('viewer.close')} data-reader="close" onPress={onClose} />
+      </span>
     </div>
   );
 }
@@ -71,27 +65,22 @@ export function SearchPanel({ says, query, hits, number, onQuery, onStep, onClos
     if (!hits.isDone) return says('readerSearching');
     return says(hits.hasText ? 'readerNone' : 'readerNoText');
   };
-  const step = (by: 1 | -1, icon: IconName, label: string) => (
-    <button
-      type="button"
-      class="icon-button"
+  const step = (by: 1 | -1, icon: PartIconName, label: string) => (
+    <IconButton
+      {...{ icon, label }}
       data-reader={by > 0 ? 'next' : 'previous'}
-      aria-label={label}
-      title={label}
-      aria-disabled={count === 0}
-      onClick={() => {
+      isOff={count === 0}
+      onPress={() => {
         onStep(by);
       }}
-    >
-      <Icon name={icon} />
-    </button>
+    />
   );
   return (
     <Panel name="search" label={says('readerSearch')} onClose={onClose}>
       <input
         ref={input}
         type="search"
-        class="text-input"
+        class="reader-input"
         aria-label={says('readerSearchFor')}
         placeholder={says('readerSearchFor')}
         // As people type it, in either direction.
@@ -110,9 +99,10 @@ export function SearchPanel({ says, query, hits, number, onQuery, onStep, onClos
           onStep(event.shiftKey ? -1 : 1);
         }}
       />
-      {step(-1, 'up', says('readerPrevious'))}
-      {step(1, 'down', says('readerNext'))}
-      <p role="status" class="reader-said">
+      {step(-1, 'earlier', says('readerPrevious'))}
+      {step(1, 'later', says('readerNext'))}
+      {/* Numbers stand in the line, and a sentence below it. */}
+      <p role="status" class="reader-said" data-long={count === 0 || undefined}>
         {said()}
       </p>
     </Panel>
@@ -207,20 +197,18 @@ export function AddressPanel({ says, address, onClose }: AddressProps) {
       <p ref={shown} class="reader-address" dir="ltr">
         {address}
       </p>
-      <button
-        ref={copy}
-        type="button"
-        class="button"
-        data-kind="plain"
+      <Button
+        place={copy}
+        icon="copy"
         data-reader="copy"
         aria-describedby={id}
-        onClick={() => {
+        onPress={() => {
           const isDone = shown.current !== null && copyText(address, shown.current);
           setSaid(t(isDone ? 'text.copied' : 'inspect.notCopied'));
         }}
       >
         {says('readerCopy')}
-      </button>
+      </Button>
       <span role="status">{said}</span>
     </Panel>
   );

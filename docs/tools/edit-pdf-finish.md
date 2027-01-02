@@ -1,23 +1,23 @@
-# More options at the save, and cropping
+# Before saving, and cropping
 
 In `edit-pdf`, on staging with it. Code: `packages/ui/src/editor/finish.tsx`, `finish-state.ts`, `finish-report.tsx`, `crop-panel.tsx` and
 `crop-state.ts`, `apps/tool-frame/src/editor/finish.ts` and `save.ts`. Proof: `finish.test.ts`, `save-crop.test.ts`, `finish-state.test.ts` and
 `crop-state.test.ts` beside the code, and `e2e/edit-pdf-finish.spec.ts`.
 
-## More options
+## Before saving
 
-A button beside "Save changes" opens them over the page, and the main button stays in view. Whoever wants none of them sees one button, as before.
+The arrow beside "Save" opens these choices over the page, and on a phone "Save" itself does, in a sheet. Whoever wants none of them presses "Save" and has the file.
 
 | Option | The same as | What it does |
 | --- | --- | --- |
-| Set a password | `protect` | AES-256, asked for twice. Nothing else is forbidden |
-| Make it smaller | `compress`, "Balanced" | Never larger |
-| Fit in one email | `compress-to-size`, with the sizes of `zip` | The room in an email of that size. Without it the smallest file, which says so |
+| Set a password | `protect` | AES-256. One field, which can be shown. Nothing else is forbidden |
+| File size: Smaller | `compress`, "Balanced" | Never larger |
+| File size: Fit in an email | `compress-to-size`, with the sizes of `zip` | The room in an email of that size. Without it the smallest file, which says so |
 | Remove hidden data | `inspect`, with what is ticked there | What stays is named in the result |
 
 - **They hold for the next save too**, also of some pages, until another file is chosen. A number on the button says how many are on. They are no steps for undo, which is about the pages.
-- **The password has to be typed again for each save.** It is in the two fields alone, never in a state, and the fields go when the work begins. If it is missing, the
-  options open by themselves and the field has the focus.
+- **The password is kept until the file is closed**, in one place in memory and never in a state, since "Save" has to work with one press the next time too. If it is missing, the
+  choices open by themselves and the field has the focus.
 - One option is enough to save a file in which nothing else was changed. The engine then works on the file as it was chosen.
 - **Comments and drawings:** removing hidden data takes out comments, and so would take out what somebody has just drawn. So "Keep comments and drawings" is ticked as soon as something was drawn or marked, and a line says that comments from before stay too. Without the tick, a line in the colour of a problem says that the drawings go.
 - If something cannot be taken out without a change of the page, there is no file, and the same offer as in `inspect`: a copy that keeps it.
@@ -41,7 +41,7 @@ Each of them opens the file that the one before has written, and closes it again
 
 ## Cropping
 
-"Crop" in the tab "Pages" puts the box of `crop` with its eight handles over the open page.
+"Crop" under "Organise pages" (`edit-pdf-pages.md`) puts the box of `crop` with its eight handles over the open page.
 
 - It counts for the open page, at once. "Use on all pages" and "Use on these pages" give the same box to others, as a share of each page as it is seen now. Each pull, each
   press of a key and each of these buttons is one step for undo.

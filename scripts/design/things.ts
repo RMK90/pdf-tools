@@ -6,6 +6,7 @@ import { chromium, type Frame, type Page } from '@playwright/test';
 import { loadSiteConfig } from '@pdf-tools/config';
 import { createTranslator, isLocale } from '@pdf-tools/i18n';
 import { buildPages, tools } from '@pdf-tools/tools';
+import { useTool } from '../../e2e/frame.ts';
 import { collect, generatePdf } from '../../fixtures/pdf.ts';
 
 /**
@@ -113,6 +114,51 @@ try {
       if (await more.isVisible()) {
         await more.click();
         await shot('text-more');
+      }
+
+      const edit = await open(page, 'edit-pdf', locale);
+      await edit.locator('.stage [data-word]').first().waitFor({ state: 'attached' });
+      const words = edit.locator('.stage [data-word]');
+      const [first, last] = [await words.nth(1).boundingBox(), await words.nth(4).boundingBox()];
+      if (first === null || last === null) throw new Error('There are no words');
+      if (isPhone) await words.nth(1).dblclick();
+      else {
+        await page.mouse.move(first.x + 2, first.y + first.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(last.x + last.width - 4, last.y + last.height / 2, { steps: 6 });
+        await page.mouse.up();
+      }
+      await page.waitForTimeout(500);
+      await shot('edit-words');
+      await edit.locator('.word-bar-room [data-action=highlight]').click();
+      await page.waitForTimeout(400);
+      await shot('edit-mark-chosen');
+      await useTool(edit, 'highlight');
+      await page.waitForTimeout(300);
+      await shot('edit-marker');
+      for (const tool of [
+        'sign',
+        'stamp',
+        'image',
+        'qr',
+        'shape',
+        'draw',
+        'text',
+        'note',
+      ] as const) {
+        await useTool(edit, tool);
+        await page.waitForTimeout(400);
+        await shot(`edit-${tool}`);
+        if (tool === 'stamp') {
+          await edit.locator('[data-stamp=Approved]').click();
+          await page.waitForTimeout(400);
+          await shot('edit-stamp-chosen');
+        }
+        if (tool === 'shape') {
+          await edit.locator('.stage-scroller').press('Enter');
+          await page.waitForTimeout(400);
+          await shot('edit-shape-chosen');
+        }
       }
 
       const redact = await open(page, 'redact', locale);
