@@ -162,7 +162,6 @@ export function Work(props: WorkProps) {
     lines: state.parts.line.changes,
     onGo: go,
   });
-  const selecting = useSelecting({ root, pages, reads: reader.reads });
   /** Whether the pages did change. */
   const changePages = (edit: PageEdit) => {
     const before = model.state.pages;
@@ -203,6 +202,7 @@ export function Work(props: WorkProps) {
     reads: reader.reads,
     onGo: go,
   });
+  const selecting = useSelecting({ root, pages, reads: reader.reads, marker: marks.marker });
   const fields = useFormTab({
     ...{ pages, form, root, ...part('form'), positionOf: common.positionOf },
     onPage: go,

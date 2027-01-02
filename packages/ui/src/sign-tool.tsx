@@ -14,7 +14,7 @@ import {
   type Kin,
 } from './ink-colours.ts';
 import type { ObjectBar } from './editor/contract.ts';
-import { ObjectTools, toolsOf } from './object-tools.tsx';
+import { ObjectTools } from './object-tools.tsx';
 import { ColourDots } from './parts/index.ts';
 import type { StampInput, ToolModel } from './model.ts';
 import { PageStage } from './page-stage.tsx';
@@ -484,7 +484,6 @@ export function useSigning({
             },
           }
         : undefined,
-    tools: toolsOf(bar),
     // Beside everything, a click only leaves what was chosen.
     onBlank: () => {
       setSelected(undefined);

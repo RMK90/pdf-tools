@@ -7,7 +7,7 @@ import { useFocusPlaced } from './focus-placed.ts';
 import { cssColour } from './ink-colours.ts';
 import { HistoryTools, letterOf, useUndoKeys, type HistoryEdit } from './history-tools.tsx';
 import type { Thumbnail, ToolModel } from './model.ts';
-import { ObjectTools, PickButton, toolsOf } from './object-tools.tsx';
+import { ObjectTools, PickButton } from './object-tools.tsx';
 import {
   Button,
   CheckRow,
@@ -606,7 +606,6 @@ export function useTexts({
         }}
       />
     ),
-    tools: toolsOf(bar),
     problem,
     first: { step: 'first.add-text', isNeeded: items.length === 0 && draft === undefined },
     help: t('text.keys'),

@@ -59,27 +59,6 @@ export function ObjectTools({ bar, root, isHeld }: Props): ComponentChildren {
   );
 }
 
-/** The same as plain buttons, for the frame of the editor as it is until it draws the bar itself. */
-export const toolsOf = (bar: ObjectBar | undefined): ComponentChildren =>
-  bar !== undefined && (
-    <>
-      {bar.lead}
-      {bar.actions.map(({ id, label, isPressed, onPress }) => (
-        <button
-          key={id}
-          type="button"
-          class="button"
-          data-kind="plain"
-          data-item={id}
-          aria-pressed={isPressed}
-          onClick={onPress}
-        >
-          {label}
-        </button>
-      ))}
-    </>
-  );
-
 interface PickProps<Value extends string> {
   readonly label: string;
   readonly icon: PartIconName;

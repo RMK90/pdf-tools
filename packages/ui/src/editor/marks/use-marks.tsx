@@ -10,7 +10,6 @@ import {
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { cssColour } from '../../ink-colours.ts';
-import { toolsOf } from '../../object-tools.tsx';
 import { ColourDots } from '../../parts/index.ts';
 import { useFocusPlaced } from '../../focus-placed.ts';
 import { useMedia } from '../../media.ts';
@@ -453,7 +452,6 @@ export function useMarks({
           }}
         />
       ),
-      tools: toolsOf(bar),
       problem,
     },
     bar: (
