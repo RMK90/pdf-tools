@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { createTranslator, type Locale } from '@pdf-tools/i18n';
 import { chromium, expect, type Browser, type Frame, type Page } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -76,6 +77,10 @@ const scannedTable = async () => {
   return [pdf('table.pdf', new Uint8Array(await tablePdf(table).arrayBuffer()))];
 };
 
+const t = createTranslator(values.locale as Locale);
+const press = (frame: Frame, name: Parameters<typeof t>[0]) =>
+  frame.getByRole('button', { name: t(name), exact: true }).click();
+
 /** Where the files or the steps are others than in the tests of real files. */
 const own: Readonly<Record<string, Partial<Way>>> = {
   split: { prepare: (frame) => chooseWay(frame, 'every') },
@@ -88,6 +93,36 @@ const own: Readonly<Record<string, Partial<Way>>> = {
   'resize-image': { prepare: (frame) => frame.getByRole('spinbutton').first().fill('600') },
   'pdf-to-excel': { files: [pdf('report.pdf', excelPdf({ isArabic }))] },
   ocr: { files: await scanned(), startsItself: true },
+  // Those of the tests of real files name their controls in English.
+  reorder: { prepare: (frame) => press(frame, 'pages.later') },
+  sign: {
+    prepare: async (frame) => {
+      await frame.locator('input[value=type]').press('Space');
+      await frame.getByLabel(t('sign.name'), { exact: true }).fill('Ann Example');
+      await frame.locator('[data-action=add-name]').click();
+      await frame.locator('[data-placed]').waitFor();
+    },
+  },
+  'add-text': {
+    prepare: async (frame) => {
+      await frame.locator('.choice-row label', { hasText: t('text.tick') }).click();
+      await frame.locator('[data-action=add-item]').click();
+    },
+  },
+  'header-footer': { prepare: (frame) => press(frame, 'header.start.date') },
+  metadata: {
+    prepare: (frame) =>
+      frame.getByRole('textbox', { name: t('properties.title'), exact: true }).fill('A new title'),
+  },
+  crop: {
+    prepare: async (frame) => {
+      await frame.locator('[data-fold=margins] > summary').click();
+      const top = frame.locator('[data-fold=margins] input').first();
+      await top.fill('20');
+      await top.press('Enter');
+    },
+  },
+  redact: { prepare: (frame) => press(frame, 'redact.add') },
 };
 const pathOf = (id: string) => {
   const found = pages.find((page) => page.id === id && page.locale === values.locale);
