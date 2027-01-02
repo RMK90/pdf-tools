@@ -1,12 +1,18 @@
 import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
-import { createSays, createTranslator, toolContent } from '@pdf-tools/i18n';
+import { createSays, createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
 import * as mupdf from 'mupdf';
 import { photoJpeg } from '../fixtures/pictures.ts';
 import { readerPdf } from '../fixtures/reader.ts';
 import { dragTouch, fingersOn, pinch, slideTwo, type Spot } from './fingers.ts';
 import { chooseFiles, openTool, pdfFile, press, resultLink, saveFile, useTool } from './frame.ts';
 import { download, openPdf, tool } from './pages-ui.ts';
-import { expectOneUndo } from './screen-measures.ts';
+import {
+  expectInsideWindow,
+  expectNothingMoves,
+  expectOneUndo,
+  expectTargets,
+  expectTextSizes,
+} from './screen-measures.ts';
 
 /**
  * Everything that can lie on a page is handled in the same way, with the mouse, with fingers and with the keyboard
@@ -42,8 +48,12 @@ function editor(page: Page, frame: Frame) {
 }
 type Ui = ReturnType<typeof editor>;
 
-async function open(page: Page, file = pdfFile('report.pdf', 2)): Promise<Ui> {
-  const frame = await openTool(page, tool('edit-pdf', 'en'));
+async function open(
+  page: Page,
+  file = pdfFile('report.pdf', 2),
+  locale: Locale = 'en',
+): Promise<Ui> {
+  const frame = await openTool(page, tool('edit-pdf', locale));
   await chooseFiles(frame, [file]);
   const ui = editor(page, frame);
   await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
@@ -69,7 +79,8 @@ const use = async (way: Way, control: Locator) => {
 };
 
 /** Places one, as somebody does who has never been here. */
-async function place(ui: Ui, kind: Kind, way: Way) {
+async function place(ui: Ui, kind: Kind, way: Way, locale: Locale = 'en') {
+  const t = createTranslator(locale);
   const { frame, page } = ui;
   const own = {
     signature: 'sign',
@@ -145,7 +156,8 @@ const readOf = (ui: Ui) => async () =>
   });
 
 /** Of the bar beside the thing, or behind its "More". */
-async function act(ui: Ui, way: Way, name: string) {
+async function act(ui: Ui, way: Way, name: string, locale: Locale = 'en') {
+  const t = createTranslator(locale);
   const own = ui.bar.locator(`[data-action=${name}]`);
   if ((await own.count()) > 0) {
     await use(way, own);
@@ -311,6 +323,34 @@ test.describe('with fingers', () => {
     });
   }
 });
+
+for (const locale of ['en', 'ar'] as const)
+  for (const [name, viewport] of Object.entries({ wide: WIDE, phone: PHONE }))
+    test.describe(`${locale}, ${name}`, () => {
+      test.use({ viewport, hasTouch: name === 'phone' });
+      test('the page stays where it is, and the bar beside each thing is large, in view and not over it @cross', async ({
+        page,
+      }) => {
+        const ui = await open(page, plain, locale);
+        const way = name === 'phone' ? 'finger' : 'mouse';
+        for (const kind of KINDS) {
+          await expectNothingMoves(
+            ui.sheet,
+            () => place(ui, kind, way, locale),
+            `The page, ${kind}`,
+          );
+          await expect(ui.bar).toBeVisible();
+          await expectTargets(ui.bar);
+          await expectTextSizes(ui.bar);
+          await expectInsideWindow(ui.bar, `The bar of ${kind}`);
+          const [bar, thing] = [await boxOf(ui.bar), await boxOf(ui.chosen)];
+          const isApart = bar.y + bar.height <= thing.y || bar.y >= thing.y + thing.height;
+          expect(isApart, `The bar lies over ${kind}`).toBe(true);
+          await act(ui, way, 'delete', locale);
+          await expect(ui.placed).toHaveCount(0);
+        }
+      });
+    });
 
 test('a pen draws, and the hand that holds it does not', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Only Chromium takes a pen from a test.');
