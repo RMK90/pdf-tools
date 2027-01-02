@@ -14,7 +14,7 @@ import {
   toolPages,
 } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { download, openPdf, press, pull, tick } from './pages-ui.ts';
+import { act, download, openPdf, press, pull, tick } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
 /** Signatures and forms, see docs/tools/signing.md. */
@@ -39,7 +39,6 @@ function controls(frame: Frame, locale: Locale, id: string) {
     date: frame.getByLabel(t('sign.date'), { exact: true }),
     addDate: frame.locator('[data-action=add-date]'),
     placed: frame.locator('[data-placed]'),
-    item: (action: string) => frame.locator(`.part-floating-bar [data-action=${action}]`),
     stage: frame.locator('.stage'),
     later: frame.locator('[data-page=later]'),
     field: (name: string) => frame.locator(`[data-field="${name}"]`),
@@ -231,11 +230,11 @@ test('a signature is dragged, resized, repeated and removed @cross', async ({ pa
   expect(Math.abs(larger.x - moved.x)).toBeLessThan(2);
   expect(larger.width / larger.height).toBeCloseTo(moved.width / moved.height, 0);
 
-  await press(ui.item('everyPage'));
+  await act(frame, 'everyPage');
   await press(ui.later);
   await expect(ui.placed).toHaveCount(1);
   await press(ui.placed);
-  await press(ui.item('delete'));
+  await act(frame, 'delete');
   await expect(ui.placed).toHaveCount(0);
   const after = openPdf((await save(page, frame)).bytes);
   expect([0, 1, 2].map((at) => textOf(after, at).includes('Ann'))).toEqual([true, false, true]);

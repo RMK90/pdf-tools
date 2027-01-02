@@ -185,6 +185,19 @@ export async function pull(page: Page, from: Spot, to: Spot) {
   await page.mouse.up();
 }
 
+/** What can be done with the chosen one. On a phone most of it is behind the last button of the bar. */
+export async function act(frame: Frame, name: string): Promise<void> {
+  const bar = frame.locator('.part-floating-bar');
+  await expect(bar).toBeVisible();
+  const own = bar.locator(`[data-action=${name}]`);
+  if ((await own.count()) > 0) {
+    await press(own);
+    return;
+  }
+  await press(bar.locator('[data-fold-more] button'));
+  await press(frame.locator(`[role=menu] [data-item=${name}]`));
+}
+
 export const tool = (id: string, locale: Locale = 'en') => {
   const page = pageTools.find((candidate) => candidate.id === id && candidate.locale === locale);
   if (page === undefined) throw new Error(`No page for ${id}`);
