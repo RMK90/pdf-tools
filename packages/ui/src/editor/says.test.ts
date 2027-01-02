@@ -13,14 +13,14 @@ test('the editor says nothing that it has no words for', () => {
           readFileSync(new URL(file.replaceAll('\\', '/'), folder), 'utf8').matchAll(
             /\bsays\(\s*'(\w+)'/g,
           ),
-          ([, key]) => key,
+          ([, key = '']) => key,
         ),
       ),
   );
   expect(used.size).toBeGreaterThan(50);
   const { labels } = toolContent['edit-pdf'] ?? {};
   const missing = Object.entries(labels ?? {}).flatMap(([locale, { says = {} }]) =>
-    [...used].filter((key) => key !== undefined && !(key in says)).map((key) => `${locale}: ${key}`),
+    [...used].filter((key) => !(key in says)).map((key) => `${locale}: ${key}`),
   );
   expect(missing).toEqual([]);
 });
