@@ -16,7 +16,7 @@ import { emptyMarks, hasMarks, marksInput, undoMarks, type MarkState } from './m
 import { emptyText, textInput, undoText, type TextState } from '../text-items.ts';
 
 /**
- * What a tab adds to the editor, apart from what it shows (docs/tools/edit-pdf.md, "A new tab"). What it
+ * What a tab adds to the editor, apart from what it shows (docs/tools/edit-pdf.md, "A new tool"). What it
  * shows is a `TabView`, in "view.ts".
  */
 
