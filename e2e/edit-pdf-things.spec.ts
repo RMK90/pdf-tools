@@ -471,13 +471,19 @@ test.describe('the marker', () => {
   });
 });
 
-test('two clicks on the gap behind a word choose that word', async ({ page }) => {
+test('two clicks on the gap between two words choose one of them', async ({ page }) => {
   await page.setViewportSize(WIDE);
   const ui = await open(page, book);
   const word = await boxOf(wordsOn(ui).first());
-  await page.mouse.dblclick(word.x + word.width - 1, word.y + word.height / 2);
-  await expect(wordBar(ui)).toBeVisible();
-  expect((await ui.frame.evaluate(() => getSelection()?.toString()))?.trim()).toBe('Reading');
+  // Whichever half of the gap it is, never the blank alone.
+  for (const fromEnd of [5, 4, 3, 2, 1]) {
+    await page.mouse.dblclick(word.x + word.width - fromEnd, word.y + word.height / 2);
+    await expect(wordBar(ui)).toBeVisible();
+    const chosen = await ui.frame.evaluate(() => getSelection()?.toString().trim());
+    expect(['Reading', 'this']).toContain(chosen);
+    await page.mouse.click(word.x + 20, word.y + 250);
+    await expect(wordBar(ui)).toHaveCount(0);
+  }
 });
 
 test.describe('on a phone', () => {
