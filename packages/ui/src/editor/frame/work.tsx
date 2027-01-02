@@ -493,7 +493,7 @@ export function Work(props: WorkProps) {
             <PageMoves {...{ says, total: order.length }} at={at + 1} onGo={goToNumber} />
             <BarLine />
             <ZoomMoves
-              {...{ says, percent }}
+              {...{ says, percent, isNarrow }}
               fit={size.zoom === 1 ? size.fit : undefined}
               onZoom={(by) => view.current?.zoom(by)}
               onPercent={(wanted) => view.current?.zoomTo(zoomFor(wanted, seen.scale, size.zoom))}

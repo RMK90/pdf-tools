@@ -209,6 +209,39 @@ for (const locale of siteLocales.filter((one) =>
     }
   });
 
+for (const locale of siteLocales.filter((one) =>
+  toolPages.some(({ id, locale }) => id === ID && locale === one),
+))
+  test(`${locale}: at no width do the buttons at the top lie over each other, and the file keeps its name`, async ({
+    page,
+  }) => {
+    const frame = await openTool(page, tool(ID, locale));
+    await chooseFiles(frame, [pdfFile('Lease agreement 2026.pdf', 3)]);
+    await expect(drawn(frame)).toBeVisible({ timeout: 30_000 });
+    for (const width of [320, 390, 768, 820, 1023, 1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const places = () =>
+        frame.locator('.part-app-bar').evaluate((bar) => {
+          const all = Array.from(bar.querySelectorAll('button, input'))
+            .map((one) => {
+              const { left, right } = one.getBoundingClientRect();
+              return { name: one.getAttribute('aria-label') ?? one.textContent, left, right };
+            })
+            .filter(({ left, right }) => right > left)
+            .sort((one, other) => one.left - other.left);
+          const over = all.flatMap((one, at) => {
+            const next = all[at + 1];
+            return next !== undefined && one.right > next.left + 1 ? [[one.name, next.name]] : [];
+          });
+          const isOut = (all[0]?.left ?? 0) < 0 || (all.at(-1)?.right ?? 0) > innerWidth;
+          return { over, isOut };
+        });
+      await expect.poll(places, String(width)).toEqual({ over: [], isOut: false });
+      const name = await frame.locator('.file-name').boundingBox();
+      expect(name?.width, String(width)).toBeGreaterThan(width < 360 ? 64 : 96);
+    }
+  });
+
 test('the right mouse button has the actions of a thing and of words @cross', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 768, 'With a mouse');
   const frame = await open(page);

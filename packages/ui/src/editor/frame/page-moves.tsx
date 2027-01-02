@@ -170,6 +170,8 @@ interface ZoomProps {
   readonly onZoom: (by: 1 | -1) => void;
   readonly onPercent: (percent: number) => void;
   readonly onFit: (to: Fit) => void;
+  /** There is room for the menu alone, which has all sizes too. */
+  readonly isNarrow: boolean;
   /** At the end of the range. */
   readonly isLeast: boolean;
   readonly isMost: boolean;
@@ -177,7 +179,7 @@ interface ZoomProps {
 
 /** Smaller, the size in percent with its menu, larger, and all of the page. */
 export function ZoomMoves(props: ZoomProps) {
-  const { says, percent, fit, onZoom, onPercent, onFit, isLeast, isMost } = props;
+  const { says, percent, fit, onZoom, onPercent, onFit, isNarrow, isLeast, isMost } = props;
   const { locale, t } = useLanguage();
   const button = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -193,15 +195,17 @@ export function ZoomMoves(props: ZoomProps) {
   });
   return (
     <div class="zoom-moves">
-      <IconButton
-        icon="minus"
-        label={t('stage.smaller')}
-        isOff={isLeast}
-        data-zoom="minus"
-        onPress={() => {
-          onZoom(-1);
-        }}
-      />
+      {!isNarrow && (
+        <IconButton
+          icon="minus"
+          label={t('stage.smaller')}
+          isOff={isLeast}
+          data-zoom="minus"
+          onPress={() => {
+            onZoom(-1);
+          }}
+        />
+      )}
       <button
         ref={button}
         type="button"
@@ -217,23 +221,27 @@ export function ZoomMoves(props: ZoomProps) {
         <span class="zoom-now">{shown(percent)}</span>
         <PartIcon name="open" />
       </button>
-      <IconButton
-        icon="plus"
-        label={t('stage.larger')}
-        isOff={isMost}
-        data-zoom="plus"
-        onPress={() => {
-          onZoom(1);
-        }}
-      />
-      <IconButton
-        icon="fit"
-        label={t('viewer.fitPage')}
-        data-zoom="fit"
-        onPress={() => {
-          onFit('page');
-        }}
-      />
+      {!isNarrow && (
+        <>
+          <IconButton
+            icon="plus"
+            label={t('stage.larger')}
+            isOff={isMost}
+            data-zoom="plus"
+            onPress={() => {
+              onZoom(1);
+            }}
+          />
+          <IconButton
+            icon="fit"
+            label={t('viewer.fitPage')}
+            data-zoom="fit"
+            onPress={() => {
+              onFit('page');
+            }}
+          />
+        </>
+      )}
       {isOpen && (
         <Menu
           label={says('zoomMenu', { percent: shown(percent) })}

@@ -115,6 +115,8 @@ After one thing is placed, the tool is "Select" again with that thing chosen. "H
   as long as there is other room. On a full page it goes beside what was put there last, never exactly over it. Words of the page do not count: a page of text has no free
   place. A part of its own learns from `surroundings` in `stage-view.ts` what the others have put there, and `sign`, `add-text` and `redact` use the same code.
 - **No line of help stays on the page.** A hint is a dark pill for four seconds, once in a visit for each tool, and one line on a phone in every language. Only a changed line that goes into another font says so for as long as it is open. What it says is also in "Help", with the keys and what the editor cannot do.
+- Between 768 and 1,023 pixels the zoom is its menu alone, and comments and help are behind "…" at the top. At no width do two buttons lie over each other: `edit-pdf-window.spec.ts` measures it in every language.
+- On a phone the search lies over the top of the pages. While it is open there is room above them, so that every word it finds can be scrolled free, and the page does not move when it opens (`data-search`).
 - On a phone "1 / 2" over the corner of the page opens a field for the number of a page. Two taps on a column zoom to its width, and two more back.
 - The right mouse button on a thing has what its bar has, on a small page what the bar of pages has, and on a word it selects the word, whose bar comes up. A finger that is held has the menu of the phone.
 

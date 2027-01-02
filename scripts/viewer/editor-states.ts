@@ -204,8 +204,12 @@ try {
         async more() {
           const frame = await open(page, locale);
           await drawn(frame);
-          if (isPhone) await frame.locator('.part-bottom-bar [data-tool=more]').click();
-          else await frame.locator('.part-tool-bar [data-tool=more]').click({ timeout: 1000 });
+          const more = frame.locator(
+            isPhone ? '.part-bottom-bar [data-tool=more]' : '.part-tool-bar [data-tool=more]',
+          );
+          // With room for all tools there is none.
+          if ((await more.count()) === 0) return;
+          await more.click();
           await shot('more');
         },
         async search() {
