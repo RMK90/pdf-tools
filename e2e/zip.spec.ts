@@ -58,7 +58,7 @@ function controls(frame: Frame, locale: Locale) {
     first: frame.getByLabel(t('newPassword.label'), { exact: true }),
     again: frame.getByLabel(t('newPassword.again'), { exact: true }),
     more: frame.locator('summary', { hasText: t('options.more') }),
-    email: frame.getByRole('group', { name: option('email')?.label ?? '', exact: true }),
+    email: frame.getByRole('radiogroup', { name: option('email')?.label ?? '', exact: true }),
     megabytes: frame.getByLabel(option('megabytes')?.label ?? '', { exact: true }),
     thin: frame.getByRole('checkbox', { name: option('thinScans')?.label ?? '', exact: true }),
     hideNames: frame.getByRole('checkbox', { name: option('hideNames')?.label ?? '', exact: true }),

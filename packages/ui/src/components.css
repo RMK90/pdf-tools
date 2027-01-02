@@ -25,14 +25,16 @@
   position: relative;
   align-items: center;
   justify-content: center;
+  gap: var(--space-2);
   min-block-size: var(--size-control);
   max-inline-size: 100%;
-  padding: var(--space-2) var(--space-6);
+  padding: 0.375rem var(--space-4);
   border: 1px solid var(--color-border-control);
   border-radius: var(--radius-button);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
+  font-size: var(--text-control);
   font-weight: var(--weight-strong);
   text-align: center;
   text-decoration: none;
@@ -45,26 +47,20 @@
   }
 }
 .button[data-kind='main'] {
-  border-color: var(--color-accent);
+  border-color: transparent;
   background: var(--color-accent);
   color: var(--color-on-accent);
+  font-weight: var(--weight-button);
 }
 @media (hover: hover) {
   .button[data-kind='main']:hover {
-    border-color: var(--color-accent-strong);
     background: var(--color-accent-strong);
   }
 }
 .button[aria-pressed='true'] {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-@media (hover: hover) {
-  .button[aria-pressed='true']:hover {
-    border-color: var(--color-accent-strong);
-    background: var(--color-accent-strong);
-  }
+  border-color: var(--color-on-selected);
+  background: var(--color-selected);
+  color: var(--color-on-selected);
 }
 .button[data-kind]:disabled {
   border-color: var(--color-border);
@@ -72,7 +68,7 @@
   color: var(--color-text-muted);
   cursor: not-allowed;
 }
-.button:has(:focus-visible) {
+:is(.button, .part-button):has(:focus-visible) {
   outline: var(--focus-ring);
   outline-offset: 2px;
 }
@@ -162,7 +158,7 @@
   font-size: inherit;
   font-weight: var(--weight-strong);
 }
-.compare-place > .button {
+.compare-place > :is(.button, .part-button) {
   justify-self: center;
   max-inline-size: 100%;
 }
@@ -279,6 +275,7 @@
 }
 .icon-button {
   display: grid;
+  flex: none;
   place-items: center;
   inline-size: var(--size-control);
   block-size: var(--size-control);
@@ -326,6 +323,9 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+.password-row > .part-field-box {
+  flex: 1 1 10rem;
+}
 .text-input {
   user-select: text;
   flex: 1 1 10rem;
@@ -333,10 +333,19 @@
   min-block-size: var(--size-control);
   padding-inline: var(--space-3);
   border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-control);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
+}
+.text-input:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -1px;
+}
+/* The field reaches under the edge of its box, so that all of the 44 pixels can be pressed. */
+.part-field-box > input {
+  min-block-size: var(--size-control);
+  margin: -1px;
 }
 /* The grey of the browser is too weak on a dark ground. */
 .text-input::placeholder {
@@ -364,18 +373,18 @@
   overflow-x: auto;
   border: 0;
 }
-.choice-row label {
+.choice-row > label {
   position: relative;
   flex: none;
   cursor: pointer;
 }
-.choice-row input {
+.choice-row > label > input {
   position: absolute;
   inset: 0;
   opacity: 0;
   cursor: pointer;
 }
-.choice-row span {
+.choice-row > label > span {
   display: grid;
   place-items: center;
   min-block-size: var(--size-control);
@@ -384,14 +393,16 @@
   border-radius: var(--radius-button);
   background: var(--color-surface);
   font-size: var(--text-small);
+  font-weight: var(--weight-strong);
   white-space: nowrap;
 }
-.choice-row input:checked + span {
-  border-color: transparent;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+/* Paler than the main button, which is the one thing to press. */
+.choice-row > label > input:checked + span {
+  border-color: var(--color-on-selected);
+  background: var(--color-selected);
+  color: var(--color-on-selected);
 }
-.choice-row input:focus-visible + span {
+.choice-row > label > input:focus-visible + span {
   outline: var(--focus-ring);
 }
 .choice {
@@ -416,9 +427,6 @@
   display: grid;
   gap: var(--space-3);
   max-inline-size: 24rem;
-}
-.new-password .text-input {
-  inline-size: 100%;
 }
 
 .start,
@@ -633,8 +641,18 @@
   -webkit-touch-callout: none;
 }
 .page-was {
-  margin-inline-start: var(--space-1);
   color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+/* In French, "avant : 12" is as wide as a small page: it needs the room at both sides. */
+.page-number:has(> .page-was) {
+  gap: 0.125rem;
+  padding-inline: 0;
+}
+.page-number:has(> .page-was) > .page-handle {
+  margin-inline-start: calc(-1 * var(--space-1));
 }
 /* Parts of a split: a colour, and always the number of the part as well. */
 [data-part='0'] {
@@ -731,12 +749,6 @@
 .icon[data-flip]:dir(rtl) {
   scale: -1 1;
 }
-.page-tools .button {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-block-size: var(--size-control);
-}
 .page-tools .button[aria-disabled='true'] {
   opacity: 0.5;
   cursor: default;
@@ -763,9 +775,6 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: end;
   gap: var(--space-1);
-}
-.resize .text-input {
-  inline-size: 100%;
 }
 /* Above the pages, and in view for as long as they scroll by. */
 .page-sticky {
@@ -844,7 +853,7 @@
 
 /* A place to cut, over the end of one page and the beginning of the next. */
 .page-gap {
-  --gap: 1.5rem;
+  --gap: var(--size-control);
   display: grid;
   position: absolute;
   z-index: 1;
@@ -934,9 +943,6 @@
   z-index: 2;
 }
 @media (pointer: coarse) {
-  .page-gap {
-    --gap: 2.75rem;
-  }
   .page-gap > span {
     inline-size: 1.75rem;
     block-size: 1.75rem;
@@ -1033,7 +1039,7 @@
 .part-remove {
   grid-area: remove;
 }
-.part-handle {
+.row-handle {
   display: grid;
   grid-area: handle;
   place-items: center;
@@ -1095,12 +1101,9 @@
   color: var(--color-text-muted);
   text-decoration: line-through;
 }
-.cut-file .button {
+.cut-file :is(.button, .part-button) {
   min-block-size: var(--size-control);
   padding-inline: var(--space-3);
-}
-.cut-file .button[aria-pressed='true'] {
-  background: var(--color-surface-pressed);
 }
 
 /* On the narrowest phones the buttons need the room. */
@@ -1120,7 +1123,7 @@
   inline-size: 100%;
   min-inline-size: 0;
 }
-.files-line > .button {
+.files-line > :is(.button, .part-button) {
   flex: none;
   min-block-size: var(--size-control);
   padding-inline: var(--space-3);
@@ -1142,33 +1145,8 @@
 .files-line .icon {
   flex: none;
 }
-.files-sheet {
-  box-sizing: border-box;
-  position: fixed;
-  inset: 0;
-  inline-size: 100%;
-  max-inline-size: none;
-  block-size: 100%;
-  max-block-size: none;
-  margin: 0;
-  padding: var(--space-3);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border: 0;
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-.files-sheet > header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-block-end: var(--space-2);
-}
-.files-sheet h2 {
-  margin: 0;
-  font-size: var(--text-large);
-}
-html:has(.files-sheet[open]) {
+/* The page below the sheet stays where it is. */
+html:has(.files-sheet) {
   overflow: hidden;
 }
 
@@ -1217,11 +1195,15 @@ html:has(.files-sheet[open]) {
 }
 /* Those far away cost nothing: a split can make thousands. */
 .results > li {
+  /* What is skipped is also cut at its edge, and the line around a page stands outside of the page. */
+  padding: 1px;
   content-visibility: auto;
   contain-intrinsic-size: auto 14rem;
 }
 .results .made,
 .made-pages .made {
+  /* The height is for the page as well: a page larger than this would lie over its number. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   block-size: 12rem;
 }
 .made-pages[data-single] {
@@ -1282,12 +1264,6 @@ html:has(.files-sheet[open]) {
 }
 .compare-sides {
   display: none;
-  gap: var(--space-2);
-}
-.compare-sides > [aria-pressed='true'] {
-  color: var(--color-on-accent);
-  background: var(--color-accent);
-  border-color: var(--color-accent);
 }
 .compare-page {
   display: grid;
@@ -1354,7 +1330,7 @@ html:has(.files-sheet[open]) {
 }
 @container (max-width: 40rem) {
   .compare-sides {
-    display: flex;
+    display: block;
   }
   .compare-pages {
     grid-template-columns: minmax(0, 1fr);
@@ -1366,6 +1342,9 @@ html:has(.files-sheet[open]) {
 }
 
 .results a {
+  display: grid;
+  align-content: center;
+  min-block-size: var(--size-control);
   color: var(--color-link);
 }
 
@@ -1455,8 +1434,17 @@ html:has(.files-sheet[open]) {
   font-size: var(--text-small);
   line-height: 1.3;
 }
+/* The name of a file beside the number of the page. All of it stands in the list of the files. */
+.stage-pages > [aria-live] {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
 /* Two buttons with words, whose edges would touch. The buttons with a picture alone have none. */
-.stage-pages > .button + .button {
+.stage-pages > :is(.button, .part-button) + :is(.button, .part-button) {
   margin-inline-start: var(--space-1);
 }
 .stage-pages > button {
@@ -1840,7 +1828,7 @@ html:has(.files-sheet[open]) {
   color: var(--color-text-muted);
   font-weight: 400;
 }
-.inspect-kind > .button {
+.inspect-kind > :is(.button, .part-button) {
   justify-self: start;
 }
 .inspect-kind > ul {
@@ -2403,7 +2391,7 @@ html:has(.files-sheet[open]) {
   flex-wrap: wrap;
   gap: var(--space-2);
 }
-.slot-inserts .button {
+.slot-inserts :is(.button, .part-button) {
   padding-inline: var(--space-2);
   font-size: var(--text-small);
 }
@@ -2439,6 +2427,14 @@ html:has(.files-sheet[open]) {
   flex-wrap: wrap;
   overflow: visible;
 }
+/* Its edge stands below that of the fields. */
+.chips > .choice-row:has(> .part-choice) {
+  padding: 0;
+}
+/* Long words on the narrowest phones take a second row. */
+.chips .part-track {
+  flex-wrap: wrap;
+}
 .chips > .hint {
   flex-basis: 100%;
 }
@@ -2456,13 +2452,8 @@ html:has(.files-sheet[open]) {
   display: grid;
   position: relative;
   place-items: center;
-  block-size: 2rem;
+  block-size: var(--size-control);
   cursor: pointer;
-}
-@media (pointer: coarse) and (width < 48rem) {
-  .place-page > label {
-    block-size: var(--size-control);
-  }
 }
 .place-page > [data-row='top'] {
   grid-row: 1;
@@ -2514,9 +2505,23 @@ html:has(.files-sheet[open]) {
   gap: var(--space-2) var(--space-3);
   max-inline-size: none;
 }
-.number[data-inline] > .text-input {
-  flex: none;
-  inline-size: 8rem;
+.number[data-inline] > .part-field {
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 8rem;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+.number[data-inline] .part-field-problem {
+  grid-column: 1 / -1;
+}
+/* In the panel every name is as large as its field. */
+.number > .part-field > label,
+.workspace-side .part-check-text {
+  font-size: inherit;
+}
+.number > .part-field > label,
+.workspace-side .part-check-label {
+  font-weight: inherit;
 }
 
 /* Boxes on a page or a picture. What can be pulled stands out over the edge of it. */
@@ -2715,6 +2720,12 @@ html:has(.files-sheet[open]) {
   align-items: center;
   min-inline-size: 0;
 }
+@media (max-width: 30rem) {
+  /* Name above, buttons below. Else a name of middle length sends the button that closes to a row of its own. */
+  .viewer-group:first-child {
+    flex-basis: 100%;
+  }
+}
 .viewer-title {
   margin: 0;
   padding-inline: var(--space-1);
@@ -2878,9 +2889,6 @@ html:has(.files-sheet[open]) {
   grid-column: 1 / -1;
   margin: 0;
 }
-.photo-form .text-input {
-  inline-size: 100%;
-}
 .photo-notice {
   margin: 0;
   font-size: var(--text-small);
@@ -3019,14 +3027,23 @@ html:has(.files-sheet[open]) {
 .zip-taken > li {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   column-gap: var(--space-3);
   overflow-wrap: anywhere;
+}
+/* Each link is as high as a button, which is room enough between them. */
+.zip-taken {
+  gap: 0;
 }
 .zip-taken > li > p {
   flex-basis: 100%;
   margin: 0;
 }
 :is(.zip-taken, .zip-several) a {
+  display: inline-grid;
+  align-content: center;
+  min-inline-size: var(--size-control);
+  min-block-size: var(--size-control);
   color: var(--color-link);
 }
 .zip-contents {

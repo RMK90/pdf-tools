@@ -1,5 +1,5 @@
 import { chromium, type Page } from '@playwright/test';
-import { toolIcons, type ToolIcon } from '@pdf-tools/tools';
+import { pageIcons, toolIcons, type ToolIcon } from '@pdf-tools/tools';
 
 /**
  * How alike two icons are, as people see them in a list: each is drawn at 20 px, and the ink that both
@@ -49,7 +49,7 @@ export async function likenessOf(
 if (import.meta.main) {
   const browser = await chromium.launch();
   try {
-    const all = await likenessOf(await browser.newPage(), toolIcons);
+    const all = await likenessOf(await browser.newPage(), { ...toolIcons, ...pageIcons });
     const shown = Number(process.argv[2] ?? 15);
     console.log(`${String(all.length)} pairs at 20 px. The nearest:`);
     for (const { pair, alike } of all.slice(0, shown))

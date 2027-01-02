@@ -98,7 +98,7 @@ After one thing is placed, the tool is "Select" again with that thing chosen. "H
 
 ## Where everything stands
 
-**Nothing moves the page.** Settings, bars, panels at a button and sheets lie over it. Only the two panels beside it, and the line about a form, take room.
+**Nothing moves the page.** Settings, bars, panels at a button and sheets lie over it. Only the two panels beside it, and the line about a form, take room. When one of these panels opens or folds, the page goes to its new place in one go: the pages are kept in the middle by CSS, and never by a measured width (`pages-view.tsx`).
 
 | From 48 rem | On a phone |
 | --- | --- |

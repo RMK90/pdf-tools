@@ -104,12 +104,12 @@ for (const locale of toolLocales) {
       await expect(ui.looked).toBeVisible(WORK);
       // Before the button: the one choice, with what each means, and what is left out, by page.
       const { label, choices, hints } = ui.choice;
-      const group = frame.getByRole('group', { name: label });
+      const group = frame.getByRole('radiogroup', { name: label });
       await expect(group).toBeInViewport();
       for (const name of ['layout', 'text'])
         await expect(group).toContainText(choices?.[name] ?? '-');
       await expect(ui.pick('layout')).toBeChecked();
-      await expect(group.getByText(hints?.['layout'] ?? '-')).toBeInViewport();
+      await expect(frame.getByText(hints?.['layout'] ?? '-')).toBeInViewport();
       await expect(ui.start).toBeInViewport();
       await expect(ui.start).toBeEnabled();
       const on = (at: number) => ui.says('pages', { count: 1, pages: isolate(String(at + 1)) });

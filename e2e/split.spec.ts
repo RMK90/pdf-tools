@@ -567,7 +567,7 @@ test('4,000 pages: only the rows in view are drawn, and the last place to cut is
       await inFiles(frame, async () => {
         const rows = frame.locator('.cut-file');
         expect(await rows.count()).toBeLessThan(40);
-        for (const box of ['.part-scroller', '.files-sheet']) {
+        for (const box of ['.part-scroller', '.files-sheet .part-body']) {
           for (const found of await frame.locator(box).all()) {
             await found.evaluate((element) => {
               element.scrollTop = element.scrollHeight;

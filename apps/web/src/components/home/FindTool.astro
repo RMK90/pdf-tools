@@ -1,0 +1,167 @@
+---
+import { createTranslator, homeWords, type Locale } from '@pdf-tools/i18n';
+import { iconNameOf, searchEntries, summaryOf } from '../../lib/site.ts';
+import ToolIcon from '../ToolIcon.astro';
+
+/**
+ * The search of the home page with "Open a file". All answers stand in the page, and "find-tool.ts" shows those that
+ * fit what is typed (src/lib/find.ts). Nothing leaves the page.
+ */
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createTranslator(locale);
+const { search } = homeWords[locale];
+---
+
+{/* Only a script can search, so without one there is no field. Styles keep its room free. */}
+<div
+  data-find
+  data-found={JSON.stringify(search.found)}
+  data-none={search.none}
+  data-pdf-to={search.pdfTo}
+  data-image-to={search.imageTo}
+  data-kb={t('size.kilobytes', { value: '#' })}
+  data-mb={t('size.megabytes', { value: '#' })}
+>
+  <template data-field>
+    <label for="find-tool">{t('search.label')}</label>
+    <input
+      id="find-tool"
+      type="search"
+      role="combobox"
+      aria-expanded="false"
+      aria-autocomplete="list"
+      aria-controls="find-answers"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      enterkeyhint="go"
+      placeholder={t('search.placeholder')}
+    />
+    <div class="drop" hidden>
+      <div role="listbox" id="find-answers" aria-label={t('nav.tools')}></div>
+      <div class="none" hidden>
+        <strong>{search.none}</strong>
+        <span>{search.noneText}</span>
+      </div>
+    </div>
+    <p role="status" class="sr-only"></p>
+  </template>
+  <template data-entries>
+    {searchEntries(locale).map(({ page, tool, variant, name, words, ownWords }) => (
+      <a
+        role="option"
+        aria-selected="false"
+        tabindex="-1"
+        href={encodeURI(page.path)}
+        data-group={page.tool?.group}
+        data-tool={tool}
+        data-variant={variant}
+        data-words={words}
+        data-own={ownWords}
+      >
+        <ToolIcon tool={iconNameOf(page)} isCopy class="size-5" />
+        <span>
+          <strong>{name}</strong>
+          {(variant === undefined || page.variant?.hasCard) && <small>{summaryOf(page)}</small>}
+        </span>
+      </a>
+    ))}
+  </template>
+</div>
+
+<style>
+  div[data-find] {
+    position: relative;
+    max-inline-size: 30rem;
+  }
+  @media (scripting: enabled) {
+    div[data-find] {
+      min-block-size: 4.875rem;
+    }
+  }
+  label {
+    display: block;
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: 1.375rem;
+  }
+  input {
+    inline-size: 100%;
+    block-size: 3rem;
+    margin-block-start: 0.5rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-button);
+    background: var(--color-surface);
+    color: var(--color-heading);
+    font-size: 1rem;
+  }
+  input::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
+  }
+  /* Over what follows, so that nothing moves. */
+  .drop {
+    position: absolute;
+    z-index: var(--layer-menu);
+    inset-block-start: calc(100% + 0.375rem);
+    inset-inline: 0;
+    overflow-y: auto;
+    max-block-size: min(26rem, 60vh);
+    padding: 0.375rem;
+    border: 1px solid var(--color-border-control);
+    border-radius: 0.875rem;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-menu);
+  }
+  .drop[hidden],
+  .none[hidden] {
+    display: none;
+  }
+  [role='option'] {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: var(--size-control);
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-control);
+    color: var(--color-heading);
+    scroll-margin-block: 0.5rem;
+  }
+  [role='option'] > :global(svg) {
+    color: var(--group-text);
+  }
+  [role='option']:hover {
+    background: var(--color-surface-raised);
+  }
+  [role='option'][aria-selected='true'] {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+    background: var(--color-surface-pressed);
+  }
+  span {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+  strong {
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  small,
+  .none span {
+    color: var(--color-text-muted);
+    font-size: var(--text-caption);
+    line-height: 1.4;
+  }
+  .none {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem;
+  }
+</style>

@@ -2,6 +2,7 @@ import { loadSiteConfig, privacyFacts } from '@pdf-tools/config';
 import { sourceRevision } from '@pdf-tools/config/revision';
 import {
   createTranslator,
+  groupName as groupNameOf,
   guideContent,
   guideWords,
   hasGuides,
@@ -15,6 +16,7 @@ import {
   pageFor,
   statedPrivacyFacts,
   statedPrivacyFactsWithAds,
+  homeWords,
   toolContent,
   type GuideText,
   type LegalId,
@@ -24,12 +26,19 @@ import {
 } from '@pdf-tools/i18n';
 import { sizesFromTheLeft } from '@pdf-tools/ui/photo-size-text.ts';
 import { asksForExact, searchable, searchableExact } from './search.ts';
+import type { Entry } from './find.ts';
 import { privacyDrift } from './privacy.ts';
 import {
   buildPages,
   countriesInList,
+  groupByTask,
+  groupTools,
   guides,
+  hasNewHome,
+  openIds,
+  openVariants,
   optionNames,
+  pageIcons,
   publishedGuides,
   publishedTools,
   tools as allTools,
@@ -77,6 +86,18 @@ export function listedTools(locale: Locale) {
       : [],
   );
 }
+
+/** Whether this build has the home page with "Open a file", and the groups by task. */
+export const isNewHome = hasNewHome(config.siteEnv);
+
+/** The listed tools in their groups, as the home page of this build has them. */
+export function groupedTools(locale: Locale) {
+  const listed = listedTools(locale);
+  return isNewHome ? groupByTask(listed, ({ page }) => page.tool?.id ?? '') : groupTools(listed);
+}
+
+export const groupName = (group: ToolGroup, locale: Locale): string =>
+  groupNameOf(locale, group, isNewHome);
 
 /** A page about the site. The privacy page and the terms are in English where there is no own one. */
 export function legalPage(id: LegalId, locale: Locale): Page {
@@ -205,11 +226,20 @@ export function tablesPage({ variant, locale }: Page): Page | undefined {
 /** What a tool is called where it stands in a list. A page with a card of its own has its heading. */
 export function nameOf(page: Page): string {
   const { id, locale, tool, variant } = page;
+  if (isNewHome && variant?.id === 'id-photo') return homeWords[locale].idPhoto;
   if (variant !== undefined) return contentOf(page).h1;
   const name = toolContent[tool?.id ?? '']?.name[locale];
   if (name === undefined) throw new Error(`No name for page "${id}"`);
   return name;
 }
+
+/** Whether a page shows an icon of its own, and not that of its tool. The home page of before has none. */
+export const hasOwnIcon = ({ variant }: Page): boolean =>
+  isNewHome && variant !== undefined && variant.id in pageIcons;
+
+/** The icon that stands for a page in a list. */
+export const iconNameOf = (page: Page): string =>
+  (hasOwnIcon(page) ? page.variant?.id : toolOf(page)?.id) ?? '';
 
 /** The line below the name of a tool on the home page. */
 export function summaryOf(page: Page): string {
@@ -293,9 +323,10 @@ export function nextPage(page: Page, variant: string | undefined): Page {
 
 /** The other tools of the group. */
 export function groupPages({ tool, locale }: Page): Page[] {
-  return listedTools(locale)
-    .filter(({ group, page }) => group === tool?.group && page.tool !== tool)
-    .map(({ page }) => page);
+  return groupedTools(locale)
+    .filter(({ group }) => group === tool?.group)
+    .flatMap(({ tools: own }) => own.map(({ page }) => page))
+    .filter((page) => page.tool !== tool);
 }
 
 /** A page by its id: that of a tool, or one beside it. */
@@ -312,6 +343,18 @@ export function onwardPages({ tool, variant, locale }: Page): Record<string, str
       id,
       encodeURI(toolPage(id, locale).path),
     ]),
+  );
+}
+
+/** The pages that can follow the card "Open a file", by the id that the frame says. */
+export function openPages(locale: Locale): Record<string, string> {
+  return Object.fromEntries(
+    openIds.flatMap((id) => {
+      const own = openVariants[id];
+      const wanted = own === undefined ? id : `${own.tool}/${own.variant}`;
+      const page = pages.find((one) => one.id === wanted && one.locale === locale);
+      return page === undefined ? [] : [[id, encodeURI(page.path)]];
+    }),
   );
 }
 
@@ -335,4 +378,18 @@ export function toolOf({ tool, tablesOf }: Page): ToolDefinition | undefined {
 function toLocale(value: string): Locale {
   if (!isLocale(value)) throw new Error(`Locale "${value}" has no catalogue in packages/i18n`);
   return value;
+}
+
+/** What the search of the new home page looks through: every tool and every page for an exact need. */
+export function searchEntries(locale: Locale): (Entry & { readonly page: Page })[] {
+  const listed = listedTools(locale).map(({ page }) => page);
+  const exact = exactPages(locale).filter((page) => !listed.includes(page));
+  return [...listed, ...exact].map((page) => ({
+    page,
+    tool: page.tool?.id ?? '',
+    variant: page.variant?.id,
+    name: nameOf(page),
+    words: page.variant === undefined ? searchTextOf(page) : exactSearchTextOf(page),
+    ownWords: page.variant === undefined ? undefined : ownSearchTextOf(page) || undefined,
+  }));
 }

@@ -80,7 +80,7 @@ Chrome 159.0.8154.113, Edge 159.0.4402.78, both as installed, with new profiles.
 | --- | --- | --- | --- | --- | --- |
 | Values kept after saving | All | All | All but the code word | Not saved | All |
 | Arabic, on the screen | Right order, **letters not joined** | Right | Right | Right, a little small | Right |
-| Arabic, drawn in the saved file | Names a font that is not inside. Our engine draws wrong signs | Right | **No drawing at all**, or wrong signs in a list | Not saved | Right, without the frame |
+| Arabic, drawn in the saved file | Names a font that is not inside. Our engine draws wrong signs | Right | **No drawing at all**, or wrong signs in a list | Not saved | Right, and with the frame since S47 |
 | Sums | Right | Right | Right | Right | **None.** The sums stay empty |
 | Numbers as "1,234.50" | Yes | Yes | Yes | Yes | No, as typed |
 | Dates in five formats | Right | Right | Its own date picker, see below | Right | As typed, not checked |

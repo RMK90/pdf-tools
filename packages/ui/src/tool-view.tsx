@@ -67,6 +67,7 @@ import { willDo, type Will } from './will.ts';
 import type { WordScanMode } from './word-scan-mode.ts';
 import { hasNothingToEdit, WordTool, type Before } from './word-tool.tsx';
 import { fillsWindow, Fold, hasStage, Workspace } from './workspace.tsx';
+import { Button } from './parts/index.ts';
 
 export interface ToolViewProps {
   readonly tool: Pick<FrameTool, 'accepts' | 'multiFile' | 'limits' | 'run' | 'fields'>;
@@ -371,6 +372,7 @@ function ToolView({
       onChange={(name, value) => {
         change({ [name]: value });
       }}
+      afterFirst={needsPicture && <StampPicture model={model} onPicture={setPicture} />}
     >
       {between}
     </OptionsPanel>
@@ -564,7 +566,6 @@ function ToolView({
             firstFile={files.length > 1 ? first.file.name : undefined}
           >
             {isBeside && tool.multiFile && list}
-            {needsPicture && <StampPicture model={model} onPicture={setPicture} />}
             {panel}
             {which}
             {!isBeside && tool.multiFile && list}
@@ -970,18 +971,16 @@ function Start({
     <div class="start" data-lists-files={filesLine !== undefined}>
       {isHeavy && <p class="warning">{t('files.heavy')}</p>}
       {filesLine}
-      <button
-        type="button"
-        class="button"
-        data-kind="main"
+      <Button
+        kind="primary"
         data-action="start"
-        disabled={
+        isOff={
           !canUnlock && (missing > 0 || extra > 0 || !isReady || isBlocked || problem !== undefined)
         }
-        onClick={onStart}
+        onPress={onStart}
       >
         {text}
-      </button>
+      </Button>
       {/* Always one line, so that the button does not move when it changes. */}
       <p class="hint start-says">{says()}</p>
     </div>
@@ -1009,15 +1008,9 @@ function Problem({ job, isLost, errorOf, onRetry }: ProblemProps) {
         )}
       </div>
       {code === 'not-loaded' && (
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          data-action="retry"
-          onClick={onRetry}
-        >
+        <Button data-action="retry" onPress={onRetry}>
           {t('tool.retry')}
-        </button>
+        </Button>
       )}
     </>
   );

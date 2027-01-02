@@ -7,11 +7,15 @@ import {
   strictTransport,
   type SiteConfig,
 } from '@pdf-tools/config';
-import { hasLegalPages, isLocale, toolContent } from '@pdf-tools/i18n';
+import { guideContent, hasLegalPages, homeWords, isLocale, toolContent } from '@pdf-tools/i18n';
 import {
   findsScannedTables,
+  guides,
+  hasNewHome,
   iconOf,
   optionNames,
+  pageIcons,
+  publishedGuides,
   publishedTools,
   tools,
   type ToolDefinition,
@@ -74,6 +78,8 @@ export function checkBuild(
     ...scanProblems(files, publishedTools(all, config.siteEnv)),
     ...waitingProblems(files, publishedTools(all, config.siteEnv)),
     ...scanTableProblems(files, publishedTools(all, config.siteEnv)),
+    ...homeProblems(files, config),
+    ...guideProblems(files, config),
   );
 
   const headers = files.get('_headers') ?? '';
@@ -117,11 +123,14 @@ function iconProblems(
   { siteEnv }: SiteConfig,
 ): string[] {
   if (siteEnv !== 'production') return [];
+  // The home page of before shows the icon of the tool for its pages too.
+  const waiting = hasNewHome(siteEnv) ? [] : Object.keys(pageIcons);
+  const early = [...held.map(({ id }) => id), ...waiting];
   return [...files].flatMap(([name, text]) => [
-    ...held
+    ...early
       // Between quotes of any kind, since a path can begin like another one.
-      .filter(({ id }) => ['"', "'", '`'].some((quote) => text.includes(iconOf(id).path + quote)))
-      .map(({ id }) => `${name} has the icon of "${id}", which is not published yet`),
+      .filter((id) => ['"', "'", '`'].some((quote) => text.includes(iconOf(id).path + quote)))
+      .map((id) => `${name} has the icon of "${id}", which is not published yet`),
     ...(name.split('/').includes('tool-icons')
       ? [`${name} shows all icons, for staging alone`]
       : []),
@@ -224,6 +233,30 @@ function scanTableProblems(files: BuiltFiles, published: readonly ToolDefinition
       ? [`${name} finds tables in scans, which is not published yet`]
       : [],
   );
+}
+
+/** What a guide says stays on staging with it. */
+function guideProblems(files: BuiltFiles, { siteEnv }: SiteConfig): string[] {
+  const shown = publishedGuides(guides, siteEnv);
+  return guides
+    .filter((guide) => !shown.includes(guide))
+    .flatMap(({ id }) => {
+      const says = Object.values(guideContent[id] ?? {}).flatMap(
+        ({ description, intro, fromTool }) => [description, intro, fromTool],
+      );
+      return [...files]
+        .filter(([, text]) => says.some((sentence) => text.includes(sentence)))
+        .map(([name]) => `${name} has the guide "${id}", which is not published yet`);
+    });
+}
+
+/** The public site says nothing of the home page with "Open a file" as long as it waits. */
+function homeProblems(files: BuiltFiles, { siteEnv }: SiteConfig): string[] {
+  if (hasNewHome(siteEnv)) return [];
+  const says = textsIn(homeWords).filter(({ length }) => length >= OWN_LENGTH);
+  return [...files]
+    .filter(([, text]) => says.some((sentence) => text.includes(sentence)))
+    .map(([name]) => `${name} has the texts of the new home page, which is not published yet`);
 }
 
 /** What only the writer of Word files with the layout has: the height of a row. */

@@ -34,7 +34,8 @@ function controls(frame: Frame, locale: Locale) {
     larger: button(t('compare.larger')),
     /** One side: 'before' or 'after'. */
     page: (side: string) => frame.locator(`[data-of=${side}]`),
-    show: (side: 'before' | 'after') => button(t(`compare.${side}`)),
+    show: (side: 'before' | 'after') =>
+      frame.getByRole('radio', { name: t(`compare.${side}`), exact: true }),
   };
 }
 

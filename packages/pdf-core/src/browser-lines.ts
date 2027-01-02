@@ -35,7 +35,18 @@ const files: LineFontSet<string> = {
  * The fonts for "useLineFonts", 206 KB in all. Nothing waits for them, and nothing of them is asked for again once
  * a file is there.
  */
-export async function lineFonts(mayAskAgain: () => boolean): Promise<LineFontSet<Blob>> {
+export function lineFonts(mayAskAgain: () => boolean): Promise<LineFontSet<Blob>> {
+  if (kept !== undefined) return kept;
+  const loading = loadLineFonts(mayAskAgain);
+  kept = loading;
+  loading.catch(() => (kept = undefined));
+  return loading;
+}
+
+/** The card "Open a file" loads them before the editor starts, which then finds them here. */
+let kept: Promise<LineFontSet<Blob>> | undefined;
+
+async function loadLineFonts(mayAskAgain: () => boolean): Promise<LineFontSet<Blob>> {
   const loaded = await Promise.all(
     Object.entries(files).map(
       async ([name, url]: [string, string]) =>

@@ -30,6 +30,7 @@ export const siteSpecs: readonly string[] = [
   'diagnostics',
   'files',
   'first-window',
+  'home',
   'install',
   'isolation',
   'legal',
@@ -38,7 +39,9 @@ export const siteSpecs: readonly string[] = [
   'next-tool',
   'notices',
   'one-scrollbar',
+  'open-file',
   'pages',
+  'public-home',
   'recovery',
   'shell',
   'shell-policy',
@@ -56,7 +59,8 @@ export const siteSpecs: readonly string[] = [
 const rules: readonly Rule[] = [
   // The figures of the guides and the words of the pages are checked against these.
   {
-    files: /^docs\/(KEYWORDS|tools\/inspect|studies\/(arabic-text|arabic-printed))\.md$/,
+    files:
+      /^docs\/(KEYWORDS|tools\/(inspect|pdf-to-word|recognition)|studies\/(arabic-text|arabic-printed))\.md$/,
     needs: 'unit',
   },
   // Also "unsteady.json", the list of scripts/e2e/unsteady.ts.
@@ -87,7 +91,7 @@ const rules: readonly Rule[] = [
   // These have unit tests, or run by themselves. scripts/static-server serves all tests, so it is not here.
   {
     files:
-      /^(live|\.github|scripts\/(arabic|bench|budget|ci|competitor|corpus|deploy|design|e2e|git|i18n|lanes|licences|lint|photos|public-files|sizes|spikes|word))\//,
+      /^(live|\.github|scripts\/(arabic|bench|budget|ci|competitor|corpus|deploy|design|e2e|git|i18n|lanes|licences|lint|photos|public-files|sizes|spikes|viewer|word))\//,
     needs: 'importers',
   },
 ];

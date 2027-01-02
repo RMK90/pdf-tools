@@ -128,8 +128,64 @@ describe('every figure of the guide on Arabic text', () => {
   });
 });
 
+/** Every number in a guide, as the two languages write it. */
+const figuresOf = ({ title, description, intro, table, sections }: GuideText) => {
+  const body = sections.flatMap((section) => section.body.flat(2));
+  const all = [
+    title,
+    description,
+    intro,
+    table.caption,
+    ...table.head,
+    ...table.rows.flat(),
+    ...body,
+  ];
+  return new Set(all.join(' ').match(/\d+(?:[.,]\d+)*/g));
+};
+
+test('every figure of "How we test" is in the document it is from', () => {
+  const found = (name: string, pattern: RegExp) => {
+    const figures = pattern.exec(study(name))?.slice(1);
+    if (figures === undefined) throw new Error(`${name} no longer says ${pattern.source}`);
+    return figures;
+  };
+  const [files = '', pages] = found('tools/inspect.md', /^(\d+) public PDFs, ([\d,]+) pages/m);
+  const mean = found(
+    'studies/arabic-text.md',
+    /\*\*Mean\*\* \| \*\*(\d+) to (\d+)\*\* \| \*\*(\d+) to (\d+)\*\* \| \*\*(\d+) to (\d+)\*\*/,
+  );
+  const inspected = [
+    ...found('tools/inspect.md', /^\| Hidden text \| (\d+) \|$/m),
+    ...found('tools/inspect.md', /^\| Text under a box or image \| (\d+) \|$/m),
+    ...found('tools/inspect.md', /(\d+) files get a copy with the defaults/),
+  ];
+  const word = [
+    ...found('tools/pdf-to-word.md', /None of (\d+) public files gets more pages than it had/),
+    ...found('tools/pdf-to-word.md', /: (\d+) of (\d+) words and 23 of 27 numbers/),
+  ];
+  const read = found(
+    'tools/recognition.md',
+    /On our own made pages it is ([\d.]+), ([\d.]+) and ([\d.]+)%/,
+  );
+  // "0" for the files with more pages in Word, which is "None" there.
+  const counted = new Set([files, pages, ...mean, ...inspected, ...word, ...read, '0']);
+  for (const locale of ['en', 'ar'] as const)
+    expect([...figuresOf(guideContent['how-we-test']?.[locale] as GuideText)].sort()).toEqual(
+      [...counted].sort(),
+    );
+});
+
 test('the list of guides and each guide have pages in the languages that have the text', () => {
   const found = pages.filter(({ guide, isGuideList }) => guide ?? isGuideList);
-  expect(found.map(({ locale }) => locale)).toEqual(['en', 'ar', 'en', 'ar', 'en', 'ar']);
+  expect(found.map(({ locale }) => locale)).toEqual([
+    'en',
+    'ar',
+    'en',
+    'ar',
+    'en',
+    'ar',
+    'en',
+    'ar',
+  ]);
   expect(Object.keys(guideWords)).toEqual(['en', 'ar']);
 });

@@ -17,6 +17,8 @@
     "./scan.tsx": "./src/scan.tsx",
     "./word-scan.tsx": "./src/word-scan.tsx",
     "./archive.tsx": "./src/archive/index.tsx",
+    "./open-file.tsx": "./src/open-file/index.tsx",
+    "./open-file.css": "./src/open-file/open-file.css",
     "./photo-size-text.ts": "./src/photo-size-text.ts",
     "./resize-plan.ts": "./src/resize-plan.ts",
     "./parts": "./src/parts/index.ts",

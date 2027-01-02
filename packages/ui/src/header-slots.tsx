@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { OptionValues } from './model.ts';
 import type { PageShape } from './pages.ts';
 import { useLanguage } from './text.tsx';
+import { Button } from './parts/index.ts';
 
 /** The six places, by the name of their option. */
 const SLOTS = [
@@ -117,14 +118,15 @@ export function HeaderSlots({ shape, options, texts, onOptions }: Props) {
               class="slot-says"
               data-slot-says={name}
               data-place={place}
-              dir="auto"
               aria-hidden="true"
               style={{
                 [edge === 'top' ? 'insetBlockStart' : 'insetBlockEnd']: `calc(${block} + 0.5rem)`,
               }}
             >
-              {/* Until it is drawn, what was typed. */}
-              {(texts.length === filled.length ? texts[filled.indexOf(name)] : undefined) ?? text}
+              {/* Until it is drawn, what was typed. Its direction is that of the text alone, or it would change sides. */}
+              <bdi>
+                {(texts.length === filled.length ? texts[filled.indexOf(name)] : undefined) ?? text}
+              </bdi>
             </span>
           ),
           open === name && (
@@ -160,17 +162,14 @@ export function HeaderSlots({ shape, options, texts, onOptions }: Props) {
               </label>
               <div class="slot-inserts">
                 {Object.entries(tokensOf(options)).map(([key, token]) => (
-                  <button
+                  <Button
                     key={key}
-                    type="button"
-                    class="button"
-                    data-kind="plain"
-                    onClick={() => {
+                    onPress={() => {
                       insert(name, token);
                     }}
                   >
                     {t(key as keyof ReturnType<typeof tokensOf>)}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -198,17 +197,14 @@ export function HeaderStarts({ options, onOptions }: Omit<Props, 'shape' | 'text
       <p class="hint">{t('header.how')}</p>
       <p class="slot-title">{t('header.starts')}</p>
       {Object.entries(starts).map(([key, change]) => (
-        <button
+        <Button
           key={key}
-          type="button"
-          class="button"
-          data-kind="plain"
-          onClick={() => {
+          onPress={() => {
             onOptions(change);
           }}
         >
           {t(key as keyof typeof starts)}
-        </button>
+        </Button>
       ))}
     </div>
   );

@@ -18,7 +18,10 @@ describe('what a change needs', () => {
 
   test.each([
     ['the words of the pages', ['docs/KEYWORDS.md', 'docs/sessions/S20-report.md']],
-    ['the figures of the guides', ['docs/tools/inspect.md', 'docs/studies/arabic-text.md']],
+    [
+      'the figures of the guides',
+      ['docs/tools/inspect.md', 'docs/tools/pdf-to-word.md', 'docs/studies/arabic-text.md'],
+    ],
     ['a unit test', ['packages/pdf-core/src/repair.test.ts', 'fixtures/pdf.test.ts']],
   ])('the unit tests alone: %s', (_name, files) => {
     expect(kindOf(files)).toBe('unit');
@@ -46,6 +49,8 @@ describe('what a change needs', () => {
     expect(needsOf('.github/workflows/weekly.yml', 'github')).toBe('importers');
     // No browser test starts a script of the lanes.
     expect(needsOf('scripts/lanes/run.sh', 'github')).toBe('importers');
+    // Nor one that takes pictures for the owner, or opens another viewer.
+    expect(needsOf('scripts/viewer/files.ts', 'github')).toBe('importers');
   });
 });
 

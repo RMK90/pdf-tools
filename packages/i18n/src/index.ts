@@ -22,6 +22,9 @@ export type {
 } from './content/id-photo/types.ts';
 export { guideContent, guideWords, hasGuides } from './guides/index.ts';
 export type { GuideLocale, GuideSection, GuideText, GuideWords } from './guides/types.ts';
+export { groupName } from './home/group-name.ts';
+export { homeWords } from './home/index.ts';
+export type { HomeWords, OpenWords } from './home/types.ts';
 export { measuredFigures, photoShows } from './content/measured/index.ts';
 export { capitalised, languageList, languagesOrCount } from './languages.ts';
 export { bodyText, LINK, sharedShare } from './similarity.ts';

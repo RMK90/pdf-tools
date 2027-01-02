@@ -9,12 +9,14 @@ for lane in "$@"; do
   [[ "$lane" =~ ^[a-z][a-z0-9]*$ ]] || { echo "start.sh: a lane is a short name in small letters, not \"$lane\""; exit 2; }
   [ -d "$worktrees/$lane" ] || { echo "start.sh: there is no worktree $worktrees/$lane"; exit 2; }
 done
+# Node on Windows does not know "/c/...", so the folders are written as Windows says them.
+as_windows() { (cd "$1" && { pwd -W 2>/dev/null || pwd; }); }
 mkdir -p "$folder/notes" "$folder/joins" "$folder/heavy" "$folder/light"
 for lane in "$@"; do mkdir -p "$folder/tmp-$lane/logs"; done
 cp "$here/run.sh" "$here/join.sh" "$here/quiet.sh" "$here/places.sh" "$folder/"
 {
-  echo "WORKTREES=\"$worktrees\""
+  echo "WORKTREES=\"$(as_windows "$worktrees")\""
   echo "LANES=\"$*\""
-  echo "FILES=\"$(cd "$here/../.." && { pwd -W 2>/dev/null || pwd; })\""
+  echo "FILES=\"$(as_windows "$here/../..")\""
 } > "$folder/session.env"
 echo "start.sh: $# lanes. Every command of a lane: bash $folder/run.sh <lane> <command>"
