@@ -48,7 +48,7 @@ export const editPdf: LocalContent = {
     ],
   },
   name: 'تعديل PDF',
-  summary: 'اكتب على ملف PDF ووقّعه ورتّب صفحاته.',
+  summary: 'عبّئ ملف PDF ووقّعه وعلّم عليه وغيّر نصه.',
   keywords: [
     'تعديل',
     'محرر pdf',

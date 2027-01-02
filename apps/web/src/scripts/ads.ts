@@ -1,3 +1,4 @@
+import { PAGE_EVENT } from './show-page.ts';
 import { isCovered, WINDOW_EVENT } from './tool-window.ts';
 
 /**
@@ -81,10 +82,18 @@ function start(): void {
   const watch = new ResizeObserver((changes) => {
     for (const { target } of changes) fill(target as HTMLElement);
   });
-  const spaces = document.querySelectorAll<HTMLElement>('[data-ad-space]');
-  for (const space of spaces) watch.observe(space);
+  const spaces = () => document.querySelectorAll<HTMLElement>('[data-ad-space]');
+  const watchAll = () => {
+    for (const space of spaces()) watch.observe(space);
+  };
+  watchAll();
+  // The card of the home page led to a tool, whose page has places of its own.
+  document.addEventListener(PAGE_EVENT, () => {
+    watch.disconnect();
+    watchAll();
+  });
   document.addEventListener(WINDOW_EVENT, () => {
-    for (const space of spaces) fill(space);
+    for (const space of spaces()) fill(space);
   });
 
   const script = document.createElement('script');

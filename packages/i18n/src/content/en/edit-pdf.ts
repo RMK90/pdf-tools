@@ -49,7 +49,7 @@ export const editPdf: LocalContent = {
     ],
   },
   name: 'Edit PDF',
-  summary: 'Add text to a PDF, sign it and arrange its pages.',
+  summary: 'Fill in, sign, mark up and change a PDF.',
   keywords: [
     'pdf editor',
     'edit',

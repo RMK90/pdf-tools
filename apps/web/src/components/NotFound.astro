@@ -1,10 +1,9 @@
 ---
 import { createTranslator, type Locale } from '@pdf-tools/i18n';
-import { groupTools } from '@pdf-tools/tools';
 import Base from '../layouts/Base.astro';
 import HeadingText from './HeadingText.astro';
 import Icon from './Icon.astro';
-import { listedTools, pages } from '../lib/site.ts';
+import { groupedTools, groupName, pages } from '../lib/site.ts';
 
 interface Props {
   locale: Locale;
@@ -38,14 +37,14 @@ if (home === undefined) throw new Error(`No home page in "${locale}"`);
           {t('notFound.groups')}
         </h2>
         <ul class="mt-4 flex flex-wrap gap-2.5">
-          {groupTools(listedTools(locale)).map(({ group }) => (
+          {groupedTools(locale).map(({ group }) => (
             <li data-group={group}>
               <a
                 href={`${home.path}#group-${group}`}
                 class="flex min-h-11 items-center gap-2 rounded-(--radius-chip) border border-(--color-border) bg-(--group-tint) px-4 py-2 font-semibold text-(--group-text) hover:underline"
               >
                 <Icon name={group} class="size-5" />
-                {t(`group.${group}`)}
+                {groupName(group, locale)}
               </a>
             </li>
           ))}

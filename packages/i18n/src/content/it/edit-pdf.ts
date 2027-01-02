@@ -49,7 +49,7 @@ export const editPdf: LocalContent = {
     ],
   },
   name: 'Modificare PDF',
-  summary: 'Aggiungi testo a un PDF, firmalo e riordina le pagine.',
+  summary: 'Compila, firma, annota e modifica un PDF.',
   keywords: [
     'editor pdf',
     'modifica pdf',

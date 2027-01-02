@@ -1,0 +1,149 @@
+---
+import { createTranslator, idPhotoWords } from '@pdf-tools/i18n';
+import type { Page, ToolGroup } from '@pdf-tools/tools';
+import { groupName, nameOf, summaryOf, tablesPage } from '../../lib/site.ts';
+import Icon from '../Icon.astro';
+import ToolIcon from '../ToolIcon.astro';
+
+/** A group of tools by task. "your-tools.ts" adds a star to each row. */
+interface Props {
+  group: ToolGroup;
+  pages: readonly Page[];
+}
+
+const { group, pages } = Astro.props;
+const locale = pages[0]?.locale ?? 'en';
+const t = createTranslator(locale);
+---
+
+<section data-group-panel data-group={group} aria-labelledby={`group-${group}`}>
+  <div class="head">
+    <span class="mark">
+      <Icon name={group} class="size-5" />
+    </span>
+    <h3 id={`group-${group}`}>{groupName(group, locale)}</h3>
+    <span class="count">{t('group.count', { count: pages.length })}</span>
+  </div>
+  <ul>
+    {pages.map((page) => {
+      const tables = tablesPage(page);
+      const { tool, variant } = page;
+      return (
+        <li data-tool-card={page.id}>
+          {tool && (
+            <ToolIcon
+              tool={tool.id}
+              isDrawnFor={variant === undefined}
+              isCopy={variant !== undefined}
+              class="size-5"
+            />
+          )}
+          {/* The link covers the whole row, so that it can be chosen anywhere on it. */}
+          <a href={encodeURI(page.path)} class="name">
+            {nameOf(page)}
+          </a>
+          <p>{summaryOf(page)}</p>
+          {tables && (
+            <p>
+              <a href={encodeURI(tables.path)} data-tables class="text-link tables">
+                {idPhotoWords[locale].tables.byCountry}
+              </a>
+            </p>
+          )}
+        </li>
+      );
+    })}
+  </ul>
+</section>
+
+<style>
+  section {
+    margin-block-end: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    overflow: hidden;
+    break-inside: avoid;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    background: var(--group-tint);
+    color: var(--group-text);
+  }
+  .mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: var(--radius-button);
+    background: var(--group-solid);
+    color: var(--color-on-group);
+  }
+  h3 {
+    flex: 1;
+    color: inherit;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    scroll-margin-block-start: 1.5rem;
+  }
+  .count {
+    font-size: var(--text-caption);
+  }
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.125rem 0.75rem;
+    padding-block: 0.6875rem;
+    padding-inline: 1rem 3.25rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+  li:hover {
+    background: var(--color-surface-raised);
+  }
+  li:has(.name:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: -3px;
+  }
+  li > :global(svg) {
+    margin-block-start: 0.125rem;
+    color: var(--group-text);
+  }
+  .name {
+    color: var(--color-heading);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .name:focus-visible {
+    outline: none;
+  }
+  .name::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+  p {
+    grid-column: 2;
+    color: var(--color-text-muted);
+    font-size: var(--text-caption);
+    line-height: 1.4;
+  }
+  /* Above the link that covers the row. */
+  .tables {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    min-block-size: 1.5rem;
+  }
+  /* Room for a finger. */
+  .tables::after {
+    position: absolute;
+    inset-block: -0.5rem -0.75rem;
+    inset-inline: 0;
+    content: '';
+  }
+</style>

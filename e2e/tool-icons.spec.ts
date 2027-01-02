@@ -3,7 +3,7 @@ import { createTranslator, locales, toolContent } from '@pdf-tools/i18n';
 import { iconOf, toolIcons, tools } from '@pdf-tools/tools';
 import { likenessOf } from '../scripts/design/icon-likeness.ts';
 import { chooseFiles, merge, mergePages, openTool, pdfFile, toolPages } from './frame.ts';
-import { pages, toolLocales } from './site.ts';
+import { isNewHome, pages, toolLocales } from './site.ts';
 
 /** The icon of each tool: where it stands, which way it points, and that no two are alike. */
 
@@ -54,11 +54,15 @@ for (const { path, locale } of pages.filter((page) => page.id === 'home')) {
     await expect(chips).toHaveCount(2);
     await expectIcon(chips.nth(0).locator('svg'), 'merge', locale);
     await expectIcon(chips.nth(1).locator('svg'), 'redact', locale);
-    await page.getByRole('searchbox', { name: t('search.label') }).fill('100 KB');
-    const found = page.locator('[data-exact-need]:visible');
+    const role = isNewHome ? 'combobox' : 'searchbox';
+    await page.getByRole(role, { name: t('search.label') }).fill('100 KB');
+    const [place, of] = isNewHome
+      ? ['[data-find] [role=option]', 'data-tool']
+      : ['[data-exact-need]:visible', 'data-of'];
+    const found = page.locator(place);
     await expect(found.first()).toBeVisible();
     for (const chip of await found.all())
-      await expectIcon(chip.locator('svg'), (await chip.getAttribute('data-of')) ?? '', locale);
+      await expectIcon(chip.locator('svg'), (await chip.getAttribute(of)) ?? '', locale);
   });
 }
 

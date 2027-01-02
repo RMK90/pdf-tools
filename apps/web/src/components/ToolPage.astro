@@ -25,6 +25,7 @@ import {
   familyHeading,
   familyPages,
   frameUrl,
+  groupName,
   groupPages,
   guidePages,
   guideTextOf,
@@ -65,7 +66,7 @@ const related = relatedPages(page).filter((other) => other.tool?.group !== tool.
 const guides = page.variant ? [] : guidePages(locale, tool.id);
 const side = ['tool-side', 'tool-side-lower'];
 const hasSide = side.some(showsAd);
-const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool.group}`) });
+const more = createPartsTranslator(locale)('tool.more', { group: groupName(tool.group, locale) });
 ---
 
 <Base page={page} text={text}>
@@ -104,7 +105,7 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
             <li class="flex items-center gap-1.5">
               <Icon name="next" class="size-3.5" />
               <a href={`/${locale}/#group-${tool.group}`} class="text-link">
-                {t(`group.${tool.group}`)}
+                {groupName(tool.group, locale)}
               </a>
             </li>
           </ol>

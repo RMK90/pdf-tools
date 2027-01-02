@@ -3,12 +3,15 @@ import { fileURLToPath } from 'node:url';
 import { isAdTest, isHiddenFromSearch, loadSiteConfig } from '@pdf-tools/config';
 import tailwindcss from '@tailwindcss/vite';
 import { isLocale } from '@pdf-tools/i18n';
+import { hasNewHome } from '@pdf-tools/tools';
 import { defineConfig } from 'astro/config';
 import { FAILURE_STYLES, failureStyles, failureWords } from './src/lib/failure-words.ts';
 import { headersFile, redirectsFile } from './src/lib/headers.ts';
 import { withStarter } from './src/lib/starter.ts';
 
 const config = loadSiteConfig(process.env);
+/** Only one of them is in the build, so that the public site holds neither the code nor the styles of the other. */
+const home = hasNewHome(config.siteEnv) ? 'home/NewHome.astro' : 'PublicHome.astro';
 const wordsOfFailure = failureWords(config.locales.filter(isLocale));
 
 /** Starts the scripts of every page in the way that the policy with ads trusts. */
@@ -47,6 +50,11 @@ export default defineConfig({
         load: (id) => (id === FAILURE_STYLES ? failureStyles(wordsOfFailure) : undefined),
       },
     ],
+    resolve: {
+      alias: {
+        'virtual:home': fileURLToPath(new URL(`./src/components/${home}`, import.meta.url)),
+      },
+    },
     build: { assetsInlineLimit: 0 },
     define: {
       __FAILURE_WORDS__: JSON.stringify(wordsOfFailure),

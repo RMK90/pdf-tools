@@ -1,4 +1,4 @@
-import { existsSync, globSync, readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { productionOrigins } from '../playwright.config.ts';
@@ -6,6 +6,7 @@ import { diagnosticsText } from '../apps/tool-frame/src/diagnostics/text.ts';
 import { chooseFiles, mergePages, openTool, pdfFile, toolOrigin, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { press } from './pages-ui.ts';
+import { answerForProduction, production } from './production.ts';
 
 /** The panel of measurements for testing on real phones: ?perf=1, never in production. */
 
@@ -41,21 +42,8 @@ test('without ?perf=1 there is no panel', async ({ page }) => {
   await expect(frame.locator('.diagnostics')).toHaveCount(0);
 });
 
-/** Files of the production build, which has addresses that do not exist. */
-const production = {
-  [productionOrigins.shell]: path.resolve('apps/web/dist-production'),
-  [productionOrigins.tool]: path.resolve('apps/tool-frame/dist-production'),
-};
-
 test('a production build has no panel, even with ?perf=1', async ({ page }) => {
-  for (const [origin, folder] of Object.entries(production)) {
-    await page.context().route(`${origin}/**`, async (route) => {
-      const { pathname } = new URL(route.request().url());
-      const file = path.join(folder, decodeURIComponent(pathname).replace(/\/$/, '/index.html'));
-      if (existsSync(file)) await route.fulfill({ path: file });
-      else await route.fulfill({ status: 404 });
-    });
-  }
+  await answerForProduction(page.context());
   await page.goto(`${productionOrigins.shell}${mergePages[0]?.path ?? ''}?perf=1`);
   const frame = page.frameLocator('#tool-frame iframe');
   await expect(frame.locator('input[type=file]')).toBeAttached();

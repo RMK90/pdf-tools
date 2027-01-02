@@ -15,6 +15,8 @@ export interface InitMessage {
   readonly perf?: true;
   /** The page was loaded anew while a file was open, which is gone with that. */
   readonly lost?: true;
+  /** What somebody typed into the search of the site, for a tool that takes a size: "350kb". */
+  readonly size?: string;
 }
 
 /**
@@ -56,7 +58,8 @@ export type FrameStatus =
  * height of the window, for a tool that shows one page to work on. It says that there is a file, which
  * the shell knows anyway, and nothing about it. "window" asks for all of the window in the same way, until
  * the next "height" or "fill". "home" is a click on the mark of the site in such a tool, which covers the one
- * of the page. "open" names the tool that a person went on with, as a click on its link would. The result
+ * of the page. "release" gives the window or the focus back that the page lent for a drop or a paste, with or
+ * without a file. "open" names the tool that a person went on with, as a click on its link would. The result
  * stays in the frame, and nothing about it is said.
  */
 export type FrameMessage =
@@ -64,6 +67,7 @@ export type FrameMessage =
   | { readonly type: 'fill' }
   | { readonly type: 'window' }
   | { readonly type: 'home' }
+  | { readonly type: 'release' }
   | { readonly type: 'open'; readonly tool: string }
   | FrameStatus;
 
@@ -88,18 +92,21 @@ export function parseShellMessage(data: unknown): ShellMessage | undefined {
   }
   if (message?.type === 'back') return hasExactly(message, ['type']) ? { type: 'back' } : undefined;
   if (message?.type !== 'init') return undefined;
-  const { locale, tool, variant, perf, lost } = message;
+  const { locale, tool, variant, perf, lost, size } = message;
   if (!isIdentifier(locale) || !isIdentifier(tool)) return undefined;
   const hasVariant = 'variant' in message;
   const hasPerf = 'perf' in message;
   const isLost = 'lost' in message;
+  const hasSize = 'size' in message;
   const keys = ['type', 'locale', 'tool'];
   if (hasVariant) keys.push('variant');
   if (hasPerf) keys.push('perf');
   if (isLost) keys.push('lost');
+  if (hasSize) keys.push('size');
   if (!hasExactly(message, keys)) return undefined;
   if ((hasPerf && perf !== true) || (isLost && lost !== true)) return undefined;
   if (hasVariant && !isIdentifier(variant)) return undefined;
+  if (hasSize && !isSize(size)) return undefined;
   return {
     type: 'init',
     locale,
@@ -107,6 +114,7 @@ export function parseShellMessage(data: unknown): ShellMessage | undefined {
     ...(isIdentifier(variant) ? { variant } : {}),
     ...(hasPerf ? { perf: true } : {}),
     ...(isLost ? { lost: true } : {}),
+    ...(isSize(size) ? { size } : {}),
   };
 }
 
@@ -118,7 +126,12 @@ export function parseFrameMessage(data: unknown): FrameMessage | undefined {
       ? { type: 'height', height }
       : undefined;
   }
-  if (message?.type === 'fill' || message?.type === 'window' || message?.type === 'home')
+  if (
+    message?.type === 'fill' ||
+    message?.type === 'window' ||
+    message?.type === 'home' ||
+    message?.type === 'release'
+  )
     return hasExactly(message, ['type']) ? { type: message.type } : undefined;
   if (message?.type === 'open') {
     const { tool } = message;
@@ -159,6 +172,9 @@ function isIdentifier(value: unknown): value is string {
     value.length <= 64
   );
 }
+
+const isSize = (value: unknown): value is string =>
+  typeof value === 'string' && /^[1-9]\d{0,5}[km]b$/.test(value);
 
 function isStep(value: unknown): value is number {
   return (

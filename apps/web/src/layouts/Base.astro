@@ -21,6 +21,7 @@ import {
   contentOf,
   defaultLocale,
   guideListPage,
+  isNewHome,
   revision,
   sourceUrl,
 } from '../lib/site.ts';
@@ -116,13 +117,24 @@ const jsonLd = buildJsonLd({
       <div class="page flex flex-wrap items-center justify-between gap-x-6 gap-y-0 py-2 sm:gap-y-3 sm:py-4">
         <Brand locale={locale} />
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium sm:gap-x-6 sm:text-base">
-          <nav aria-label={t('nav.main')}>
+          <nav
+            aria-label={t('nav.main')}
+            data-part={isNewHome ? 'nav' : undefined}
+            class={isNewHome && page.id === 'home' ? 'max-md:hidden' : undefined}
+          >
             <ul class="flex flex-wrap gap-x-4 gap-y-2 sm:gap-x-6">
               <li>
                 <a href={`/${locale}/#tools`} class="block py-2 hover:underline">
                   {t('nav.tools')}
                 </a>
               </li>
+              {isNewHome && guideList && (
+                <li class="max-md:hidden">
+                  <a href={encodeURI(guideList.path)} class="block py-2 hover:underline">
+                    {contentOf(guideList).h1}
+                  </a>
+                </li>
+              )}
               <li>
                 <LegalLink page="privacy" locale={locale} class="block py-2 hover:underline">
                   {t('nav.privacy')}
