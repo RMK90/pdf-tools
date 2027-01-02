@@ -19,6 +19,7 @@ import type { FrameText, FrameTool } from '@pdf-tools/tools';
 import { fillsWindow, mountTool, unmountTool, type IdPhotoMode } from '@pdf-tools/ui';
 import type { Outside } from '@pdf-tools/ui/editor.tsx';
 import { loadWords } from 'virtual:words';
+import { askedSize } from './asked-size.ts';
 import { nextTools } from './next.ts';
 import { readStampPicture } from './pictures/decode.ts';
 import { look, prepareLook } from './pictures/look.ts';
@@ -56,7 +57,7 @@ type Editor = ReturnType<typeof import('./editor/index.ts').startEditor>;
 type Archives = import('./archives/index.ts').Archives;
 
 /** Which page of the tool it is, as the shell says. */
-type Page = Pick<InitMessage, 'variant' | 'perf'> & {
+type Page = Pick<InitMessage, 'variant' | 'perf' | 'size'> & {
   readonly idPhoto?: IdPhotoMode | undefined;
   readonly scan?: Scan | undefined;
   readonly excel?: Excel | undefined;
@@ -242,7 +243,7 @@ function show(page: FrameTool, language: Language, own: Page): Workspace {
     preset:
       variant !== undefined && Object.hasOwn(tool.variants, variant)
         ? tool.variants[variant]
-        : undefined,
+        : askedSize(own.size, tool),
     next: {
       offered: () =>
         nextTools(
@@ -340,10 +341,12 @@ function waitForShell(): void {
         return;
       }
       const { locale } = message;
-      const tool = findTool(message.tool);
+      const isCard = __OPEN_FILE__ && message.tool === 'open-file';
+      const tool = isCard ? undefined : findTool(message.tool);
       // Once a tool is in use, a script on the shell page must not be able to reset it.
       const load = isLocale(locale) ? loadWords[locale] : undefined;
-      if (isShown || !isLocale(locale) || load === undefined || tool === undefined) return;
+      if (isShown || !isLocale(locale) || load === undefined) return;
+      if (tool === undefined && !isCard) return;
       isShown = true;
       isLost = message.lost === true;
 
@@ -354,6 +357,10 @@ function waitForShell(): void {
       void load().then(async ({ catalogue, texts }) => {
         useCatalogue(locale, catalogue);
         const language = { locale, texts };
+        if (tool === undefined) {
+          await showCard(language);
+          return;
+        }
         const idPhoto = await idPhotoOf(tool, language, message.variant);
         const scan = await scanOf(tool, language);
         const wordScan = await wordScanOf(tool, language, message.variant);
@@ -364,6 +371,27 @@ function waitForShell(): void {
       });
     },
   });
+}
+
+/** The card "Open a file" of the home page. Nothing of it is in a build without that page. */
+async function showCard(language: Language): Promise<void> {
+  if (!__OPEN_FILE__) return;
+  const root = placeOfTool();
+  const { startOpenFile } = await import('./open-file/index.ts');
+  await startOpenFile(root, {
+    locale: language.locale,
+    tools,
+    maxBytes: __LIMITS__.refuseAboveBytes,
+    prepare: () => Promise.all([import('./editor/index.ts'), pageFonts()]),
+    open: (id, files, own) => {
+      openTool(id, language, files, own);
+    },
+    release: () => {
+      tellShell({ type: 'release' });
+    },
+  });
+  // The page around the frame waits for a sign of life, and hears the same whatever is opened here.
+  tellShell({ type: 'status', status: 'idle' });
 }
 
 /** Ends the messages about the tool that is shown now. */
@@ -382,8 +410,7 @@ function start(tool: FrameTool, language: Language, message: Page): Workspace {
 /**
  * Goes on in another tool, with the result or with the file that was chosen, because a person clicked its
  * name here. The files go from one tool to the other in the memory of this page and are stored nowhere. The
- * page around the frame hears only which tool it is, to show its texts. A tool that loads a language
- * before it has a file starts without one, so that nothing is loaded while a file is open.
+ * page around the frame hears only which tool it is, to show its texts.
  */
 function goOn(
   from: Workspace,
@@ -391,32 +418,55 @@ function goOn(
   language: Language,
   files: readonly File[] = from.results(),
 ): void {
-  const tool = findTool(id);
-  if (tool === undefined || files.length === 0) return;
+  if (findTool(id) === undefined || files.length === 0) return;
   stopReports();
   from.end();
+  unmountTool(placeOfTool());
+  openTool(id, language, files);
+}
+
+/** Which page of the tool it is, if not the tool itself, and what the page around the frame calls it. */
+interface Opened {
+  readonly variant?: string | undefined;
+  readonly said?: string;
+}
+
+/** Starts a tool with files in the empty frame, and tells the page around it which one. */
+function openTool(
+  id: string,
+  language: Language,
+  files: readonly File[],
+  { variant, said = id }: Opened = {},
+): void {
+  const tool = findTool(id);
+  if (tool === undefined) return;
   const root = placeOfTool();
-  unmountTool(root);
-  tellShell({ type: 'open', tool: id });
-  const begin = (own: Pick<Page, 'scan' | 'excel' | 'editor'> = {}) => {
+  tellShell({ type: 'open', tool: said });
+  void followingPage(tool, language, variant).then((own) => {
     const next = start(tool, language, own);
-    if (tool.run.recognises !== true) next.add(files);
+    // Nothing is loaded while a file is open, and these load a language first.
+    if (tool.run.recognises !== true && own.wordScan === undefined) next.add(files);
     // The button that was clicked is gone.
     root.querySelector<HTMLElement>('input[type=file]')?.focus();
+  });
+}
+
+/** What a tool needs beside the files that it gets. */
+async function followingPage(
+  tool: FrameTool,
+  language: Language,
+  variant: string | undefined,
+): Promise<Page> {
+  return {
+    ...(variant === undefined ? {} : { variant }),
+    idPhoto: await idPhotoOf(tool, language, variant),
+    scan: await scanOf(tool, language),
+    // Whether the file is a scan is asked before there is one.
+    wordScan: variant === undefined ? undefined : await wordScanOf(tool, language, variant),
+    excel: await excelOf(tool, language),
+    editor: await editorOf(tool, language),
+    archives: await archivesOf(tool, language),
   };
-  if (tool.run.recognises === true)
-    void scanOf(tool, language).then((scan) => {
-      begin({ scan });
-    });
-  else if (tool.run.operation === 'pdf-to-excel')
-    void excelOf(tool, language).then((excel) => {
-      begin({ excel });
-    });
-  else if (tool.run.stage === 'editor')
-    void editorOf(tool, language).then((editor) => {
-      begin({ editor });
-    });
-  else begin();
 }
 
 const tellShell = (message: FrameMessage) => {

@@ -1,0 +1,172 @@
+---
+import { homeWords, type Locale } from '@pdf-tools/i18n';
+import { guidePages, nameOf, pages, summaryOf } from '../../lib/site.ts';
+import ToolIcon from '../ToolIcon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { measured } = homeWords[locale];
+
+/**
+ * Where each figure comes from. "home.test.ts" in packages/i18n compares them with these documents.
+ * - word: docs/tools/pdf-to-word.md, "None of 55 public files gets more pages than it had" (S45)
+ * - arabic: docs/studies/arabic-text.md, "The tool in three readers", the mean of nine pages in Chrome
+ * - hidden: docs/tools/inspect.md, "Real files", the line "Hidden text" of 56 public PDFs
+ * - ocr: the languages that the site has text and data for (docs/tools/ocr.md)
+ */
+const sources = {
+  word: 'pdf-to-word',
+  arabic: 'repair-arabic',
+  hidden: 'inspect',
+  ocr: 'ocr',
+} as const;
+
+const order =
+  locale === 'ar'
+    ? (['arabic', 'word', 'hidden', 'ocr'] as const)
+    : (['word', 'arabic', 'hidden', 'ocr'] as const);
+/** "Fix Arabic text" is written in some languages alone, and elsewhere there are three cards. */
+const cards = order.flatMap((name) => {
+  const page = pages.find(({ id, locale: own }) => id === sources[name] && own === locale);
+  return page ? [{ page, ...measured[name] }] : [];
+});
+const how = guidePages(locale).find(({ guide }) => guide?.id === 'how-we-test');
+---
+
+<section aria-labelledby="measured">
+  <div class="head">
+    <h2 id="measured">{measured.title}</h2>
+    {how && (
+      <a href={encodeURI(how.path)} class="text-link">
+        {measured.how}
+      </a>
+    )}
+  </div>
+  <ul data-cards={cards.length}>
+    {cards.map(({ page, figure, on }) => (
+      <li data-group={page.tool?.group}>
+        <span class="mark">
+          <ToolIcon tool={page.tool?.id ?? ''} isCopy class="size-6" />
+        </span>
+        <h3>
+          <a href={encodeURI(page.path)}>{nameOf(page)}</a>
+        </h3>
+        <p class="line">{summaryOf(page)}</p>
+        <p class="result">
+          <strong>{figure}</strong>
+          <span>{on}</span>
+        </p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+  }
+  h2 {
+    font-size: 1.375rem;
+  }
+  .head a {
+    font-size: var(--text-control);
+    font-weight: 600;
+  }
+  /* Room for a finger, without moving what is around it. */
+  .head a {
+    position: relative;
+  }
+  .head a::after {
+    position: absolute;
+    inset-block: -0.75rem;
+    inset-inline: -0.5rem;
+    content: '';
+  }
+  ul {
+    display: grid;
+    gap: 1rem;
+  }
+  li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  li:hover {
+    background: var(--color-surface-raised);
+  }
+  li:has(a:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .mark {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: var(--radius-button);
+    background: var(--group-solid);
+    color: var(--color-on-group);
+  }
+  h3 {
+    font-size: 1.1875rem;
+  }
+  h3 a:focus-visible {
+    outline: none;
+  }
+  h3 a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+  .line {
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+  }
+  .result {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1875rem;
+    margin-block-start: auto;
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+  .result strong {
+    color: var(--group-text);
+    font-size: 1.625rem;
+    line-height: 1.2;
+  }
+  .result span {
+    color: var(--color-text-muted);
+    font-size: var(--text-caption);
+    line-height: 1.4;
+  }
+  @media (width > 40rem) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    [data-cards='3'] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (width > 62.5rem) {
+    [data-cards='4'] {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

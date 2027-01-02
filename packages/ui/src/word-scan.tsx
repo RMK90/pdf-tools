@@ -1,5 +1,6 @@
 import { createSays, type Locale, type ToolLabels } from '@pdf-tools/i18n/words';
 import { useId, useLayoutEffect, useState } from 'preact/hooks';
+import { Button, CheckRow } from './parts/index.ts';
 import type { ScanLanguageChoice } from './scan-mode.ts';
 import { scanMode } from './scan.tsx';
 import type { ScanChoice, WordScanMode } from './word-scan-mode.ts';
@@ -91,24 +92,17 @@ interface ChoiceProps {
 }
 
 function Choice({ says, choice, isOn }: ChoiceProps) {
-  const id = useId();
   return (
     <div class="scan-choice">
-      <label class="choice">
-        <input
-          type="checkbox"
-          data-choice="scan"
-          checked={isOn}
-          aria-describedby={id}
-          onChange={({ currentTarget }) => {
-            choice.turn(currentTarget.checked);
-          }}
-        />
-        <span>{says('choice')}</span>
-      </label>
-      <p id={id} class="hint">
-        {says('choiceHint')}
-      </p>
+      <CheckRow
+        label={says('choice')}
+        hint={says('choiceHint')}
+        isChecked={isOn}
+        data-choice="scan"
+        onChange={(isChecked) => {
+          choice.turn(isChecked);
+        }}
+      />
     </div>
   );
 }
@@ -133,16 +127,9 @@ function Better(props: {
           ? says('otherLanguage')
           : says(isPart ? 'partLanguage' : 'betterLanguage', { language: nameOf(language) })}
       </span>
-      <button
-        type="button"
-        class="button"
-        data-kind="plain"
-        data-action="language"
-        aria-describedby={id}
-        onClick={onChoose}
-      >
+      <Button data-action="language" aria-describedby={id} onPress={onChoose}>
         {choose}
-      </button>
+      </Button>
     </p>
   );
 }
@@ -152,16 +139,9 @@ function Again({ says, onAgain }: { readonly says: Says; readonly onAgain: () =>
   return (
     <p class="word-way">
       <span id={id}>{says('tickFirst')}</span>
-      <button
-        type="button"
-        class="button"
-        data-kind="plain"
-        data-action="read-scan"
-        aria-describedby={id}
-        onClick={onAgain}
-      >
+      <Button data-action="read-scan" aria-describedby={id} onPress={onAgain}>
         {says('again')}
-      </button>
+      </Button>
     </p>
   );
 }

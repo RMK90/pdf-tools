@@ -26,6 +26,7 @@ The pages, the list, the links from the footer and the tools, the sitemap and th
 | --- | --- | --- |
 | `pdf-metadata` | `what-metadata-does-a-pdf-have`, `ما-هي-البيانات-الوصفية-لملف-pdf` | `docs/tools/inspect.md`, "Real files" |
 | `arabic-text` (S42, on staging only) | `why-arabic-copied-from-pdf-is-wrong`, `لماذا-تظهر-الحروف-العربية-مقلوبة-عند-النسخ-من-pdf` | `docs/studies/arabic-text.md`, "What "broken" is" and "The tool in three readers"; for the page printed by a browser `docs/studies/arabic-printed.md` |
+| `how-we-test` (S47, comes with the new home page) | `how-we-test`, `كيف-نختبر` | `docs/tools/inspect.md`, "Real files"; `docs/tools/pdf-to-word.md`, "How alike the pages are"; `docs/studies/arabic-text.md`, "The tool in three readers"; `docs/tools/recognition.md`. The home page shows three of its figures (`docs/tools/open-file.md`) |
 
 ### Why Arabic copied from a PDF comes out wrong
 

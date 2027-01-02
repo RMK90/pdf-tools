@@ -6,7 +6,7 @@ import { fontFiles } from '../../../packages/pdf-core/src/text/font-files.ts';
 
 /**
  * Two faults of our own "Fill in a PDF form" that the study found (docs/studies/forms.md): a drop-down that had a
- * look keeps its old one, and a code word is saved in plain letters.
+ * look keeps its old one, and a code word is saved in plain letters. Both are mended since S47, and this shows that.
  * node scripts/spikes/forms/our-looks.ts [<made/kinds-en.pdf>]
  */
 type Change = (field: { readonly name: string }) => string | undefined;

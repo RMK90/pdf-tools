@@ -1,11 +1,15 @@
 import { loadSiteConfig } from '@pdf-tools/config';
-import { isLocale, type Locale } from '@pdf-tools/i18n';
+import { groupName, isLocale, type Locale } from '@pdf-tools/i18n';
 import {
   buildPages,
+  groupByTask,
   guides,
+  hasNewHome,
   publishedGuides,
   publishedTools,
+  groupTools,
   tools as allTools,
+  type ToolGroup,
 } from '@pdf-tools/tools';
 
 export const config = loadSiteConfig(process.env);
@@ -23,6 +27,21 @@ export const otherLocales = siteLocales.filter((locale) => locale !== 'en' && lo
 
 /** Every page the build must contain. New registry entries are tested without new test code. */
 export const pages = buildPages(tools, siteLocales, publishedGuides(guides, config.siteEnv));
+
+/** The home page with "Open a file" and its groups by task. Without it, the one of the public site. */
+export const isNewHome = hasNewHome(config.siteEnv);
+
+/** The tools that the home page lists, by group. */
+export const listedGroups = (locale: string) => {
+  const listed = pages.flatMap((page) =>
+    page.locale === locale && page.indexable && page.tool && (!page.variant || page.variant.hasCard)
+      ? [{ group: page.tool.group, page }]
+      : [],
+  );
+  return isNewHome ? groupByTask(listed, ({ page }) => page.tool?.id ?? '') : groupTools(listed);
+};
+export const nameOfGroup = (locale: Locale, group: ToolGroup) =>
+  groupName(locale, group, isNewHome);
 
 /** One home page and one tool page per locale, for checks of the shared layout. */
 export const samplePages = pages.filter(

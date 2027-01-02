@@ -285,7 +285,9 @@ export function PageStage({
         </>
       }
     >
-      {picture?.page === page && <TurnedPicture of={picture.image} turn={turn} box={shape} />}
+      {picture?.page === page && (
+        <TurnedPicture isPage of={picture.image} turn={turn} box={shape} />
+      )}
       {children}
     </Stage>
   );

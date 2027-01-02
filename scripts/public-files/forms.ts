@@ -6,7 +6,7 @@ import * as mupdf from 'mupdf';
 /**
  * Fills in every form among the public files, once in Latin and once in Arabic letters, and counts what is seen
  * afterwards: the words of an answer, the entry of a list, and the frame and the background of a field. Numbers only,
- * see docs/tools/signing.md, "Real forms". In half a minute:
+ * see docs/tools/signing.md, "Real forms":
  *
  *   node scripts/public-files/forms.ts [--part=<of a name>] [--code=<another copy of the repository>] [--names]
  */

@@ -29,7 +29,9 @@ function controls(frame: Frame, locale: Locale) {
     field: (name: string) => frame.getByLabel(text(name), { exact: true }),
     choice: (name: string, choice: string) =>
       frame
-        .getByRole('group', { name: text(name), exact: true })
+        .getByRole('radiogroup', { name: text(name), exact: true })
+        // Places on a page are no row of words.
+        .or(frame.getByRole('group', { name: text(name), exact: true }))
         .getByRole('radio', { name: labels.options[name]?.choices?.[choice] ?? '', exact: true }),
   };
 }

@@ -9,6 +9,7 @@ import { formatRanges } from './ranges.ts';
 import { useLanguage } from './text.tsx';
 import type { WordRow, WordScanMode } from './word-scan-mode.ts';
 import { Workspace } from './workspace.tsx';
+import { Button } from './parts/index.ts';
 
 /** The sentences of this tool come with its texts. */
 function useSays(labels: ToolLabels) {
@@ -145,16 +146,9 @@ export function Way({ says, name, tool, onOpen }: WayProps) {
   return (
     <p class="word-way">
       <span id={id}>{says}</span>
-      <button
-        type="button"
-        class="button"
-        data-kind="plain"
-        data-before={tool}
-        aria-describedby={id}
-        onClick={onOpen}
-      >
+      <Button data-before={tool} aria-describedby={id} onPress={onOpen}>
         {name}
-      </button>
+      </Button>
     </p>
   );
 }

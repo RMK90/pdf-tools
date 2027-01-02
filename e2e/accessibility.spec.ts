@@ -1,13 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { groups } from '@pdf-tools/tools';
+import { tasks } from '@pdf-tools/tools';
 import { toolPages } from './frame.ts';
 import { pages, siteLocales, toolLocales } from './site.ts';
 
 /** Every kind of page: the home page, the page of photo sizes, the guides, the first tool of each group, the legal pages and the 404. */
 const addresses = [
   ...pages.filter((page) => !page.tool),
-  ...groups.flatMap((group) =>
+  ...tasks.flatMap(({ group }) =>
     toolLocales.flatMap(
       (locale) =>
         toolPages.find((page) => page.tool?.group === group && page.locale === locale) ?? [],

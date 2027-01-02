@@ -8,9 +8,6 @@ export interface Box {
   readonly height: number;
 }
 
-/** The longer side is never shorter, and the shorter one never thinner. */
-const [MIN_LONG, MIN_SHORT] = [16, 6];
-
 let lastKey = 0;
 /** For something new on a page. Never the same twice, whichever part of a tool it belongs to. */
 export const newKey = (): number => ++lastKey;
@@ -37,15 +34,6 @@ export function besideBox(box: Box, page: PageShape): Box {
     at + size + COPY <= whole ? COPY : at >= COPY ? -COPY : 0;
   const by = { x: go(box.x, box.width, page.width), y: go(box.y, box.height, page.height) };
   return moveBox(box, by, page);
-}
-
-/** Gives a box another width. Its proportions and its top left corner stay. */
-export function scaleBox(box: Box, width: number, page: PageShape): Box {
-  const ratio = box.height / box.width;
-  const least = Math.max(MIN_LONG / Math.max(1, ratio), MIN_SHORT / Math.min(1, ratio));
-  const most = Math.min(page.width - box.x, (page.height - box.y) / ratio);
-  const wide = Math.min(Math.max(width, least), most);
-  return { ...box, width: round(wide), height: round(wide * ratio) };
 }
 
 /** What a new thing has to leave alone, in the order in which it was put there. */

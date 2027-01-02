@@ -25,6 +25,7 @@ import type { PagesState } from './pages.ts';
 import { PageStage, placeStyle } from './page-stage.tsx';
 import { useLanguage } from './text.tsx';
 import { Fold, Workspace } from './workspace.tsx';
+import { Button } from './parts/index.ts';
 
 const WHOLE = { width: 1, height: 1 };
 /** Of one kind, before someone asks for all. */
@@ -255,20 +256,17 @@ function Report({ inspection, labels, options, onOption, shown, onShow, place }:
         </Fold>
       )}
       <div class="job-actions">
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
+        <Button
           data-action="copy-report"
-          disabled={!isReady}
-          onClick={() => {
+          isOff={!isReady}
+          onPress={() => {
             if (root.current === null) return;
             const text = reportText(inspection, headline ?? '', labels, { t, locale });
             setCopied(copyText(text, root.current) ? 'yes' : 'no');
           }}
         >
           {t('inspect.copy')}
-        </button>
+        </Button>
         <span role="status">
           {copied && t(copied === 'yes' ? 'text.copied' : 'inspect.notCopied')}
         </span>
@@ -360,16 +358,13 @@ function KindView({ entry, title, isWanted, onWanted, shown, onShow, place }: Ki
         </ul>
       )}
       {!isOnlyCounted && findings.length > listed.length && (
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          onClick={() => {
+        <Button
+          onPress={() => {
             setShowsAll(true);
           }}
         >
           {t('inspect.showAll', { count: findings.length })}
-        </button>
+        </Button>
       )}
       {showsAll && count > listedCount && (
         <p class="hint">{t('inspect.rest', { count: count - listedCount })}</p>
@@ -520,16 +515,14 @@ export function InspectRefusal({ reason, page, kinds = [], labels, onKeep }: Ref
       ) : (
         <>
           <p>{t('inspect.keepNote')}</p>
-          <button
-            type="button"
-            class="button"
+          <Button
             data-action="keep"
-            onClick={() => {
+            onPress={() => {
               onKeep(kinds);
             }}
           >
             {t('inspect.keep')}
-          </button>
+          </Button>
         </>
       )}
     </div>

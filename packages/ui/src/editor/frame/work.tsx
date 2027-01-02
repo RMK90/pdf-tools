@@ -266,10 +266,16 @@ export function Work(props: WorkProps) {
       isCurrent = false;
     };
   }, [showsPanel]);
-  const comments = commentsOf(
-    ...([allMarks.found, state.parts.mark, state.parts.draw, order] as const),
-    (at) => seenPage(pages, at),
-    (at) => originOf(pages, at),
+  const { mark: marked, draw: drawn } = state.parts;
+  // Not with every key that is pressed. "found" stays the same and fills, and "next" goes on with it.
+  const comments = useMemo(
+    () =>
+      commentsOf(
+        ...([allMarks.found, marked, drawn, order] as const),
+        (at) => seenPage(pages, at),
+        (at) => originOf(pages, at),
+      ),
+    [allMarks.found, allMarks.next, marked, drawn, order, pages],
   );
 
   /** What each part shows. The marks along words lie below all other things. */

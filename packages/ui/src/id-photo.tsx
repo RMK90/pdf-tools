@@ -25,6 +25,7 @@ import {
   type PhotoStart,
   type PhotoState,
 } from './id-photo-plan.ts';
+import { CheckRow } from './parts/index.ts';
 import { NumberInput } from './number-input.tsx';
 import { Stage } from './page-stage.tsx';
 import { filled, fromTheLeft, measureText } from './photo-size-text.ts';
@@ -192,22 +193,18 @@ function PhotoStage(props: PhotoStageProps & Known & { readonly isForm: boolean 
     />
   ));
   const toggle = (label: string, name: 'isForm' | 'isSignature') => (
-    <label class="choice">
-      <input
-        type="checkbox"
-        data-toggle={name}
-        checked={state[name]}
-        onChange={({ currentTarget }) => {
-          const { checked } = currentTarget;
-          // Back from the form, something else has to be chosen again.
-          const isLost = !checked && name === 'isForm' && state.document === '' && !state.plain;
-          onState(
-            isLost ? chooseDocument(choices, state, state.country) : { ...state, [name]: checked },
-          );
-        }}
-      />
-      {label}
-    </label>
+    <CheckRow
+      label={label}
+      isChecked={state[name]}
+      data-toggle={name}
+      onChange={(checked) => {
+        // Back from the form, something else has to be chosen again.
+        const isLost = !checked && name === 'isForm' && state.document === '' && !state.plain;
+        onState(
+          isLost ? chooseDocument(choices, state, state.country) : { ...state, [name]: checked },
+        );
+      }}
+    />
   );
 
   const chosen = (

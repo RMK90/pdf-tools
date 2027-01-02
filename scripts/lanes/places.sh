@@ -20,7 +20,9 @@ is_gone() {
   local pid; pid=$(cat "$1/pid" 2>/dev/null)
   # Without a number, its holder was ended just between making the place and writing it. A minute is enough to write it.
   if [ -z "$pid" ]; then [ -n "$(find "$1" -maxdepth 0 -mmin +1 2>/dev/null)" ]; return; fi
-  ! kill -0 "$pid" 2>/dev/null
+  kill -0 "$pid" 2>/dev/null && return 1
+  # Between the two lines above, its holder may have given it back and another one taken it. Who was killed leaves the number there.
+  [ "$(cat "$1/pid" 2>/dev/null)" = "$pid" ]
 }
 
 # take <place> <who and what>: says whether this process holds it now.

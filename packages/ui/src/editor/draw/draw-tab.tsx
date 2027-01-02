@@ -11,7 +11,7 @@ import {
 import { useRef, useState } from 'preact/hooks';
 import { useFocusPlaced } from '../../focus-placed.ts';
 import { placeStyle } from '../../page-stage.tsx';
-import { Picture, TurnedPicture } from '../../picture.tsx';
+import { FinePicture, TurnedPicture } from '../../picture.tsx';
 import { PicturePicker } from '../../picture-picker.tsx';
 import { PickButton } from '../../object-tools.tsx';
 import {
@@ -580,7 +580,7 @@ export function useDrawing({
               put(one);
             }}
           >
-            <Picture of={one.picture} />
+            <FinePicture of={one.picture} />
           </button>
         </li>
       ))}

@@ -6,6 +6,7 @@ import { formatRanges } from './ranges.ts';
 import type { ScanLanguageChoice, ScanMode } from './scan-mode.ts';
 import { TextPreview } from './text-report.tsx';
 import { useLanguage } from './text.tsx';
+import { Button } from './parts/index.ts';
 
 interface Setup {
   readonly locale: Locale;
@@ -157,17 +158,14 @@ const ArabicDigits = ({ says }: { readonly says: Says }) => (
 );
 
 const Retry = ({ says, languages }: Pick<Known, 'says' | 'languages'>) => (
-  <button
-    type="button"
-    class="button"
-    data-kind="plain"
+  <Button
     data-action="retry"
-    onClick={() => {
+    onPress={() => {
       languages.retry();
     }}
   >
     {says('retry')}
-  </button>
+  </Button>
 );
 
 function Waiting({ says, languages }: Known) {
@@ -266,9 +264,9 @@ function Answer({ says, report, onLanguage }: AnswerProps) {
         <PagesSaid says={says} report={report} />
       </div>
       {report.outcome === 'no-words' && report.reason === 'other-letters' && (
-        <button type="button" class="button" data-action="language" onClick={onLanguage}>
+        <Button data-action="language" onPress={onLanguage}>
           {says('addLanguage')}
-        </button>
+        </Button>
       )}
       {report.outcome === 'refused' && report.text !== '' && <ReadText says={says} {...report} />}
     </>

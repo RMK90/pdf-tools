@@ -27,7 +27,7 @@ test('a tool for staging only is not on the public site, and no other tool leads
 
 test.each(['development', 'staging'] as const)('%s has every tool', (siteEnv) => {
   const all = held('redact');
-  expect(publishedTools(all, siteEnv)).toBe(all);
+  expect(publishedTools(all, siteEnv).map(({ id }) => id)).toEqual(all.map(({ id }) => id));
 });
 
 test('every tool and every page of a tool is public, but those that wait on staging', () => {

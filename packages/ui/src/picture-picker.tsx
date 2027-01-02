@@ -1,7 +1,7 @@
 import type { PicturePixels } from '@pdf-tools/pdf-core';
 import { useState } from 'preact/hooks';
 import type { ToolModel } from './model.ts';
-import { PartIcon } from './parts/index.ts';
+import { CheckRow, PartIcon } from './parts/index.ts';
 import { useLanguage } from './text.tsx';
 
 interface Props {
@@ -33,16 +33,7 @@ export function PicturePicker({ model, label, cutsPaper, onDone }: Props) {
           }}
         />
       </label>
-      <label class="choice">
-        <input
-          type="checkbox"
-          checked={cuts}
-          onChange={({ currentTarget }) => {
-            setCuts(currentTarget.checked);
-          }}
-        />
-        {t('sign.cutPaper')}
-      </label>
+      <CheckRow label={t('sign.cutPaper')} isChecked={cuts} onChange={setCuts} />
     </div>
   );
 }

@@ -18,6 +18,8 @@ test('a guide has a page under the list of guides, in the languages that have it
     '/ar/أدلة/ما-هي-البيانات-الوصفية-لملف-pdf/',
     '/en/guides/why-arabic-copied-from-pdf-is-wrong/',
     '/ar/أدلة/لماذا-تظهر-الحروف-العربية-مقلوبة-عند-النسخ-من-pdf/',
+    '/en/guides/how-we-test/',
+    '/ar/أدلة/كيف-نختبر/',
   ]);
 });
 
@@ -34,7 +36,7 @@ test('a guide for staging only is not on the public site', () => {
   expect(publishedGuides(waiting, 'staging')).toEqual(waiting);
 });
 
-test('the first guide is on the public site, and the one on Arabic text waits', () => {
+test('the first guide is on the public site, and the others wait', () => {
   expect(publishedGuides(guides, 'production').map(({ id }) => id)).toEqual(['pdf-metadata']);
 });
 

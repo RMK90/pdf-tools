@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { ArchiveResultProps } from '../archive-mode.ts';
 import type { Says } from './index.tsx';
+import { Button } from '../parts/index.ts';
 
 /** Long enough for a browser to take one download before the next. */
 const BETWEEN = 200;
@@ -27,16 +28,9 @@ export function Save({ says, job: { parts = [] } }: { readonly says: Says } & Ar
   }
   return (
     <>
-      <button
-        type="button"
-        class="button"
-        data-kind="main"
-        data-save-all=""
-        disabled={isSaving}
-        onClick={() => void saveAll()}
-      >
+      <Button kind="primary" data-save-all="" isOff={isSaving} onPress={() => void saveAll()}>
         {text}
-      </button>
+      </Button>
       <p class="hint">{says('mayAsk')}</p>
     </>
   );

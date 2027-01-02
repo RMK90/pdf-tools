@@ -1,5 +1,6 @@
 import { useId, useImperativeHandle, useRef, useState } from 'preact/hooks';
 import type { Ref } from 'preact';
+import { CheckRow } from './parts/index.ts';
 import { useLanguage } from './text.tsx';
 
 /** The longest a PDF can have, in bytes of UTF-8. */
@@ -53,40 +54,33 @@ export function NewPassword({
 
   const isWrong = problem !== undefined || ownProblem !== undefined;
   const field = (name: 'newPassword.label' | 'newPassword.again', ref: typeof first) => (
-    <div>
+    // Not the "Field" of the parts: that one is given its value, and nothing here ever holds a password.
+    <div class="part-field">
       <label for={`${id}-${name}`}>{t(name)}</label>
-      <input
-        ref={ref}
-        id={`${id}-${name}`}
-        class="text-input"
-        {...(isShown ? ({ type: 'text' } as const) : ({ type: 'password' } as const))}
-        dir="auto"
-        autocomplete="off"
-        autocapitalize="none"
-        spellcheck={false}
-        aria-invalid={isWrong}
-        aria-describedby={`${id}-note`}
-        onInput={() => {
-          setProblem(undefined);
-          setOwnProblem(undefined);
-        }}
-      />
+      <div class="part-field-box" data-wrong={isWrong || undefined}>
+        <input
+          ref={ref}
+          id={`${id}-${name}`}
+          {...(isShown ? ({ type: 'text' } as const) : ({ type: 'password' } as const))}
+          dir="auto"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck={false}
+          aria-invalid={isWrong}
+          aria-describedby={`${id}-note`}
+          onInput={() => {
+            setProblem(undefined);
+            setOwnProblem(undefined);
+          }}
+        />
+      </div>
     </div>
   );
   return (
     <div class="new-password">
       {field('newPassword.label', first)}
       {field('newPassword.again', second)}
-      <label class="choice">
-        <input
-          type="checkbox"
-          checked={isShown}
-          onChange={({ currentTarget }) => {
-            setIsShown(currentTarget.checked);
-          }}
-        />
-        {t('newPassword.show')}
-      </label>
+      <CheckRow label={t('newPassword.show')} isChecked={isShown} onChange={setIsShown} />
       <p id={`${id}-note`} class={isWrong ? 'problem' : 'hint'} aria-live="polite">
         {ownProblem ?? t(problem ?? 'newPassword.note')}
       </p>

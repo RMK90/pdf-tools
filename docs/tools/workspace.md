@@ -33,13 +33,30 @@ those that show a page to work on, at 1280x900 and 390x844, in all three engines
   the button (`data-empty` in `components.css`). The frame keeps the height of the empty tool and sends nothing.
   `e2e/skipped-file.spec.ts` goes through every tool at 1280 and 390 px, and through every language on a phone.
 - A tool for several files (`bates`) shows their list beside the page. On a phone lists come after the options.
-- Choices of two or three short values are one row of chips, with the hint of the chosen one only (`chips.tsx`). Places on
+- Buttons, ticks, fields and sheets are the parts of `packages/ui/src/parts`. One button of a view is `primary`. What can't be
+  used yet is `isOff`, and keeps the focus. A link that saves a file and a field for files are no buttons, so they
+  have the class `button`, which looks the same. Passwords stand in the same box, without `Field`, since nothing may hold them.
+- Choices of two or three short values are one `SegmentedChoice`, with the hint of the chosen one only (`chips.tsx`). Nine shapes
+  of a picture, or the sizes of a photo, stay a row of `choice-row`, which takes more lines. Places on
   a page are chosen on a small picture of a page (`PlacePicker`); their names are there for screen readers.
 - A single file that needs a password shows the field and the main button, and no empty page. In `unlock` the main button takes
   the password. The state never holds it: the button asks the field.
 - `compare` has two named places instead of a list (`compare-files.tsx`). The order of the files is the order of the places.
 - `compare` takes the same layout once it has an answer: the pages on one side, the differences beside them. It does
   so for files that are the same, too, so the page around the tool learns nothing.
+
+## What can be pressed
+
+Proof: `e2e/first-window.spec.ts` measures every tool with its file and its result, `e2e/one-scrollbar.spec.ts` with long
+lists, and `e2e/tool-targets.spec.ts` the states between, all with `e2e/measure-step.js`.
+
+- Whatever can be pressed is 44 pixels high and wide, with a mouse too. Beside a large page a row of a file has the
+  name above and the buttons below, and links that save one file are as high as a button.
+- No text is under 12 pixels, and nothing reaches over the edge of the window or of the part it stands in. What does not fit in one row
+  of choices goes into the next one: a row that scrolls sideways hides what is in it.
+- `node scripts/design/tool-steps/steps.ts --out=<folder>` takes a picture of every step of every tool, with each thing
+  unfolded, and `tool-steps/sheets.ts` puts them beside one another. With `--measure` it measures the same steps, and
+  `tool-steps/table.ts` lists the faults. Run it after a change that many tools share.
 
 ## One scrollbar
 

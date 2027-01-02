@@ -136,8 +136,9 @@ for (const { path, id } of samples) {
     request,
   }) => {
     const policy = (await request.get(shell + path)).headers()['content-security-policy'];
-    expect(policy?.replace(/'sha256-[\w+/]+='/g, 'HASH').split('; ')).toEqual([
-      "script-src HASH HASH HASH 'unsafe-inline' 'unsafe-eval' 'strict-dynamic' https: http:",
+    // One for each set of scripts that a page of ours can have.
+    expect(policy?.replace(/(?:'sha256-[\w+/]+=' )+/g, 'HASHES ').split('; ')).toEqual([
+      "script-src HASHES 'unsafe-inline' 'unsafe-eval' 'strict-dynamic' https: http:",
       `frame-src ${tool} blob: https:`,
       "object-src 'none'",
       "base-uri 'none'",
@@ -202,14 +203,18 @@ test('an ad goes when its place changes size, and is not asked for again', async
   const asked = () =>
     google.asked.filter((request) => request.url().includes('/pagead/ads?')).length;
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto(`${shell}/en/`);
+  await page.goto(`${shell}/en/merge-pdf/`);
   await settled(page);
-  const before = asked();
+  const places = async () => (await unitsOf(page)).map(({ place }) => place);
+  const [before, had] = [asked(), await places()];
   await page.setViewportSize({ width: 800, height: 800 });
-  // 728x90 on both kinds of screen, so this one stays. The others had another size.
-  await expect
-    .poll(async () => (await unitsOf(page)).map(({ place }) => place))
-    .toEqual(['home-feed']);
+  const stays = had.filter((place) => {
+    const { tablet, desktop } = ads.slots[place ?? ''] ?? {};
+    return String(tablet) === String(desktop);
+  });
+  expect(stays).not.toEqual([]);
+  expect(stays).not.toEqual(had);
+  await expect.poll(places).toEqual(stays);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.waitForTimeout(300);
   expect(asked()).toBe(before);

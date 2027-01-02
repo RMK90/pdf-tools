@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { firstPlace, freePlace, moveBox, overlap, scaleBox, type Box } from './placement.ts';
+import { firstPlace, freePlace, moveBox, overlap, type Box } from './placement.ts';
 
 const page = { width: 600, height: 800 };
 const box = { x: 100, y: 100, width: 100, height: 50 };
@@ -11,23 +11,6 @@ describe('moving', () => {
   test('not beyond an edge', () => {
     expect(moveBox(box, { x: -500, y: 5000 }, page)).toEqual({ ...box, x: 0, y: 750 });
     expect(moveBox(box, { x: 5000, y: -500 }, page)).toEqual({ ...box, x: 500, y: 0 });
-  });
-});
-
-describe('scaling', () => {
-  test('keeps the proportions and the top left corner', () => {
-    expect(scaleBox(box, 200, page)).toEqual({ x: 100, y: 100, width: 200, height: 100 });
-  });
-  test('stops at the edges of the page', () => {
-    expect(scaleBox(box, 5000, page)).toEqual({ x: 100, y: 100, width: 500, height: 250 });
-    const low = { x: 0, y: 700, width: 100, height: 50 };
-    expect(scaleBox(low, 5000, page)).toEqual({ x: 0, y: 700, width: 200, height: 100 });
-  });
-  test('stays large enough to see and to take hold of', () => {
-    expect(scaleBox(box, 1, page).width).toBe(16);
-    // The shorter side counts for something wide.
-    const wide = { x: 0, y: 0, width: 400, height: 20 };
-    expect(scaleBox(wide, 1, page)).toEqual({ x: 0, y: 0, width: 120, height: 6 });
   });
 });
 

@@ -153,7 +153,16 @@ export function useTexts({
   /** Of a text whose side is pulled, in multiples of the size of its letters. */
   const pulledHeight = useRef<number>(undefined);
 
-  const extentOf = (item: TextItem) => drawn.get(pictureOf(item).name)?.extent;
+  /** How each text was seen last. It stays so in another colour, until the engine has drawn that. */
+  const [last] = useState(() => new Map<number, { readonly text: string; readonly as: Drawn }>());
+  const drawnOf = (item: TextItem): Drawn | undefined => {
+    const text = item.kind === 'text' ? item.text : '';
+    const as = drawn.get(pictureOf(item).name);
+    if (as !== undefined) last.set(item.key, { text, as });
+    const before = last.get(item.key);
+    return as ?? (before?.text === text ? before.as : undefined);
+  };
+  const extentOf = (item: TextItem) => drawnOf(item)?.extent;
   /** On the page that is open, unless another is given. */
   const seen = (item: TextItem, extent = extentOf(item), on = shape) => {
     const box = boxOf(item, extent);
@@ -163,7 +172,7 @@ export function useTexts({
     items
       .filter((item) => item.page === at && item.key !== draft?.key)
       .flatMap((item) => {
-        const { picture, extent, hasFailed } = drawn.get(pictureOf(item).name) ?? {};
+        const { picture, extent, hasFailed } = drawnOf(item) ?? {};
         if (item.kind === 'text' && extent === undefined) return [];
         const isBad = hasFailed === true ? { hasProblem: true } : {};
         const { box, turn } = seen(item, extent, on);

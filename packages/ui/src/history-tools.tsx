@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { Icon, type IconName } from './icon.tsx';
 import { useLanguage } from './text.tsx';
+import { Button } from './parts/index.ts';
 
 /** Colours of parts, which repeat after this many. The number on each part tells them apart. */
 export const PART_COLOURS = 8;
@@ -26,19 +27,16 @@ export function HistoryTools({
       {(['undo', 'redo'] as const).map((way) => {
         const isPossible = (way === 'undo' ? pages.past : pages.future).length > 0;
         return (
-          <button
+          <Button
             key={way}
-            type="button"
-            class="button"
-            data-kind="plain"
-            aria-disabled={!isPossible}
-            onClick={() => {
+            isOff={!isPossible}
+            onPress={() => {
               if (isPossible) onEdit({ type: way });
             }}
+            icon={way}
           >
-            <Icon name={way} />
             {t(way === 'undo' ? 'pages.undo' : 'pages.redo')}
-          </button>
+          </Button>
         );
       })}
       {children}

@@ -21,6 +21,8 @@ Code: `packages/ui/src/editor/` (`pages-view.tsx`, `sheet.ts`, `page-text.tsx`, 
   or is chosen, and is in view. Also when the view gets another height in between, because a choice shows other words above it.
 - A press on another page opens that page, and then gets handed on to what lies there. So a field or a text on it takes one press, not two. A finger opens a page
   with its click, since its press may be the start of scrolling.
+- A press on the page that is open keeps it open until the view moves, whatever fills the view. Before S47 a page that was about to open did so under
+  the hand, and the number in the bar named it while the work went on in the other.
 - Going to a page (small pages, arrows, undo, a link) puts it at the top. It stays open for as long as the view stands there.
 - Every other page shows its `still` (`stage-view.ts`): the same pictures without handles, inert. A part that puts things on pages has to give one, or
   its things are only seen on the open page.

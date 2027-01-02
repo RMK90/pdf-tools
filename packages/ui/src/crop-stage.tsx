@@ -25,6 +25,7 @@ import { keptPages, type PagesState } from './pages.ts';
 import { formatRanges } from './ranges.ts';
 import { useLanguage } from './text.tsx';
 import { Fold, Workspace } from './workspace.tsx';
+import { Button } from './parts/index.ts';
 
 interface Props {
   readonly model: ToolModel;
@@ -89,17 +90,14 @@ export function CropStage(props: Props) {
       side={
         <>
           {!isChosen && <p class="hint">{t('crop.notChosen')}</p>}
-          <button
-            type="button"
-            class="button"
-            data-kind="plain"
-            aria-pressed={isTrim}
-            onClick={() => {
+          <Button
+            isPressed={isTrim}
+            onPress={() => {
               onChange((before) => ({ ...before, how: isTrim ? 'box' : 'trim' }));
             }}
           >
             {t('crop.trim')}
-          </button>
+          </Button>
           {isTrim && (
             <OptionsPanel
               fields={space}
@@ -135,16 +133,13 @@ export function CropStage(props: Props) {
                 ))}
               </fieldset>
               {isOwn && (
-                <button
-                  type="button"
-                  class="button"
-                  data-kind="plain"
-                  onClick={() => {
+                <Button
+                  onPress={() => {
                     onChange((before) => useCropOnAll(before, page));
                   }}
                 >
                   {t('crop.useOnAll')}
-                </button>
+                </Button>
               )}
             </div>
           )}
