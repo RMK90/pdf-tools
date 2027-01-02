@@ -121,8 +121,7 @@ try {
       const words = edit.locator('.stage [data-word]');
       const [first, last] = [await words.nth(1).boundingBox(), await words.nth(4).boundingBox()];
       if (first === null || last === null) throw new Error('There are no words');
-      if (isPhone)
-        await words.nth(1).dblclick();
+      if (isPhone) await words.nth(1).dblclick();
       else {
         await page.mouse.move(first.x + 2, first.y + first.height / 2);
         await page.mouse.down();

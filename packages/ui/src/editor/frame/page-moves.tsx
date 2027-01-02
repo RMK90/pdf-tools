@@ -45,34 +45,34 @@ function PageNumber({
   };
   return (
     <label class="page-number">
-    <input
-      ref={input}
-      class="page-field"
-      type="text"
-      inputMode="numeric"
-      autocomplete="off"
-      enterkeyhint="go"
-      aria-label={says('pageField')}
-      data-page="field"
-      size={Math.max(2, String(total).length)}
-      value={draft ?? String(at)}
-      onFocus={({ currentTarget }) => {
-        currentTarget.select();
-      }}
-      onInput={({ currentTarget }) => {
-        setDraft(currentTarget.value);
-      }}
-      onBlur={go}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          go();
-        } else if (event.key === 'Escape') {
-          event.stopPropagation();
-          setDraft(undefined);
-        }
-      }}
-    />
+      <input
+        ref={input}
+        class="page-field"
+        type="text"
+        inputMode="numeric"
+        autocomplete="off"
+        enterkeyhint="go"
+        aria-label={says('pageField')}
+        data-page="field"
+        size={Math.max(2, String(total).length)}
+        value={draft ?? String(at)}
+        onFocus={({ currentTarget }) => {
+          currentTarget.select();
+        }}
+        onInput={({ currentTarget }) => {
+          setDraft(currentTarget.value);
+        }}
+        onBlur={go}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            go();
+          } else if (event.key === 'Escape') {
+            event.stopPropagation();
+            setDraft(undefined);
+          }
+        }}
+      />
     </label>
   );
 }

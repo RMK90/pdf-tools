@@ -41,7 +41,7 @@ import { SidePanel } from '../panels/side-panel.tsx';
 import { PagesView, type PagesHandle, type SeenNow } from '../pages-view.tsx';
 import { editorParts, type PartName, type PartStates } from '../parts.ts';
 import { useReader } from '../reader.tsx';
-import { useSelecting } from '../selecting.ts';
+import { hasSelection, useSelecting } from '../selecting.ts';
 import type { Size } from '../sheet.ts';
 import { changePart, openPage, pagesChanged, step, turnOf, type EditorState } from '../steps.ts';
 import { BackButton, FileMenu, HomeButton } from './file-menu.tsx';
@@ -577,7 +577,11 @@ export function Work(props: WorkProps) {
             // A finger that is held has the menu of its phone, for words.
             if ('pointerType' in event && event.pointerType === 'touch') return;
             const thing = (event.target as Element).closest('[data-placed]');
-            if (thing === null) return;
+            if (thing === null) {
+              // The bar of selected words is its menu. Copying is in the browser's own as well.
+              if (!hasSelection() && selectWord(event.target as Element)) event.preventDefault();
+              return;
+            }
             event.preventDefault();
             choose(Number(thing.getAttribute('data-placed')));
             setMenuAt({ x: event.clientX, y: event.clientY });
@@ -807,3 +811,11 @@ export function Work(props: WorkProps) {
 
 /** Of a longer file the marks are read when somebody asks for them. */
 const COUNTED = 300;
+
+/** Selects the word under the right mouse button. Says whether there is one. */
+function selectWord(target: Element): boolean {
+  const word = target.closest('[data-word]');
+  if (word === null) return false;
+  getSelection()?.selectAllChildren(word);
+  return true;
+}

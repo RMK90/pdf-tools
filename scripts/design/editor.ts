@@ -52,16 +52,25 @@ async function open(page: Page, locale: string, name: Fixture = 'marks'): Promis
   const element = await page.waitForSelector('iframe');
   const frame = await element.contentFrame();
   if (frame === null) throw new Error('The tool did not open');
-  await frame.locator('input[type=file]').first().setInputFiles([fixtureFile(name, 'Lease agreement 2026.pdf')]);
+  await frame
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles([fixtureFile(name, 'Lease agreement 2026.pdf')]);
   return frame;
 }
 const drawn = (frame: Frame) => frame.locator('.stage[data-drawn=true]').first().waitFor();
 
 /** From one place of an element to others, in shares of it. */
-async function pull(page: Page, frame: Frame, of: string, ...places: (readonly [number, number])[]) {
+async function pull(
+  page: Page,
+  frame: Frame,
+  of: string,
+  ...places: (readonly [number, number])[]
+) {
   const box = await frame.locator(of).first().boundingBox();
   const [first, ...others] = places.map(
-    ([x, y]) => [(box?.x ?? 0) + x * (box?.width ?? 0), (box?.y ?? 0) + y * (box?.height ?? 0)] as const,
+    ([x, y]) =>
+      [(box?.x ?? 0) + x * (box?.width ?? 0), (box?.y ?? 0) + y * (box?.height ?? 0)] as const,
   );
   if (first === undefined) return;
   await page.mouse.move(...first);
@@ -101,7 +110,17 @@ try {
           await drawn(frame);
           await useTool(frame, 'sign');
           await frame.locator('.sign-pad').waitFor();
-          await pull(page, frame, '.sign-pad', [0.15, 0.7], [0.3, 0.25], [0.33, 0.75], [0.5, 0.45], [0.55, 0.75], [0.85, 0.6]);
+          await pull(
+            page,
+            frame,
+            '.sign-pad',
+            [0.15, 0.7],
+            [0.3, 0.25],
+            [0.33, 0.75],
+            [0.5, 0.45],
+            [0.55, 0.75],
+            [0.85, 0.6],
+          );
           await shot('sign-pad');
           await frame.locator('[data-action=add-drawing]').click();
           await frame.locator('.placed-frame').waitFor();
@@ -113,7 +132,10 @@ try {
           await useTool(frame, 'text');
           await shot('text-tool');
           const box = await frame.locator('.stage-scroller').boundingBox();
-          const spot = [(box?.x ?? 0) + (box?.width ?? 0) * 0.4, (box?.y ?? 0) + (box?.height ?? 0) * 0.45] as const;
+          const spot = [
+            (box?.x ?? 0) + (box?.width ?? 0) * 0.4,
+            (box?.y ?? 0) + (box?.height ?? 0) * 0.45,
+          ] as const;
           await (isPhone ? page.touchscreen.tap(...spot) : page.mouse.click(...spot));
           await page.keyboard.type(locale === 'ar' ? 'محمد علي' : 'Ann Example');
           await page.keyboard.press('Escape');
@@ -126,10 +148,15 @@ try {
           await frame.locator('.stage [data-word]').nth(3).waitFor();
           if (!isPhone) {
             const words = frame.locator('.stage [data-word]');
-            const [from, to] = [await words.first().boundingBox(), await words.nth(3).boundingBox()];
+            const [from, to] = [
+              await words.first().boundingBox(),
+              await words.nth(3).boundingBox(),
+            ];
             await page.mouse.move((from?.x ?? 0) + 2, (from?.y ?? 0) + 6);
             await page.mouse.down();
-            await page.mouse.move((to?.x ?? 0) + (to?.width ?? 0) - 2, (to?.y ?? 0) + 6, { steps: 6 });
+            await page.mouse.move((to?.x ?? 0) + (to?.width ?? 0) - 2, (to?.y ?? 0) + 6, {
+              steps: 6,
+            });
             await page.mouse.up();
             await shot('words');
             await page.keyboard.press('Escape');
