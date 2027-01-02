@@ -1,6 +1,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { createTranslator, toolContent } from '@pdf-tools/i18n';
 import { chooseFiles, openTool, toolPages } from './frame.ts';
+import { measured } from './measure-step.ts';
 import { filesFor } from './tool-files.ts';
 
 /** What people see of every tool without scrolling (SPECS.md 11.2), see docs/tools/workspace.md. */
@@ -90,6 +91,13 @@ for (const { width, height, toolBy } of windows) {
       // What will happen stands beside the button. The editor has more options there, folded away, with words of their own.
       await expect(frame.locator('.start .hint:visible, .start .will:visible')).not.toHaveText('');
       expect((await placeOf(frame.locator('.start'))).end).toBeLessThanOrEqual(height + 1);
+      // The editor is measured by its own tests.
+      if (id === 'edit-pdf') return;
+      const { small, texts, beyond, sideways, widerBy } = await measured(frame);
+      expect.soft(small, 'large enough to press').toEqual([]);
+      expect.soft(texts, 'large enough to read').toEqual([]);
+      expect.soft(sideways, 'rows that are all to be seen').toEqual([]);
+      expect({ beyond, widerBy }).toEqual({ beyond: [], widerBy: 0 });
     });
   }
 }

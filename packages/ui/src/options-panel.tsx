@@ -61,7 +61,7 @@ export function OptionsPanel({ fields, labels, values, onChange, children }: Pro
   );
 }
 
-/** A choice in one row of small buttons, which can be moved sideways where it does not fit. */
+/** A choice in a row of small buttons. */
 export function ChoiceRow({ field, labels, value, onChange }: FieldProps) {
   const id = useId();
   if (field.type !== 'choice') return null;
