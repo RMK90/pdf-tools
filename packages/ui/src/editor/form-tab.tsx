@@ -29,6 +29,16 @@ interface FormView extends StageView {
 
 const FIELDS = '.stage .form-layer .form-control';
 
+/** Whether the window of the pages shows only a part of it. */
+function isCutOff(field: HTMLElement): boolean {
+  const view = field.closest('.stage-scroller')?.getBoundingClientRect();
+  if (view === undefined) return false;
+  const box = field.getBoundingClientRect();
+  return (
+    box.left < view.left || box.right > view.right || box.top < view.top || box.bottom > view.bottom
+  );
+}
+
 /** The fields of the file, on the same page as everything else. There is no tool for them: they are simply there. */
 export function useFormTab({
   pages,
@@ -54,16 +64,34 @@ export function useFormTab({
       return true;
     });
   };
-  const focus = (field: HTMLElement) => {
+  const bring = (field: HTMLElement) => {
     const page = field.closest('.stage-page')?.getBoundingClientRect();
     const box = field.getBoundingClientRect();
-    field.focus({ preventScroll: true });
     if (page === undefined) return;
     onReveal(state.page, {
       x: (box.x + box.width / 2 - page.x) / page.width,
       y: (box.y + box.height / 2 - page.y) / page.height,
     });
   };
+  const focus = (field: HTMLElement) => {
+    field.focus({ preventScroll: true });
+    bring(field);
+  };
+  /** A hand is on the page, which then stays below it. */
+  const isPressed = useRef(false);
+  useEffect(() => {
+    const press = () => {
+      isPressed.current = true;
+      // The focus comes right after the press.
+      setTimeout(() => {
+        isPressed.current = false;
+      });
+    };
+    document.addEventListener('mousedown', press, { capture: true });
+    return () => {
+      document.removeEventListener('mousedown', press, { capture: true });
+    };
+  }, []);
   const { over, still } = useFormFields({
     ...{ pages, form, page: state.page, values: state.values, onPage, positionOf },
     onAnswer: (field, value) => {
@@ -81,6 +109,9 @@ export function useFormTab({
               one.name === activeElement.name),
         );
         if (at >= 0) last.current = { page: state.page, at };
+        // Browsers leave a field that is enlarged where it is as soon as a part of it is in view.
+        if (activeElement instanceof HTMLElement && !isPressed.current && isCutOff(activeElement))
+          bring(activeElement);
         onEnter();
       },
       onLeave: () => {
