@@ -107,14 +107,14 @@ After one thing is placed, the tool is "Select" again with that thing chosen. "H
 | At the side: small pages, contents, comments. Folded under 64 rem, and for the rest of the visit as somebody left it | The same behind "More", over all of the window |
 | The settings of a tool over the top of the pages, 44 px | In a strip over the lower bar, 56 px, with "Done" |
 | The bar of a chosen thing 12 px over it | The same, with icons |
-| Panels open at their button | Sheets from below |
+| Panels open at their button | Sheets from below, over every bar. One that opens from something over the pages is drawn in the window, not in there |
 
 - "Mark" on a phone has the highlighter, the lines and the pen in one strip.
 - **What is put there without a place of its own** (a stamp, a code, an image, a signature, and all that a button adds, for the keyboard too) goes to the free place
   nearest to the middle of what is in view, and never over anything that a part has put there (`freePlace` in `placement.ts`). Frames and lines are left alone
   as long as there is other room. On a full page it goes beside what was put there last, never exactly over it. Words of the page do not count: a page of text has no free
   place. A part of its own learns from `surroundings` in `stage-view.ts` what the others have put there, and `sign`, `add-text` and `redact` use the same code.
-- **No line of help stays on the page.** A hint is a dark pill for four seconds, once in a visit for each tool. What it says is also in "Help", with the keys and what the editor cannot do.
+- **No line of help stays on the page.** A hint is a dark pill for four seconds, once in a visit for each tool, and one line on a phone in every language. Only a changed line that goes into another font says so for as long as it is open. What it says is also in "Help", with the keys and what the editor cannot do.
 - On a phone "1 / 2" over the corner of the page opens a field for the number of a page. Two taps on a column zoom to its width, and two more back.
 - The right mouse button on a thing has what its bar has, on a small page what the bar of pages has, and on a word it selects the word, whose bar comes up. A finger that is held has the menu of the phone.
 
@@ -127,6 +127,10 @@ After one thing is placed, the tool is "Select" again with that thing chosen. "H
 | Enter on the page | Puts there what the tool is for |
 | Arrows, Delete, Ctrl+D | Move, remove and repeat the chosen thing |
 | Ctrl+S, Ctrl+Z, Ctrl+F | Save, undo, search |
+| Tab | From a tool to its settings, from a chosen thing to its bar, and from there to the next thing (`frame/to-bar.ts`) |
+
+Undo leaves what is chosen, as it has the keys, unless it takes that off the page. What was just placed from a sheet has them too, though the sheet
+gives them back to its button as it closes (`isReturned` in `parts/surface.ts`).
 
 A letter never changes the tool while somebody types. Those of the reader are in `edit-pdf-reader.md`.
 
@@ -135,6 +139,7 @@ A letter never changes the tool while somebody types. Those of the reader are in
 **The button saves at once** with what was chosen the last time. The arrow beside it, and the button itself on a phone, opens "Before saving" (`edit-pdf-finish.md`). Afterwards the same place
 says the name and the size, offers the file once more, and the tools that usually follow. What is said about the file stands there too: lines that are still found somewhere, hidden data that went.
 A file that was refused says why in the same place, and everything that was done is still there. A second save with nothing new shows the same result again.
+The line that somebody was typing in is saved with the rest. It closes a moment later, which is a step, and that step alone takes no result away (`frame/saved.ts`).
 A new password is in one place in memory, never in the state, and is used for every save until the file is closed.
 
 `save.ts`, one copy after the other, each only if it is needed:

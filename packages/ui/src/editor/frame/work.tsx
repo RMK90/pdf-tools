@@ -355,7 +355,8 @@ export function Work(props: WorkProps) {
     onDelete: selected === undefined ? undefined : act('delete'),
     onDuplicate: selected === undefined ? undefined : act('duplicate'),
     onEscape: () => {
-      if (tool !== 'select') setTool('select');
+      if (isOrganising) setMode('page');
+      else if (tool !== 'select') setTool('select');
       else if (selected !== undefined) setSelected(undefined);
       else return false;
       return true;

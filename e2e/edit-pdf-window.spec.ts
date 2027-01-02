@@ -110,6 +110,7 @@ test('the way back closes what is open first, and asks before changes are lost @
 test('the mark of the site leads home, after a question when something is not saved @cross', async ({
   page,
 }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 768, 'A phone has the way back there.');
   const frame = await open(page);
   await write(page, frame);
   await frame.getByRole('button', { name: says('home'), exact: true }).click();
