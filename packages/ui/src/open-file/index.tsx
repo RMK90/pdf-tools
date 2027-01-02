@@ -239,7 +239,11 @@ function Choices(props: {
     formatBytes(locale, bytes),
   ];
   return (
-    <section class="open-choices" aria-labelledby="open-question">
+    <section
+      class="open-choices"
+      aria-labelledby="open-question"
+      data-again={props.again.length > 0 ? '' : undefined}
+    >
       <header>
         <p class="open-file">
           <strong>

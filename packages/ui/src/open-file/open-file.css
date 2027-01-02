@@ -171,7 +171,8 @@ body:has(.open-zone, .open-choices) > #tool {
 .open-choices li button > strong,
 .open-choices li button > span {
   min-inline-size: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 .open-icon {
   display: grid;
@@ -209,6 +210,27 @@ body:has(.open-zone, .open-choices) > #tool {
 }
 .open-first small {
   font-size: var(--text-small);
+}
+/* So that every choice is in view on a phone, also in German. */
+@media (width < 30rem) {
+  .open-choices {
+    gap: 0.5rem;
+  }
+  .open-choices li button {
+    gap: 0.5rem;
+    padding-inline: 0.5rem;
+  }
+  .open-choices li:not(.open-first) .open-icon {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    background: none;
+  }
+  .open-choices .open-first button {
+    min-block-size: 3.25rem;
+  }
+  .open-choices[data-again] .open-first small {
+    display: none;
+  }
 }
 @media (width >= 30rem) {
   .open-choices li button {

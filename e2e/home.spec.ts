@@ -269,19 +269,26 @@ test('nothing moves while the page, its card and its search arrive', async ({
 });
 
 test('the frame is as deep in the home page as in the page of a tool', async ({ page }) => {
-  /** The elements around the frame, up to the content. */
-  const around = async (path: string) => {
-    await page.goto(path);
-    return page.locator('#tool-frame iframe').evaluate((frame) => {
-      const names: string[] = [];
-      for (let one = frame.parentElement; one && one.id !== 'main'; one = one.parentElement)
-        names.push(one.localName);
-      return names;
-    });
-  };
-  const home = await around('/en/');
-  for (const one of pages.filter(({ tool, locale }) => tool && locale === 'en'))
-    expect(await around(one.path), one.path).toEqual(home);
+  await page.goto('/en/');
+  const tools = pages.filter(({ tool, locale }) => tool && locale === 'en');
+  /** The elements around the frame, up to the content, of every page as the server gives it. */
+  const around = await page.evaluate(
+    (paths) =>
+      Promise.all(
+        paths.map(async (path) => {
+          const html = await (await fetch(path)).text();
+          const read = new DOMParser().parseFromString(html, 'text/html');
+          const names: string[] = [path];
+          let one = read.querySelector('#tool-frame iframe')?.parentElement;
+          for (; one && one.id !== 'main'; one = one.parentElement) names.push(one.localName);
+          return names;
+        }),
+      ),
+    ['/en/', ...tools.map(({ path }) => path)],
+  );
+  const [home = [], ...others] = around;
+  expect(home.length).toBeGreaterThan(1);
+  for (const [path, ...names] of others) expect(names, path).toEqual(home.slice(1));
 });
 
 test('a page that came from the card looks like the one that is opened by itself', async ({

@@ -76,7 +76,8 @@ test('a PDF with text opens in the editor at once, and nothing is asked for @cro
       await isAt(page, 'edit-pdf');
       await expect(frame.locator('[data-action=start]')).toBeVisible();
       await expect(frame.locator('.stage').first()).toBeVisible({ timeout: 15_000 });
-      await expect(frame.locator('[role=alert]')).toHaveCount(0);
+      // One of them is always there, and empty until something has to be said.
+      await expect(frame.locator('[role=alert]:not(:empty)')).toHaveCount(0);
     },
   });
   const { files, messages } = await seenByShell(page);
@@ -210,12 +211,17 @@ test('a file that is dropped anywhere lands in the card, never in the page @cros
         y: 200,
         data: { items: [], files: [file], dragOperationsMask: 1 },
       });
+    /** A real drag enters the frame once that is drawn under the pointer. Here it has to be said again until then. */
+    const overTheFrame = (file = path) =>
+      expect(async () => {
+        await drag('dragEnter', file);
+        await drag('dragOver', file);
+        await expect(frame.locator('.open-drop')).toBeVisible({ timeout: 200 });
+      }).toPass({ timeout: 10_000 });
     await drag('dragEnter');
     await drag('dragOver');
     await expect.poll(covers).toBe(true);
-    // A real drag enters the frame once it lies under the pointer. Here that has to be said.
-    await drag('dragEnter');
-    await drag('dragOver');
+    await overTheFrame();
     await expect(frame.locator('.open-drop')).toHaveText(wordsOf('en').open.drop as string);
     await drag('drop');
     await expect(names(frame).first()).toHaveText(nameOf('compress-image', 'en'));
@@ -225,9 +231,7 @@ test('a file that is dropped anywhere lands in the card, never in the page @cros
     await drag('dragEnter');
     await drag('dragOver');
     await expect.poll(covers).toBe(true);
-    await drag('dragEnter');
-    await drag('dragOver');
-    await expect(frame.locator('.open-drop')).toBeVisible();
+    await overTheFrame();
     await drag('dragCancel');
     await expect(box).not.toHaveAttribute('data-over');
 
@@ -238,8 +242,7 @@ test('a file that is dropped anywhere lands in the card, never in the page @cros
 
     await drag('dragEnter', folder);
     await expect.poll(covers).toBe(true);
-    await drag('dragEnter', folder);
-    await drag('dragOver', folder);
+    await overTheFrame(folder);
     await drag('drop', folder);
     await expect(frame.locator('.open-problem')).toHaveText(wordsOf('en').open.folder as string);
   } else {
@@ -339,10 +342,12 @@ test('the card works with the keyboard alone @cross', async ({ page, browserName
 test.describe('with a finger', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
-  test('the card takes a file and leads on @cross', async ({ page }) => {
+  test('the card takes a file and leads on @cross', async ({ page, browserName }) => {
     const frame = await openCard(page);
     const fingers = await fingersOn(page);
     const tap = async (what: Locator) => {
+      // The touches that are made in the page press nothing there.
+      if (browserName !== 'chromium') return what.tap();
       await what.scrollIntoViewIfNeeded();
       await fingers.put(1, await spotOn(what));
       await fingers.lift(1);
@@ -354,6 +359,21 @@ test.describe('with a finger', () => {
     await isAt(page, 'images-to-pdf');
     await expect(frame.locator('[data-file=ready]')).toHaveCount(1);
   });
+});
+
+test('every choice is in view on a phone, in every language', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const locale of toolLocales) {
+    const frame = await openCard(page, locale);
+    for (const kind of ['scan', 'image', 'pdfs', 'other'] as const) {
+      await choose(frame, kinds[kind]);
+      await expect(names(frame)).toHaveCount(openChoices[kind].length);
+      const hidden = await frame
+        .locator('.open-choices')
+        .evaluate((list) => list.scrollHeight - list.clientHeight);
+      expect(hidden, `${locale}, ${kind}`).toBeLessThanOrEqual(0);
+    }
+  }
 });
 
 test('the card has no accessibility problems, and fits a narrow phone in every state', async ({

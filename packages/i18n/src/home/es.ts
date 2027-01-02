@@ -39,7 +39,7 @@ export const home: HomeWords = {
     damaged: 'Este archivo está dañado. Quizá puedas recuperar algunas páginas.',
     tooLarge: 'Es demasiado grande para abrirlo aquí. El límite es de {limit}.',
     notLoaded: 'No se pudo abrir el archivo. Revisa tu conexión y vuelve a intentarlo.',
-    again: 'En {tools} elegirás el archivo otra vez, cuando se haya cargado el idioma.',
+    again: 'En {tools} elegirás el archivo otra vez.',
   },
   measured: {
     title: 'Medido con archivos públicos',
