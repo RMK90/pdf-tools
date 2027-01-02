@@ -103,7 +103,12 @@ export function Work(props: WorkProps) {
   const [tool, setToolNow] = useState<EditorTool>('select');
   const [mode, setMode] = useState<EditorView>('page');
   const [open, setOpen] = useState<Open>();
-  const [selected, setSelected] = useState<number>();
+  const [selected, setChosen] = useState<number>();
+  /** What is chosen is one thing, or words: each has a bar of its own, and "Delete" is for what is seen chosen. */
+  const setSelected = (key: number | undefined) => {
+    if (key !== undefined && hasSelection()) getSelection()?.removeAllRanges();
+    setChosen(key);
+  };
   const [isHeld, setIsHeld] = useState(false);
   const [said, setSaid] = useState('');
   const [size, setSize] = useState<Size>({ fit: 'reading', zoom: 1 });
@@ -353,16 +358,12 @@ export function Work(props: WorkProps) {
     setToolNow('select');
   };
 
-  // What is chosen is one thing, or words: each has a bar of its own, and "Delete" is for what is seen chosen.
-  useEffect(() => {
-    if (selected !== undefined && hasSelection()) getSelection()?.removeAllRanges();
-  }, [selected]);
   useEffect(() => {
     const onWords = () => {
       if (!hasSelection()) return;
-      setSelected(undefined);
-      // The keys are still on the thing, where "Delete" would take it away.
-      if (document.activeElement?.closest('[data-placed]') != null)
+      setChosen(undefined);
+      // The keys are still on the thing, where "Delete" would take it away, or in its note, which closes.
+      if (document.activeElement?.closest('[data-placed], .note-box') != null)
         focusBeside(root.current?.querySelector<HTMLElement>('.stage-scroller'));
     };
     document.addEventListener('selectionchange', onWords);

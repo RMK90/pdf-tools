@@ -4,6 +4,7 @@ import { DropOrSheet, MenuButton, useIsPhone, type MenuItem } from './parts/inde
 import { FloatingBar } from './parts/floating-bar.tsx';
 import type { PartIconName } from './parts/icon.tsx';
 import type { Rect } from './parts/place.ts';
+import { useTopLayer } from './parts/surface.ts';
 import type { ObjectBar } from './editor/contract.ts';
 import { useLanguage } from './text.tsx';
 
@@ -128,17 +129,30 @@ export function LookButton({ labels, colour, children }: LookProps) {
         <span class="part-dot-face" style={{ '--dot': colour }} />
       </button>
       {isOpen && (
-        <DropOrSheet
-          title={label}
-          by={button}
-          closeLabel={t('viewer.close')}
-          onClose={() => {
-            setIsOpen(false);
-          }}
-        >
-          <div class="look-sheet">{children}</div>
-        </DropOrSheet>
+        <AboveAll>
+          <DropOrSheet
+            title={label}
+            by={button}
+            closeLabel={t('viewer.close')}
+            onClose={() => {
+              setIsOpen(false);
+            }}
+          >
+            <div class="look-sheet">{children}</div>
+          </DropOrSheet>
+        </AboveAll>
       )}
     </>
+  );
+}
+
+/** The strip it belongs to lies below the bar with the tools, which would cover it. */
+function AboveAll({ children }: { readonly children: ComponentChildren }) {
+  const room = useRef<HTMLDivElement>(null);
+  useTopLayer(room);
+  return (
+    <div ref={room} class="above-all">
+      {children}
+    </div>
   );
 }

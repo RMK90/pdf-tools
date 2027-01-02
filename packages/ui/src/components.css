@@ -1987,6 +1987,18 @@ html:has(.files-sheet) {
 }
 
 .sign-panel,
+/* Holds what stands above everything, and nothing of its own. */
+.above-all {
+  position: fixed;
+  inset: 0;
+  inline-size: auto;
+  block-size: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+}
 .look-sheet,
 .make-panel,
 .sign-image {

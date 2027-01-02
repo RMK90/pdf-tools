@@ -143,8 +143,12 @@ function useRoomForDone(strip: RefObject<HTMLElement | null>, isPhone: boolean):
     const ends = [own.firstElementChild ?? last, last].map((one) => one.getBoundingClientRect());
     const needed =
       Math.max(...ends.map(({ right }) => right)) - Math.min(...ends.map(({ left }) => left));
-    if (hasRoom) longer.current = button.offsetWidth - TICK;
-    setHasRoom(needed <= own.clientWidth + (hasRoom ? 0 : -longer.current) + 0.5);
+    const { width } = own.getBoundingClientRect();
+    // What is on the screen, and not what was last asked for: a font can come in between.
+    const isWord = button.matches('.part-button');
+    if (isWord) longer.current = button.getBoundingClientRect().width - TICK;
+    // The word comes back only where there is clearly room for it, or the two would take turns.
+    setHasRoom(isWord ? needed <= width + 0.5 : needed <= width - longer.current - TICK / 4);
   };
   useLayoutEffect(measure);
   useLayoutEffect(() => {
@@ -153,7 +157,7 @@ function useRoomForDone(strip: RefObject<HTMLElement | null>, isPhone: boolean):
     return () => {
       window.removeEventListener('resize', measure);
     };
-  }, [hasRoom]);
+  }, [isPhone]);
   return hasRoom;
 }
 /** In pixels, as wide as a button with a sign alone. */

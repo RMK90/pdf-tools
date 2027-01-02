@@ -201,8 +201,9 @@ const px = (points: number) => `${String(points)}px`;
 
 /** A band is at most so many times as high as the letters of a word in it. */
 const ALIKE = 1.6;
-/** In points: the edges of two words are seldom whole pixels, and the page would show through between them. */
-const OVERLAP = 1;
+/** In points: the edges of two words are seldom whole pixels, and the page would show through between them. Enough for a phone too,
+ * where a point is little more than half a pixel. */
+const OVERLAP = 2;
 
 /** Up to the next word, and a little into it, if that is where the line goes on. */
 function reaching({ text, box }: PlacedWord, next: PlacedWord | undefined): Box {

@@ -93,7 +93,7 @@ async function pick(ui: Editor, name: 'thickness' | 'fill', value: string) {
   if ((await look.count()) > 0) {
     await press(look);
     await press(ui.frame.locator(`.look-sheet label:has(input[value="${value}"])`).first());
-    await ui.page.keyboard.press('Escape');
+    await ui.frame.page().keyboard.press('Escape');
     return;
   }
   await press(ui.frame.locator(`[data-pick=${name}]`).first());

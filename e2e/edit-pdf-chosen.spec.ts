@@ -9,7 +9,6 @@ import {
   book,
   boxOf,
   KINDS,
-  middleOf,
   open,
   PHONE,
   place,
@@ -52,14 +51,15 @@ async function placeAny(ui: Ui, kind: (typeof ALL)[number], isPhone: boolean) {
   const { frame } = ui;
   await expect(wordsOn(ui)).toHaveCount(13);
   if (kind === 'mark') {
-    if (isPhone) await selectAsPhone(ui, 9, 11);
-    else await pullOver(ui, 9, 11);
+    if (isPhone) await selectAsPhone(ui, 0, 1);
+    else await pullOver(ui, 0, 1);
     await press(wordBar(ui).locator('[data-action=highlight]'));
   } else if (kind === 'note' || kind === 'shape') {
     if (isPhone) await fromMore(frame, kind);
     else await useTool(frame, kind);
     await ui.view.press('Enter');
-  } else await place(ui, kind, isPhone ? 'finger' : 'mouse');
+  } else
+    await place(ui, kind, isPhone && kind !== 'text' ? 'finger' : isPhone ? 'keyboard' : 'mouse');
   await expect(ui.chosen).toHaveCount(1);
   await expect(ui.bar).toHaveCount(1);
 }
@@ -72,22 +72,28 @@ for (const [name, viewport] of Object.entries({ wide: WIDE, phone: PHONE }))
       test(`words or a thing are chosen, and never both: ${kind} @cross`, async ({ page }) => {
         const ui = await open(page, book);
         await placeAny(ui, kind, isPhone);
-        const select = () => (isPhone ? selectAsPhone(ui, 0, 1) : pullOver(ui, 0, 1));
+        // Of the other line, if the mark is on the first. The bar lies below the words, and over no mark above.
+        const [from, to] = kind === 'mark' ? [9, 11] : [0, 1];
+        const select = () => (isPhone ? selectAsPhone : pullOver)(ui, from, to);
         await select();
         await expect(wordBar(ui)).toBeVisible();
         await expect(ui.bar).toHaveCount(1);
         await expect(ui.chosen).toHaveCount(0);
         for (const key of ['Delete', 'Backspace']) await page.keyboard.press(key);
         await expect(ui.placed).toHaveCount(1);
-        expect(await selected(ui)).toContain('Reading');
-        // And the other way round.
-        const at = await middleOf(ui.placed);
-        if (isPhone) await page.touchscreen.tap(at.x, at.y);
-        else await page.mouse.click(at.x, at.y);
-        await expect(ui.chosen).toHaveCount(1);
+        expect(await selected(ui)).toContain(kind === 'mark' ? 'can' : 'Reading');
+        // And the other way round. Of a shape only its line can be pressed.
+        const { x, y, width, height } = await boxOf(ui.placed);
+        const at = { x: kind === 'shape' ? x + 1 : x + width / 2, y: y + height / 2 };
+        const go = () =>
+          isPhone ? page.touchscreen.tap(at.x, at.y) : page.mouse.click(at.x, at.y);
+        await go();
         await expect(wordBar(ui)).toHaveCount(0);
-        await expect(ui.bar).toHaveCount(1);
         expect(await selected(ui)).toBe('');
+        // A mark lies below the words, where the first press lets go of them.
+        if (kind === 'mark') await go();
+        await expect(ui.chosen).toHaveCount(1);
+        await expect(ui.bar).toHaveCount(1);
         await ui.placed.focus();
         await page.keyboard.press('Delete');
         await expect(ui.placed).toHaveCount(0);
@@ -216,8 +222,7 @@ test.describe('the strip at 390', () => {
     await ui.view.press('Enter');
     await expect(ui.chosen).toHaveCount(1);
     await expect(ui.bar.locator('input[value=blue]')).toBeChecked();
-    const shape = ui.placed.locator('rect');
-    await expect(shape.first()).toHaveAttribute('fill', /rgb|#/u);
+    await expect(ui.sheet.locator('.placed-drawing [fill^=rgb]')).toHaveCount(1);
   });
 
   test('the fourth colour of a mark is in its bar, and then in the strip too', async ({ page }) => {
