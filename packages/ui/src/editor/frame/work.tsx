@@ -17,6 +17,7 @@ import {
   Menu,
   ToolBar,
 } from '../../parts/index.ts';
+import { PageNoticeText } from '../../page-notice.tsx';
 import { copiesMadeOf, originOf, type PageEdit, type PagesState } from '../../pages.ts';
 import { PlacedItems } from '../../placed-items.tsx';
 import type { Surroundings } from '../../placement.ts';
@@ -87,13 +88,12 @@ type Open = 'more' | 'help' | 'bar-more';
 /** Kept for the visit, whichever file is open. Nowhere else. */
 const visit = { hasPanel: undefined as boolean | undefined };
 
-
 /** The tools, the bars and the pages: everything there is while a file is open. */
 export function Work(props: WorkProps) {
   const { says, setup, model, state: file, pages, edited: state, onState } = props;
   const { name, onRename, onHome, onOther, onClose, onSave, saving, isBusy, leaves } = props;
   const { t } = useLanguage();
-  const { form } = file;
+  const { form, notice } = file;
   const isPhone = useMedia('(width < 48rem)');
   const isNarrow = useMedia('(width < 64rem)');
   const isTouch = useMedia('(pointer: coarse)');
@@ -815,6 +815,10 @@ export function Work(props: WorkProps) {
       )}
       <p role="status" class="visually-hidden">
         {said}
+      </p>
+      {/* What was moved, turned, copied or taken back. */}
+      <p role="status" class="visually-hidden">
+        {notice?.type === 'pages' && <PageNoticeText change={notice.change} isRemoval={false} />}
       </p>
     </div>
   );

@@ -143,6 +143,26 @@ const PLACES: readonly Place[] = [
     ],
   },
   {
+    name: 'the panels beside the page',
+    file: marks,
+    ways: [
+      // On a phone the grid of all pages is for that, and the chip with the number.
+      { to: 'another page', wide: ['[data-panel=side] .tile[data-position="1"]'], phone: [] },
+      { to: 'folding them away', wide: ['[data-action=fold]'], phone: [] },
+      { to: 'having them back', wide: ['[data-action=fold]', '[data-action=panel]'], phone: [] },
+      {
+        to: 'a comment in the narrow list',
+        wide: ['[data-panel=side] [data-tab=comments]', '[data-panel=side] [data-comment]'],
+        phone: [],
+      },
+      {
+        to: 'a comment with its answers',
+        wide: ['[data-reader=comments]', '.comments-panel [data-comment]'],
+        phone: [...more('comments'), '.comments-panel [data-comment]'],
+      },
+    ],
+  },
+  {
     name: 'zoom',
     file: marks,
     ways: ['fit-width', 'fit-page', '100', '400'].map((id) => ({
