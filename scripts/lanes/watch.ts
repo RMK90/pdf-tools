@@ -53,7 +53,11 @@ const signs = new Map(
       encoding: 'utf8',
     });
     const note = path.join(folder, 'notes', `${lane}.md`);
-    return [lane, [new Date(time), ...(existsSync(note) ? [statSync(note).mtime] : [])]] as const;
+    // With the line break behind it this is no date, and then no lane was ever silent.
+    return [
+      lane,
+      [new Date(time.trim()), ...(existsSync(note) ? [statSync(note).mtime] : [])],
+    ] as const;
   }),
 );
 for (const { lane, minutes } of silentLanes(signs, new Date()))
