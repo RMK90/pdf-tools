@@ -333,13 +333,13 @@ export function useSelecting({ root, pages, reads, marker }: Setup): Selecting {
   };
 }
 
-/** The word whose gap is all that is selected. */
+/** The word whose gap is all that is selected. The selection can end in the next word, before its first letter. */
 function blankOf(selection: Selection | null): Element | undefined {
   if (selection === null || selection.isCollapsed || selection.toString().trim() !== '')
     return undefined;
-  const [anchor, focus] = [selection.anchorNode, selection.focusNode];
-  const word = anchor === focus ? anchor?.parentElement?.closest('[data-word]') : undefined;
-  return word ?? undefined;
+  return [selection.anchorNode, selection.focusNode]
+    .map((node) => (node instanceof Element ? node : node?.parentElement)?.closest('[data-word]'))
+    .find((word) => word != null && word.textContent.trim() !== '') as Element | undefined;
 }
 
 export const hasSelection = (): boolean => {
