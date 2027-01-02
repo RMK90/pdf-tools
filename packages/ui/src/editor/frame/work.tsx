@@ -51,7 +51,7 @@ import { HelpPanel } from './help.tsx';
 import { tabToBar } from './to-bar.ts';
 import { useFrameKeys } from './keys.ts';
 import { placedIn, ThingMenu } from './object-bar.tsx';
-import { PageChip, PageMoves, ZoomMoves } from './page-moves.tsx';
+import { PageChip, PageSheet, PageMoves, ZoomMoves } from './page-moves.tsx';
 import { percentOf, zoomFor } from './percent.ts';
 import { MoreSheet, PhoneTools, ToolSettings } from './phone.tsx';
 import { TOOLS } from './tools.ts';
@@ -83,7 +83,7 @@ export interface WorkProps {
 }
 
 /** What is open over the pages or beside them, one at a time. */
-type Open = 'more' | 'help' | 'bar-more';
+type Open = 'more' | 'help' | 'bar-more' | 'page';
 
 /** Kept for the visit, whichever file is open. Nowhere else. */
 const visit = { hasPanel: undefined as boolean | undefined };
@@ -294,11 +294,18 @@ export function Work(props: WorkProps) {
               ? marks.view
               : draw;
 
+  const isUndone = useRef(false);
+  useEffect(() => {
+    if (!isUndone.current) return;
+    isUndone.current = false;
+    if (ownerOf(selected) === undefined) setSelected(undefined);
+  }, [state]);
   const undo = (edit: HistoryEdit) => {
     if (isBusy) return;
     const turn = turnOf(state, edit);
     if (turn === undefined) return;
-    setSelected(undefined);
+    // What is chosen stays so, as it has the keys: unless this step takes it off the page.
+    isUndone.current = true;
     onState((before) => step(before, editorParts, edit));
     // The pages say themselves what became of them.
     if (turn === 'pages') changePages(edit);
@@ -360,9 +367,9 @@ export function Work(props: WorkProps) {
     now?.hint ??
     (tool === 'line'
       ? lines.note
-      : now?.first !== undefined && 'text' in now.first
-        ? now.first.text
-        : undefined);
+      : now?.first?.step === undefined
+        ? now?.first?.text
+        : t(now.first.step));
   useEffect(() => {
     if (isOrganising || tool === 'select' || toolHint === undefined) return;
     setHint({ of: tool, text: toolHint });
@@ -715,7 +722,13 @@ export function Work(props: WorkProps) {
             </p>
           )}
           {isPhone && !isOrganising && (
-            <PageChip {...{ says, total: order.length }} at={at + 1} onGo={goToNumber} />
+            <PageChip
+              {...{ says, total: order.length }}
+              at={at + 1}
+              onOpen={() => {
+                setOpen('page');
+              }}
+            />
           )}
           {!isPhone && !isOrganising && !showsPanel && (
             <span class="panel-back">
@@ -758,6 +771,16 @@ export function Work(props: WorkProps) {
         <MoreSheet
           {...{ says, others }}
           onTool={setTool}
+          onClose={() => {
+            setOpen(undefined);
+          }}
+        />
+      )}
+      {open === 'page' && (
+        <PageSheet
+          {...{ says, total: order.length }}
+          at={at + 1}
+          onGo={goToNumber}
           onClose={() => {
             setOpen(undefined);
           }}

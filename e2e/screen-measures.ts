@@ -107,7 +107,14 @@ export async function expectTargets(
           }
           return far;
         };
-        const [width, height] = [reach(1, 0), reach(0, 1)];
+        // A press just beside an edge still counts for the control in some browsers. So its own size is right, unless
+        // it is covered, or reaches clearly further than it is seen.
+        const sizeOf = (far: number, side: number) =>
+          far > side + 1.5 ? far : Math.min(far, Math.round(side));
+        const [width, height] = [
+          sizeOf(reach(1, 0), shown.width),
+          sizeOf(reach(0, 1), shown.height),
+        ];
         // A row of pixels can be lost where an edge lies between two.
         if (width >= least - 1 && height >= least - 1) continue;
         const name =

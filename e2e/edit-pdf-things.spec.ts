@@ -118,7 +118,7 @@ async function place(ui: Ui, kind: Kind, way: Way, locale: Locale = 'en') {
       .setInputFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer });
   } else if (kind === 'stamp') await use(way, frame.locator('[data-stamp=Approved]'));
   else {
-    await frame.locator('[data-sheet] input[inputmode=url]').fill('example.com');
+    await frame.locator('[data-sheet=code] input').fill('example.com');
     await use(way, frame.locator('[data-action=add-code]'));
   }
   await expect(ui.placed).toHaveCount(1, WORK);
@@ -450,7 +450,7 @@ test.describe('the marker', () => {
       const before = await top();
       await dragTouch(
         page,
-        { x: from.x + 3, y: from.y + from.height / 2 },
+        { x: from.x + 1, y: from.y + from.height / 2 },
         { x: to.x + to.width * 0.8, y: to.y + to.height / 2 },
       );
       await expect(marks(ui)).toHaveCount(1);

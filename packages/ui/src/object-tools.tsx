@@ -52,6 +52,7 @@ export function ObjectTools({ bar, root, isHeld }: Props): ComponentChildren {
       label={bar.label}
       at={() => placeIn(root)}
       within={within}
+      isWide
       lead={bar.lead}
       actions={bar.actions}
       moreLabel={t('thing.more')}

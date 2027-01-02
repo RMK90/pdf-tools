@@ -214,6 +214,12 @@ for (const locale of own) {
       for (const part of [ui.pad, ui.addDrawing]) {
         await expect(part).toBeInViewport({ ratio: 1 });
       }
+      // The sheet of a phone slides in.
+      await ui.sheet.evaluate((sheet) =>
+        Promise.all(
+          (sheet.closest('.part-sheet')?.getAnimations() ?? []).map(({ finished }) => finished),
+        ),
+      );
       const pad = await boxOf(ui.pad);
       expect(pad.height).toBeGreaterThanOrEqual(90);
       if (!isWide) expect(pad.width).toBeGreaterThanOrEqual(320);
@@ -423,7 +429,7 @@ test('a signature is put in the same place on every page that is left, as each i
   await ui.name.fill('Ann Example');
   await page.keyboard.press('Enter');
   await expect(ui.placed).toHaveCount(1);
-  await press(ui.frame.locator('[data-item=everyPage]'));
+  await press(ui.frame.locator('.part-floating-bar [data-action=everyPage]'));
   const pdf = openPdf((await save(page, ui)).bytes);
   expect(pageNumbers(pdf)).toEqual([1, 2, 3]);
   for (const at of [0, 1, 2]) expect(wayOf(pdf, at, 'Ann Example')).toEqual([1, 0]);

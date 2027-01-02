@@ -15,6 +15,22 @@ export const focusablesIn = (root: Element): HTMLElement[] =>
 
 export const isRtl = (element: Element): boolean => getComputedStyle(element).direction === 'rtl';
 
+let returned: WeakRef<Element> | undefined;
+/**
+ * Whether an element has the focus only because something closed that had it. Then nobody has gone there, and what was
+ * made in the meantime may have it.
+ */
+export const isReturned = (element: Element): boolean => returned?.deref() === element;
+if (typeof document !== 'undefined')
+  for (const name of ['pointerdown', 'keydown'])
+    document.addEventListener(
+      name,
+      () => {
+        returned = undefined;
+      },
+      { capture: true, passive: true },
+    );
+
 interface Leaves {
   readonly surface: Place;
   /** A press on it is none beside the surface: the button that opens it closes it as well. */
@@ -48,7 +64,9 @@ export function useSurface({ surface, by, onClose, keepsFocus, first, isFirm }: 
       queueMicrotask(() => {
         const taken = document.activeElement;
         if (taken !== null && taken !== document.body && taken !== now) return;
-        if (back?.isConnected === true) back.focus({ preventScroll: true });
+        if (back?.isConnected !== true) return;
+        back.focus({ preventScroll: true });
+        returned = new WeakRef(back);
       });
     };
   }, []);

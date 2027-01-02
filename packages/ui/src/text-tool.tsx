@@ -95,6 +95,7 @@ const ICONS = {
   date: 'date',
 } as const satisfies Record<Kind, PartIconName>;
 const colourNames = Object.keys(TEXT_COLOURS) as TextColour[];
+const ALIGN_ICONS = { start: 'alignStart', center: 'alignMiddle', end: 'alignEnd' } as const;
 /** Longest side of the pictures on the stage, sharp at the largest zoom of most screens. */
 const PIXELS = { text: 900, mark: 160 } as const;
 /** Room for a text of a few words, which has none yet. In shares of the size of its letters. */
@@ -433,7 +434,8 @@ export function useTexts({
     ];
     // A phone has no room for them beside the rest, and finds them under "More".
     const sides = alignChoices.map(({ value, label }): BarAction => ({
-      ...{ id: `align-${value}`, label: `${t('text.align')}: ${label}`, icon: 'contents' },
+      ...{ id: `align-${value}`, label: `${t('text.align')}: ${label}`, icon: ALIGN_ICONS[value] },
+      isUnderMore: true,
       isPressed: isWords && item.align === value,
       onPress: () => {
         restyle({ align: value });
@@ -469,7 +471,7 @@ export function useTexts({
               {isText && !isPhone && (
                 <PickButton
                   name="align"
-                  icon="contents"
+                  icon={ALIGN_ICONS[current.align]}
                   label={t('text.align')}
                   choices={alignChoices}
                   value={current.align}

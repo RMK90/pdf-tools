@@ -13,7 +13,7 @@ import { fromMore } from '../../e2e/editor-ui.ts';
  * Takes pictures of the editor in its states, beside which the design of S47 can be laid: reading, a signature,
  * marks, pages, the save, and a file that asks for something. Needs "pnpm build" first. See docs/tools/edit-pdf.md.
  *
- *   node scripts/design/editor.ts --out=<folder> [--locale=en,ar] [--dark] [--view=phone,wide] [--only=sign,save]
+ *   node scripts/viewer/editor-states.ts --out=<folder> [--locale=en,ar] [--dark] [--view=phone,wide] [--only=sign,save]
  */
 const { values } = parseArgs({
   options: {

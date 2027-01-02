@@ -168,7 +168,7 @@ export function PlacedItems({
     focusOn(key);
   };
 
-  const { begin, follows, held, hasMoved } = useHolding({
+  const { begin, follows, held, hasMoved, forgetMove } = useHolding({
     ...{ layer, page, isStill, shapeOf, onChange, onSettle, onHold },
     takenBy: (fingers, target) => {
       const [one, other] = fingers;
@@ -227,6 +227,7 @@ export function PlacedItems({
     const item = itemOf(found?.key);
     if (found === undefined || item === undefined) return;
     event.stopPropagation();
+    forgetMove();
     const isChosen = item.key === selected;
     press.current = { key: item.key, opens: isChosen && found.handle === undefined };
     // Fingers are followed in "pinch.ts". They and a pen choose with a tap, and scroll until something is chosen.

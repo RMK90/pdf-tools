@@ -34,6 +34,10 @@ body:has([data-window]) > #tool {
   visibility: hidden;
 }
 
+/* A sheet that opens from a bar lies over the other bars too. */
+.part-app-bar:has(.part-sheet-room) {
+  z-index: var(--layer-sheet);
+}
 /* The top bar. Both ends are as wide as each other, so that the pages and the zoom stand in the middle. */
 .app-start,
 .app-middle,
@@ -278,6 +282,14 @@ body:has([data-window]) > #tool {
 .finish {
   display: grid;
   gap: var(--space-3);
+}
+/* A scroll bar can take some of the width, and the choices break their lines then. */
+.finish,
+.finish-size {
+  grid-template-columns: minmax(0, 1fr);
+}
+.finish-size .part-segment-face {
+  padding-inline: 0.25rem;
 }
 .finish-size,
 .saved,

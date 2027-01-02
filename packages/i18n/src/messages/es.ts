@@ -62,6 +62,7 @@ export const es = {
   'tool.notStarted': 'La herramienta no se cargó. Revisa tu conexión.',
   'tool.retry': 'Reintentar',
   'tool.tryRepair': 'Este archivo está dañado. Quizá puedas arreglarlo aquí: {page}',
+  'tool.needsScripts': 'Para usar esta herramienta, activa JavaScript en tu navegador.',
   'tool.readMore': 'Leer más',
   'tool.readLess': 'Mostrar menos',
   'tool.faq': 'Preguntas frecuentes',
