@@ -252,7 +252,7 @@ test('a text is dragged, resized, changed and removed, and each can be undone @c
   await page.keyboard.type('a');
   await page.keyboard.press('Escape');
   await expect(ui.placed).toHaveAccessibleName(/Anna/);
-  await tick(ui.choice(ui.t('colour.blue')));
+  await press(frame.locator('.workspace-side label:has(input[value=blue])'));
   await tick(ui.paper);
   await press(ui.item('delete'));
   await expect(ui.placed).toHaveCount(0);
