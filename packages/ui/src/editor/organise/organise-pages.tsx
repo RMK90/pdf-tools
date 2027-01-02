@@ -215,7 +215,21 @@ export function OrganisePages({
     </Button>
   );
   return (
-    <div class="organise" data-organise="" role="group" aria-label={says('organisePages')}>
+    <div
+      class="organise"
+      data-organise=""
+      role="group"
+      aria-label={says('organisePages')}
+      onKeyDown={(event) => {
+        // Also from the bar, where the focus is after one of its actions.
+        if (over !== undefined || (event.target as Element).closest('input') !== null) return;
+        const key = pageKeyOf(event, { columns: 1, isRtl: false });
+        if (key?.act !== 'all' && (key?.act !== 'none' || isNone)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        setChosen(key.act === 'all' ? allPages(items) : nonePages);
+      }}
+    >
       {isWide ? (
         <WideBar
           {...{ says, chooser, isNone }}

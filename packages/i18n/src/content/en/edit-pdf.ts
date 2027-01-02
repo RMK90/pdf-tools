@@ -287,9 +287,6 @@ export const editPdf: LocalContent = {
         'Drag over words to copy them. Ctrl+F searches, and Ctrl with plus, minus or 0 zooms. Page Up and Page Down scroll, and Home and End go to the first and last page.',
       // Pages from elsewhere, and pages as a file of their own.
       addPages: 'Add pages',
-      addWhere: 'Where',
-      addBefore: 'Before page {page}',
-      addAfter: 'After page {page}',
       addBlank: 'Blank page',
       addFiles: 'PDF or images',
       addOut: 'Leave it out',
@@ -325,7 +322,6 @@ export const editPdf: LocalContent = {
       cropPages: 'Crop',
       cropHow: 'Drag the edges to choose what stays. The rest is hidden, not deleted.',
       cropNone: 'Show the whole page',
-      cropChosen: 'Use on these pages',
       cropDone: { one: '{count} page cropped.', other: '{count} pages cropped.' },
       cropWhole: 'The whole page is shown again.',
     },

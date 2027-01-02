@@ -298,9 +298,6 @@ export const editPdf: LocalContent = {
         'Arrastra sobre las palabras para copiarlas. Ctrl+F busca, y Ctrl con más, menos o 0 cambia el zoom. Re Pág y Av Pág desplazan la vista, e Inicio y Fin van a la primera y a la última página.',
       // Pages from elsewhere, and pages as a file of their own.
       addPages: 'Añadir páginas',
-      addWhere: 'Dónde',
-      addBefore: 'Antes de la página {page}',
-      addAfter: 'Después de la página {page}',
       addBlank: 'Página en blanco',
       addFiles: 'PDF o imágenes',
       addOut: 'No añadirlo',
@@ -352,7 +349,6 @@ export const editPdf: LocalContent = {
       cropPages: 'Recortar',
       cropHow: 'Arrastra los bordes para elegir lo que queda. El resto se oculta, no se elimina.',
       cropNone: 'Mostrar toda la página',
-      cropChosen: 'Usar en estas páginas',
       cropDone: {
         one: '{count} página recortada.',
         many: '{count} de páginas recortadas.',
