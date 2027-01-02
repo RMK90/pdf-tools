@@ -266,7 +266,8 @@ export function PlacedItems({
   const place = useRef(onPlace);
   place.current = onPlace;
   const canPlace = onPlace !== undefined && !isStill;
-  useEffect(() => {
+  // With the drawing of it: Enter can follow right after the tool was chosen.
+  useLayoutEffect(() => {
     const scroller = layer.current?.closest<HTMLElement>('.stage-scroller');
     if (!canPlace || !scroller) return undefined;
     const onEnter = (event: KeyboardEvent) => {
