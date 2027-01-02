@@ -47,7 +47,7 @@ export interface StageView {
   /** What lies on the open page and can be moved there. Keys come from `newKey`. */
   readonly things?: Pick<
     PlacedProps,
-    'items' | 'onChange' | 'onRemove' | 'onOpen' | 'onSettle' | 'hint'
+    'items' | 'onChange' | 'onRemove' | 'onDuplicate' | 'onOpen' | 'onSettle' | 'hint'
   >;
   /** Lies over all things, such as the box that is typed in, or fields. */
   readonly over?: ComponentChildren;
@@ -62,6 +62,8 @@ export interface StageView {
   readonly pulls?: boolean;
   /** A click on the page beside all things. */
   readonly onBlank?: PlacedProps['onBlank'];
+  /** Enter on the page: puts something where there is room in view. */
+  readonly onPlace?: PlacedProps['onPlace'];
   /** Buttons for the chosen thing, if it is one of these. */
   readonly tools?: ComponentChildren;
   /** These four are described at `EditorStageView` in "editor/contract.ts". */

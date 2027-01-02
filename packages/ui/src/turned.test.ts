@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { initialPages, editPages, type Rotation } from './pages.ts';
 import {
+  onPage,
   ownBox,
   pageOf,
   placedOn,
@@ -64,4 +65,19 @@ test('the page that is seen follows its turns, wherever it stands', () => {
   expect(seenPage(pages, 0)).toEqual({ by: 90, width: 600, height: 400 });
   expect(seenPage(pages, 1)).toEqual({ by: 0, width: 300, height: 200 });
   expect(seenPage(pages, 7)).toBeUndefined();
+});
+
+test('on another page a thing stands as it was seen, however either page is turned', () => {
+  for (const before of turns)
+    for (const now of turns)
+      for (const other of turns) {
+        const first = { by: now, ...turnShape(page, now) };
+        const there = { by: other, ...turnShape(page, other) };
+        const on = placedOn({ by: before, ...turnShape(page, before) });
+        const thing = { key: 1, page: 0, ...on };
+        const { turn } = seenBox(thing, ownBox(thing, box, first), first);
+        const moved = onPage(thing, 1, there, turn);
+        expect(moved).toMatchObject({ key: 1, page: 1 });
+        expect(seenBox(moved, ownBox(moved, box, there), there)).toEqual({ box, turn });
+      }
 });

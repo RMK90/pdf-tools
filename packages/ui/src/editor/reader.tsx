@@ -2,24 +2,16 @@ import type { LineChange, PageGoal } from '@pdf-tools/pdf-core';
 import type { ComponentChildren, RefObject } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { letterOf } from '../history-tools.tsx';
-import { Icon } from '../icon.tsx';
 import type { ToolModel } from '../model.ts';
 import type { PagesState } from '../pages.ts';
-import { useLanguage } from '../text.tsx';
 import { pageOf, seenPage, turnBetween, turnBox } from '../turned.ts';
 import { FileSearch, numberOf, stepHit, type Hit, type Hits } from './find-all.ts';
 import type { Found } from './page-text.tsx';
 import type { Move, PagesHandle } from './pages-view.tsx';
-import {
-  AddressPanel,
-  ContentsPanel,
-  SearchPanel,
-  ViewMenu,
-  type MenuItem,
-} from './reader-panels.tsx';
+import { columnAt } from './frame/tap.ts';
+import { AddressPanel, ContentsPanel, SearchPanel } from './reader-panels.tsx';
 import { PageReads } from './reads.ts';
 import { boxesOf, findIn } from './search.ts';
-import type { Fit, Size } from './sheet.ts';
 
 /** What makes the editor a reader as well, whichever tab is open (docs/tools/edit-pdf-reader.md). */
 
@@ -33,7 +25,6 @@ interface Setup {
   readonly page: number;
   readonly view: RefObject<PagesHandle | null>;
   readonly root: RefObject<HTMLElement | null>;
-  readonly size: Size;
   readonly isBeside: boolean;
   readonly says: (name: string, values?: Readonly<Record<string, string | number>>) => string;
   /** Goes to a page, and leaves what is chosen on this one. */
@@ -42,13 +33,20 @@ interface Setup {
 
 export interface Reader {
   readonly reads: PageReads;
-  /** Buttons for the line above the pages. */
-  readonly tools: ComponentChildren;
-  readonly menu: ComponentChildren;
-  /** Lies over the pages. */
+  /** Lies over the pages: the search, the contents of the file, or an address. */
   readonly panel: ComponentChildren;
-  /** Closes the list of comments, which the marks know. Undefined while it is not open. */
-  readonly closeComments: (() => void) | undefined;
+  /** What is open. The frame shows the comments, which the marks know. */
+  readonly open: 'search' | 'contents' | 'comments' | 'address' | undefined;
+  readonly close: () => void;
+  /** Opens the search, or goes to its field. */
+  readonly search: () => void;
+  readonly toggleComments: () => void;
+  readonly showContents: () => void;
+  /** The column of text at a place of a page, in shares of it as it is turned now. */
+  readonly columnAt: (
+    page: number,
+    at: { readonly x: number; readonly y: number },
+  ) => Promise<{ readonly from: number; readonly to: number }>;
   /** What to mark on a page. */
   readonly foundOn: (page: number) => Found | undefined;
   readonly linkName: (to: Goal) => string | undefined;
@@ -68,12 +66,10 @@ export function useReader({
   page,
   view,
   root,
-  size,
   isBeside,
   says,
   onGo,
 }: Setup): Reader {
-  const { t } = useLanguage();
   const order = useMemo(() => pages.items.map((item) => item.page), [pages.items]);
   const [now, setNow] = useState<Hit>();
   const latest = useRef({ page, order, pages, lines });
@@ -177,33 +173,6 @@ export function useReader({
   });
 
   const positionOf = (at: number) => order.indexOf(at);
-  const fit = (to: Fit) => () => {
-    view.current?.fit(to);
-  };
-  const isFit = (to: Fit) => size.fit === to && size.zoom === 1;
-  const items: MenuItem[] = [
-    { name: 'search', icon: 'search', label: says('readerSearch'), act: search },
-    {
-      ...{ name: 'contents', icon: 'contents', label: says('readerContents') },
-      act: () => {
-        setOpen('contents');
-      },
-    },
-    {
-      ...{ name: 'comments', icon: 'notes', label: says('comments') },
-      act: () => {
-        setOpen('comments');
-      },
-    },
-    {
-      ...{ name: 'fit-page', icon: 'fitPage', label: t('viewer.fitPage') },
-      ...{ isOn: isFit('page'), act: fit('page') },
-    },
-    {
-      ...{ name: 'fit-width', icon: 'fitWidth', label: t('viewer.fitWidth') },
-      ...{ isOn: isFit('width'), act: fit('width') },
-    },
-  ];
   const panelOf = () => {
     if (open === undefined || open === 'comments') return null;
     if (open === 'search') {
@@ -236,45 +205,33 @@ export function useReader({
   };
   return {
     reads,
-    tools: isBeside && (
-      <>
-        <button
-          type="button"
-          class="icon-button"
-          data-reader="search"
-          aria-label={says('readerSearch')}
-          title={says('readerSearch')}
-          aria-expanded={isSearching}
-          onClick={search}
-        >
-          <Icon name="search" />
-        </button>
-        <button
-          type="button"
-          class="icon-button"
-          data-reader="comments"
-          aria-label={says('comments')}
-          title={says('comments')}
-          aria-expanded={open === 'comments'}
-          onClick={() => {
-            if (open === 'comments') close();
-            else setOpen('comments');
-          }}
-        >
-          <Icon name="notes" />
-        </button>
-      </>
-    ),
-    menu: (
-      <ViewMenu
-        label={says('readerView')}
-        items={
-          isBeside ? items.filter(({ name }) => !['search', 'comments'].includes(name)) : items
-        }
-      />
-    ),
     panel: panelOf(),
-    closeComments: open === 'comments' ? close : undefined,
+    open: typeof open === 'object' ? 'address' : open,
+    close,
+    search,
+    toggleComments: () => {
+      if (open === 'comments') close();
+      else setOpen('comments');
+    },
+    showContents: () => {
+      setOpen('contents');
+    },
+    columnAt: async (at, { x, y }) => {
+      const [read, seen] = [await reads.load(at), seenPage(latest.current.pages, at)];
+      if (read === undefined || seen === undefined) return columnAt([], x, y);
+      const own = pageOf({}, seen);
+      const words = read.words.map(({ box: [left, top, right, bottom] }) => {
+        const box = { x: left, y: top, width: right - left, height: bottom - top };
+        const place = turnBox(box, turnBetween(own.by, seen.by), own);
+        return {
+          from: place.x / seen.width,
+          to: (place.x + place.width) / seen.width,
+          top: place.y / seen.height,
+          bottom: (place.y + place.height) / seen.height,
+        };
+      });
+      return columnAt(words, x, y);
+    },
     foundOn: (at) => found && { query: found.query, now: now?.page === at ? now.at : undefined },
     linkName: (to) => {
       if ('address' in to) return says('readerAddress', { address: to.address });

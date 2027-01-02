@@ -28,6 +28,17 @@ export function moveBox(
   };
 }
 
+/** How far another one like it lies from the first, so that both are seen. */
+const COPY = 12;
+
+/** For another one like it: a little further on, and the other way where the page ends. */
+export function besideBox(box: Box, page: PageShape): Box {
+  const go = (at: number, size: number, whole: number) =>
+    at + size + COPY <= whole ? COPY : at >= COPY ? -COPY : 0;
+  const by = { x: go(box.x, box.width, page.width), y: go(box.y, box.height, page.height) };
+  return moveBox(box, by, page);
+}
+
 /** Gives a box another width. Its proportions and its top left corner stay. */
 export function scaleBox(box: Box, width: number, page: PageShape): Box {
   const ratio = box.height / box.width;

@@ -5,17 +5,9 @@ import * as mupdf from 'mupdf';
 import { photoJpeg } from '../fixtures/pictures.ts';
 import { readQr } from '../fixtures/qr-reader.ts';
 import { draw } from './draw.ts';
-import {
-  chooseFiles,
-  fixtureFile,
-  openTab,
-  openTool,
-  pdfFile,
-  resultLink,
-  toolPages,
-} from './frame.ts';
+import { chooseFiles, expectTool, expectWork, fixtureFile, openTab, openTool, pdfFile, resultLink, saveButton, saveFile, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { controls, download, openPdf, press, pull, swipe, tool } from './pages-ui.ts';
+import { controls, download, openPdf, press, pull, putOnPage, swipe, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
 /** Drawing on the pages, in the editor. See docs/tools/edit-pdf-draw.md. */
@@ -93,8 +85,7 @@ async function drag(page: Page, ui: Editor, from: Spot, to: Spot) {
   await pull(page, { x: x + from[0], y: y + from[1] }, { x: x + to[0], y: y + to[1] });
 }
 async function save(page: Page, ui: Editor) {
-  await press(ui.start);
-  await expect(resultLink(ui.frame)).toBeVisible(WORK);
+  await saveFile(ui.frame);
   return download(page, resultLink(ui.frame));
 }
 
@@ -176,8 +167,7 @@ for (const locale of own) {
         await ui.link.fill('example.com/a');
         await press(ui.act('add-code'));
         await expect(ui.placed).toHaveCount(8);
-        await press(ui.start);
-        await expect(resultLink(ui.frame)).toBeVisible(WORK);
+        await saveFile(ui.frame);
       },
     });
     const pdf = openPdf((await download(page, resultLink(ui.frame))).bytes);
@@ -201,11 +191,11 @@ for (const locale of own) {
     }) => {
       await page.setViewportSize(size);
       const ui = await open(page, locale);
-      await expect(ui.start).toBeDisabled();
+      await expectWork(ui.frame, false);
       // The pen is chosen, and what to do is said.
       await expect(ui.strip.locator('input[value=pen]')).toBeChecked();
       await expect(ui.frame.getByText(ui.says('drawPenHow'))).toBeInViewport({ ratio: 1 });
-      await expect(ui.start).toBeInViewport({ ratio: 1 });
+      await expect(saveButton(ui.frame)).toBeInViewport({ ratio: 1 });
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
       if (size === WIDE) expect((await boxOf(ui.stage)).height).toBeGreaterThanOrEqual(480);
@@ -250,11 +240,11 @@ for (const locale of ['en', 'ar'] as const) {
     const ui = editor(frame, locale);
     await chooseFiles(frame, [pdfFile('report.pdf', 2)]);
     await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
-    await press(frame.locator('[data-tab=draw]'));
+    await openTab(ui.frame, 'draw');
     // The pen is chosen, so nothing lies over the page before the first line.
     await expect(ui.brief).toContainText(ui.says('drawPen'));
     await expect(ui.strip).toHaveCount(0);
-    await expect(ui.start).toBeInViewport({ ratio: 1 });
+    await expect(saveButton(ui.frame)).toBeInViewport({ ratio: 1 });
     await draw(ui.stage);
     const [view, line] = [await boxOf(ui.stage), await boxOf(ui.brief)];
     expect(line.y + line.height).toBeLessThanOrEqual(view.y);
@@ -297,8 +287,7 @@ for (const size of [WIDE, PHONE]) {
     await expect(ui.placed).toHaveCount(2);
     for (const name of ['note', 'box'] as const) {
       await choose(ui, name);
-      await openTab(ui.frame, 'draw');
-      await press(ui.act('add-shape'));
+      await putOnPage(ui.frame);
     }
     await expect(ui.placed).toHaveCount(4);
     await choose(ui, 'image');
@@ -311,7 +300,7 @@ for (const size of [WIDE, PHONE]) {
     // In "Text" too, and it knows of what another tab has put there.
     await openTab(ui.frame, 'text');
     await ui.strip.locator('label:has(input[value=tick])').click();
-    await press(ui.act('add-item'));
+    await putOnPage(ui.frame);
     await expect(ui.placed).toHaveCount(6);
     const view = await boxOf(ui.stage);
     const boxes = await Promise.all((await ui.placed.all()).map(boxOf));
@@ -352,7 +341,7 @@ test('several strokes make one drawing, and undo takes them back one by one @cro
   }
   await press(ui.undo);
   await expect(ui.placed).toHaveCount(0);
-  await expect(ui.start).toBeDisabled();
+  await expectWork(ui.frame, false);
   for (let step = 0; step < 4; step++) await press(ui.redo);
   const pdf = openPdf((await save(page, ui)).bytes);
   const [ink] = annotations(pdf);
@@ -404,7 +393,7 @@ test('everything but the pen works with the keyboard alone @cross', async ({ pag
   // From the pen to the line, the arrow and the box.
   for (let step = 0; step < 3; step++) await page.keyboard.press('ArrowRight');
   await expect(ui.strip.locator('input[value=box]')).toBeChecked();
-  await ui.act('add-shape').focus();
+  await ui.stage.focus();
   await page.keyboard.press('Enter');
   await expect(ui.placed).toBeFocused();
   await page.keyboard.press('ArrowLeft');
@@ -416,7 +405,7 @@ test('everything but the pen works with the keyboard alone @cross', async ({ pag
   // The choice is about the box that was placed, so the tool is still the same.
   await ui.strip.locator('input[value=box]').focus();
   for (let step = 0; step < 2; step++) await page.keyboard.press('ArrowRight');
-  await ui.act('add-shape').focus();
+  await ui.stage.focus();
   await page.keyboard.press('Enter');
   await expect(ui.note).toBeFocused();
   await page.keyboard.type('Look');
@@ -439,7 +428,7 @@ test('an empty note is not saved, and the page says so', async ({ page }) => {
   await choose(ui, 'note');
   await drag(page, ui, [100, 100], [100, 100]);
   await expect(ui.note).toBeFocused();
-  await expect(ui.start).toBeDisabled();
+  await expectWork(ui.frame, false);
   await drag(page, ui, [100, 300], [100, 300]);
   await page.keyboard.type('One');
   await expect(ui.problem).toHaveText(ui.says('drawEmptyNote'));
@@ -471,7 +460,7 @@ test('what lies inside of a box can still be reached, and its line opens the tab
   await page.keyboard.press('Escape');
   await expect(ui.placed).toHaveCount(2);
   await click(0.5, 80);
-  await expect(ui.frame.locator('[data-tab=draw]')).toHaveAttribute('aria-selected', 'true');
+  await expectTool(ui.frame, 'draw');
   await expect(ui.item('larger')).toBeVisible();
   // The next click beside it draws nothing.
   await openTab(ui.frame, 'draw');
@@ -843,7 +832,7 @@ test.describe('390, by a finger', () => {
       .poll(async () => (await boxOf(ui.paper)).width)
       .toBeGreaterThan(before.width * 1.5);
     await expect(ui.placed).toHaveCount(0);
-    await expect(ui.start).toBeDisabled();
+    await expectWork(ui.frame, false);
   });
 });
 

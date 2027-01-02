@@ -3,16 +3,7 @@ import { expect, test, type Frame, type Locator, type Page } from '@playwright/t
 import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
 import { fixture } from '../fixtures/index.ts';
 import { readerPdf, readerText } from '../fixtures/reader.ts';
-import {
-  chooseFiles,
-  fixtureFile,
-  openPages,
-  openTab,
-  openTool,
-  pdfFile,
-  resultLink,
-  toolPages,
-} from './frame.ts';
+import { chooseFiles, expectTool, fixtureFile, openPages, openTab, openTool, pdfFile, resultLink, saveFile, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { controls, download, openPdf, press, pull, swipe, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
@@ -37,7 +28,7 @@ function reader(frame: Frame, locale: Locale) {
     placed: frame.locator('[data-placed]'),
     layer: frame.locator('.placed-layer'),
     view: frame.locator('.stage-scroller'),
-    at: frame.locator('.stage-pages [aria-live]'),
+    at: frame.locator('.stage-at'),
     strip: frame.locator('.editor-strip'),
     tab: (name: string) => frame.locator(`[data-tab="${name}"]`),
     current: frame.locator('.page-cell[aria-current]'),
@@ -168,7 +159,7 @@ test('what lies on other pages is seen there, and can be used with the first pre
   const live = await boxOf(ui.placed);
   // Both pages are in view, and the second has more of it.
   await scrollTo(ui, 2, 330);
-  await press(ui.tab('pages'));
+  await openTab(ui.frame, 'pages');
   await ui.sheet(2).click({ position: { x: 20, y: 60 } });
   await expect(ui.sheet(2)).toHaveClass(/\bstage\b/);
   await expect(ui.placed).toHaveCount(0);
@@ -188,7 +179,7 @@ test('what lies on other pages is seen there, and can be used with the first pre
   }
   await pull(page, middle, { x: middle.x + 60, y: middle.y - 40 });
   await expect(ui.sheet(1)).toHaveClass(/\bstage\b/);
-  await expect(ui.tab('text')).toHaveAttribute('aria-selected', 'true');
+  await expectTool(ui.frame, 'text');
   const moved = await boxOf(ui.placed);
   expect(Math.abs(moved.x - seen.x - 60)).toBeLessThan(3);
   expect(Math.abs(moved.y - seen.y + 40)).toBeLessThan(3);
@@ -221,8 +212,7 @@ for (const isTouch of [false, true]) {
       await page.keyboard.insertText('There');
       await page.keyboard.press('Escape');
       await expect(ui.placed).toHaveCount(1);
-      await press(ui.start);
-      await expect(resultLink(ui.frame)).toBeVisible(WORK);
+      await saveFile(ui.frame);
       const pdf = openPdf((await download(page, resultLink(ui.frame))).bytes);
       expect(
         pdf
@@ -244,7 +234,7 @@ for (const isTouch of [false, true]) {
       if (isTouch) await page.touchscreen.tap(x, y);
       else await page.mouse.click(x, y);
       await expect(ui.sheet(2)).toHaveClass(/\bstage\b/);
-      await expect(ui.tab('form')).toHaveAttribute('aria-selected', 'true');
+      await expectTool(ui.frame, 'form');
       await expect(ui.sheet(2).locator('.form-control:focus')).toHaveCount(1);
     });
   });
@@ -873,7 +863,7 @@ test('the last key counts, also when the browser tells late that the view has mo
       { capture: true },
     );
     // Back to the first page as soon as the last one is named, which is before it opens.
-    const said = document.querySelector('.stage-pages [aria-live]');
+    const said = document.querySelector('.stage-at');
     if (said === null) throw new Error('No page is named');
     const observer = new MutationObserver(() => {
       if (said.textContent !== 'Page 4 of 4') return;

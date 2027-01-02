@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
 import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
-import { chooseFiles, openTab, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
+import { chooseFiles, expectTool, expectWork, openTab, openTool, pdfFile, resultLink, saveButton, saveFile, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import {
   controls,
@@ -41,7 +41,7 @@ function editor(frame: Frame, locale: Locale) {
     placed: frame.locator('[data-placed]'),
     layer: frame.locator('.placed-layer'),
     stage: frame.locator('.stage-scroller'),
-    at: frame.locator('.stage-pages [aria-live]'),
+    at: frame.locator('.stage-at'),
     strip: frame.locator('.editor-strip'),
     tab: (name: string) => frame.locator(`[data-tab="${name}"]`),
     current: frame.locator('.page-cell[aria-current]'),
@@ -106,8 +106,7 @@ async function turnPage(ui: Editor, times = 1) {
   for (let time = 0; time < times; time++) await press(ui.rotate);
 }
 async function save(page: Page, ui: Editor) {
-  await press(ui.start);
-  await expect(resultLink(ui.frame)).toBeVisible(WORK);
+  await saveFile(ui.frame);
   return download(page, resultLink(ui.frame));
 }
 
@@ -164,8 +163,7 @@ for (const locale of own) {
         await press(ui.cell(2));
         await press(ui.remove);
         await expect(ui.cells).toHaveCount(3);
-        await press(ui.start);
-        await expect(resultLink(ui.frame)).toBeVisible(WORK);
+        await saveFile(ui.frame);
       },
     });
     const { name, bytes } = await download(page, resultLink(ui.frame));
@@ -206,7 +204,7 @@ for (const locale of own) {
     await press(ui.undo);
     await expect(ui.placed).toHaveCount(0);
     await expect(ui.undo).toHaveAttribute('aria-disabled', 'true');
-    await expect(ui.start).toBeDisabled();
+    await expectWork(ui.frame, false);
     for (let step = 0; step < 3; step++) await press(ui.redo);
     await expect(ui.cells).toHaveCount(3);
     await expect(ui.redo).toHaveAttribute('aria-disabled', 'true');
@@ -223,9 +221,9 @@ for (const locale of own) {
       await page.setViewportSize(size);
       const ui = await open(page, locale);
       await openTab(ui.frame, 'sign');
-      await expect(ui.start).toBeDisabled();
+      await expectWork(ui.frame, false);
       // Everything it takes is in view, without scrolling the options or the page.
-      for (const part of [ui.pad, ui.addDrawing, ui.start]) {
+      for (const part of [ui.pad, ui.addDrawing, saveButton(ui.frame)]) {
         await expect(part).toBeInViewport({ ratio: 1 });
       }
       const pad = await boxOf(ui.pad);
@@ -255,9 +253,9 @@ for (const locale of own) {
       const ui = await open(page, locale);
       await turnPage(ui, 4);
       // All the way round, there is nothing to save.
-      await expect(ui.start).toBeDisabled();
+      await expectWork(ui.frame, false);
       await turnPage(ui);
-      await expect(ui.start).toBeEnabled();
+      await expectWork(ui.frame);
       const pdf = openPdf((await save(page, ui)).bytes);
       expect(rotations(pdf)).toEqual([90, 0, 0, 0]);
     });
@@ -294,8 +292,8 @@ test('a press on text opens its options, and the page stays under the pointer @c
   const before = await boxOf(ui.placed);
   await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
   await page.mouse.down();
-  await expect(ui.frame.locator('[data-item=larger]')).toBeVisible();
-  await expect(ui.tab('text')).toHaveAttribute('aria-selected', 'true');
+  await expect(ui.frame.locator('[data-item=duplicate]')).toBeVisible();
+  await expectTool(ui.frame, 'text');
   const after = await boxOf(ui.placed);
   await page.mouse.up();
   expect(Math.abs(after.x - before.x)).toBeLessThan(1);
@@ -328,7 +326,8 @@ for (const quarters of [1, 2, 3]) {
     expect(Math.abs((await boxOf(ui.placed)).y - moved.y)).toBeLessThan(1);
     await page.keyboard.press('Shift+ArrowLeft');
     // Larger, as it lies.
-    await press(ui.frame.locator('[data-item=larger]'));
+    await ui.placed.focus();
+    for (let step = 0; step < 2; step++) await page.keyboard.press('+');
     await expect
       .poll(async () => (await boxOf(ui.placed)).width / moved.width)
       .toBeGreaterThan(1.1);
@@ -384,7 +383,7 @@ test('the keys sign, turn and delete, without a mouse @cross', async ({ page }) 
   await page.keyboard.press('Delete');
   await expect(ui.cells).toHaveCount(3);
   await expect(ui.cell(3)).toBeFocused();
-  await ui.start.focus();
+  await saveButton(ui.frame).focus();
   await page.keyboard.press('Enter');
   await expect(resultLink(ui.frame)).toBeVisible(WORK);
   const pdf = openPdf((await download(page, resultLink(ui.frame))).bytes);
@@ -434,7 +433,7 @@ test('the tab that is opened next stays open, while a text is still being drawn'
   });
   await expect(ui.placed).toHaveCount(1);
   await expect(ui.placed.locator('canvas')).toBeVisible();
-  await expect(ui.tab('pages')).toHaveAttribute('aria-selected', 'true');
+  await expectTool(ui.frame, 'pages');
   await expect(ui.tab('pages')).toBeFocused();
 });
 

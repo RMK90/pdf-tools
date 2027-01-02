@@ -30,7 +30,7 @@ function controls(frame: Frame, locale: Locale, id: string) {
     date: frame.getByLabel(t('sign.date'), { exact: true }),
     addDate: frame.locator('[data-action=add-date]'),
     placed: frame.locator('[data-placed]'),
-    item: (action: string) => frame.locator(`[data-item=${action}]`),
+    item: (action: string) => frame.locator(`.part-floating-bar [data-action=${action}]`),
     stage: frame.locator('.stage'),
     later: frame.locator('[data-page=later]'),
     field: (name: string) => frame.locator(`[data-field="${name}"]`),
@@ -227,7 +227,7 @@ test('a signature is dragged, resized, repeated and removed @cross', async ({ pa
   await press(ui.later);
   await expect(ui.placed).toHaveCount(1);
   await press(ui.placed);
-  await press(ui.item('remove'));
+  await press(ui.item('delete'));
   await expect(ui.placed).toHaveCount(0);
   const after = openPdf((await save(page, frame, ui)).bytes);
   expect([0, 1, 2].map((at) => textOf(after, at).includes('Ann'))).toEqual([true, false, true]);

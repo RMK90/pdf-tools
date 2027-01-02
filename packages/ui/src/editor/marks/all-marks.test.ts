@@ -58,3 +58,13 @@ test('what is removed is not in the list, and changed words have no author', () 
   expect(all[0]).toMatchObject({ text: 'Other words' });
   expect(all[0]).not.toHaveProperty('author');
 });
+
+test('a copy of a page has its marks as well, and one is removed alone', () => {
+  const own = { ...mark(0, 20), ...change };
+  const state = removeMark(emptyMarks, fileKey(0, 0), { page: 0, mark: own });
+  const inFile = new Map([[0, [own]]]);
+  const all = commentsOf(
+    ...([inFile, state, emptyDrawn, [0, 5], () => page, (at: number) => at % 5] as const),
+  );
+  expect(all.map(({ key, page }) => [key, page])).toEqual([[fileKey(5, 0), 5]]);
+});

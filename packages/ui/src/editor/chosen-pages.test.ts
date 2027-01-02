@@ -1,6 +1,15 @@
 import { expect, test } from 'vitest';
 import type { PageItem } from '../pages.ts';
-import { chosenOf, nonePages, rangeOf, togglePage, typePages } from './chosen-pages.ts';
+import {
+  allPages,
+  chosenOf,
+  extendTo,
+  nonePages,
+  onlyPage,
+  rangeOf,
+  togglePage,
+  typePages,
+} from './chosen-pages.ts';
 
 const items = (...pages: readonly number[]): readonly PageItem[] =>
   pages.map((page) => ({ page, rotation: 0 }));
@@ -36,4 +45,24 @@ test('a wrong range says why and keeps the choice, and an empty field chooses no
   expect(rangeOf(wrong, now).rangeError).toEqual({ error: 'out-of-range', part: '9' });
   expect(chosenOf(wrong, now)).toEqual([1]);
   expect(chosenOf(typePages(wrong, now, ''), now)).toEqual([]);
+});
+
+test('Shift chooses all pages between two, as they stand now, and can go back again', () => {
+  const now = items(4, 0, 3, 1, 2);
+  const two = onlyPage(0);
+  const run = extendTo(two, now, 2);
+  expect(chosenOf(run, now)).toEqual([0, 3, 1, 2]);
+  expect(chosenOf(extendTo(run, now, 3), now)).toEqual([0, 3]);
+  expect(chosenOf(extendTo(run, now, 4), now)).toEqual([4, 0]);
+  // With Ctrl as well, the others stay.
+  const more = extendTo(togglePage(two, 1), now, 2, true);
+  expect(chosenOf(more, now)).toEqual([0, 1, 2]);
+});
+
+test('without a page to begin from, Shift begins with the first', () => {
+  const now = items(4, 0, 3);
+  expect(chosenOf(extendTo(nonePages, now, 0), now)).toEqual([4, 0]);
+  // The one before was deleted.
+  expect(chosenOf(extendTo(onlyPage(7), now, 0), now)).toEqual([4, 0]);
+  expect(chosenOf(allPages(now), now)).toEqual([4, 0, 3]);
 });

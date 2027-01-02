@@ -4,7 +4,7 @@ import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
 import { marksPdf, markAuthors, markWords } from '../fixtures/marks.ts';
 import { readerPdf, readerText } from '../fixtures/reader.ts';
-import { chooseFiles, openTab, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
+import { chooseFiles, openTab, openTool, pdfFile, resultLink, saveFile, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { controls, download, openPdf, press, pull, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
@@ -100,8 +100,7 @@ async function mark(ui: Editor, name: string, from: Locator, to = from) {
 async function save(page: Page, ui: Editor): Promise<mupdf.PDFDocument> {
   const close = ui.strip.locator('[data-close]');
   if ((await close.count()) > 0) await press(close);
-  await press(ui.start);
-  await expect(resultLink(ui.frame)).toBeVisible(WORK);
+  await saveFile(ui.frame);
   return openPdf((await download(page, resultLink(ui.frame))).bytes);
 }
 const marksOn = (pdf: mupdf.PDFDocument, number: number) =>
@@ -376,15 +375,16 @@ test.describe('a mark that the file has', () => {
     await expect(frame.locator('canvas')).toBeVisible();
     await expect.poll(() => pictureAt(ui, 303, 210)).toEqual([255, 255, 255]);
     const before = await boxOf(frame);
-    for (let step = 0; step < 3; step++) await page.keyboard.press('Shift+ArrowDown');
-    await page.keyboard.press('Shift+ArrowLeft');
+    // Ten pixels at 100 % each, which are 7.5 points.
+    for (let step = 0; step < 4; step++) await page.keyboard.press('Shift+ArrowDown');
+    for (let step = 0; step < 2; step++) await page.keyboard.press('Shift+ArrowLeft');
     const after = await boxOf(frame);
     expect(after.y).toBeGreaterThan(before.y + 30);
     expect(after.x).toBeLessThan(before.x - 10);
     const pdf = await save(page, ui);
     const moved = marksOn(pdf, 1).find((one) => one.getType() === 'Square');
     const [x, y] = moved?.getBounds() ?? [];
-    expect(Math.round(x ?? 0)).toBe(280);
+    expect(Math.round(x ?? 0)).toBe(285);
     expect(Math.round(y ?? 0)).toBe(242);
     expect(moved?.getAuthor()).toBe(markAuthors.second);
   });

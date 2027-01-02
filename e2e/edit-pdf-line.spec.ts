@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { isolate } from '@pdf-tools/i18n';
 import { linePages } from '../fixtures/letters-invoices.ts';
-import { fixtureFile, openPages, openTab, resultLink, toolPages } from './frame.ts';
+import { expectTool, expectWork, fixtureFile, openPages, openTab, resultLink, saveButton, saveFile, toolPages } from './frame.ts';
 import { paperPdf, paperText } from '../fixtures/paper.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { download, dragPage, openPdf, press, pull } from './pages-ui.ts';
@@ -47,8 +47,7 @@ for (const locale of own) {
         await expect(ui.pictures).toHaveCount(1);
         await goTo(frame, ui, linePages.invoice);
         await change(ui, '192.00', '1192.00');
-        await press(ui.start);
-        await expect(resultLink(frame)).toBeVisible(WORK);
+        await saveFile(frame);
       },
     });
     const { name, bytes } = await download(page, resultLink(frame));
@@ -64,14 +63,14 @@ for (const locale of own) {
     test(`${locale}, ${width}: a first visit takes a line and one button`, async ({ page }) => {
       await page.setViewportSize(size);
       const { frame, ui } = await open(page, locale);
-      await expect(ui.start).toBeDisabled();
-      await expect(ui.start).toBeInViewport({ ratio: 1 });
+      await expectWork(frame, false);
+      await expect(saveButton(frame)).toBeInViewport({ ratio: 1 });
       const before = await ui.stage.boundingBox();
       await type(ui, '12 March 2026', '16 March 2026');
       // The page stays under the pointer, and nothing lies over the line.
       expect((await ui.stage.boundingBox())?.y).toBe(before?.y);
       await expect(ui.field).toBeInViewport({ ratio: 1 });
-      await expect(ui.start).toBeEnabled();
+      await expectWork(frame);
       // Straight from the field to the button.
       const pdf = await saved(page, frame, ui);
       expect(textOf(pdf, 0)).toContain('16 March 2026');
@@ -89,7 +88,7 @@ for (const locale of own) {
       // On a wide screen the reason takes the place of the note, and the page stays where it is.
       if (size === WIDE) expect((await ui.stage.boundingBox())?.y).toBe(before?.y);
       await expect(ui.marked).toHaveText(['☎']);
-      await expect(ui.start).toBeDisabled();
+      await expectWork(frame, false);
       await expect(frame.locator('.start-says')).toHaveText(ui.says('lineUnfinished'));
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
@@ -101,7 +100,7 @@ for (const locale of own) {
       await expect(ui.field).toHaveCount(0);
       await expect(ui.problem).toHaveText('');
       await expect(ui.line('27 Mill Road')).toBeVisible();
-      await expect(ui.start).toBeDisabled();
+      await expectWork(frame, false);
     });
   }
 }
@@ -139,12 +138,12 @@ test('a text without room is underlined, and stays open until it fits', async ({
   await ui.layer.click({ position: { x: 300, y: 500 } });
   await expect(ui.typing).toHaveCount(0);
   await expect(ui.field).toHaveValue('Name of the child of the school');
-  await expect(ui.start).toBeDisabled();
+  await expectWork(frame, false);
   await ui.field.fill('Name of child');
   await expect(ui.problem).toHaveText('');
   await press(ui.done);
   await expect(ui.line('Name of child')).toBeVisible();
-  await expect(ui.start).toBeEnabled();
+  await expectWork(frame);
 });
 
 test('one line is one step, and undo goes through lines, texts and pages in turn @cross', async ({
@@ -167,7 +166,7 @@ test('one line is one step, and undo goes through lines, texts and pages in turn
   await press(ui.undo);
   await expect(ui.line('27 Mill Road')).toBeVisible();
   await expect(ui.pictures).toHaveCount(0);
-  await expect(ui.start).toBeDisabled();
+  await expectWork(frame, false);
   await press(ui.redo);
   await expect(ui.line('84 Mill Road')).toBeVisible();
 });
@@ -330,8 +329,7 @@ test('names where the old words still are, and which tool removes them', async (
   await page.setViewportSize(WIDE);
   const { frame, ui } = await open(page);
   await change(ui, 'Dear Mr and Mrs Harper,', 'Dear Mr and Mrs Miller,');
-  await press(ui.start);
-  await expect(resultLink(frame)).toBeVisible(WORK);
+  await saveFile(frame);
   const report = frame.locator('[data-lines-left]');
   const [words, pages] = [isolate('Harper'), isolate('1')];
   await expect(report).toContainText(ui.says('lineLeft', { words, pages, count: 1 }));
@@ -480,8 +478,7 @@ test('a line on the next page opens with the first press, and stays to be seen o
   await expect(ui.pictures).toHaveCount(2);
 
   // Also after the file was made, and somebody goes on.
-  await press(ui.start);
-  await expect(resultLink(frame)).toBeVisible(WORK);
+  await saveFile(frame);
   await press(ui.button(ui.t('result.change')));
   await makeSmall();
   await expect(ui.pictures).toHaveCount(2);
@@ -507,7 +504,7 @@ test('a line of an added page is changed with one of the file, and in a file of 
   await frame
     .locator('.page-panel input[type=file]')
     .setInputFiles([{ ...letter(), name: 'other.pdf' }]);
-  await expect(frame.locator('.stage-pages [aria-live]')).toHaveText('Page 2 of 14', WORK);
+  await expect(frame.locator('.stage-at')).toHaveText('Page 2 of 14', WORK);
   await openTab(frame, 'text');
   await change(ui, '27 Mill Road', '95 Mill Road');
 
@@ -533,7 +530,7 @@ test('a press on another line closes one with other words, and opens the other @
 }) => {
   const { ui } = await open(page);
   await type(ui, '27 Mill Road', '84 Mill Road');
-  await expect(ui.start).toBeEnabled();
+  await expectWork(frame);
   await type(ui, '12 March 2026', '16 March 2026');
   await expect(ui.line('84 Mill Road')).toBeVisible();
 });
@@ -610,7 +607,7 @@ test('a drawing over a line is taken hold of first, and its line opens beside it
     await page.mouse.click(x, down + (await top()) + line.height / 2);
   };
   await pressAt(middle + 10);
-  await expect(frame.locator('[data-tab=draw]')).toHaveAttribute('aria-selected', 'true');
+  await expectTool(frame, 'draw');
   await expect(ui.field).toHaveCount(0);
   await pressAt(line.x + 8);
   await expect(ui.field).toHaveValue('27 Mill Road');

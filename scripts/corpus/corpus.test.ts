@@ -183,6 +183,7 @@ describe('with files', () => {
       'changeMarks',
       'addText',
       'changeLines',
+      'copyPages',
       'fillForm',
       'flatten',
       'crop',
