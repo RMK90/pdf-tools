@@ -301,6 +301,17 @@ names the lanes in its first line and the tests of the tool in the second. `join
 branch to that commit. One lane at a time, and the branch never goes back. In a conflict the lane that meets it solves it, and keeps what both meant.
 
 **A silent lane** is looked at: one that has neither committed nor written into `notes/<lane>.md` for 20 minutes. In S45 one stood still for 70.
+Until S47 `watch.ts` never named one, because it read the time with a line break.
+
+**Learned in S47:**
+
+- Two lanes stood still, 95 and 27 minutes, at the same command: `rm -rf *` waits for a leave that nobody gives. A lane takes a new empty folder each time.
+  The time of the last entry in the transcript of an agent shows such a stop, when commits and notes do not yet.
+- Places were not given in turn, and the lane that the others waited for came last. A file `first` in the folder of the session, with the
+  letter of a lane in it, gives that lane the next free place. So far only the scripts of S47 knew it.
+- Three lanes that change one tool joined ONCE together, by the lane that finished last. Each join by itself takes 25 to 45 minutes.
+- Before the join each lane says which commit is whole. One named a commit as the cure for a red test that it did not cure.
+- Somebody who built nothing compares the joined tool with the design, picture by picture. That found five faults after 740 green browser tests.
 
 ## Ads
 

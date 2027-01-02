@@ -4,7 +4,7 @@ From the owner, 2027-01-01 (D-263). Follow it when a choice of structure comes u
 
 ## Phases
 
-| Phase | What | Where it stands after S46, all on staging |
+| Phase | What | Where it stands after S47, all on staging |
 | --- | --- | --- |
 | 1 | Fill, sign, pages | Done |
 | 2 | A reader | Built in S45: `docs/tools/edit-pdf-reader.md`. Printing waits (`docs/studies/printing.md`), and web links do not open (D-265) |
@@ -17,6 +17,10 @@ From the owner, 2027-01-01 (D-263). Follow it when a choice of structure comes u
 | 9 | Accessibility | |
 | 10 | The installed app | |
 | 11 | The document builder | A study: `docs/studies/builder.md` |
+
+**Since S47 the editor has the look and the handling of the owner's design pack:** it fills the window, has tools and no tabs, sheets on a phone, and everything on a page is moved and resized with the fingers (`docs/tools/edit-pdf.md`, D-283 to D-287, D-291). No function came and none went. It becomes public together with the new home page (D-289).
+
+**Next, by the owner's answers of S47:** the first step of phase 6, without a tool named "Form"; removing images, of phase 5. Printing waits.
 
 ## Not planned
 
