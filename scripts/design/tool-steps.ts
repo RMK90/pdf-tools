@@ -222,9 +222,9 @@ async function go(page: Page, way: Way, width: string, steps: Step[]) {
     const found = await frame.evaluate<Record<string, unknown>>(MEASURE);
     const contrast =
       withContrast && values.contrast
-        ? (await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()).violations.flatMap(
-            ({ nodes }) => nodes.map(({ html }) => html.slice(0, 120)),
-          )
+        ? (
+            await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()
+          ).violations.flatMap(({ nodes }) => nodes.map(({ html }) => html.slice(0, 120)))
         : [];
     steps.push({ tool: way.name, width, step, found, contrast });
   };
@@ -280,7 +280,9 @@ async function go(page: Page, way: Way, width: string, steps: Step[]) {
     const seen = new Set<string>();
     const shape = async () =>
       String(
-        await frame.locator('#tool :is(button, a, input, select, summary, textarea):visible').count(),
+        await frame
+          .locator('#tool :is(button, a, input, select, summary, textarea):visible')
+          .count(),
       );
     seen.add(await shape());
     const radios = await frame.locator('input[type=radio]').all();
