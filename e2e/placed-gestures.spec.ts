@@ -1,7 +1,7 @@
 import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
 import { createTranslator } from '@pdf-tools/i18n';
+import { between, dragTouch, fingersOn, slideTwo, type Spot } from './fingers.ts';
 import { chooseFiles, openTool, pdfFile, press, toolPages } from './frame.ts';
-import { around, dragFinger, fingers, pinch, way, type Spot } from './hands.ts';
 import { tick } from './pages-ui.ts';
 
 /** How things on a page are handled: docs/tools/signing.md, "Handling". */
@@ -19,6 +19,14 @@ const boxOf = async (locator: Locator): Promise<Box> => {
   return box;
 };
 const middleOf = ({ x, y, width, height }: Box): Spot => ({ x: x + width / 2, y: y + height / 2 });
+/** Two places with a middle between them, this far apart on a slant. */
+const around = ({ x, y }: Spot, apart: number): readonly [Spot, Spot] => {
+  const by = apart / 2 / Math.SQRT2;
+  return [
+    { x: x - by, y: y - by },
+    { x: x + by, y: y + by },
+  ];
+};
 const near = (one: number, other: number, by = 2) => {
   expect(Math.abs(one - other), `${String(one)} and ${String(other)}`).toBeLessThanOrEqual(by);
 };
@@ -161,7 +169,7 @@ test.describe('with fingers', () => {
     const ui = await signed(page);
     const [before, sheet] = [await boxOf(ui.placed), await boxOf(ui.stage)];
     const middle = middleOf(before);
-    await pinch(page, ui.frame, around(middle, 40), around(middle, 60));
+    await slideTwo(page, around(middle, 40), around(middle, 60));
     const after = await boxOf(ui.placed);
     near(after.width / before.width, 1.5, 0.06);
     near(after.width / after.height, before.width / before.height, 0.1);
@@ -176,7 +184,7 @@ test.describe('with fingers', () => {
     const before = await boxOf(ui.placed);
     const middle = middleOf(before);
     const to = { x: middle.x + 20, y: middle.y - 50 };
-    await pinch(page, ui.frame, around(middle, 50), around(to, 50));
+    await slideTwo(page, around(middle, 50), around(to, 50));
     const after = await boxOf(ui.placed);
     near(after.width, before.width, 2);
     near(middleOf(after).x, to.x, 3);
@@ -189,7 +197,7 @@ test.describe('with fingers', () => {
     const ui = await signed(page);
     const [before, sheet] = [await boxOf(ui.placed), await boxOf(ui.stage)];
     const beside = { x: sheet.x + sheet.width / 2, y: sheet.y + sheet.height * 0.85 };
-    await pinch(page, ui.frame, around(beside, 50), around(beside, 90));
+    await slideTwo(page, around(beside, 50), around(beside, 90));
     await expect.poll(async () => (await boxOf(ui.stage)).width).toBeGreaterThan(sheet.width * 1.6);
     const [after, larger] = [await boxOf(ui.placed), await boxOf(ui.stage)];
     near(after.width / larger.width, before.width / sheet.width, 0.01);
@@ -207,30 +215,23 @@ test.describe('with fingers', () => {
     await expect(ui.placed.locator('canvas')).toBeVisible();
     const before = await boxOf(ui.placed);
     const from = middleOf(before);
-    const hand = await fingers(page, ui.frame, { isMade: true });
-    await hand([{ id: 0, ...from }]);
+    const hand = await fingersOn(page, { isMade: true });
+    await hand.put(0, from);
     const to = { x: from.x + 30, y: from.y - 40 };
-    for (const one of way(from, to)) await hand([{ id: 0, ...one }]);
-    const [first, second] = [to, { x: to.x + 40, y: to.y + 40 }];
-    await hand([
-      { id: 0, ...first },
-      { id: 1, ...second },
-    ]);
-    for (const one of way(second, { x: second.x + 20, y: second.y + 20 }))
-      await hand([
-        { id: 0, ...first },
-        { id: 1, ...one },
-      ]);
+    for (const share of [0.25, 0.5, 0.75, 1]) await hand.put(0, between(from, to, share));
+    const second = { x: to.x + 40, y: to.y + 40 };
+    const rest = { x: second.x + 20, y: second.y + 20 };
+    await hand.put(1, second);
+    for (const share of [0.25, 0.5, 0.75, 1]) await hand.put(1, between(second, rest, share));
     const apart = 60 / 40;
     await expect
       .poll(async () => Math.abs((await boxOf(ui.placed)).width / before.width - apart))
       .toBeLessThan(0.02);
     const held = await boxOf(ui.placed);
     // The first finger is lifted, and the other one trembles.
-    const rest = { x: second.x + 20, y: second.y + 20 };
-    await hand([{ id: 1, ...rest }]);
-    await hand([{ id: 1, x: rest.x + 3, y: rest.y + 3 }]);
-    await hand([]);
+    await hand.lift(0);
+    await hand.put(1, { x: rest.x + 3, y: rest.y + 3 });
+    await hand.lift(1);
     await expect(ui.frame.locator('.placed[data-held=true]')).toHaveCount(0);
     const after = await boxOf(ui.placed);
     near(after.x, held.x, 1.5);
@@ -253,12 +254,12 @@ test.describe('with fingers', () => {
     await page.touchscreen.tap(sheet.x + sheet.width / 2, sheet.y + sheet.height * 0.9);
     await expect(ui.frame.locator('.placed-frame')).toHaveCount(0);
     const from = middleOf(placed);
-    await dragFinger(page, ui.frame, from, { x: from.x, y: from.y - 60 });
+    await dragTouch(page, from, { x: from.x, y: from.y - 60 });
     near((await boxOf(ui.placed)).y, placed.y, 1);
     await expect(ui.frame.locator('.placed-frame')).toHaveCount(0);
     await page.touchscreen.tap(from.x, from.y);
     await expect(ui.frame.locator('.placed-frame')).toHaveCount(1);
-    await dragFinger(page, ui.frame, from, { x: from.x, y: from.y - 60 });
+    await dragTouch(page, from, { x: from.x, y: from.y - 60 });
     near((await boxOf(ui.placed)).y, placed.y - 60, 2);
   });
 
@@ -270,7 +271,7 @@ test.describe('with fingers', () => {
     expect(corner.height).toBeGreaterThanOrEqual(44);
     const from = { x: corner.x + 36, y: corner.y + 36 };
     const down = (30 * before.height) / before.width;
-    await dragFinger(page, ui.frame, from, { x: from.x + 30, y: from.y + down });
+    await dragTouch(page, from, { x: from.x + 30, y: from.y + down });
     near((await boxOf(ui.placed)).width, before.width + 30, 2);
   });
 });
@@ -287,13 +288,13 @@ test('a hand that rests beside a pen moves nothing', async ({ page, browserName 
       buttons: type === 'mouseReleased' ? 0 : 1,
     });
   await pen('mousePressed', from);
-  const hand = await fingers(page, ui.frame);
+  const hand = await fingersOn(page);
   const palm = { x: from.x + 20, y: from.y + 5 };
-  await hand([{ id: 0, ...palm }]);
+  await hand.put(0, palm);
   await pen('mouseMoved', { x: from.x + 20, y: from.y });
-  await hand([{ id: 0, x: palm.x, y: palm.y + 90 }]);
+  await hand.put(0, { x: palm.x, y: palm.y + 90 });
   await pen('mouseMoved', { x: from.x + 40, y: from.y });
-  await hand([]);
+  await hand.liftAll();
   await pen('mouseReleased', { x: from.x + 40, y: from.y });
   const after = await boxOf(ui.placed);
   near(after.x, before.x + 40, 2);
