@@ -189,7 +189,9 @@ async function run(
       await prepare?.(frame);
       // The one of the editor can always be pressed, and says around it whether there is anything to save.
       await frame
-        .locator('[data-action=start]:not([aria-disabled=true]), [data-has-work=true] [data-split=main]')
+        .locator(
+          '[data-action=start]:not([aria-disabled=true]), [data-has-work=true] [data-split=main]',
+        )
         .first()
         .waitFor();
     }
