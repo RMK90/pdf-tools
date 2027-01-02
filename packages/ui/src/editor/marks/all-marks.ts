@@ -36,11 +36,15 @@ export function commentsOf(
   const now = new Map(changed.map((one) => [one.key, one]));
   const byPage = Map.groupBy([...added, ...drawn.items], ({ page }) => page);
   return order.flatMap((page) => {
+    const marks = inFile.get(originOf(page)) ?? [];
+    const placed = byPage.get(page) ?? [];
+    // Most pages have none, and a long file has many pages.
+    if (marks.length + placed.length === 0) return [];
     const seen = seenPage(page);
     if (seen === undefined) return [];
     const shareOf = ({ y, height }: { readonly y: number; readonly height: number }) =>
       Math.min(Math.max((y + height / 2) / seen.height, 0), 1);
-    const ofFile = (inFile.get(originOf(page)) ?? []).flatMap((mark): Comment[] => {
+    const ofFile = marks.flatMap((mark): Comment[] => {
       const key = fileKey(page, mark.id);
       const change = now.get(key);
       if (change?.isRemoved === true) return [];
@@ -57,7 +61,7 @@ export function commentsOf(
         },
       ];
     });
-    const own = (byPage.get(page) ?? []).map((one): Comment => {
+    const own = placed.map((one): Comment => {
       const plain = { key: one.key, page, isHidden: false, replies: [] };
       if ('areas' in one) {
         const [first = { x: 0, y: 0, width: 0, height: 0 }] = one.areas;

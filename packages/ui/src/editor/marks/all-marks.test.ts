@@ -37,6 +37,17 @@ test('marks of every kind stand by page in the order of the pages, and down each
   ]);
 });
 
+test('a page without marks costs nothing, in a file of 2,000 pages too', () => {
+  const asked: number[] = [];
+  const order = Array.from({ length: 2000 }, (_, at) => at);
+  const all = commentsOf(new Map([[7, [mark(0, 300)]]]), emptyMarks, emptyDrawn, order, (at) => {
+    asked.push(at);
+    return page;
+  });
+  expect(all).toHaveLength(1);
+  expect(asked).toEqual([7]);
+});
+
 test('what is removed is not in the list, and changed words have no author', () => {
   const first = {
     page: 0,
