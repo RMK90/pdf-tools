@@ -496,7 +496,7 @@ export function Work(props: WorkProps) {
         </div>
         {!isPhone && !isOrganising && (
           <div class="app-middle">
-            <PageMoves {...{ says, total: order.length }} at={at + 1} onGo={goToNumber} />
+            <PageMoves {...{ says, isNarrow, total: order.length }} at={at + 1} onGo={goToNumber} />
             <BarLine />
             <ZoomMoves
               {...{ says, percent, isNarrow }}

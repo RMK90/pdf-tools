@@ -40,6 +40,9 @@ mkdirSync(values.out, { recursive: true });
 const VIEWS = {
   phone: { width: 390, height: 844 },
   tablet: { width: 820, height: 1100 },
+  // Both ends of what folds (docs/tools/edit-pdf.md).
+  narrow: { width: 768, height: 1024 },
+  small: { width: 1024, height: 768 },
   middle: { width: 1280, height: 900 },
   wide: { width: 1440, height: 900 },
 } as const;
