@@ -22,6 +22,7 @@ import { toolLocales } from './site.ts';
 /** All pages at once: docs/tools/edit-pdf-pages.md. Adding pages: edit-pdf-add-pages.spec.ts. */
 const WIDE = { width: 1280, height: 900 };
 const PHONE = { width: 390, height: 844 };
+const NARROWEST = { width: 320, height: 640 };
 
 /** Saves the whole file, from the view of one page. */
 async function saved(page: Page, ui: Organiser) {
@@ -182,6 +183,10 @@ test('everything works with the keys alone, and says what moved where @cross', a
   // Enter leads to the page itself.
   await page.keyboard.press('Enter');
   await expect(ui.view).toHaveCount(0);
+  await page.keyboard.press('ControlOrMeta+s');
+  await expect(resultLink(ui.frame)).toBeVisible(WORK);
+  const { bytes } = await download(page, resultLink(ui.frame));
+  expect(pageNumbers(openPdf(bytes))).toEqual([4, 1, 2, 3, 2, 3, 5, 6]);
 });
 
 test('in Arabic the arrow keys go where they point @cross', async ({ page }) => {
@@ -316,7 +321,7 @@ test('the menu of the right mouse button has the same actions', async ({ page })
 });
 
 for (const locale of ['en', 'ar'] as const)
-  for (const size of [WIDE, PHONE])
+  for (const size of [WIDE, PHONE, NARROWEST])
     test(`${locale}, ${String(size.width)}: nothing stands in the way of a screen reader`, async ({
       page,
     }) => {
@@ -328,6 +333,14 @@ for (const locale of ['en', 'ar'] as const)
           nodes.map((node) => node.html),
         ]);
       expect(await violations()).toEqual([]);
+      const sideways = () =>
+        ui.frame.evaluate(() => {
+          const { scrollWidth, clientWidth } = document.documentElement;
+          return scrollWidth - clientWidth;
+        });
+      expect(await sideways()).toBe(0);
+      // Large enough for a finger.
+      expect((await ui.tile(1).boundingBox())?.width).toBeGreaterThanOrEqual(44);
       await press(ui.tile(2));
       await press(ui.counted);
       expect(await violations()).toEqual([]);
