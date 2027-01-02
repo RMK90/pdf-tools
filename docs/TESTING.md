@@ -198,14 +198,16 @@ reported before any other work: it may be on the public site already, since a fa
 shows outside `@cross` is found here and not on the pull request. To start it by hand: `gh workflow run weekly.yml`.
 GitHub stops a schedule after 60 days without a commit.
 
-`bench:tools` goes in two jobs there, `--part=1/2` and `--part=2/2`: as one it ran into its 30 minutes when the editor had eight
-cases (S45). A test that sends touches itself (`swipe`, or a CDP session) runs in Chromium alone, and has to say so with `test.skip`,
+`bench:tools` goes in three jobs there, `--part=1/3` to `--part=3/3`, WebKit in five and Firefox in four: with fewer they ran
+into their time limits, as the editor has 16 cases and more tests (S45, S47). A test that sends touches itself (`swipe`, or a CDP session) runs in Chromium alone, and has to say so with `test.skip`,
 or only the weekly run finds out.
 
 **Its benchmarks are judged more mildly.** The computers of GitHub were two to three times slower than the owner's in the
 first run (S27b): `bench:mobile`, `bench:ui`, `bench:pages` and `bench:tools` were over their budgets there, with nothing wrong. So
 `BENCH_SLOWER=4` makes a time over its budget a warning on the page of the run, and only four times the budget fails.
-Memory has to keep to its budget. The budgets of `SPECS.md` 5.3 themselves hold on this computer: run the
+Memory has to keep to its budget. `bench:tools` measures a stall over its limit again in a new browser, as the others
+do, and what comes back counts: the first window of WebKit on a computer that has just started took 286 to 343 ms there, and the
+same window 77 to 157 ms after that, whatever part of it was left out (S47). The budgets of `SPECS.md` 5.3 themselves hold on this computer: run the
 benchmark here when a warning grows from week to week, and after a change that can alter speed. `bench:live`, which has no
 budgets and measures staging, stays by hand.
 
@@ -301,6 +303,17 @@ names the lanes in its first line and the tests of the tool in the second. `join
 branch to that commit. One lane at a time, and the branch never goes back. In a conflict the lane that meets it solves it, and keeps what both meant.
 
 **A silent lane** is looked at: one that has neither committed nor written into `notes/<lane>.md` for 20 minutes. In S45 one stood still for 70.
+Until S47 `watch.ts` never named one, because it read the time with a line break.
+
+**Learned in S47:**
+
+- Two lanes stood still, 95 and 27 minutes, at the same command: `rm -rf *` waits for a leave that nobody gives. A lane takes a new empty folder each time.
+  The time of the last entry in the transcript of an agent shows such a stop, when commits and notes do not yet.
+- Places were not given in turn, and the lane that the others waited for came last. A file `first` in the folder of the session, with the
+  letter of a lane in it, gives that lane the next free place. So far only the scripts of S47 knew it.
+- Three lanes that change one tool joined ONCE together, by the lane that finished last. Each join by itself takes 25 to 45 minutes.
+- Before the join each lane says which commit is whole. One named a commit as the cure for a red test that it did not cure.
+- Somebody who built nothing compares the joined tool with the design, picture by picture. That found five faults after 740 green browser tests.
 
 ## Ads
 
