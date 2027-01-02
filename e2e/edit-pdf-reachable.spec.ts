@@ -53,10 +53,12 @@ const marks = () => fixtureFile('marks');
 
 /** Puts one of them in the middle of what is in view, and leaves it chosen. */
 const placed =
-  (kind: string, text?: string): Place['before'] =>
+  (kind: string, text?: string, key?: string): Place['before'] =>
   async (ui, page) => {
     const scroller = ui.frame.locator('.stage-scroller');
-    await useTool(ui.frame, kind);
+    // After a click in the frame, Tab does not come back into it in WebKit without a window.
+    if (key === undefined) await useTool(ui.frame, kind);
+    else await scroller.press(key);
     await scroller.press('Enter');
     if (text !== undefined) {
       await page.keyboard.type(text);
@@ -94,7 +96,7 @@ const PLACES: readonly Place[] = [
     name: 'the save',
     file: marks,
     before: async (ui, page) => {
-      await placed('note', 'Hello')?.(ui, page, press);
+      await placed('note', 'Hello', 'n')?.(ui, page, press);
       await page.keyboard.press('Escape');
     },
     ways: [
