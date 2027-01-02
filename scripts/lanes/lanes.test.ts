@@ -302,4 +302,4 @@ test('the watch names a silent lane, however the folder of the worktrees was wri
   expect(stderr).toBe('');
   expect(stdout).toMatch(/^SILENT, lane b: no commit and no note for \d+ minutes$/m);
   expect(stdout).not.toContain('SILENT, lane a');
-}, 30_000);
+});
