@@ -165,8 +165,10 @@ body:has(.open-zone, .open-choices) > #tool {
   text-align: start;
   cursor: pointer;
 }
-.open-choices li button:hover {
-  background: var(--color-surface-raised);
+@media (hover: hover) {
+  .open-choices li button:hover {
+    background: var(--color-surface-raised);
+  }
 }
 .open-choices li button > strong,
 .open-choices li button > span {
@@ -191,8 +193,10 @@ body:has(.open-zone, .open-choices) > #tool {
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
-.open-choices .open-first button:hover {
-  background: var(--color-accent-strong);
+@media (hover: hover) {
+  .open-choices .open-first button:hover {
+    background: var(--color-accent-strong);
+  }
 }
 .open-first .open-icon {
   inline-size: 2.5rem;
