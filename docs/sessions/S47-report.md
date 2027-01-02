@@ -1,8 +1,8 @@
 # Session report: S47 long session, eight lanes. The look and the handling
 
 - Date: 2027-01-02
-- Branch: s47-b, s47-batch1, s47-batch2, s47-weekly, s47-texts, s47-report
-- PR: [#170](https://github.com/RMK90/pdf-tools/pull/170), [#171](https://github.com/RMK90/pdf-tools/pull/171), [#172](https://github.com/RMK90/pdf-tools/pull/172), [#173](https://github.com/RMK90/pdf-tools/pull/173), [#174](https://github.com/RMK90/pdf-tools/pull/174) (all merged), and [#175](https://github.com/RMK90/pdf-tools/pull/175), which holds this report
+- Branch: s47-b, s47-batch1, s47-batch2, s47-weekly, s47-texts, s47-report, s47-close
+- PR: [#170](https://github.com/RMK90/pdf-tools/pull/170), [#171](https://github.com/RMK90/pdf-tools/pull/171), [#172](https://github.com/RMK90/pdf-tools/pull/172) and [#173](https://github.com/RMK90/pdf-tools/pull/173) (all merged), [#175](https://github.com/RMK90/pdf-tools/pull/175) with this report, merged, and the last one with its corrections. [#174](https://github.com/RMK90/pdf-tools/pull/174) is closed without a merge: two lines of a script that lists texts
 - Commit range: 6c1861f5..5c22f77c, and the commit of the last pull request
 
 ## For your morning
@@ -79,7 +79,7 @@ The 217 minutes hold three runs on Linux before the pull requests, one of them r
 - **On staging:** the editor, the home page and the look of every other tool, rebuilt after your design pack. A signature is moved and resized with the fingers.
 - **Not done:** the other tools keep the page and its options in one long column on a phone. That is the largest thing left.
 - **You:** the page with the pictures first, then the test on a real phone, then the questions.
-- **Checks:** 7 full runs on GitHub after 4 in S46, one of them red at first, and four weekly runs. All tests are green, and every benchmark is within its budget.
+- **Checks:** 7 full runs on GitHub up to #173 after 4 in S46, one of them red at first, and four weekly runs. All tests are green, and every benchmark on this computer is within its budget. On GitHub the new home page is at the edge of its own.
 
 ## Completed
 | Task | Evidence |
@@ -110,7 +110,7 @@ The 217 minutes hold three runs on Linux before the pull requests, one of them r
   - batch 2: 5,706 and 4,055, 8 skipped
   - #173: 5,706 and 4,057, 8 skipped
 - On Linux before the pull request: batch 1 [green](https://github.com/RMK90/pdf-tools/actions/runs/53249777450); batch 2 [red](https://github.com/RMK90/pdf-tools/actions/runs/53273688350) in six tests, all from wider letters there; mended, then [green](https://github.com/RMK90/pdf-tools/actions/runs/53278592923). What was changed after that was checked by GitHub with the pull request
-- CI of the pull requests: [#170](https://github.com/RMK90/pdf-tools/actions/runs/53243689778), [#171](https://github.com/RMK90/pdf-tools/actions/runs/53250777700), #172 [red](https://github.com/RMK90/pdf-tools/actions/runs/53280716533) at first, then [green](https://github.com/RMK90/pdf-tools/actions/runs/53288230623), #173 [green](https://github.com/RMK90/pdf-tools/actions/runs/53315775154)
+- CI of the pull requests: [#170](https://github.com/RMK90/pdf-tools/actions/runs/53243689778), [#171](https://github.com/RMK90/pdf-tools/actions/runs/53250777700), #172 [red](https://github.com/RMK90/pdf-tools/actions/runs/53280716533) at first, then [green](https://github.com/RMK90/pdf-tools/actions/runs/53288230623), #173 [green](https://github.com/RMK90/pdf-tools/actions/runs/53315775154), #174, closed: green, then red twice in the measurement of the home page, see "Risks"
 - Smoke: batch 1, [staging](https://github.com/RMK90/pdf-tools/actions/runs/53253560898) and [public site](https://github.com/RMK90/pdf-tools/actions/runs/53254577189); batch 2, [staging](https://github.com/RMK90/pdf-tools/actions/runs/53291051583) green, and after #173 [staging](https://github.com/RMK90/pdf-tools/actions/runs/53321597013) green. The public site stays at batch 1, as you said
 - Benchmarks, alone on the computer: all within the budgets of `SPECS.md` 5.3. Memory of the editor for 200 MB up to 748 MB, limit 760. Those for reading, drawing, signing, marking, filling and saving ran before the last speed fixes; `edit-pdf` itself, the phone, the pages, the engine and compression after them
 - **Red on this computer before the push of batch 2:** 22 tests. 21 expected the old editor or the old home page, one a title that I had changed just before. The tests were corrected, not made weaker
@@ -155,6 +155,7 @@ None.
 - **The five-ad sentence of `SPECS.md`** no longer fits the new home page. I did not change it, see question 4.
 - **The parts are used by public tools too.** They go public with the next publication, also without the editor and the home page.
 - **The new editor saves more slowly in Safari's engine on a slow computer:** 1.5 to 2 times as long as the editor of S46 on GitHub's computers, such as 3 seconds where it was 1.5 for a form in 2,000 pages. Here it is within the budgets, and nobody has measured it on a real iPhone. Its first start on a fresh computer there also stands still for about 0.3 seconds, and later ones do not.
+- **The new home page shows its main content later than the old one:** in 1.4 to 2.0 seconds on a slow phone in GitHub's measurements, where the old one took about 1.4. The budget is 2.0, and the last two runs of #174 were red, [2,004 ms](https://github.com/RMK90/pdf-tools/actions/runs/53326117126) and [2,044 ms](https://github.com/RMK90/pdf-tools/actions/runs/53328804466), both in Arabic, though it changes no page. It is on staging alone. **It can turn any next pull request with code red,** so it comes first in the next session.
 - The memory of the editor is close to its limit: up to 748 MB of 760 MB.
 
 ## State files updated
@@ -167,6 +168,7 @@ None.
 No branch other than `main` and no open pull request remains, on GitHub or on this computer. The work folders are taken down, but for one file of each lane, `astro.win32-x64-msvc.node`, that another program holds open, most likely VS Code, as after S44 to S46. When VS Code is closed, delete `C:\Users\User\Documents\Projects\pdf-tools-s43`, `C:\Users\User\Documents\Projects\pdf-tools-s44`, `C:\Users\User\Documents\Projects\pdf-tools-s45`, `C:\Users\User\Documents\Projects\pdf-tools-s46` and `C:\Users\User\Documents\Projects\pdf-tools-s47`. Nothing of yours is in them.
 
 ## Suggested next session
+- First: the main content of the new home page sooner on a slow phone, or the next pull request can be red
 - What the planning chat and your phones find in the new look
 - The other tools on a phone in the layout of the editor, `docs/studies/other-tools.md`
 - The first step of building forms, without a tab of its own, and what "inspect" says about sums
