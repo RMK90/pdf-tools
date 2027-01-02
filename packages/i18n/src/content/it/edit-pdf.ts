@@ -42,7 +42,7 @@ export const editPdf: LocalContent = {
     ],
     goodToKnow: [
       "Se aggiungi, sposti o elimini una pagina, o ne salvi solo alcune, si perdono gli allegati, il titolo, l'autore e i tag per gli screen reader.",
-      'Link, segnalibri e campi funzionano ancora, anche quelli di un PDF aggiunto. Un campo con un nome già usato riceve un numero.',
+      'Link, segnalibri e campi funzionano ancora, anche quelli di un PDF aggiunto o di una pagina duplicata. Un campo con un nome già usato riceve un numero.',
       "Il nuovo file conserva la password del PDF, se non ne imposti un'altra, ma non quella di un PDF aggiunto. Le firme digitali perdono la validità.",
       'Una riga cambiata può usare un font simile se al suo manca una lettera. Quelle sotto non si spostano. I campi firma restano vuoti, i totali non calcolati.',
       'Fino a 500 testi e segni, 500 disegni e 500 passaggi evidenziati per file, e 1000 caratteri per riquadro di testo o nota.',
@@ -111,7 +111,6 @@ export const editPdf: LocalContent = {
       zoomMenu: 'Zoom: {percent}',
       zoomReading: 'Dimensione di lettura',
       panelShow: 'Mostra pagine',
-      panelHide: 'Nascondi pagine',
       thingMenu: 'Azioni per {name}',
       formNext: 'Campo successivo',
       helpKeys: 'Scorciatoie da tastiera',
@@ -239,7 +238,6 @@ export const editPdf: LocalContent = {
       drawChooseImage: "Scegli un'immagine",
       drawImageNumber: 'Immagine {number}',
       drawLink: 'Indirizzo web o email',
-      drawAddCode: 'Aggiungi codice QR',
       drawNoLink: 'Scrivi un indirizzo web, come example.com, o un indirizzo email.',
       drawLongLink:
         'Questo indirizzo è troppo lungo per un codice QR che un telefono possa scansionare. Usane uno più corto.',
@@ -266,7 +264,6 @@ export const editPdf: LocalContent = {
       commentsSome: 'Sono elencati solo i primi {count}.',
       commentReplies: 'Risposte',
       commentHidden: 'Non visibile sulla pagina',
-      commentPage: 'Pagina {page}',
       commentFixed: 'Qui puoi rimuoverlo, ma non modificarlo.',
       commentNameGoes: 'Se modifichi questa nota, autore e data vengono rimossi.',
       commentHighlight: 'Evidenziazione',
@@ -301,17 +298,12 @@ export const editPdf: LocalContent = {
       addFiles: 'PDF o immagini',
       addOut: 'Non aggiungerlo',
       addLocked: 'Scrivi la password del PDF aggiunto, oppure non aggiungerlo.',
-      addName: 'Pagina aggiunta, in posizione {position}',
       addDone: {
         one: '{count} pagina aggiunta.',
         many: '{count} pagine aggiunte.',
         other: '{count} pagine aggiunte.',
       },
-      addSave: 'Salva alcune pagine',
-      addSaveHow:
-        'Spunta le pagine piccole o scrivi i loro numeri. Diventano un nuovo PDF, con tutto quello che hai aggiunto.',
       addSaveNow: 'Salva come nuovo PDF',
-      addPick: 'Seleziona pagina {page}',
       // All pages at once, and the panels beside the page.
       organisePages: 'Organizza pagine',
       organiseNone: 'Nessuna pagina selezionata',

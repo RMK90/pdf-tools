@@ -42,7 +42,7 @@ export const editPdf: LocalContent = {
     ],
     goodToKnow: [
       'Wenn Sie Seiten einfügen, verschieben, löschen oder nur einige speichern, gehen Anhänge, Titel, Verfasser und die Tags für Screenreader verloren. Sonst bleiben sie erhalten.',
-      'Links, Lesezeichen und Felder funktionieren weiter, auch die einer eingefügten PDF. Ein Feld, dessen Name schon vorkommt, bekommt eine Nummer dazu.',
+      'Links, Lesezeichen und Felder funktionieren weiter, auch die einer eingefügten PDF oder duplizierten Seite. Ein Feld, dessen Name schon vorkommt, bekommt eine Nummer dazu.',
       'Das Passwort der PDF gilt auch für die neue Datei, außer Sie legen ein neues fest. Das einer eingefügten PDF gilt nicht. Digitale Signaturen werden ungültig.',
       'Fehlt der Schrift einer geänderten Zeile ein Buchstabe, kann die Zeile eine ähnliche bekommen. Die Zeilen darunter rücken nicht nach. Unterschriftsfelder bleiben leer, Summen werden nicht berechnet.',
       'Höchstens 500 Texte und Zeichen, 500 Zeichnungen und 500 markierte Stellen je Datei und 1.000 Zeichen je Textfeld oder Notiz.',
@@ -112,7 +112,6 @@ export const editPdf: LocalContent = {
       zoomMenu: 'Zoom: {percent}',
       zoomReading: 'Lesegröße',
       panelShow: 'Seiten einblenden',
-      panelHide: 'Seiten ausblenden',
       thingMenu: 'Aktionen für {name}',
       formNext: 'Nächstes Feld',
       helpKeys: 'Tastenkürzel',
@@ -237,7 +236,6 @@ export const editPdf: LocalContent = {
       drawChooseImage: 'Bild auswählen',
       drawImageNumber: 'Bild {number}',
       drawLink: 'Web- oder E-Mail-Adresse',
-      drawAddCode: 'QR-Code einfügen',
       drawNoLink:
         'Geben Sie eine Webadresse ein, zum Beispiel example.com, oder eine E-Mail-Adresse.',
       drawLongLink:
@@ -266,7 +264,6 @@ export const editPdf: LocalContent = {
       commentsSome: 'Nur die ersten {count} sind aufgelistet.',
       commentReplies: 'Antworten',
       commentHidden: 'Auf der Seite nicht zu sehen',
-      commentPage: 'Seite {page}',
       commentFixed: 'Sie können dies hier entfernen, aber nicht ändern.',
       commentNameGoes: 'Wenn Sie diese Notiz ändern, werden Autor und Datum entfernt.',
       commentHighlight: 'Hervorhebung',
@@ -302,13 +299,8 @@ export const editPdf: LocalContent = {
       addFiles: 'PDF oder Bilder',
       addOut: 'Weglassen',
       addLocked: 'Geben Sie das Passwort der eingefügten PDF ein, oder lassen Sie sie weg.',
-      addName: 'Eingefügte Seite, an Stelle {position}',
       addDone: { one: '{count} Seite eingefügt.', other: '{count} Seiten eingefügt.' },
-      addSave: 'Einige Seiten speichern',
-      addSaveHow:
-        'Haken Sie die kleinen Seiten an oder tippen Sie ihre Nummern ein. Daraus wird eine neue PDF, mit allem, was Sie darauf ergänzt haben.',
       addSaveNow: 'Als neue PDF speichern',
-      addPick: 'Seite {page} auswählen',
       // All pages at once, and the panels beside the page.
       organisePages: 'Seiten ordnen',
       organiseNone: 'Keine Seite ausgewählt',

@@ -42,7 +42,7 @@ export const editPdf: LocalContent = {
     ],
     goodToKnow: [
       "Ajouter, déplacer ou supprimer une page, ou n'en enregistrer que certaines, fait perdre les pièces jointes, le titre, l'auteur et les balises pour lecteurs d'écran.",
-      "Les liens, les signets et les champs fonctionnent encore, aussi ceux d'un PDF ajouté. Un champ dont le nom est déjà pris reçoit un numéro.",
+      'Liens, signets et champs fonctionnent encore, même dans un PDF ajouté ou une page dupliquée. Un champ au nom déjà pris reçoit un numéro.',
       "Sans nouveau mot de passe, le fichier garde celui du PDF d'origine, mais pas celui d'un PDF ajouté. Les signatures avec certificat ne sont plus valables.",
       "Une ligne modifiée peut prendre une police proche s'il y manque une lettre. Les suivantes ne bougent pas. Les champs de signature restent vides, les totaux non calculés.",
       "Jusqu'à 500 textes et signes, 500 dessins et 500 passages surlignés par fichier, et 1 000 caractères par zone de texte ou note.",
@@ -112,7 +112,6 @@ export const editPdf: LocalContent = {
       zoomMenu: 'Zoom : {percent}',
       zoomReading: 'Taille de lecture',
       panelShow: 'Afficher les pages',
-      panelHide: 'Masquer les pages',
       thingMenu: 'Actions pour {name}',
       formNext: 'Champ suivant',
       helpKeys: 'Raccourcis clavier',
@@ -240,7 +239,6 @@ export const editPdf: LocalContent = {
       drawChooseImage: 'Choisir une image',
       drawImageNumber: 'Image {number}',
       drawLink: 'Adresse web ou e-mail',
-      drawAddCode: 'Ajouter le QR code',
       drawNoLink: 'Saisissez une adresse web, comme example.com, ou une adresse e-mail.',
       drawLongLink:
         "Cette adresse est trop longue pour un QR code qu'un téléphone peut scanner. Utilisez-en une plus courte.",
@@ -268,7 +266,6 @@ export const editPdf: LocalContent = {
       commentsSome: 'Seuls les {count} premiers sont affichés.',
       commentReplies: 'Réponses',
       commentHidden: 'Non visible sur la page',
-      commentPage: 'Page {page}',
       commentFixed: 'Vous pouvez le retirer ici, mais pas le modifier.',
       commentNameGoes: 'Si vous modifiez cette note, son auteur et sa date sont retirés.',
       commentHighlight: 'Surlignage',
@@ -303,17 +300,12 @@ export const editPdf: LocalContent = {
       addFiles: 'PDF ou images',
       addOut: "Ne pas l'ajouter",
       addLocked: "Saisissez le mot de passe du PDF ajouté, ou ne l'ajoutez pas.",
-      addName: 'Page ajoutée, en position {position}',
       addDone: {
         one: '{count} page ajoutée.',
         many: '{count} pages ajoutées.',
         other: '{count} pages ajoutées.',
       },
-      addSave: 'Enregistrer certaines pages',
-      addSaveHow:
-        'Cochez les petites pages ou tapez leurs numéros. Elles forment un nouveau PDF, avec tout ce que vous y avez ajouté.',
       addSaveNow: 'Enregistrer en nouveau PDF',
-      addPick: 'Sélectionner la page {page}',
       // All pages at once, and the panels beside the page.
       organisePages: 'Organiser les pages',
       organiseNone: 'Aucune page sélectionnée',

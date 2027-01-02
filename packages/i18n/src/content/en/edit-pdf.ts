@@ -42,7 +42,7 @@ export const editPdf: LocalContent = {
     ],
     goodToKnow: [
       'Attachments, title, author and screen reader tags are lost when you add, move or delete a page, or save only some. Other changes keep them.',
-      "Links, bookmarks and form fields still work, also in added PDFs, and go with a deleted page. A field name that's already used gets a number.",
+      "Links, bookmarks and form fields still work, also in added PDFs and duplicated pages. They go with a deleted page. A name that's already used gets a number.",
       "The new file keeps the PDF's password unless you set another. An added PDF's password isn't kept. Digital signatures are no longer valid.",
       "A changed line may get a similar font if its own lacks a letter. Lines below it don't move. Signature fields stay empty, and form totals aren't calculated.",
       'Up to 500 texts and marks, 500 drawings and 500 highlighted passages per file, and 1,000 characters per text box or note.',
@@ -113,7 +113,6 @@ export const editPdf: LocalContent = {
       zoomMenu: 'Zoom: {percent}',
       zoomReading: 'Reading size',
       panelShow: 'Show pages',
-      panelHide: 'Hide pages',
       thingMenu: 'Actions for {name}',
       formNext: 'Next field',
       helpKeys: 'Keyboard shortcuts',
@@ -231,7 +230,6 @@ export const editPdf: LocalContent = {
       drawChooseImage: 'Choose an image',
       drawImageNumber: 'Image {number}',
       drawLink: 'Web or email address',
-      drawAddCode: 'Add QR code',
       drawNoLink: 'Enter a web address, such as example.com, or an email address.',
       drawLongLink:
         'This address is too long for a QR code that phones can scan. Use a shorter one.',
@@ -256,7 +254,6 @@ export const editPdf: LocalContent = {
       commentsSome: 'Only the first {count} are listed.',
       commentReplies: 'Replies',
       commentHidden: 'Not shown on the page',
-      commentPage: 'Page {page}',
       commentFixed: 'You can remove this, but not change it here.',
       commentNameGoes: 'If you change this note, its author and date are removed.',
       commentHighlight: 'Highlight',
@@ -291,13 +288,8 @@ export const editPdf: LocalContent = {
       addFiles: 'PDF or images',
       addOut: 'Leave it out',
       addLocked: 'Enter the password of the added PDF, or leave it out.',
-      addName: 'Added page, at position {position}',
       addDone: { one: '{count} page added.', other: '{count} pages added.' },
-      addSave: 'Save some pages',
-      addSaveHow:
-        'Tick the small pages or type their numbers. They become a new PDF, with everything you added to them.',
       addSaveNow: 'Save as new PDF',
-      addPick: 'Select page {page}',
       // All pages at once, and the panels beside the page.
       organisePages: 'Organise pages',
       organiseNone: 'No pages selected',
