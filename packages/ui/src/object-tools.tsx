@@ -98,7 +98,7 @@ export function PickButton<Value extends string>({
 }
 
 interface LookProps {
-  /** All that is in there: "Colour, Thickness and Fill". */
+  /** All that is in there, shown as "Colour · Thickness · Fill". */
   readonly labels: readonly string[];
   /** The present one, as it comes onto the page. */
   readonly colour: string;
@@ -107,10 +107,10 @@ interface LookProps {
 
 /** How what comes next will look, behind one dot: a strip has no room for all colours beside the rest. */
 export function LookButton({ labels, colour, children }: LookProps) {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
   const button = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const label = new Intl.ListFormat(locale).format(labels);
+  const label = labels.join(' · ');
   return (
     <>
       <button
