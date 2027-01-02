@@ -2121,6 +2121,10 @@ html:has(.files-sheet) {
   flex-wrap: wrap;
   overflow: visible;
 }
+/* Its edge stands below that of the fields. */
+.chips > .choice-row:has(> .part-choice) {
+  padding: 0;
+}
 .chips > .hint {
   flex-basis: 100%;
 }
