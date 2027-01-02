@@ -260,6 +260,7 @@ export const editPdf: LocalContent = {
         'Um Wörter mit der Tastatur zu markieren, wählen Sie sie mit Umschalt und den Pfeiltasten aus und drücken dann Tab.',
       comments: 'Kommentare',
       commentsNone: 'Diese PDF hat keine Kommentare oder Markierungen.',
+      commentsCount: 'Kommentare: {count}',
       commentsSome: 'Nur die ersten {count} sind aufgelistet.',
       commentReplies: 'Antworten',
       commentHidden: 'Auf der Seite nicht zu sehen',

@@ -250,6 +250,7 @@ export const editPdf: LocalContent = {
         'To mark words with the keyboard, select them with Shift and the arrow keys, then press Tab.',
       comments: 'Comments',
       commentsNone: 'This PDF has no comments or marks.',
+      commentsCount: 'Comments: {count}',
       commentsSome: 'Only the first {count} are listed.',
       commentReplies: 'Replies',
       commentHidden: 'Not shown on the page',
