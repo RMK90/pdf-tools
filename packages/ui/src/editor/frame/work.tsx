@@ -18,6 +18,7 @@ import {
   ToolBar,
 } from '../../parts/index.ts';
 import { copiesMadeOf, originOf, type PageEdit, type PagesState } from '../../pages.ts';
+import { focusBeside } from '../../parts/surface.ts';
 import { PlacedItems } from '../../placed-items.tsx';
 import type { Surroundings } from '../../placement.ts';
 import { useSigning } from '../../sign-tool.tsx';
@@ -351,6 +352,24 @@ export function Work(props: WorkProps) {
     if (owner === undefined || owner.tool === undefined || TOOLS[tool].stays === true) return;
     setToolNow('select');
   };
+
+  // What is chosen is one thing, or words: each has a bar of its own, and "Delete" is for what is seen chosen.
+  useEffect(() => {
+    if (selected !== undefined && hasSelection()) getSelection()?.removeAllRanges();
+  }, [selected]);
+  useEffect(() => {
+    const onWords = () => {
+      if (!hasSelection()) return;
+      setSelected(undefined);
+      // The keys are still on the thing, where "Delete" would take it away.
+      if (document.activeElement?.closest('[data-placed]') != null)
+        focusBeside(root.current?.querySelector<HTMLElement>('.stage-scroller'));
+    };
+    document.addEventListener('selectionchange', onWords);
+    return () => {
+      document.removeEventListener('selectionchange', onWords);
+    };
+  }, []);
 
   const closeOver = (): boolean => {
     if (open !== undefined) setOpen(undefined);

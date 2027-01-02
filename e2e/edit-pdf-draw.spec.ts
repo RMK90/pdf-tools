@@ -88,6 +88,14 @@ async function choose(ui: Editor, name: string) {
 }
 /** One of the choices that open at a button, in the settings of a tool or the bar of a thing. */
 async function pick(ui: Editor, name: 'thickness' | 'fill', value: string) {
+  // The strip of a phone has all of them behind one dot.
+  const look = ui.settings.locator('[data-pick=look]');
+  if ((await look.count()) > 0) {
+    await press(look);
+    await press(ui.frame.locator(`.look-sheet label:has(input[value="${value}"])`).first());
+    await ui.page.keyboard.press('Escape');
+    return;
+  }
   await press(ui.frame.locator(`[data-pick=${name}]`).first());
   await press(ui.frame.locator(`[data-item="${value}"]`));
 }

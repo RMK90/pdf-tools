@@ -196,6 +196,48 @@ test.describe('with a finger', () => {
 test.describe('with two fingers', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
   for (const id of TOOLS) {
+    test(`${id}: what the fingers did last counts, also if the screen had no time to show it @cross`, async ({
+      page,
+    }) => {
+      const frame = await open(page, id);
+      const area = await rectOf(frame.locator('.stage'));
+      const [wide, high] = [area.right - area.left, area.bottom - area.top];
+      const finger = await fingersOn(page);
+      const at = (share: number) => ({
+        x: area.left + wide * share,
+        y: area.top + high * share * 0.6,
+      });
+      for (const share of [0.25, 0.4, 0.5, 0.6]) await finger.put(0, at(share));
+      await finger.liftAll();
+      const before = await rectOf(box(frame));
+      const [x, y] = await middle(box(frame));
+      // No picture of the screen comes until the fingers are gone, as on a slow phone.
+      await frame.evaluate(() => {
+        const own = Object.getOwnPropertyDescriptors(window);
+        const waiting = new Map<number, FrameRequestCallback>();
+        window.requestAnimationFrame = (act) => {
+          waiting.set(-1 - waiting.size, act);
+          return -waiting.size;
+        };
+        window.cancelAnimationFrame = (id) => {
+          waiting.delete(id);
+        };
+        addEventListener('touchend', () => {
+          setTimeout(() => {
+            Object.defineProperty(window, 'requestAnimationFrame', own.requestAnimationFrame);
+            Object.defineProperty(window, 'cancelAnimationFrame', own.cancelAnimationFrame);
+            for (const act of waiting.values()) requestAnimationFrame(act);
+          });
+        });
+      });
+      await pinch(page, { on: { x, y }, from: 50, to: 70, angle: 45 });
+      await expect
+        .poll(async () => {
+          const after = await rectOf(box(frame));
+          return Math.round(((after.right - after.left) / (before.right - before.left)) * 10) / 10;
+        })
+        .toBe(1.4);
+    });
     test(`${id}: on the box they resize it, and beside it the page @cross`, async ({ page }) => {
       const frame = await open(page, id);
       const area = await rectOf(frame.locator('.stage'));
