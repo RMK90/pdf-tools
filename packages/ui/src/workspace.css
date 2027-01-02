@@ -543,7 +543,7 @@
   .job-end {
     display: contents;
   }
-  .job-end > [data-kind='main'] {
+  .job-end > :is([data-kind='main'], [data-kind='primary']) {
     position: sticky;
     z-index: 2;
     inset-block-end: var(--space-2);
