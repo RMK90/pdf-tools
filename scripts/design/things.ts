@@ -263,6 +263,11 @@ try {
         await useTool(edit, 'note');
         await edit.locator('.stage-scroller').press('Enter');
       });
+      await editor('line', async (edit) => {
+        await useTool(edit, 'line');
+        await edit.locator('.stage [data-line]').nth(3).click();
+        await edit.locator('.line-field input').waitFor();
+      });
       await editor('stamp-sheet', (edit) => useTool(edit, 'stamp'));
       await editor('stamp-chosen', async (edit) => {
         await useTool(edit, 'stamp');
