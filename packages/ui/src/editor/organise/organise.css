@@ -20,6 +20,10 @@
 .part-bottom-bar [data-action='delete'] {
   color: var(--ground-danger);
 }
+/* Off as in the bar of a phone: nothing is chosen, or nothing is cropped. */
+.organise .part-button[data-kind='plain'][aria-disabled='true'] {
+  opacity: 0.45;
+}
 .organise .part-button[data-action='choose'] {
   flex: none;
   max-inline-size: 60%;
@@ -88,6 +92,15 @@
 }
 .add-notes:has(> :not(:empty)) {
   padding-block: var(--space-3);
+}
+.add-locked {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
 }
 
 /* The grid */

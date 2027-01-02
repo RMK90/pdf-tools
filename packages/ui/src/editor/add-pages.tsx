@@ -40,7 +40,7 @@ export function AddNotes({ says, adding, onUnlock }: Props) {
         {isOpening && locked === undefined && t('files.opening')}
       </p>
       {locked !== undefined && (
-        <div class="page-panel-line">
+        <div class="page-panel-line add-locked">
           <PasswordPrompt key={locked.name} {...locked} onSubmit={onUnlock} />
           <button
             type="button"
