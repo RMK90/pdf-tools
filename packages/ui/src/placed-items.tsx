@@ -153,7 +153,14 @@ export function PlacedItems({
   const foundAt = (target: Element, at: { readonly x: number; readonly y: number }) => {
     const part = target.closest<HTMLElement>('[data-at]');
     if (part === null || layer.current?.contains(part) !== true) return undefined;
-    const handle = target.closest<HTMLElement>('[data-handle]')?.dataset['handle'];
+    // Chromium gives a finger the button nearby, which is the thing, and not the corner that lies under it.
+    const corner = [target, document.elementFromPoint(at.x, at.y)]
+      .map((one) => one?.closest<HTMLElement>('[data-handle]'))
+      .find(
+        (one) =>
+          one != null && one.closest('[data-at]')?.getAttribute('data-at') === part.dataset['at'],
+      );
+    const handle = corner?.dataset['handle'];
     const found = { key: Number(part.dataset['at']), handle: handle as Handle | undefined };
     return pressed(inReach(), at, found);
   };

@@ -181,7 +181,7 @@ test('one undo goes back through text and pages in turn @cross', async ({ page }
   await page.keyboard.press('Alt+ArrowRight');
   await expect.poll(() => orderOf(ui)).toEqual([1, 0, 2, 3]);
   await press(ui.act('done'));
-  await write(page, opened, 'Second', 0.7);
+  await write(page, opened, 'Second', 0.6);
   await expect(ui.placed).toHaveCount(2);
 
   await press(ui.undo);
@@ -267,7 +267,7 @@ test('everything is still there after the save, and the next change is a file of
   await page.keyboard.press('Escape');
   await expect(resultLink(frame)).toHaveCount(0);
   await expect(ui.placed).toHaveCount(1);
-  await write(page, opened, 'Again', 0.7);
+  await write(page, opened, 'Again', 0.6);
   await saveFile(frame);
   const pdf = openPdf((await download(page, resultLink(frame))).bytes);
   expect(typedOn(pdf)[0]?.toSorted()).toEqual(['Again', 'Hello']);
