@@ -46,6 +46,8 @@ describe('what a change needs', () => {
     expect(needsOf('.github/workflows/weekly.yml', 'github')).toBe('importers');
     // No browser test starts a script of the lanes.
     expect(needsOf('scripts/lanes/run.sh', 'github')).toBe('importers');
+    // Nor one that takes pictures for the owner, or opens another viewer.
+    expect(needsOf('scripts/viewer/files.ts', 'github')).toBe('importers');
   });
 });
 
