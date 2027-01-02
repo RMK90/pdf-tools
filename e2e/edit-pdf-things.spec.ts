@@ -450,7 +450,7 @@ test.describe('the marker', () => {
       const before = await top();
       await dragTouch(
         page,
-        { x: from.x + 3, y: from.y + from.height / 2 },
+        { x: from.x + 1, y: from.y + from.height / 2 },
         { x: to.x + to.width * 0.8, y: to.y + to.height / 2 },
       );
       await expect(marks(ui)).toHaveCount(1);
