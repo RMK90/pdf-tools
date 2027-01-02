@@ -203,18 +203,55 @@
       }
     },
     {
+      "test": "open-file.spec.ts › a PDF with text opens in the editor at once, and nothing is asked for @cross",
+      "seen": [
+        {
+          "session": "S47",
+          "project": "firefox",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53307994069"
+        }
+      ],
+      "cause": {
+        "session": "S47",
+        "of": "test",
+        "what": "It expected the name of the tool as the second message. The frame was resized while it loaded, and then gives the window back a moment later, with a file or without one. It leaves that message out now, as the test of the other files did",
+        "isMended": true
+      }
+    },
+    {
+      "test": "placed-gestures.spec.ts › with fingers › two fingers carry it along as well @cross",
+      "seen": [
+        {
+          "session": "S47",
+          "project": "mobile",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53302229770"
+        }
+      ],
+      "cause": {
+        "session": "S47",
+        "of": "tool",
+        "what": "Two fingers that were lifted before the next picture lost their last movement: the thing stopped 6 pixels short. What they did last counts now, and a test holds the pictures back to show it",
+        "isMended": true
+      }
+    },
+    {
       "test": "placed-gestures.spec.ts › with the mouse › the page scrolls under a thing that is held at its edge @cross",
       "seen": [
         {
           "session": "S47",
           "project": "firefox",
           "where": "https://github.com/RMK90/pdf-tools/actions/runs/53290349838"
+        },
+        {
+          "session": "S47",
+          "project": "firefox",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53302229770"
         }
       ],
       "cause": {
         "session": "S47",
         "of": "test",
-        "what": "It measured once while the page was still moving, and saw the thing one picture behind the page: 32 pixels from the pointer, where 30 were allowed. It looks again now",
+        "what": "The pointer was held so long that the page came to its end, where the thing stops at the edge of the page, 55 pixels above the pointer. The first cause, one picture behind, was only a part of it. The test knows the end of the page now",
         "isMended": true
       }
     },
