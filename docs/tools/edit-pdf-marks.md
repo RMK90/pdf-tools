@@ -11,6 +11,8 @@ Code: `packages/ui/src/editor/marks/`, `packages/pdf-core/src/annotate/` with `i
 - **With "Highlight" as the tool, pulling over words marks them at once**, in the colour and the way that were used last, and no bar appears. Nothing is chosen
   afterwards, so the next words can follow. The strip of the tool changes the way and the colour. A double click marks one word.
 - On a phone one finger that begins on a word, or within 22 pixels of one, marks. Further away it scrolls, and two fingers always scroll and zoom (`selecting.ts`).
+- **One thing at a time.** What is chosen is a thing on the page or words, never both: there is one bar, and Delete is for what is seen chosen. Selecting words lets go of the thing (`work.tsx`), and choosing a thing of the words.
+- At 390 pixels the strip has room for four kinds, three colours and "Done", in every language. The present colour is always one of the three, and the bar of a mark has all four. Where the word "Done" has no room it is a tick (`phone.tsx`).
 - A chosen mark has the bar of everything on a page (`signing.md`, "Handling"): its colours, a note, and "Delete". It is never moved.
 - **The bar lies above or below the words, never over them.** With a finger it stands at the lower edge of the view, or at the upper one when the words
   are down there, and leaves 32 pixels for the handles and the menu of the phone.

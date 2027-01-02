@@ -1397,7 +1397,8 @@
   color: var(--ground-ink);
 }
 .part-tool[data-wide] {
-  flex: 1 1 0;
+  /* A long name takes some of the room of the short ones: "Unterschreiben" was cut off. */
+  flex: 1 1 auto;
   min-inline-size: var(--size-control);
   block-size: 3.75rem;
   overflow: hidden;

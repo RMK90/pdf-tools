@@ -63,7 +63,7 @@ The saved page was looked at in the viewers of Chrome and Edge (S45). Both show 
 - **While something draws, pulling draws, and selects no words, on every page** (`pulls` in `stage-view.ts`). With "Select", and with images, stamps and codes, words
   can be selected as with the other tools (`edit-pdf-reader.md`, "Text").
 - The mouse draws on a page that is not open with the first press, which opens it. A finger scrolls there, and a tap opens the page.
-- On a phone the pen is in "Mark", beside the highlighter: both are for marking by hand. Colour and line stand in the strip above the lower bar, and "Done" ends it.
+- On a phone the pen is in "Mark", beside the highlighter: both are for marking by hand. The strip above the lower bar has one dot in the present colour, which opens the colours, the thickness and the fill (`LookButton`), and "Done" ends it. So nothing in it has to be pulled along. "Shape" and "Text" have that dot too.
 - A browser adds the press of a mouse to every tap, a moment later. What came up for a new note met that press instead of the page, and the note lost the keyboard. So a tap that draws gets no such press (`draw-layer.tsx`).
 - To scroll the open page with one finger, end the tool. Two fingers scroll and zoom at any time.
 - The pen needs a pointer. With every other tool, Enter on the page places the thing, then come the keys of `signing.md`, "Handling".

@@ -1986,7 +1986,6 @@ html:has(.files-sheet) {
   padding-inline-start: calc(var(--space-2) + 4px);
 }
 
-.sign-panel,
 /* Holds what stands above everything, and nothing of its own. */
 .above-all {
   position: fixed;
@@ -1999,6 +1998,7 @@ html:has(.files-sheet) {
   color: inherit;
   overflow: visible;
 }
+.sign-panel,
 .look-sheet,
 .make-panel,
 .sign-image {

@@ -186,6 +186,13 @@ test.describe('the strip at 390', () => {
           await expectInsideWindow(control, `${locale}, ${name}`);
         await expectTargets(strip);
       };
+      // Nor is a name in the bar below it cut off.
+      const cut = await ui.frame
+        .locator('.part-bottom-bar .part-tool')
+        .evaluateAll((all) =>
+          all.filter((one) => one.scrollWidth > one.clientWidth).map((one) => one.textContent),
+        );
+      expect(cut).toEqual([]);
       await useTool(ui.frame, 'highlight');
       for (const kind of ['highlight', 'underline', 'strike', 'pen']) {
         await press(strip.locator(`label:has(input[value=${kind}])`));
