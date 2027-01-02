@@ -21,6 +21,8 @@ interface Way {
   readonly wide: readonly string[];
   /** The same as on a wide window, if it is left out. */
   readonly phone?: readonly string[];
+  /** With a real finger, and not only on a narrow window. */
+  readonly touch?: readonly string[];
   /** Nobody draws with keys. Another way does the same. */
   readonly isForHands?: boolean;
 }
@@ -387,7 +389,7 @@ const PLACES: readonly Place[] = [
     }),
     before: withTool('line'),
     // A finger taps the words, and the line is found by the place.
-    ways: [{ to: 'a line', wide: ['.stage .line'], phone: ['.stage [data-word]'] }],
+    ways: [{ to: 'a line', wide: ['.stage .line'], touch: ['.stage [data-word]'] }],
   },
 ];
 
@@ -479,7 +481,8 @@ for (const { name: hand, size, isPhone } of HANDS)
       const missing: string[] = [];
       let ui: Organiser | undefined;
       for (const way of ways) {
-        const steps = isPhone ? (way.phone ?? way.wide) : way.wide;
+        const onPhone = (project.name === 'mobile' ? way.touch : undefined) ?? way.phone;
+        const steps = isPhone ? (onPhone ?? way.wide) : way.wide;
         if (steps.length === 0 || (way.isForHands === true && hand === 'keyboard')) continue;
         // Every way begins at the same place, whatever the one before has opened.
         ui = await openEditor(page, 'en', file());
