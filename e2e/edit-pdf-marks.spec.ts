@@ -313,6 +313,7 @@ test.describe('the bar', () => {
         : page.mouse.click(word.x + 9, word.y + word.height / 2);
     // With the tool for lines the click is for the words.
     await useTool(ui.frame, 'line');
+    await expect(ui.frame.locator('.line').first()).toBeAttached(WORK);
     await click();
     await expect(ui.frame.locator('.line-field input')).toBeFocused();
   });

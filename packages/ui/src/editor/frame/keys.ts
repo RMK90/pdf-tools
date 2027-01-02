@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { letterOf } from '../../history-tools.tsx';
 import type { EditorTool } from '../contract.ts';
+import { hasSelection } from '../selecting.ts';
 import { toolOfKey } from './tools.ts';
 
 export interface FrameKeys {
@@ -53,9 +54,9 @@ export function useFrameKeys(keys: FrameKeys): void {
         return;
       }
       if (event.key === 'Delete' || event.key === 'Backspace') {
-        if (onDelete === undefined) return;
-        event.preventDefault();
-        onDelete();
+        // Safari goes somewhere else with it, and the selected words were lost.
+        if (onDelete !== undefined || hasSelection()) event.preventDefault();
+        onDelete?.();
         return;
       }
       const tool = event.shiftKey || letter === undefined ? undefined : toolOfKey(letter);

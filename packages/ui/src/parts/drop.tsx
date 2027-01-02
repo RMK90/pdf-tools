@@ -94,9 +94,9 @@ export const useIsPhone = (): boolean => useMedia('(width < 48rem)');
 
 /** The same content as a sheet on a phone and as a small panel at its button elsewhere. */
 export function DropOrSheet(props: DropProps) {
-  const { title, closeLabel, onClose, foot, children } = props;
+  const { title, by, closeLabel, onClose, foot, children } = props;
   return useIsPhone() ? (
-    <Sheet title={title} closeLabel={closeLabel} onClose={onClose} foot={foot}>
+    <Sheet title={title} by={by} closeLabel={closeLabel} onClose={onClose} foot={foot}>
       {children}
     </Sheet>
   ) : (

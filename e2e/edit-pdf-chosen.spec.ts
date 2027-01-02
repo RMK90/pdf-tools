@@ -63,6 +63,12 @@ async function placeAny(ui: Ui, kind: (typeof ALL)[number], isPhone: boolean) {
     await place(ui, kind, isPhone && kind !== 'text' ? 'finger' : isPhone ? 'keyboard' : 'mouse');
   await expect(ui.chosen).toHaveCount(1);
   await expect(ui.bar).toHaveCount(1);
+  // The keys are for it a moment later, and nobody selects words before that.
+  await expect
+    .poll(() =>
+      frame.evaluate(() => document.activeElement?.closest('[data-placed], .note-box') != null),
+    )
+    .toBe(true);
 }
 
 for (const [name, viewport] of Object.entries({ wide: WIDE, phone: PHONE }))
@@ -120,11 +126,9 @@ test.describe('with a line that is being changed', () => {
 /** The pixels of a place on the screen, with the picture of the page away: of the band alone. */
 async function pixelsOf(page: Page, clip: { x: number; y: number; width: number; height: number }) {
   const shot = new mupdf.Image(new Uint8Array(await page.screenshot({ clip }))).toPixmap();
-  const [stride, parts, all] = [
-    shot.getStride(),
-    shot.getNumberOfComponents() + shot.getAlpha(),
-    shot.getPixels(),
-  ];
+  const [stride, all] = [shot.getStride(), shot.getPixels()];
+  // With or without transparency, as the browser writes it.
+  const parts = stride / shot.getWidth();
   const rows: number[][] = [];
   for (let y = 0; y < shot.getHeight(); y++)
     rows.push(Array.from({ length: shot.getWidth() }, (_, x) => all[y * stride + x * parts] ?? 0));
@@ -210,7 +214,7 @@ test.describe('the strip at 390', () => {
       }
     });
 
-  test('a dot holds every colour, the thickness and the fill', async ({ page }) => {
+  test('a dot holds every colour, the thickness and the fill @cross', async ({ page }) => {
     const ui = await open(page);
     const settings = ui.frame.locator('.tool-settings');
     const dot = settings.locator('[data-pick=look]');
