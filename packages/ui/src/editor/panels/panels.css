@@ -64,8 +64,10 @@
 .side-contents button {
   cursor: pointer;
 }
-.side-contents button:hover {
-  background: var(--color-surface-pressed);
+@media (hover: hover) {
+  .side-contents button:hover {
+    background: var(--color-surface-pressed);
+  }
 }
 .side-contents button[aria-current] {
   background: var(--color-selected);
@@ -142,8 +144,10 @@
   border-color: var(--color-on-selected);
   background: var(--color-selected);
 }
-.comment-card:hover:not([data-chosen]) {
-  border-color: var(--color-border-control);
+@media (hover: hover) {
+  .comment-card:hover:not([data-chosen]) {
+    border-color: var(--color-border-control);
+  }
 }
 .comment-card > button {
   display: grid;

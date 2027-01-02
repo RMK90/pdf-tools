@@ -187,7 +187,7 @@ export function Work(props: WorkProps) {
   // What was placed is worked on with "Select", so these are never shut.
   const text = useTexts({ ...common, ...part('text'), isOpen: true });
   const lines = useLines({
-    ...{ model, pages, says, ...part('line') },
+    ...{ model, pages, root, says, ...part('line') },
     isOpen: tool === 'line',
     isInView: tool === 'line',
     onOpen: () => {
@@ -262,11 +262,6 @@ export function Work(props: WorkProps) {
   /** What each part shows. The marks along words lie below all other things. */
   const lineView: StageView = {
     ...{ options: null, over: lines.over, onBlank: lines.onBlank, problem: lines.problem },
-    ...(state.parts.line.open === undefined
-      ? {}
-      : {
-          settings: lines.tools,
-        }),
   };
   const all = [
     { of: 'mark', tool: undefined, view: marks.view },
@@ -375,6 +370,13 @@ export function Work(props: WorkProps) {
     if (isOrganising || tool === 'select' || toolHint === undefined) return;
     setHint({ of: tool, text: toolHint });
   }, [tool, isOrganising, toolHint]);
+  const isSizable = ownerOf(selected)?.view.things?.items.some(
+    (item) => item.key === selected && item.stays === undefined,
+  );
+  useEffect(() => {
+    // In place of what the tool said, which is done. What was just placed is still to be put right.
+    if (isSizable === true) setHint({ of: 'thing', text: t('thing.move') });
+  }, [selected, isSizable]);
   const at = Math.max(0, order.indexOf(seen.page));
   const goToNumber = (to: number) => {
     const number = order[to - 1];
@@ -386,7 +388,12 @@ export function Work(props: WorkProps) {
   /** On a phone also for a tool without any, since "Done" there ends it. */
   const hasStrip =
     settings !== undefined ||
-    (isPhone && now !== undefined && selected === undefined && sheet === undefined);
+    (isPhone &&
+      now !== undefined &&
+      selected === undefined &&
+      sheet === undefined &&
+      // An open line has the two ends of it in a bar of its own.
+      !(tool === 'line' && state.parts.line.open !== undefined));
   const history = (
     <>
       {(['undo', 'redo'] as const).map((way) => (
@@ -708,7 +715,9 @@ export function Work(props: WorkProps) {
             floating={
               bar !== undefined && selected !== undefined ? (
                 <ObjectTools key={selected} {...{ bar, root, isHeld }} />
-              ) : undefined
+              ) : (
+                lines.tools
+              )
             }
           />
           {marks.bar}

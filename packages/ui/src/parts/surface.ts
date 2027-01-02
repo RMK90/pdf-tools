@@ -170,6 +170,15 @@ export function useArrowKeys(bar: Place): (event: KeyboardEvent) => void {
       if (button === to) button.dataset.stop = '';
       else delete button.dataset.stop;
     }
-    to.focus({ preventScroll: true });
+    focusBeside(to);
   };
+}
+
+/** Safari takes the selection back when something else gets the focus. A bar for selected words needs it. */
+export function focusBeside(element: HTMLElement | null | undefined): void {
+  const selection = getSelection();
+  const { isCollapsed, anchorNode, anchorOffset, focusNode, focusOffset } = selection ?? {};
+  element?.focus({ preventScroll: true });
+  if (isCollapsed === false && selection?.isCollapsed === true && anchorNode && focusNode)
+    selection.setBaseAndExtent(anchorNode, anchorOffset ?? 0, focusNode, focusOffset ?? 0);
 }

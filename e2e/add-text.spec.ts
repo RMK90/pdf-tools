@@ -6,7 +6,7 @@ import { fixture } from '../fixtures/index.ts';
 import { shownLines, writtenFonts, writtenLines } from '../fixtures/written-text.ts';
 import { chooseFiles, fixtureFile, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { download, openPdf, press, pull, putOnPage, tick } from './pages-ui.ts';
+import { act, download, openPdf, press, pull, putOnPage, tick } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
 /** Text, marks and dates on pages, see docs/tools/add-text.md. */
@@ -31,7 +31,7 @@ function controls(frame: Frame, locale: Locale) {
     layer: frame.locator('.placed-layer'),
     placed: frame.locator('[data-placed]'),
     scroller: frame.locator('.stage-scroller'),
-    item: (action: string) => frame.locator(`.part-floating-bar [data-action=${action}]`),
+    corner: frame.locator('.placed-handle[data-handle=bottom-right]'),
     stage: frame.locator('.stage'),
     later: frame.locator('[data-page=later]'),
     undo: button(t('pages.undo')),
@@ -107,7 +107,8 @@ for (const locale of both) {
         await expect(ui.placed).toBeFocused();
 
         await tick(ui.choice(ui.t('text.tick')));
-        await clickPage(page, ui, 0.3, 0.45);
+        // Away from the bar beside the text.
+        await clickPage(page, ui, 0.3, 0.9);
         await expect(ui.placed).toHaveCount(2);
         await press(ui.later);
         await expect(ui.placed).toHaveCount(0);
@@ -241,20 +242,22 @@ test('a text is dragged, resized, changed and removed, and each can be undone @c
 
   await press(ui.placed);
   const chosen = await boxOf(ui.placed);
-  const corner = { x: chosen.x + chosen.width + 2, y: chosen.y + chosen.height + 2 };
+  // Around something small the corners stand further out.
+  const handle = await boxOf(ui.corner);
+  const corner = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
   await pull(page, corner, { x: corner.x + 30, y: corner.y });
   const larger = await boxOf(ui.placed);
   expect(larger.width).toBeGreaterThan(chosen.width + 15);
   expect(Math.abs(larger.x - chosen.x)).toBeLessThan(2);
 
-  await press(ui.item('edit'));
+  await act(frame, 'edit');
   await expect(ui.typing).toHaveValue('Ann');
   await page.keyboard.type('a');
   await page.keyboard.press('Escape');
   await expect(ui.placed).toHaveAccessibleName(/Anna/);
   await press(frame.locator('.workspace-side label:has(input[value=blue])'));
   await tick(ui.paper);
-  await press(ui.item('delete'));
+  await act(frame, 'delete');
   await expect(ui.placed).toHaveCount(0);
   await expect(ui.start).toBeDisabled();
   await page.keyboard.press('ControlOrMeta+z');
@@ -410,7 +413,7 @@ test('letters that no font has are said, and can be corrected', async ({ page })
   await page.keyboard.type('漢字');
   await page.keyboard.press('Escape');
   await expect(frame.getByText(ui.t('sign.noLetters'))).toBeVisible();
-  await press(ui.item('edit'));
+  await act(frame, 'edit');
   await ui.typing.fill('Kanji');
   await page.keyboard.press('Escape');
   await expect(frame.getByText(ui.t('sign.noLetters'))).toHaveCount(0);
@@ -436,7 +439,7 @@ test('both limits are said, and nothing is added beyond them', async ({ page }) 
   });
   await expect(frame.getByText(ui.t('text.tooMany', { count: 500 }))).toBeVisible();
   await expect(ui.placed).toHaveCount(500);
-  await press(ui.item('delete'));
+  await act(frame, 'delete');
   await expect(ui.placed).toHaveCount(499);
   await expect(frame.getByText(ui.t('text.tooMany', { count: 500 }))).toHaveCount(0);
 });

@@ -1,3 +1,4 @@
+import { locales } from '@pdf-tools/i18n/words';
 import type { ComponentChildren, RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { PageImages } from '../model.ts';
@@ -127,7 +128,7 @@ export function PagesView({
   over,
   still,
 }: Props) {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const scroller = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState<PageShape>({ width: 0, height: 0 });
   const { items, shapes } = pages;
@@ -517,7 +518,10 @@ export function PagesView({
               </SheetPage>
             );
           })}
-          {floating}
+          {/* The bars are read, so they do mirror. */}
+          <div class="stage-floating" dir={locales[locale].dir}>
+            {floating}
+          </div>
         </div>
       </div>
     </div>

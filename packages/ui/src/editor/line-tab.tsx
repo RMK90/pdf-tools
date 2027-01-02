@@ -1,10 +1,11 @@
 import { isolate } from '@pdf-tools/i18n/words';
 import type { LineChange, LinePreview, LineTry, TextLine, TextLines } from '@pdf-tools/pdf-core';
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, RefObject } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ToolModel } from '../model.ts';
 import { placeStyle } from '../page-stage.tsx';
 import type { PageShape, PagesState, Rotation } from '../pages.ts';
+import { FloatingBar, type BarAction } from '../parts/floating-bar.tsx';
 import { turnedStyle } from '../picture.tsx';
 import { useLanguage } from '../text.tsx';
 import { seenPage, turnBox, turnShape, type TurnedPage } from '../turned.ts';
@@ -27,6 +28,8 @@ import {
 interface Setup {
   readonly model: ToolModel;
   readonly pages: PagesState;
+  /** Holds the pages. */
+  readonly root: RefObject<HTMLElement | null>;
   readonly state: LineState;
   readonly onChange: (by: (before: LineState) => LineState) => void;
   /** Lines can be chosen now: the tab is open, and nothing else is to be put on the page. */
@@ -49,7 +52,7 @@ interface LinesView {
   /** The note says that the open line goes into another font. */
   readonly isTold: boolean;
   readonly problem: string | undefined;
-  /** For the line that is typed in. */
+  /** For the line that is typed in: a bar below it, for the place beside the pages. */
   readonly tools: ComponentChildren;
   /** A click on the page beside everything that can be pressed there now. */
   readonly onBlank: (at: Spot) => void;
@@ -87,7 +90,7 @@ const nameOf = (page: number, { line, text, inOurs = [] }: Omit<LineChange, 'pag
 
 /** The lines that are in the file already, as a part of the tab "Text" (docs/tools/edit-pdf-line.md). */
 export function useLines(setup: Setup): LinesView {
-  const { model, pages, state, onChange, isOpen, isInView, onOpen, onBeside, says } = setup;
+  const { model, pages, root, state, onChange, isOpen, isInView, onOpen, onBeside, says } = setup;
   const { locale, isTouch } = useLanguage();
   const { page, open } = state;
   const { reading, isComing } = useReading(model, pages, page, isOpen || open !== undefined);
@@ -100,6 +103,7 @@ export function useLines(setup: Setup): LinesView {
   }, [page, isOpen, open === undefined]);
 
   const field = useRef<HTMLInputElement>(null);
+  const tools = useRef<HTMLDivElement>(null);
   /** The line that gets the focus once it is there again. */
   const focused = useRef<number>(undefined);
   /** Chosen while the engine still looked at the one before. */
@@ -149,6 +153,21 @@ export function useLines(setup: Setup): LinesView {
     };
   });
 
+  /** Once the keys are neither in the field nor in the bar beside it. */
+  const leaveSoon = () => {
+    if (opened === undefined) return;
+    ended.current = opened.line;
+    // A closed line gives the page new words. A finger that is on the old ones would press nothing.
+    setTimeout(() => {
+      const { activeElement: active } = document;
+      if (active === field.current || tools.current?.contains(active) === true) return;
+      onChange((before) =>
+        before.open !== undefined && isSameLine(before.open, { page, line: opened.line })
+          ? leaveLine(before)
+          : before,
+      );
+    });
+  };
   const finish = (by: (before: LineState) => LineState) => {
     focused.current = open?.line;
     onChange(by);
@@ -270,18 +289,9 @@ export function useLines(setup: Setup): LinesView {
             onFocus={() => {
               onChange(resumeLine);
             }}
-            onBlur={() => {
-              ended.current = opened.line;
-              // A closed line gives the page new words. A finger that is on the old ones would press nothing.
-              setTimeout(() => {
-                onChange((before) =>
-                  before.open !== undefined &&
-                  isSameLine(before.open, { page, line: opened.line }) &&
-                  document.activeElement !== field.current
-                    ? leaveLine(before)
-                    : before,
-                );
-              });
+            onBlur={leaveSoon}
+            onTools={() => {
+              tools.current?.querySelector('button')?.focus();
             }}
             onDone={() => {
               finish(leaveLine);
@@ -322,32 +332,18 @@ export function useLines(setup: Setup): LinesView {
           ].join(' ')
         : says('ownFontShown', { letters: eitherOf(told.letters) }),
     problem,
-    tools: open !== undefined && (
-      <>
-        {(
-          [
-            ['done', 'lineDone', leaveLine],
-            ['keep', 'lineKeep', dropLine],
-          ] as const
-        ).map(([action, label, by]) => (
-          <button
-            key={action}
-            type="button"
-            class="button"
-            data-kind="plain"
-            data-line-action={action}
-            onMouseDown={(event) => {
-              // The field keeps the focus until the click, so that leaving it changes nothing yet.
-              event.preventDefault();
-            }}
-            onClick={() => {
-              finish(by);
-            }}
-          >
-            {says(label)}
-          </button>
-        ))}
-      </>
+    tools: open !== undefined && opened !== undefined && (
+      <LineTools
+        place={tools}
+        {...{ root, field, says }}
+        onDone={() => {
+          finish(leaveLine);
+        }}
+        onDrop={() => {
+          finish(dropLine);
+        }}
+        onLeft={leaveSoon}
+      />
     ),
     onBlank: (at) => {
       const last = ended.current;
@@ -462,6 +458,8 @@ interface FieldProps {
   readonly onText: (text: string) => void;
   readonly onFocus: () => void;
   readonly onBlur: () => void;
+  /** On to what can be done with it. */
+  readonly onTools: () => void;
   readonly onDone: () => void;
   readonly onDrop: () => void;
 }
@@ -471,7 +469,7 @@ interface FieldProps {
  * file will show takes their place as soon as the field closes.
  */
 function LineField({ open, line, field, own, page, turn, label, ...on }: FieldProps) {
-  const { onText, onFocus, onBlur, onDone, onDrop } = on;
+  const { onText, onFocus, onBlur, onDone, onDrop, onTools } = on;
   useLayoutEffect(() => {
     field.current?.focus({ preventScroll: true });
     field.current?.select();
@@ -501,7 +499,13 @@ function LineField({ open, line, field, own, page, turn, label, ...on }: FieldPr
           onText(currentTarget.value);
         }}
         onKeyDown={(event) => {
-          if (event.isComposing || (event.key !== 'Enter' && event.key !== 'Escape')) return;
+          if (event.isComposing) return;
+          if (event.key === 'Tab' && !event.shiftKey) {
+            // The bar stands after all pages, and the line would be closed on the way there.
+            event.preventDefault();
+            onTools();
+          }
+          if (event.key !== 'Enter' && event.key !== 'Escape') return;
           event.preventDefault();
           (event.key === 'Enter' ? onDone : onDrop)();
         }}
@@ -509,6 +513,60 @@ function LineField({ open, line, field, own, page, turn, label, ...on }: FieldPr
         onBlur={onBlur}
       />
     </LineBox>
+  );
+}
+
+interface ToolsProps {
+  readonly place: RefObject<HTMLDivElement | null>;
+  readonly root: RefObject<HTMLElement | null>;
+  readonly field: RefObject<HTMLInputElement | null>;
+  readonly says: Setup['says'];
+  readonly onDone: () => void;
+  readonly onDrop: () => void;
+  /** The keys have left it. */
+  readonly onLeft: () => void;
+}
+
+/** The two ends of a changed line, in a bar below it: people read what stands above. */
+function LineTools({ place, root, field, says, onDone, onDrop, onLeft }: ToolsProps) {
+  const within = {
+    get current() {
+      return root.current?.querySelector<HTMLElement>('.stage-scroller') ?? null;
+    },
+  };
+  const at = () => {
+    const box = field.current?.closest('.line-field');
+    if (!box) return undefined;
+    const below = box.querySelector('.line-preview[data-side=below]');
+    const { left, top, right, bottom } = box.getBoundingClientRect();
+    return { left, top, right, bottom: below?.getBoundingClientRect().bottom ?? bottom };
+  };
+  const toField = () => {
+    field.current?.focus();
+  };
+  const actions: readonly BarAction[] = [
+    { id: 'keep', label: says('lineKeep'), icon: 'undo', isKept: true, onPress: onDrop },
+    { id: 'done', label: says('lineDone'), icon: 'check', isKept: true, onPress: onDone },
+  ];
+  return (
+    <div
+      ref={place}
+      class="line-tools"
+      onFocusOut={onLeft}
+      onKeyDown={(event) => {
+        if (event.key !== 'Tab' || !event.shiftKey) return;
+        event.preventDefault();
+        toField();
+      }}
+    >
+      <FloatingBar
+        {...{ at, within, actions }}
+        label={says('lineField')}
+        side="below"
+        moreLabel={says('lineField')}
+        onLeave={toField}
+      />
+    </div>
   );
 }
 

@@ -148,8 +148,10 @@
   background: var(--color-paper);
   box-shadow: var(--shadow-tile);
 }
-.tile:hover .tile-sheet {
-  outline: 2px solid var(--color-border-control);
+@media (hover: hover) {
+  .tile:hover .tile-sheet {
+    outline: 2px solid var(--color-border-control);
+  }
 }
 .tile[aria-selected='true'] .tile-sheet {
   outline: 3px solid var(--color-on-selected);
@@ -273,9 +275,11 @@
   inline-size: 1.5rem;
   block-size: 1.5rem;
 }
-.tile-add:hover {
-  background: var(--color-surface-raised);
-  color: var(--color-text);
+@media (hover: hover) {
+  .tile-add:hover {
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+  }
 }
 .tile-add:focus-visible {
   outline: 3px solid var(--color-on-selected);

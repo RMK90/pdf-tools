@@ -470,3 +470,78 @@ test.describe('the marker', () => {
     });
   });
 });
+
+test('two clicks on the gap between two words choose one of them', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const ui = await open(page, book);
+  const word = await boxOf(wordsOn(ui).first());
+  // Whichever half of the gap it is, never the blank alone.
+  for (const fromEnd of [5, 4, 3, 2, 1]) {
+    await page.mouse.dblclick(word.x + word.width - fromEnd, word.y + word.height / 2);
+    await expect(wordBar(ui)).toBeVisible();
+    const chosen = await ui.frame.evaluate(() => getSelection()?.toString().trim());
+    expect(['Reading', 'this']).toContain(chosen);
+    await page.mouse.click(word.x + 20, word.y + 250);
+    await expect(wordBar(ui)).toHaveCount(0);
+  }
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: PHONE, hasTouch: true });
+
+  test('what is just placed says once how it is handled, and no tool looks pressed', async ({
+    page,
+  }) => {
+    const ui = await open(page);
+    await place(ui, 'signature', 'finger');
+    await expect(ui.chosen).toBeVisible();
+    const hint = ui.frame.locator('.part-hint');
+    await expect(hint).toHaveText(createTranslator('en', { isTouch: true })('thing.move'));
+    // The button that placed it stood over the bar with the tools. A phone leaves ":hover" where the finger was.
+    const grounds = () =>
+      ui.frame
+        .locator('.part-tool')
+        .evaluateAll((all) => all.map((one) => getComputedStyle(one).backgroundColor));
+    await expect.poll(async () => new Set(await grounds()).size).toBe(1);
+    // It goes by itself, and does not come again.
+    await expect(hint).toHaveCount(0, { timeout: 8000 });
+    await press(ui.bar.locator('[data-action=duplicate]'));
+    await expect(ui.placed).toHaveCount(2);
+    await expect(hint).toHaveCount(0);
+  });
+
+  test('the bar beside a thing begins at the right in Arabic', async ({ page }) => {
+    const ui = await open(page, undefined, 'ar');
+    await place(ui, 'signature', 'finger', 'ar');
+    await expect(ui.bar).toBeVisible();
+    const [colour, remove] = [
+      await boxOf(ui.bar.locator('.part-dot').first()),
+      await boxOf(ui.bar.locator('[data-action=delete]')),
+    ];
+    expect(colour.x).toBeGreaterThan(remove.x);
+  });
+
+  test('the frame keeps its thickness while two fingers resize', async ({ page }) => {
+    const ui = await open(page);
+    await place(ui, 'signature', 'finger');
+    await expect(ui.chosen).toBeVisible();
+    const { x, y } = await middleOf(ui.placed);
+    const apart = (by: number) => ({ 0: { x: x - by, y }, 1: { x: x + by, y } });
+    const fingers = await fingersOn(page);
+    await fingers.putAll(apart(20));
+    for (const by of [25, 32, 40]) await fingers.putAll(apart(by));
+    await expect(ui.chosen).toHaveAttribute('data-held', 'true');
+    const seen = await ui.chosen.evaluate((frame) => {
+      const scale = frame.getBoundingClientRect().width / (frame as HTMLElement).offsetWidth;
+      const knob = frame.querySelector('.placed-knob')?.getBoundingClientRect();
+      return [
+        scale * parseFloat(getComputedStyle(frame, '::before').outlineWidth),
+        knob?.width ?? 0,
+      ];
+    });
+    await fingers.liftAll();
+    // A line has whole pixels of the screen before it is stretched.
+    expect(Math.abs((seen[0] ?? 0) - 2)).toBeLessThanOrEqual(1);
+    expect(Math.abs((seen[1] ?? 0) - 22)).toBeLessThanOrEqual(1);
+  });
+});

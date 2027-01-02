@@ -1,5 +1,5 @@
 import { Fragment, type ComponentChildren } from 'preact';
-import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
+import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { TurnedPicture } from './picture.tsx';
 import type { Thumbnail } from './model.ts';
 import { placeStyle } from './page-stage.tsx';
@@ -266,7 +266,8 @@ export function PlacedItems({
   const place = useRef(onPlace);
   place.current = onPlace;
   const canPlace = onPlace !== undefined && !isStill;
-  useEffect(() => {
+  // With the drawing of it: Enter can follow right after the tool was chosen.
+  useLayoutEffect(() => {
     const scroller = layer.current?.closest<HTMLElement>('.stage-scroller');
     if (!canPlace || !scroller) return undefined;
     const onEnter = (event: KeyboardEvent) => {

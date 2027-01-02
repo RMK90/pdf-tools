@@ -2,6 +2,7 @@ import type { RefObject } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useMedia } from '../../media.ts';
 import { FloatingBar, useIsPhone, type PartIconName } from '../../parts/index.ts';
+import { focusBeside } from '../../parts/surface.ts';
 import { useLanguage } from '../../text.tsx';
 import { hasSelection, type Marker } from '../selecting.ts';
 import { placeBar } from './bar-place.ts';
@@ -169,13 +170,4 @@ export function WordBar({ root, says, onAct, marker }: Props) {
       )}
     </div>
   );
-}
-
-/** Safari takes the selection back when something else gets the focus. */
-function focusBeside(element: HTMLElement | null | undefined): void {
-  const selection = getSelection();
-  const { anchorNode, anchorOffset, focusNode, focusOffset } = selection ?? {};
-  element?.focus({ preventScroll: true });
-  if (selection?.isCollapsed === true && anchorNode && focusNode)
-    selection.setBaseAndExtent(anchorNode, anchorOffset ?? 0, focusNode, focusOffset ?? 0);
 }

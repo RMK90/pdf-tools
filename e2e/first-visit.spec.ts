@@ -151,6 +151,8 @@ for (const locale of both) {
       await page.setViewportSize(size);
       const { frame, t, first } = await openWith(page, 'add-text', locale);
       await expect(first).toHaveText(t('first.add-text'));
+      // It floats over the page, and is no larger than its words.
+      expect((await first.boundingBox())?.height).toBeLessThan(64);
       const chosen = frame.getByRole('toolbar', { name: t('text.tick'), exact: true });
       await expect(chosen).toHaveCount(0);
       const stage = frame.locator('.stage-scroller');
@@ -160,6 +162,14 @@ for (const locale of both) {
       await expect(chosen).toBeVisible();
       await expect(first).toBeHidden();
       expect((await stage.boundingBox())?.height).toBeCloseTo(before?.height ?? 0, 1);
+      if (size === WIDE) {
+        // The options beside the page stay free.
+        const [bar, room] = [await chosen.boundingBox(), await stage.boundingBox()];
+        expect((bar?.x ?? 0) + (bar?.width ?? 0)).toBeLessThanOrEqual(
+          (room?.x ?? 0) + (room?.width ?? 0),
+        );
+        expect(bar?.x).toBeGreaterThanOrEqual(room?.x ?? 0);
+      }
       const row = await chosen.evaluate((box) => [box.scrollWidth, box.clientWidth]);
       expect(row[0]).toBeLessThanOrEqual(row[1] ?? 0);
     });
