@@ -18,7 +18,6 @@ import {
 } from './redact-boxes.ts';
 import { useLanguage } from './text.tsx';
 import { Workspace } from './workspace.tsx';
-import { Button } from './parts/index.ts';
 
 interface Props {
   readonly model: Pick<ToolModel, 'pageImages'>;
@@ -138,8 +137,11 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
       side={
         <>
           <div class="stage-tools" role="group" aria-label={t('redact.tools')}>
-            <Button
-              onPress={() => {
+            <button
+              type="button"
+              class="button"
+              data-kind="plain"
+              onClick={() => {
                 const taken = here.map(({ box }) => box);
                 const scroller = layer.current?.closest('.stage-scroller');
                 const view = seenPart(scroller?.parentElement, shape);
@@ -150,23 +152,29 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
               }}
             >
               {t('redact.add')}
-            </Button>
-            <Button
-              isOff={selected === undefined}
-              onPress={() => {
+            </button>
+            <button
+              type="button"
+              class="button"
+              data-kind="plain"
+              disabled={selected === undefined}
+              onClick={() => {
                 if (selected !== undefined) remove(selected.key);
               }}
             >
               {t('redact.remove')}
-            </Button>
-            <Button
-              isOff={state.boxes.length === 0}
-              onPress={() => {
+            </button>
+            <button
+              type="button"
+              class="button"
+              data-kind="plain"
+              disabled={state.boxes.length === 0}
+              onClick={() => {
                 onChange((before) => ({ ...noBoxes, lastKey: before.lastKey }));
               }}
             >
               {t('redact.removeAll')}
-            </Button>
+            </button>
             <span role="status" class="hint">
               {t('redact.count', { count: state.boxes.length })}
             </span>
@@ -238,15 +246,18 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
           </PageStage>
           <div class="stage-tools" role="group" aria-label={t('redact.mode')}>
             {([true, false] as const).map((one) => (
-              <Button
+              <button
                 key={String(one)}
-                isPressed={draws === one}
-                onPress={() => {
+                type="button"
+                class="button"
+                data-kind="plain"
+                aria-pressed={draws === one}
+                onClick={() => {
                   setDraws(one);
                 }}
               >
                 {t(one ? 'redact.draw' : 'redact.scroll')}
-              </Button>
+              </button>
             ))}
           </div>
         </>

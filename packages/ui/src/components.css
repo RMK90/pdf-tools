@@ -1217,12 +1217,6 @@ html:has(.files-sheet) {
 }
 .compare-sides {
   display: none;
-  gap: var(--space-2);
-}
-.compare-sides > [aria-pressed='true'] {
-  color: var(--color-on-accent);
-  background: var(--color-accent);
-  border-color: var(--color-accent);
 }
 .compare-page {
   display: grid;
@@ -1289,7 +1283,7 @@ html:has(.files-sheet) {
 }
 @container (max-width: 40rem) {
   .compare-sides {
-    display: flex;
+    display: block;
   }
   .compare-pages {
     grid-template-columns: minmax(0, 1fr);
