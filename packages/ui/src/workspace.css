@@ -439,6 +439,13 @@
   .workspace-side .options {
     gap: var(--space-2);
   }
+  /* In one row, also with a wide font. */
+  .workspace-side .text-starts > .stage-tools {
+    gap: var(--space-1);
+  }
+  .workspace-side .text-starts .button {
+    padding-inline: var(--space-3);
+  }
   /* The panel scrolls, so nothing in it does (scroll-box.ts). Two lists have rules of their own. */
   .workspace-side :is(.page-scroller, .part-scroller, .redact-list, .crop-report) {
     block-size: auto;
