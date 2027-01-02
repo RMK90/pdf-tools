@@ -1645,6 +1645,11 @@ html:has(.files-sheet[open]) {
 .placed-frame:has(> [data-knob='left']) {
   --gap: calc(5px / var(--held-scale, 1));
 }
+@media (pointer: coarse) {
+  .placed-frame:has(> [data-knob='left']) {
+    --gap: calc(10px / var(--held-scale, 1));
+  }
+}
 /* Without corners there is nothing to take hold of, and the frame hugs the words that are marked. */
 .placed-frame:not(:has(> .placed-knob)) {
   --gap: calc(2px / var(--held-scale, 1));
