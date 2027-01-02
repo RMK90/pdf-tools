@@ -2,7 +2,7 @@ import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /**
- * What "scripts/design/tool-steps.ts" measured, as a table: node scripts/design/tool-steps/table.ts <folder> [en|ar|en-dark]
+ * What "scripts/design/tool-steps/steps.ts" measured, as a table: node scripts/design/tool-steps/table.ts <folder> [en|ar|en-dark]
  * One line for each fault of a tool, with the steps in which it is seen.
  */
 interface Step {
