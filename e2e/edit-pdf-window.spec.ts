@@ -1,6 +1,8 @@
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { createSays, createTranslator, toolContent } from '@pdf-tools/i18n';
 import { chooseFiles, fixtureFile, openTool, pdfFile, toolFrame, useTool } from './frame.ts';
+import { adBuilds } from '../playwright.config.ts';
+import { standInForGoogle } from './google-ads.ts';
 import { press, tool } from './pages-ui.ts';
 
 /** The whole window for a file that is open, see "The whole window" in docs/tools/edit-pdf.md. */
@@ -133,4 +135,43 @@ test('a file that asks for its password, and one that cannot be opened, have the
   await expect(frame.locator('[data-state=failed]')).toBeVisible();
   await press(frame.locator('[data-action=close-file]'));
   await expect.poll(() => isCovered(page)).toBe(false);
+});
+
+test('with ads on the page none is in view or asked for while a file is open, and the places come back', async ({
+  page,
+  context,
+}) => {
+  const build = adBuilds.find(({ slots }) => slots === undefined);
+  if (build === undefined) throw new Error('There is no build with the default places for ads');
+  const google = await standInForGoogle(context);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(build.origin + tool(ID, 'en'));
+  const places = page.locator('aside[data-ad-slot]:visible');
+  const units = page.locator('ins iframe');
+  await expect(units.first()).toBeVisible();
+  const count = await places.count();
+  const unitCount = await units.count();
+  expect(unitCount).toBe(count);
+  const asked = () => google.asked.filter((one) => one.url().includes('slotname=')).length;
+  const before = asked();
+
+  const input = page.frameLocator('#tool-frame iframe').locator('input[type=file]').first();
+  await expect(input).toBeAttached();
+  const frame = page.frames().find((one) => one.url().startsWith(build.tool));
+  if (frame === undefined) throw new Error('The tool frame did not load');
+  await chooseFiles(frame, [pdfFile('report.pdf', 3)]);
+  await expect(drawn(frame)).toBeVisible({ timeout: 30_000 });
+  await expect(places).toHaveCount(0);
+  // Another size of the window is no reason to ask for more.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await useTool(frame, 'text');
+  expect(asked()).toBe(before);
+
+  await press(frame.locator('.file-name'));
+  await press(frame.getByRole('menuitem', { name: says('fileClose') }));
+  await expect(places).toHaveCount(count);
+  await expect(units).toHaveCount(unitCount);
+  expect(asked()).toBe(before);
+  expect(google.others).toEqual([]);
 });
