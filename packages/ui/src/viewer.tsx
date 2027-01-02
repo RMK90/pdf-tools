@@ -353,7 +353,7 @@ async function sizeOfPicture(url: string): Promise<{ width: number; height: numb
 }
 
 /** The dialog keeps the focus from the tool, and this keeps it from the page around the tool. */
-export function keepInside(dialog: HTMLElement | null, event: KeyboardEvent): void {
+function keepInside(dialog: HTMLElement | null, event: KeyboardEvent): void {
   if (dialog === null) return;
   const all = [...dialog.querySelectorAll<HTMLElement>('button, input, [tabindex="0"]')];
   const [first, last] = [all[0], all.at(-1)];

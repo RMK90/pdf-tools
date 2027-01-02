@@ -190,6 +190,10 @@
   [data-fills] > .start {
     gap: var(--space-1);
   }
+  /* The list of files opens from this bar, and lies over the tools that stay above the pages as well. */
+  [data-fills] > .start:has(.files-sheet) {
+    z-index: var(--layer-sheet);
+  }
   [data-fills] > .start > :is(.button, .part-button) {
     inline-size: 100%;
   }

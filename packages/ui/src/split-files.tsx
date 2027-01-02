@@ -1,15 +1,14 @@
 import { isolate } from '@pdf-tools/i18n/words';
-import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useId, useRef, useState } from 'preact/hooks';
 import { PART_COLOURS, undoKeys } from './history-tools.tsx';
 import { Icon } from './icon.tsx';
+import { Button, Sheet } from './parts/index.ts';
 import type { PageEdit, PagesState } from './pages.ts';
 import { PartsList } from './parts-panel.tsx';
 import { formatRanges } from './ranges.ts';
 import { seenOf, useSeen } from './scroll-box.ts';
 import { drawnParts, outputParts } from './split-parts.ts';
 import { Parts, useLanguage } from './text.tsx';
-import { keepInside } from './viewer.tsx';
-import { Button } from './parts/index.ts';
 
 interface Props {
   readonly pages: PagesState;
@@ -184,36 +183,11 @@ export function FilesLine({ pages, onEdit }: Props) {
 
 function FilesSheet({ onClose, ...props }: Props & { readonly onClose: () => void }) {
   const { t } = useLanguage();
-  const dialog = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    dialog.current?.showModal();
-  }, []);
   return (
-    <dialog
-      ref={dialog}
-      class="files-sheet"
-      aria-label={t('parts.label')}
-      onClose={onClose}
-      onKeyDown={(event) => {
-        if (event.key === 'Tab') keepInside(dialog.current, event);
-      }}
-    >
-      <header>
-        <h2>{t('parts.label')}</h2>
-        <button
-          type="button"
-          class="icon-button"
-          data-close=""
-          aria-label={t('viewer.close')}
-          title={t('viewer.close')}
-          onClick={() => {
-            dialog.current?.close();
-          }}
-        >
-          <Icon name="remove" />
-        </button>
-      </header>
-      <SplitFiles {...props} />
-    </dialog>
+    <div class="files-sheet">
+      <Sheet title={t('parts.label')} closeLabel={t('viewer.close')} onClose={onClose}>
+        <SplitFiles {...props} />
+      </Sheet>
+    </div>
   );
 }

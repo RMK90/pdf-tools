@@ -1093,33 +1093,8 @@
 .files-line .icon {
   flex: none;
 }
-.files-sheet {
-  box-sizing: border-box;
-  position: fixed;
-  inset: 0;
-  inline-size: 100%;
-  max-inline-size: none;
-  block-size: 100%;
-  max-block-size: none;
-  margin: 0;
-  padding: var(--space-3);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border: 0;
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-.files-sheet > header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-block-end: var(--space-2);
-}
-.files-sheet h2 {
-  margin: 0;
-  font-size: var(--text-large);
-}
-html:has(.files-sheet[open]) {
+/* The page below the sheet stays where it is. */
+html:has(.files-sheet) {
   overflow: hidden;
 }
 

@@ -112,7 +112,7 @@ for (const locale of both) {
     await expect(ui.start).toBeInViewport({ ratio: 1 });
     // The list lies over the page, which does not scroll meanwhile.
     await showFiles(frame);
-    await expect.poll(within).toEqual(['files-sheet']);
+    await expect.poll(within).toEqual(['part-body']);
     expect(await frame.evaluate(() => getComputedStyle(document.documentElement).overflowY)).toBe(
       'hidden',
     );
