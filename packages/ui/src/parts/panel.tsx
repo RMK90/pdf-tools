@@ -63,6 +63,7 @@ export function Panel({ side, title, onClose, closeLabel, tabs, open, onOpen, ch
             <button
               key={tab.id}
               type="button"
+              class="part-tab"
               role="tab"
               id={`${id}-${tab.id}`}
               data-tab={tab.id}
