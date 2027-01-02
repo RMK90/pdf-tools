@@ -197,7 +197,7 @@ try {
       const selectWords = async (edit: Frame) => {
         const words = edit.locator('.stage [data-word]');
         if (isPhone) {
-          await words.nth(12).dblclick();
+          await words.nth(9).dblclick();
           return;
         }
         const [first, last] = [
@@ -236,13 +236,13 @@ try {
       await page.mouse.up();
       await editor('text-typing', async (edit) => {
         await useTool(edit, 'text');
-        const spot = await onPage(edit, 0.3, 0.6);
+        const spot = await onPage(edit, 0.3, isPhone ? 0.6 : 0.45);
         await (isPhone ? page.touchscreen.tap(...spot) : page.mouse.click(...spot));
         await page.keyboard.type(locale === 'ar' ? 'محمد علي' : 'Ann Example');
       });
       await editor('text-chosen', async (edit) => {
         await useTool(edit, 'text');
-        const spot = await onPage(edit, 0.3, 0.6);
+        const spot = await onPage(edit, 0.3, isPhone ? 0.6 : 0.45);
         await (isPhone ? page.touchscreen.tap(...spot) : page.mouse.click(...spot));
         await page.keyboard.type(locale === 'ar' ? 'محمد علي' : 'Ann Example');
         await page.keyboard.press('Escape');
@@ -257,7 +257,7 @@ try {
       await editor('pen', (edit) => useTool(edit, 'draw'));
       await editor('shape-chosen', async (edit) => {
         await useTool(edit, 'shape');
-        await drag(edit, [0.2, 0.55], [0.6, 0.68]);
+        await drag(edit, [0.2, 0.4], [0.6, 0.5]);
       });
       await editor('note', async (edit) => {
         await useTool(edit, 'note');
@@ -265,7 +265,10 @@ try {
       });
       await editor('line', async (edit) => {
         await useTool(edit, 'line');
-        await edit.locator('.stage [data-line]').nth(3).click();
+        const line = await edit.locator('.stage [data-line]').nth(3).boundingBox();
+        if (line === null) throw new Error('There is no line');
+        const middle = [line.x + line.width / 2, line.y + line.height / 2] as const;
+        await (isPhone ? page.touchscreen.tap(...middle) : page.mouse.click(...middle));
         await edit.locator('.line-field input').waitFor();
       });
       await editor('stamp-sheet', (edit) => useTool(edit, 'stamp'));

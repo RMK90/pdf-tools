@@ -81,8 +81,10 @@
   cursor: pointer;
   pointer-events: auto;
 }
-.page-link:hover {
-  background: color-mix(in srgb, var(--color-paper-mark) 15%, transparent);
+@media (hover: hover) {
+  .page-link:hover {
+    background: color-mix(in srgb, var(--color-paper-mark) 15%, transparent);
+  }
 }
 .page-link:focus-visible {
   outline: 2px solid var(--color-paper-mark);
@@ -207,8 +209,10 @@
   text-align: start;
   cursor: pointer;
 }
-.reader-contents li > button:hover {
-  background: var(--color-surface-pressed);
+@media (hover: hover) {
+  .reader-contents li > button:hover {
+    background: var(--color-surface-pressed);
+  }
 }
 .reader-contents li > button:focus-visible {
   outline: var(--focus-ring);
@@ -305,9 +309,11 @@
 .line[aria-disabled='true'] {
   cursor: not-allowed;
 }
-.line:not([aria-disabled='true']):hover {
-  outline: 1px solid var(--color-paper-mark);
-  outline-offset: 1px;
+@media (hover: hover) {
+  .line:not([aria-disabled='true']):hover {
+    outline: 1px solid var(--color-paper-mark);
+    outline-offset: 1px;
+  }
 }
 .line:focus-visible {
   outline: 2px solid var(--color-paper-mark);
@@ -358,6 +364,10 @@
   outline: none;
   background: none;
   color: inherit;
+}
+/* The bar in it has a place of its own. */
+.line-tools {
+  display: contents;
 }
 /* Gives the field its size, and shows below its letters which of them cannot stay. */
 .line-marks {

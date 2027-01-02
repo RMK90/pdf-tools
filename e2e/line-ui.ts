@@ -34,8 +34,8 @@ export function editor(frame: Frame, locale: Locale) {
     hint: frame.locator('.part-hint'),
     /** About the line that is open. */
     note: frame.locator('.editor-told'),
-    done: frame.locator('[data-line-action=done]'),
-    keep: frame.locator('[data-line-action=keep]'),
+    done: frame.locator('.line-tools [data-action=done]'),
+    keep: frame.locator('.line-tools [data-action=keep]'),
     typing: frame.getByRole('textbox', { name: t('text.typing') }),
     placed: frame.locator('[data-placed]'),
     layer: frame.locator('.placed-layer'),

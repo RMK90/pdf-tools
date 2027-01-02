@@ -470,3 +470,52 @@ test.describe('the marker', () => {
     });
   });
 });
+
+test.describe('on a phone', () => {
+  test.use({ viewport: PHONE, hasTouch: true });
+
+  test('what is just placed says once how it is handled, and no tool looks pressed', async ({
+    page,
+  }) => {
+    const ui = await open(page);
+    await place(ui, 'signature', 'finger');
+    await expect(ui.chosen).toBeVisible();
+    const hint = ui.frame.locator('.part-hint');
+    await expect(hint).toHaveText(createTranslator('en', { isTouch: true })('thing.move'));
+    // The button that placed it stood over the bar with the tools. A phone leaves ":hover" where the finger was.
+    const grounds = () =>
+      ui.frame
+        .locator('.part-tool')
+        .evaluateAll((all) => all.map((one) => getComputedStyle(one).backgroundColor));
+    await expect.poll(async () => new Set(await grounds()).size).toBe(1);
+    // It goes by itself, and does not come again.
+    await expect(hint).toHaveCount(0, { timeout: 8000 });
+    await press(ui.bar.locator('[data-action=duplicate]'));
+    await expect(ui.placed).toHaveCount(2);
+    await expect(hint).toHaveCount(0);
+  });
+
+  test('the frame keeps its thickness while two fingers resize', async ({ page }) => {
+    const ui = await open(page);
+    await place(ui, 'signature', 'finger');
+    await expect(ui.chosen).toBeVisible();
+    const { x, y } = await middleOf(ui.placed);
+    const apart = (by: number) => ({ 0: { x: x - by, y }, 1: { x: x + by, y } });
+    const fingers = await fingersOn(page);
+    await fingers.putAll(apart(20));
+    for (const by of [25, 32, 40]) await fingers.putAll(apart(by));
+    await expect(ui.chosen).toHaveAttribute('data-held', 'true');
+    const seen = await ui.chosen.evaluate((frame) => {
+      const scale = frame.getBoundingClientRect().width / (frame as HTMLElement).offsetWidth;
+      const knob = frame.querySelector('.placed-knob')?.getBoundingClientRect();
+      return [
+        scale * parseFloat(getComputedStyle(frame, '::before').outlineWidth),
+        knob?.width ?? 0,
+      ];
+    });
+    await fingers.liftAll();
+    // A line has whole pixels of the screen before it is stretched.
+    expect(Math.abs((seen[0] ?? 0) - 2)).toBeLessThanOrEqual(1);
+    expect(Math.abs((seen[1] ?? 0) - 22)).toBeLessThanOrEqual(1);
+  });
+});

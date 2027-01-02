@@ -144,6 +144,34 @@ test('the page looks as it did but for the line, and the line as it is saved @cr
   await expect(ui.pictures).toHaveCount(1);
 });
 
+for (const size of [WIDE, PHONE])
+  test(`${String(size.width)}: the two ends of a changed line stand below it, and the keys go there @cross`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    const { frame, ui } = await open(page);
+    await type(ui, '12 March 2026', '16 March 2026');
+    const bar = frame.locator('.line-tools .part-floating-bar');
+    await expect(bar).toBeVisible();
+    await expect(frame.locator('.tool-settings')).toHaveCount(0);
+    const [line, stands] = [await ui.field.boundingBox(), await bar.boundingBox()];
+    expect(stands?.y).toBeGreaterThan((line?.y ?? 0) + (line?.height ?? 0));
+    expect(stands?.x).toBeGreaterThanOrEqual(0);
+    expect((stands?.x ?? 0) + (stands?.width ?? 0)).toBeLessThanOrEqual(size.width);
+    await page.keyboard.press('Tab');
+    await expect(ui.keep).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(ui.field).toBeFocused();
+    await expect(ui.field).toHaveValue('16 March 2026');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
+    await expect(ui.done).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(ui.field).toHaveCount(0);
+    await expect(bar).toHaveCount(0);
+    await expect(ui.line('16 March 2026')).toBeVisible();
+  });
+
 test('a text without room is underlined, and stays open until it fits', async ({ page }) => {
   await page.setViewportSize(WIDE);
   const { frame, ui } = await open(page);
