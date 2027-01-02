@@ -2,7 +2,7 @@ import type { Locale } from '@pdf-tools/i18n/words';
 import type { OutlineEntry } from '@pdf-tools/pdf-core';
 import type { PageGridSetup } from '@pdf-tools/tools';
 import { Fragment, type ComponentChildren, type RefObject } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useUndoKeys, type HistoryEdit } from '../../history-tools.tsx';
 import { useMedia } from '../../media.ts';
 import type { ToolModel, ToolState } from '../../model.ts';
@@ -240,6 +240,18 @@ export function Work(props: WorkProps) {
 
   const isCounting = pages.shapes.length <= COUNTED;
   const areCommentsOpen = reader.open === 'comments';
+  /** It lies over the top of the pages, where the words can be that it finds. So there is room to scroll them free. */
+  const hasSearchBar = isPhone && reader.open === 'search';
+  const hadRoom = useRef<number>(undefined);
+  useLayoutEffect(() => {
+    const scroller = root.current?.querySelector('.stage-scroller');
+    if (scroller == null) return;
+    // Without what a banner left, which takes its own place.
+    const has = parseFloat(getComputedStyle(scroller).paddingBlockStart) - roomLeft;
+    // The page that is seen stays where it is.
+    if (hadRoom.current !== undefined) scroller.scrollTop += has - hadRoom.current;
+    hadRoom.current = has;
+  }, [hasSearchBar]);
   const showsPanel = !isPhone && !isOrganising && (hasPanel ?? !isNarrow);
   const areListed = areCommentsOpen || (showsPanel && sideTab === 'comments');
   const allMarks = useAllMarks(model, pages, areListed || isCounting);
@@ -596,6 +608,7 @@ export function Work(props: WorkProps) {
         <div
           class="editor-area"
           data-strip={isPhone && hasStrip ? '' : undefined}
+          data-search={hasSearchBar ? '' : undefined}
           style={{ '--room-left': `${String(roomLeft)}px` }}
           onKeyDown={tabToBar}
           onContextMenu={(event) => {

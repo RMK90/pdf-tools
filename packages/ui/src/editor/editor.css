@@ -125,6 +125,10 @@
   /* Safari on a phone enlarges the page for a field with smaller letters. */
   font-size: 1rem;
 }
+/* The bar has a button that closes it, and two crosses say the same. */
+.reader-input::-webkit-search-cancel-button {
+  display: none;
+}
 .reader-input:focus-visible {
   outline: var(--focus-ring);
 }
