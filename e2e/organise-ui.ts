@@ -1,6 +1,7 @@
 import { expect, type Frame, type Locator, type Page } from '@playwright/test';
 import { createSays, type Locale } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
+import { longPress } from './fingers.ts';
 import { chooseFiles, openTool, pdfFile } from './frame.ts';
 import { controls, press, swipe, tool } from './pages-ui.ts';
 
@@ -95,7 +96,7 @@ export async function carry(
   const onwards = (side === 'after' ? 1 : -1) * (isRtl ? -1 : 1);
   const end = { x: target.x + onwards * target.width * 0.4, y: target.y };
   if (await hasFinger(ui)) {
-    await holdAndPull(page, start, end);
+    await longPress(page, start, { to: end });
     return;
   }
   await page.mouse.move(start.x, start.y);
@@ -104,30 +105,6 @@ export async function carry(
   await expect(ui.gap).toBeVisible();
   await before?.();
   await page.mouse.up();
-}
-
-/** A finger that rests first, and then pulls. Chromium only. */
-export async function holdAndPull(
-  page: Page,
-  from: { x: number; y: number },
-  to: { x: number; y: number },
-): Promise<void> {
-  const cdp = await page.context().newCDPSession(page);
-  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number) =>
-    cdp.send('Input.dispatchTouchEvent', {
-      type,
-      touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
-    });
-  await touch('touchStart', from.x, from.y);
-  await page.waitForTimeout(600);
-  for (let step = 1; step <= 8; step++) {
-    await touch(
-      'touchMove',
-      from.x + ((to.x - from.x) * step) / 8,
-      from.y + ((to.y - from.y) * step) / 8,
-    );
-  }
-  await touch('touchEnd', to.x, to.y);
 }
 
 export const textsOf = (pdf: mupdf.PDFDocument): string[] =>
