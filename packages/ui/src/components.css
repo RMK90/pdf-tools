@@ -335,8 +335,13 @@
   outline: 3px solid var(--color-accent);
   outline-offset: -1px;
 }
-/* What is typed goes its own way, whatever the language of the page. */
+/*
+ * What is typed goes its own way, whatever the language of the page. The field reaches under the edge of its box, so that
+ * all of the 44 pixels can be pressed.
+ */
 .part-field-box > input {
+  min-block-size: var(--size-control);
+  margin: -1px;
   unicode-bidi: plaintext;
   user-select: text;
 }
