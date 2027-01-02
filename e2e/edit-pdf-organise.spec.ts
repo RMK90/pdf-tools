@@ -114,6 +114,8 @@ test('Ctrl adds a page, Shift all up to one, and the count says how many @cross'
   await expect(ui.counted).toContainText(ui.says('organiseNone'));
   for (const name of ['rotate', 'duplicate', 'extract', 'crop', 'delete'])
     await expect(ui.act(name)).toHaveAttribute('aria-disabled', 'true');
+  // And it looks like it, also in the colours of its bar.
+  await expect(ui.act(name)).toHaveCSS('opacity', '0.45');
   await ui.tile(2).click();
   await ui.tile(5).click({ modifiers: ['Shift'] });
   await expect(ui.chosen).toHaveCount(4);
