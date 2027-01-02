@@ -365,7 +365,12 @@ test('every choice is in view on a phone, in every language', async ({ page }) =
   for (const locale of toolLocales) {
     const frame = await openCard(page, locale);
     for (const kind of ['scan', 'image', 'pdfs', 'other'] as const) {
-      await choose(frame, kinds[kind]);
+      // A long name takes a second line.
+      const named = kinds[kind].map((file) => ({
+        ...file,
+        name: `Lease agreement 2024 ${file.name}`,
+      }));
+      await choose(frame, named);
       await expect(names(frame)).toHaveCount(openChoices[kind].length);
       const hidden = await frame
         .locator('.open-choices')
