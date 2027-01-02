@@ -9,6 +9,7 @@ import {
   book,
   boxOf,
   KINDS,
+  middleOf,
   open,
   PHONE,
   place,
@@ -105,7 +106,9 @@ test.describe('with a line that is being changed', () => {
   test('there is one bar too, whatever is selected', async ({ page }) => {
     const ui = await open(page, letter());
     await useTool(ui.frame, 'line');
-    await press(ui.frame.locator('.line').first());
+    // The words lie over it, and hand the press on.
+    const line = await middleOf(ui.frame.locator('.line').first());
+    await page.mouse.click(line.x, line.y);
     await expect(ui.bar).toHaveCount(1);
     const last = (await wordsOn(ui).count()) - 1;
     await pullOver(ui, last - 1, last);

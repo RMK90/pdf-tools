@@ -485,6 +485,8 @@ export function useDrawing({
           onChange={fillWith}
         />
       )}
+      {/* The pill that says it elsewhere would lie below the sheet. */}
+      {canFill && fill !== undefined && <p class="hint">{says('drawHides')}</p>}
     </LookButton>
   );
   const chosenMade = current && madeOf(current);
