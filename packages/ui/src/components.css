@@ -630,11 +630,11 @@
 }
 .page-was {
   color: var(--color-text-muted);
-  font-size: var(--text-small);
+  font-size: 0.75rem;
   font-weight: 400;
   white-space: nowrap;
 }
-/* "was 12" is as wide as a small page: it needs the room at both sides. */
+/* In French, "avant : 12" is as wide as a small page: it needs the room at both sides. */
 .page-number:has(> .page-was) {
   padding-inline: 0;
 }

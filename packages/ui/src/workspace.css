@@ -130,7 +130,7 @@
   min-inline-size: 0;
 }
 
-/* All shapes are in view, in two rows where one is too narrow. */
+/* All shapes are in view, in rows, three of them on a phone. */
 .workspace-stage > .choice-row {
   flex-wrap: wrap;
   overflow: visible;

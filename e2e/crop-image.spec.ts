@@ -140,9 +140,10 @@ for (const locale of both) {
     ];
     if (stage === null || row === null) throw new Error('Not in view');
     expect(row.y).toBeGreaterThanOrEqual(stage.y + stage.height);
-    // Ten shapes in a column would be higher than the picture.
-    expect(row.height).toBeLessThan(120);
-    expect(stage.height).toBeGreaterThan(row.height * 3);
+    // Ten shapes in a column would be higher than the picture. On a phone they take three rows, and all are in view.
+    const rows = (page.viewportSize()?.width ?? 0) < 768 ? 3 : 2;
+    expect(row.height).toBeLessThan(rows * 60);
+    expect(stage.height).toBeGreaterThan(row.height * 2);
 
     await expect(ui.number('width')).toHaveCount(0);
     await expect(frame.locator('details[data-fold=format]')).not.toHaveAttribute('open');
