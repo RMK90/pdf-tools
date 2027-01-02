@@ -12,18 +12,23 @@ type Fingers = (now: readonly Finger[]) => Promise<void>;
 
 /**
  * Says which fingers are on the screen now. Those that were not there before are put down, and those that are
- * missing are lifted. Chromium gets real ones. The others have no such input for tests, so they get the events.
+ * missing are lifted. Chromium gets real ones. The others have no such input for tests, so they get the events, and
+ * so does Chromium with `isMade`: from a test it can lift only all fingers at once.
  */
-export async function fingers(page: Page, frame: Frame): Promise<Fingers> {
+export async function fingers(
+  page: Page,
+  frame: Frame,
+  { isMade = false }: { readonly isMade?: boolean } = {},
+): Promise<Fingers> {
   let before: readonly Finger[] = [];
   const isChromium = page.context().browser()?.browserType().name() === 'chromium';
-  const cdp = isChromium ? await page.context().newCDPSession(page) : undefined;
+  const cdp = isChromium && !isMade ? await page.context().newCDPSession(page) : undefined;
   const send = async (kind: 'start' | 'move' | 'end', now: readonly Finger[]) => {
     if (cdp !== undefined) {
       const type = { start: 'touchStart', move: 'touchMove', end: 'touchEnd' } as const;
-      // One that is missing from a movement is lifted. "touchEnd" lifts all of them.
+      if (kind === 'end' && now.length > 0) throw new Error('Lift one of them with "isMade".');
       await cdp.send('Input.dispatchTouchEvent', {
-        type: kind === 'end' && now.length > 0 ? 'touchMove' : type[kind],
+        type: type[kind],
         touchPoints: now.map(({ id, x, y }) => ({ id, x, y })),
       });
       return;

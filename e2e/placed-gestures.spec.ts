@@ -207,7 +207,7 @@ test.describe('with fingers', () => {
     await expect(ui.placed.locator('canvas')).toBeVisible();
     const before = await boxOf(ui.placed);
     const from = middleOf(before);
-    const hand = await fingers(page, ui.frame);
+    const hand = await fingers(page, ui.frame, { isMade: true });
     await hand([{ id: 0, ...from }]);
     const to = { x: from.x + 30, y: from.y - 40 };
     for (const one of way(from, to)) await hand([{ id: 0, ...one }]);

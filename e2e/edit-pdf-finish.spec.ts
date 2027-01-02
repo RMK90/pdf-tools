@@ -7,7 +7,7 @@ import { manyHiddenPdf } from '../fixtures/hidden.ts';
 import { draw } from './draw.ts';
 import { chooseFiles, openTab, openTool, pdfFile, resultLink } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { controls, download, openPdf, press, pull, tick, tool } from './pages-ui.ts';
+import { controls, download, openPdf, press, pull, putOnPage, tick, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
 /** What becomes of the finished file in the editor, and cropping its pages. See docs/tools/edit-pdf-finish.md. */
@@ -414,9 +414,7 @@ test('what is added to a cropped page lies on the part that stays', async ({ pag
   expect(share).toBeGreaterThan(0.5);
   await openTab(ui.frame, 'draw');
   await chooseBox(ui);
-  // On a phone the options made room for drawing.
-  await openTab(ui.frame, 'draw');
-  await press(ui.frame.locator('[data-action=add-shape]'));
+  await putOnPage(ui.frame);
   const added = ui.frame.locator('[data-placed]');
   await expect(added).toHaveCount(1);
   const [box, whole] = [await boxOf(added), await boxOf(ui.frame.locator('.stage'))];

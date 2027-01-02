@@ -26,6 +26,17 @@ export interface Holdable extends Omit<Limits, 'page'> {
   readonly staysOnPage?: boolean;
 }
 
+/** Where a page is on the screen, in pixels. */
+interface Sheet {
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+}
+const sheetOf = (layer: HTMLElement): Sheet => {
+  const { left, top, width } = layer.getBoundingClientRect();
+  return { left, top, width };
+};
+
 interface Hold {
   readonly thing: Holdable;
   readonly handle: Handle | undefined;
@@ -33,17 +44,15 @@ interface Hold {
   readonly pointer: number | undefined;
   /** As it was when it was taken hold of, and is still in the state of the tool. */
   readonly drawn: Box;
-  /** Where the page was on the screen then, in pixels, and how far the view was scrolled. */
-  readonly sheet: { readonly left: number; readonly top: number; readonly width: number };
+  readonly layer: HTMLElement;
   readonly scroller: HTMLElement | null;
-  readonly scrolled: { readonly left: number; readonly top: number };
   readonly parts: readonly HTMLElement[];
   /** From here on the fingers count. Begins anew when one comes or goes. */
   base: {
     readonly box: Box;
     readonly at: readonly Finger[];
-    readonly left: number;
-    readonly top: number;
+    /** Where the page was on the screen then. */
+    readonly sheet: Sheet;
   };
   now: readonly Finger[];
   /** Where it would be put down. */
@@ -111,82 +120,73 @@ export function useHolding(setup: Setup): Holding {
   ) => {
     const layer = latest.current.layer.current;
     if (layer === null) return;
-    const { left, top, width } = layer.getBoundingClientRect();
-    if (width === 0) return;
-    const scroller = scrollerAround(layer);
-    const scrolled = { left: scroller?.scrollLeft ?? 0, top: scroller?.scrollTop ?? 0 };
+    const sheet = sheetOf(layer);
+    if (sheet.width === 0) return;
     wasMoved.current = false;
     hold.current = {
-      ...{ thing, handle, pointer, drawn: thing.box, sheet: { left, top, width } },
-      ...{ scroller, scrolled, box: thing.box, free: thing.box, page: undefined },
+      ...{ thing, handle, pointer, drawn: thing.box, layer, scroller: scrollerAround(layer) },
+      ...{ box: thing.box, free: thing.box, page: undefined },
       parts: Array.from(layer.querySelectorAll<HTMLElement>(`[data-at="${String(thing.key)}"]`)),
-      base: { box: thing.box, at, ...scrolled },
+      base: { box: thing.box, at, sheet },
       ...{ now: at, slack: pointer === undefined ? TAP : CLICK, isMoved: false, frame: 0, time: 0 },
     };
   };
 
-  /** How far the view has moved since the hold began. */
-  const driftOf = ({ scroller, scrolled }: Hold) => ({
-    x: (scroller?.scrollLeft ?? 0) - scrolled.left,
-    y: (scroller?.scrollTop ?? 0) - scrolled.top,
-  });
-
   /** Works out where it is now. */
   const work = (one: Hold) => {
+    // What a hand does before it is far enough is no movement, also at the end.
+    if (one.slack > 0) return;
     const { page, shapeOf } = latest.current;
-    const { thing, handle, base, now, sheet } = one;
+    const { thing, handle, base, now } = one;
     const limits: Limits = { ...thing, page };
+    // Where the page is now. It can have been scrolled meanwhile, or moved by what came above it.
+    const sheet = sheetOf(one.layer);
     const points = page.width / sheet.width;
-    const moved = {
-      x: (one.scroller?.scrollLeft ?? 0) - base.left,
-      y: (one.scroller?.scrollTop ?? 0) - base.top,
-    };
     const [from, to] = [base.at[0], now[0]];
     if (from === undefined || to === undefined) return;
     const [from2, to2] = [base.at[1], now[1]];
     one.page = undefined;
     if (from2 !== undefined && to2 !== undefined) {
       const apart = (a: Finger, b: Finger) => Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
-      // On the page as it lay on the screen at the base, so that a scrolled view counts.
-      const drift = driftOf(one);
-      const spot = (a: Finger, b: Finger, by: { readonly x: number; readonly y: number }) => ({
-        x: ((a.x + b.x) / 2 - sheet.left + by.x) * points,
-        y: ((a.y + b.y) / 2 - sheet.top + by.y) * points,
+      const middle = (a: Finger, b: Finger, { left, top }: Sheet) => ({
+        x: ((a.x + b.x) / 2 - left) * points,
+        y: ((a.y + b.y) / 2 - top) * points,
       });
-      const before = { x: drift.x - moved.x, y: drift.y - moved.y };
       one.box = pinchBox(
         base.box,
         {
           scale: thing.keepsSize === true ? 1 : apart(to, to2) / apart(from, from2),
-          from: spot(from, from2, before),
-          to: spot(to, to2, drift),
+          from: middle(from, from2, base.sheet),
+          to: middle(to, to2, sheet),
         },
         limits,
       );
       return;
     }
-    const by = { x: (to.x - from.x + moved.x) * points, y: (to.y - from.y + moved.y) * points };
+    const by = {
+      x: (to.x - from.x + base.sheet.left - sheet.left) * points,
+      y: (to.y - from.y + base.sheet.top - sheet.top) * points,
+    };
     if (handle !== undefined) {
       one.box = pullBox(base.box, handle, by, limits);
       return;
     }
     one.free = { ...base.box, x: base.box.x + by.x, y: base.box.y + by.y };
     const other =
-      shapeOf === undefined || thing.staysOnPage === true ? undefined : otherPage(one, to);
+      shapeOf === undefined || thing.staysOnPage === true ? undefined : otherPage(one, sheet, to);
     if (other === undefined) {
       one.box = moveBox(base.box, by, page);
       return;
     }
     const shape = shapeOf?.(other.number);
     if (shape === undefined) return;
-    const drift = driftOf(one);
     const there = shape.width / other.box.width;
     const { box } = base;
     // No larger than that page, which can be a smaller one.
     const fits = Math.min(1, shape.width / box.width, shape.height / box.height);
     const wanted = {
-      x: (sheet.left - drift.x + (box.x + by.x) / points - other.box.left) * there,
-      y: (sheet.top - drift.y + (box.y + by.y) / points - other.box.top) * there,
+      x: (sheet.left + (box.x + by.x) / points - other.box.left) * there,
+      y: (sheet.top + (box.y + by.y) / points - other.box.top) * there,
       ...{ width: box.width * fits, height: box.height * fits },
     };
     one.box = moveBox(wanted, { x: 0, y: 0 }, shape);
@@ -194,11 +194,10 @@ export function useHolding(setup: Setup): Holding {
   };
 
   /** The page under the pointer, if it is not the one on which the thing lies. Between two, the nearer one. */
-  const otherPage = ({ sheet, ...one }: Hold, { y }: Finger) => {
-    const { page, layer } = latest.current;
-    const own = layer.current?.closest<HTMLElement>('.stage-page');
-    const top = sheet.top - driftOf({ sheet, ...one }).y;
-    const bottom = top + (sheet.width * page.height) / page.width;
+  const otherPage = (one: Hold, { top, width }: Sheet, { y }: Finger) => {
+    const { page } = latest.current;
+    const own = one.layer.closest<HTMLElement>('.stage-page');
+    const bottom = top + (width * page.height) / page.width;
     if (!own || (y >= top && y <= bottom)) return undefined;
     const far = (from: number, to: number) => Math.max(from - y, 0, y - to);
     let best = { far: far(top, bottom), sheet: own, box: own.getBoundingClientRect() };
@@ -213,8 +212,9 @@ export function useHolding(setup: Setup): Holding {
 
   /** Shows it there, without a word to the tool. */
   const show = (one: Hold) => {
-    const { page, layer } = latest.current;
-    const { thing, drawn, box, sheet } = one;
+    const { page } = latest.current;
+    const { thing, drawn, box } = one;
+    const own = sheetOf(one.layer);
     if (thing.isRedrawn === true || isSide(one.handle)) {
       const isWidth = isSide(one.handle);
       if (one.page === undefined) {
@@ -223,15 +223,14 @@ export function useHolding(setup: Setup): Holding {
         return;
       }
     }
-    const pixels = sheet.width / page.width;
+    const pixels = own.width / page.width;
     let place = { x: box.x * pixels, y: box.y * pixels, width: box.width * pixels };
     if (one.page !== undefined) {
       const there = one.scroller
         ?.querySelector(`.stage-page[data-number="${String(one.page)}"]`)
         ?.getBoundingClientRect();
       const shape = latest.current.shapeOf?.(one.page);
-      const own = layer.current?.getBoundingClientRect();
-      if (there === undefined || shape === undefined || own === undefined) return;
+      if (there === undefined || shape === undefined) return;
       const other = there.width / shape.width;
       place = {
         x: there.left - own.left + box.x * other,
@@ -349,14 +348,14 @@ export function useHolding(setup: Setup): Holding {
       goOn: (fingers) => {
         const one = hold.current;
         if (one === undefined) return;
-        const { scroller, isMoved, base } = one;
+        const { isMoved, base } = one;
         const isLike = (finger: Finger, at: number) => finger.id === base.at[at]?.id;
         if (fingers.length === base.at.length && fingers.every(isLike)) return;
         // Over another page, a second finger waits until the first one has put the thing down.
         if (one.page !== undefined && fingers[0]?.id === base.at[0]?.id) return;
         one.base = {
           ...{ box: one.page === undefined ? one.box : one.free, at: fingers },
-          ...{ left: scroller?.scrollLeft ?? 0, top: scroller?.scrollTop ?? 0 },
+          sheet: sheetOf(one.layer),
         };
         one.now = fingers;
         // Two fingers are never lifted at once, and what remains of them is not meant to move anything.

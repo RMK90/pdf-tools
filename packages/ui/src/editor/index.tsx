@@ -304,7 +304,7 @@ export function editorMode(
     };
     const ownerOf = (key: number) =>
       all.find(({ view }) => view.things?.items.some((item) => item.key === key) === true);
-    const { options, onBlank, first = textView.first, help, pulls = false } = views[tab];
+    const { options, onBlank, onPlace, first = textView.first, help, pulls = false } = views[tab];
     const problem = all.find(({ view }) => view.problem !== undefined)?.view.problem;
     /** Of the chosen thing, whichever tab is open. */
     const tools = all
@@ -355,7 +355,7 @@ export function editorMode(
               isBeside ? (
                 <>
                   <p>
-                    {t('stage.keys')} {help}
+                    {t('stage.place')} {t('stage.keys')} {help}
                   </p>
                   <p>{says('readerHelp')}</p>
                   <p>{says('markKeys')}</p>
@@ -436,7 +436,12 @@ export function editorMode(
                 onOpen={(key) => {
                   ownerOf(key)?.view.things?.onOpen?.(key);
                 }}
+                onDuplicate={(key) => {
+                  ownerOf(key)?.view.things?.onDuplicate?.(key);
+                }}
+                shapeOf={(other) => seenPage(pages, other)}
                 {...(onBlank === undefined || !isOpen ? {} : { onBlank })}
+                {...(onPlace === undefined || !isOpen ? {} : { onPlace })}
               />
             )}
             over={all.map(({ name = 'mark', view }) => (

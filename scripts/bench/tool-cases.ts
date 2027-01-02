@@ -186,8 +186,8 @@ const editorForm = (flatten: boolean): ToolCase => ({
     await frame.locator('.form-control').fill('Mona Ahmad');
     if (flatten) await frame.locator('[data-option=permanent]').check();
     await frame.locator('[data-tab=text]').click();
-    await frame.locator('.choice-row label', { hasText: 'Tick' }).click();
-    await frame.locator('[data-action=add-item]').click();
+    await frame.locator('label:has(input[value=tick])').click();
+    await frame.locator('.stage-scroller').press('Enter');
     await frame.locator('[data-tab=pages]').click();
     await frame.getByRole('button', { name: 'Move forward', exact: true }).click();
   },
@@ -248,8 +248,8 @@ const editorFinish = ({ size, hidden = false, password }: Finishing): ToolCase =
   files: withUnseen,
   prepare: async (frame) => {
     await frame.locator('.stage[data-drawn=true]').waitFor();
-    await frame.locator('.choice-row label', { hasText: 'Tick' }).click();
-    await frame.locator('[data-action=add-item]').click();
+    await frame.locator('label:has(input[value=tick])').click();
+    await frame.locator('.stage-scroller').press('Enter');
     await frame.locator('[data-tab=pages]').click();
     await frame.locator('[data-panel=crop]').click();
     await frame.locator('.box-kept').press('Shift+ArrowUp');
@@ -373,8 +373,8 @@ const editorAdds: ToolCase = {
     await frame.locator('.stage[data-drawn=true]').waitFor();
     const addMark = async () => {
       await frame.locator('[data-tab=text]').click();
-      await frame.locator('.choice-row label', { hasText: 'Tick' }).click();
-      await frame.locator('[data-action=add-item]').click();
+      await frame.locator('label:has(input[value=tick])').click();
+      await frame.locator('.stage-scroller').press('Enter');
     };
     await addMark();
     await frame.locator('[data-tab=pages]').click();
@@ -498,8 +498,8 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
     files: whole,
     prepare: async (frame) => {
       await frame.locator('.stage[data-drawn=true]').waitFor();
-      await frame.locator('.choice-row label', { hasText: 'Tick' }).click();
-      await frame.locator('[data-action=add-item]').click();
+      await frame.locator('label:has(input[value=tick])').click();
+      await frame.locator('.stage-scroller').press('Enter');
       await frame.locator('[data-tab=pages]').click();
       await frame.getByRole('button', { name: 'Move forward', exact: true }).click();
     },
@@ -537,8 +537,8 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       for (let view = 0; view < 40; view++)
         await frame.locator('.stage-scroller').press('PageDown');
       await frame.locator('.stage[data-drawn=true]').waitFor();
-      await frame.locator('.choice-row label', { hasText: 'Tick' }).click();
-      await frame.locator('[data-action=add-item]').click();
+      await frame.locator('label:has(input[value=tick])').click();
+      await frame.locator('.stage-scroller').press('Enter');
     },
     engine: (engine, [file]) => {
       if (file === undefined) throw new Error('No file');
@@ -589,7 +589,7 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       await frame.locator('.stage[data-drawn=true]').waitFor();
       await frame.locator('[data-tab=draw]').click();
       await frame.locator('input[value=box]').press('Space');
-      await frame.locator('[data-action=add-shape]').click();
+      await frame.locator('.stage-scroller').press('Enter');
       await frame.locator('input[value=stamp]').press('Space');
       await frame.locator('[data-stamp=Paid]').click();
       await frame.locator('[data-placed]').nth(1).waitFor();

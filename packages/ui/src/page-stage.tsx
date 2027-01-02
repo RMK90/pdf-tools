@@ -32,6 +32,8 @@ interface StageProps {
   readonly onWidth?: (width: number) => void;
   /** Opens the closer look. It has the larger and smaller sizes, so the stage has none then. */
   readonly onLook?: () => void;
+  /** In what scrolls, beside the page: a bar that goes with it. */
+  readonly beside?: ComponentChildren;
   /** Places in it are shares of its width and height. */
   readonly children: ComponentChildren;
 }
@@ -50,6 +52,7 @@ export function Stage({
   bar,
   onWidth,
   onLook,
+  beside,
   children,
 }: StageProps) {
   const { t } = useLanguage();
@@ -171,6 +174,7 @@ export function Stage({
         >
           {children}
         </div>
+        {beside}
       </div>
     </div>
   );
@@ -193,6 +197,8 @@ interface Props {
   readonly above?: ComponentChildren;
   /** In the line above the page, before the help. */
   readonly tools?: ComponentChildren;
+  /** In what scrolls, beside the page: a bar that goes with it. */
+  readonly beside?: ComponentChildren;
   /** Lies on top of the page. Places in it are shares of its width and height. */
   readonly children: ComponentChildren;
 }
@@ -212,6 +218,7 @@ export function PageStage({
   first,
   above,
   tools,
+  beside,
   children,
 }: Props) {
   const { t } = useLanguage();
@@ -258,6 +265,7 @@ export function PageStage({
       first={first}
       above={above}
       onWidth={setWidth}
+      beside={beside}
       bar={
         <>
           {step('earlier', pageAt(position - 1), t('stage.previous'))}

@@ -14,12 +14,22 @@ import { useFocusPlaced } from '../../focus-placed.ts';
 import { placeStyle } from '../../page-stage.tsx';
 import { Picture, TurnedPicture } from '../../picture.tsx';
 import { PicturePicker } from '../../picture-picker.tsx';
+import { PickButton, toolsOf } from '../../object-tools.tsx';
+import {
+  Button,
+  ColourDots,
+  Field,
+  SegmentedChoice,
+  useIsPhone,
+  type PartIconName,
+} from '../../parts/index.ts';
+import { cssColour, hasColour, kinIn, onePerKin, originOf, recoloured } from '../../ink-colours.ts';
+import type { EditorSheet, EditorTool, ObjectBar } from '../contract.ts';
 import {
   firstPlace,
   freePlace,
   middleOf,
   newKey,
-  scaleBox,
   type Box,
   type Surroundings,
 } from '../../placement.ts';
@@ -67,6 +77,15 @@ const TOOLS = {
 } as const;
 type Tool = keyof typeof TOOLS;
 const toolNames = Object.keys(TOOLS) as readonly Tool[];
+/** For the tools of the editor. With every other one, what is drawn can only be chosen. */
+const OF_TOOL: Partial<Record<EditorTool, Tool>> = {
+  ...{ draw: 'pen', note: 'note', image: 'image', stamp: 'stamp', qr: 'code' },
+};
+const shapeKinds = ['box', 'oval', 'line', 'arrow'] as const;
+type ShapeKind = (typeof shapeKinds)[number];
+const SHAPE_ICONS = {
+  ...{ box: 'rectangle', oval: 'ellipse', line: 'line', arrow: 'arrow' },
+} as const satisfies Record<ShapeKind, PartIconName>;
 const canDraw = (tool: Tool): tool is Drawable =>
   !['image', 'stamp', 'code', 'select'].includes(tool);
 const HOW = {
@@ -126,10 +145,19 @@ export function useDrawing({
   state,
   onChange,
   says,
+  hint: tellAbout,
+  tool: inUse,
+  onTool,
+  onPlaced,
 }: Setup): StageView {
   const { locale, t } = useLanguage();
   const id = useId();
-  const [tool, setTool] = useState<Tool>('pen');
+  const [ownTool, setTool] = useState<Tool>('pen');
+  const [shapeKind, setShapeKind] = useState<ShapeKind>('box');
+  /** The tool of the editor, or the one that was chosen here. */
+  const tool: Tool =
+    inUse === undefined ? ownTool : inUse === 'shape' ? shapeKind : (OF_TOOL[inUse] ?? 'select');
+  const isPhone = useIsPhone();
   const [colour, setColour] = useState<TextColour>('red');
   const [line, setLine] = useState<LineName>('medium');
   const [fill, setFill] = useState<Fill>();
@@ -175,6 +203,7 @@ export function useDrawing({
     const drawingFor = typeof drawn === 'function' ? drawn : () => drawn;
     onChange((before) => addDrawing(before, page, shape, drawingFor(before), key));
     setSelected(key);
+    onPlaced?.(key);
     if (kind === 'note') typesIn.current = key;
     else focusPlaced(key, from);
     say();
@@ -287,11 +316,6 @@ export function useDrawing({
     const wide = Math.max(box.width, leastOf(item));
     alter(placedAt(item, { ...box, width: wide, height: (box.height * wide) / box.width }), group);
   };
-  const resize = (by: number) => {
-    if (current === undefined || shape === undefined) return;
-    const { box } = seen(current, shape);
-    place(current.key, scaleBox(box, box.width * by, shape), {});
-  };
   const remove = (key: number) => {
     onChange((before) =>
       change(
@@ -332,7 +356,36 @@ export function useDrawing({
   /** For what is chosen, and for whatever comes next. */
   const recolour = (wanted: TextColour) => {
     setColour(wanted);
-    if (current !== undefined && 'colour' in current) alter({ ...current, colour: wanted });
+    if (current === undefined) return;
+    if ('colour' in current) alter({ ...current, colour: wanted });
+    else void restamp(current, wanted);
+  };
+  /** Counts what was asked for, as the engine answers later and only the last answer is wanted. */
+  const asked = useRef(0);
+  const restamp = async (item: Drawing, wanted: TextColour) => {
+    const one = madeOf(item);
+    if (one === undefined || !hasColour(one.content)) return;
+    asked.current += 1;
+    const turn = asked.current;
+    let other = kinIn(made, one, TEXT_COLOURS[wanted]);
+    if (other === undefined) {
+      const content = recoloured(one.content, TEXT_COLOURS[wanted]);
+      const picture = await model.drawStamp(content, PICTURE_PIXELS);
+      if (picture === undefined || asked.current !== turn) return;
+      if (model.state.files[0]?.key !== file) return;
+      other = { ...one, id: newKey(), from: originOf(one), content, picture };
+    }
+    const next = other;
+    onChange((before) => {
+      if (!before.items.some(({ key }) => key === item.key)) return before;
+      const all = before.made.includes(next) ? before.made : [...before.made, next];
+      return change(
+        { ...before, made: all },
+        before.items.map((now) =>
+          now.key === item.key && now.kind === 'stamp' ? { ...now, made: next.id } : now,
+        ),
+      );
+    });
   };
   const thicken = (wanted: LineName) => {
     setLine(wanted);
@@ -357,9 +410,9 @@ export function useDrawing({
   };
   const hasFill = kind === 'box' || kind === 'oval';
   const hasLine = hasFill || kind === 'pen' || kind === 'line' || kind === 'arrow';
-  const hasColour = hasLine || kind === 'note' || (tool === 'stamp' && current === undefined);
+  const showsColour = hasLine || kind === 'note' || (tool === 'stamp' && current === undefined);
 
-  const again = made.filter(({ name }) =>
+  const again = onePerKin(made).filter(({ name }) =>
     tool === 'code'
       ? name === 'Code'
       : tool === 'stamp' || tool === 'image'
@@ -374,11 +427,238 @@ export function useDrawing({
 
   const chosen = [
     says(TOOLS[current?.kind !== 'stamp' ? kind : isPlacing ? tool : 'image']),
-    ...(hasColour ? [t(`colour.${shown.colour}`)] : []),
+    ...(showsColour ? [t(`colour.${shown.colour}`)] : []),
     ...(hasLine ? [says(LINE_LABELS[shown.line])] : []),
   ];
 
+  const dots = (size: 'bar' | 'sheet', value: TextColour | undefined) => (
+    <ColourDots
+      label={t('text.colour')}
+      isLabelSeen={size === 'sheet'}
+      size={size}
+      dots={colourNames.map((one) => ({
+        ...{ value: one, label: t(`colour.${one}`), colour: cssColour(TEXT_COLOURS[one]) },
+      }))}
+      value={value}
+      onChange={recolour}
+    />
+  );
+  const widthPick = (
+    <PickButton
+      name="thickness"
+      icon="size"
+      label={says('drawWidth')}
+      choices={lineNames.map((one) => ({ value: one, label: says(LINE_LABELS[one]) }))}
+      value={shown.line}
+      onChange={thicken}
+    />
+  );
+  const fillPick = (
+    <PickButton
+      name="fill"
+      icon="rectangle"
+      label={says('drawFill')}
+      choices={fillNames.map((one) => ({
+        value: one,
+        label: says(one === 'none' ? 'drawNoFill' : FILL_LABELS[one]),
+      }))}
+      value={shown.fill ?? 'none'}
+      onChange={(one) => {
+        refill(one === 'none' ? undefined : one);
+        // It looks like a way to hide something, and is none.
+        if (one !== 'none') tellAbout?.('hides', says('drawHides'));
+      }}
+    />
+  );
+  const chosenMade = current && madeOf(current);
+  /** Of the chosen one: a picture and a code have none that could be another one. */
+  const ownColour =
+    current === undefined
+      ? undefined
+      : 'colour' in current
+        ? current.colour
+        : chosenMade !== undefined && hasColour(chosenMade.content)
+          ? (colourNames.find(
+              (one) => kinIn([chosenMade], chosenMade, TEXT_COLOURS[one]) !== undefined,
+            ) ?? 'black')
+          : undefined;
+  const isCompact = isPhone && hasLine;
+  const bar: ObjectBar | undefined = current && {
+    label: nameOf(current),
+    lead: ownColour !== undefined && (
+      <>
+        {dots('bar', ownColour)}
+        {hasLine && widthPick}
+        {hasFill && fillPick}
+      </>
+    ),
+    actions: [
+      ...(current.kind === 'note'
+        ? [
+            {
+              ...({ id: 'edit', label: t('thing.edit'), icon: 'edit' } as const),
+              onPress: () => {
+                open(current.key);
+              },
+            },
+          ]
+        : []),
+      {
+        ...{ id: 'duplicate', label: t('thing.duplicate'), icon: 'copy' },
+        onPress: () => {
+          duplicate(current.key);
+        },
+      },
+      {
+        ...{ id: 'delete', label: t('thing.delete'), icon: 'delete' },
+        ...{ startsGroup: true, isKept: true, isIconOnly: isCompact },
+        onPress: () => {
+          remove(current.key);
+        },
+      },
+    ],
+  };
+  const settings = inUse !== undefined && canDraw(tool) && (
+    <>
+      {inUse === 'shape' && (
+        <SegmentedChoice
+          label={says('drawWith')}
+          segments={shapeKinds.map((one) => ({
+            ...{ value: one, label: says(TOOLS[one]), icon: SHAPE_ICONS[one] },
+          }))}
+          value={shapeKind}
+          onChange={setShapeKind}
+        />
+      )}
+      {dots('bar', colour)}
+      {tool !== 'note' && widthPick}
+      {(tool === 'box' || tool === 'oval') && fillPick}
+    </>
+  );
+  const problemHere =
+    problem ??
+    (items.some((item) => !isSaved(item) && item.key !== selected)
+      ? says('drawEmptyNote')
+      : undefined);
+  const stampWords = (
+    <>
+      {words.map((name) => (
+        <button
+          key={name}
+          type="button"
+          class="stamp-choice"
+          data-stamp={name}
+          style={{ '--stamp': cssColour(TEXT_COLOURS[colour]) }}
+          onClick={() => {
+            stampWith(name, says(WORDS[name]));
+          }}
+        >
+          {says(WORDS[name])}
+        </button>
+      ))}
+      <button
+        type="button"
+        class="stamp-choice"
+        data-stamp="Date"
+        style={{ '--stamp': cssColour(TEXT_COLOURS[colour]) }}
+        aria-label={says('drawToday')}
+        onClick={() => {
+          stampWith('Date', longDate(locale, new Date()));
+        }}
+      >
+        {longDate(locale, new Date())}
+      </button>
+    </>
+  );
+  const picker = (
+    <PicturePicker
+      // The paper around ink is no part of a stamp, but white is a colour of a photo.
+      key={tool}
+      model={model}
+      label={says(tool === 'stamp' ? 'drawOwnStamp' : 'drawChooseImage')}
+      cutsPaper={tool === 'stamp'}
+      onDone={(picture) => {
+        if (picture === undefined) setProblem(t('sign.noPicture'));
+        else void make('Image', { type: 'picture', picture });
+      }}
+    />
+  );
+  const usedBefore = isPlacing && again.length > 0 && (
+    <ul class="sign-made" aria-label={t('sign.made')}>
+      {again.map((one, at) => (
+        <li key={originOf(one)}>
+          <button
+            type="button"
+            class="sign-again"
+            aria-label={t('sign.putAgain', {
+              name: one.says ?? says('drawImageNumber', { number: at + 1 }),
+            })}
+            onClick={() => {
+              put(one);
+            }}
+          >
+            <Picture of={one.picture} />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+  const sheet: EditorSheet | undefined =
+    inUse !== undefined && isPlacing
+      ? {
+          name: tool,
+          title: says(TOOLS[tool]),
+          content: (
+            <div class="make-panel">
+              {usedBefore}
+              {tool === 'stamp' && (
+                <>
+                  <div class="stamp-choices">{stampWords}</div>
+                  {dots('sheet', colour)}
+                </>
+              )}
+              {tool !== 'code' && picker}
+              {tool === 'code' && (
+                <>
+                  <Field
+                    kind="url"
+                    label={says('drawLink')}
+                    hint={says('drawCodeHow')}
+                    value={link}
+                    onInput={(typed) => {
+                      setLink(typed);
+                      setProblem(undefined);
+                    }}
+                    onEnter={addCode}
+                    problem={problem}
+                  />
+                  <Button
+                    kind="primary"
+                    isWide
+                    isLarge
+                    isOff={link.trim() === ''}
+                    data-action="add-code"
+                    onPress={addCode}
+                  >
+                    {t('sign.add')}
+                  </Button>
+                </>
+              )}
+              {tool !== 'code' && (
+                <div role="alert">{problem !== undefined && <p class="problem">{problem}</p>}</div>
+              )}
+            </div>
+          ),
+          onClose: () => {
+            setProblem(undefined);
+            onTool?.('select');
+          },
+        }
+      : undefined;
+
   return {
+    ...{ bar, settings, sheet },
+    ...(inUse !== undefined && canDraw(tool) ? { hint: says(HOW[tool]) } : {}),
     chosen: `${says('drawWith')}: ${new Intl.ListFormat(locale, { type: 'unit' }).format(chosen)}`,
     options: (
       <>
@@ -409,18 +689,7 @@ export function useDrawing({
           />
         </div>
         {hasFill && <p class="hint draw-says">{says('drawHides')}</p>}
-        {canDraw(tool) && tool !== 'pen' && (
-          <button
-            type="button"
-            class="button"
-            data-kind="plain"
-            data-action="add-shape"
-            onClick={addInTheMiddle}
-          >
-            {t('text.add')}
-          </button>
-        )}
-        {hasColour && (
+        {showsColour && (
           <Chips
             label={t('text.colour')}
             chips={colourNames.map((one) => ({ value: one, label: t(`colour.${one}`) }))}
@@ -528,26 +797,7 @@ export function useDrawing({
             </button>
           </div>
         )}
-        {isPlacing && again.length > 0 && (
-          <ul class="sign-made" aria-label={t('sign.made')}>
-            {again.map((one, at) => (
-              <li key={one.id}>
-                <button
-                  type="button"
-                  class="sign-again"
-                  aria-label={t('sign.putAgain', {
-                    name: one.says ?? says('drawImageNumber', { number: at + 1 }),
-                  })}
-                  onClick={() => {
-                    put(one);
-                  }}
-                >
-                  <Picture of={one.picture} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        {usedBefore}
       </>
     ),
     things: {
@@ -655,53 +905,9 @@ export function useDrawing({
         )}
       </>
     ),
-    tools: current !== undefined && (
-      <>
-        {(
-          [
-            [
-              'smaller',
-              () => {
-                resize(1 / 1.2);
-              },
-              current.kind !== 'note',
-            ],
-            [
-              'larger',
-              () => {
-                resize(1.2);
-              },
-              current.kind !== 'note',
-            ],
-            [
-              'remove',
-              () => {
-                remove(current.key);
-              },
-              true,
-            ],
-          ] as const
-        )
-          .filter(([, , isPossible]) => isPossible)
-          .map(([action, act]) => (
-            <button
-              key={action}
-              type="button"
-              class="button"
-              data-kind="plain"
-              data-item={action}
-              onClick={act}
-            >
-              {t(`sign.${action}`)}
-            </button>
-          ))}
-      </>
-    ),
-    problem:
-      problem ??
-      (items.some((item) => !isSaved(item) && item.key !== selected)
-        ? says('drawEmptyNote')
-        : undefined),
+    tools: toolsOf(bar),
+    problem: sheet === undefined ? problemHere : undefined,
+    ...(canDraw(tool) && tool !== 'pen' ? { onPlace: addInTheMiddle } : {}),
     first: { text: says(HOW[tool]), isNeeded: true },
   };
 }

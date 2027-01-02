@@ -1596,32 +1596,37 @@ html:has(.files-sheet[open]) {
 .placed:has(> .placed-item:focus-visible) ~ .placed-frame::before {
   outline-width: calc(2 * var(--line));
 }
-/* 44 pixels to hit, of which a quarter of the frame at most reaches into it. */
-.placed-handle {
-  --out-x: min(0px, (100% - var(--room)) / 2);
+/*
+ * 44 pixels to hit, of which a quarter of the frame at most reaches into it, so that what lies between stays free to
+ * be moved. What is seen stands on the corner itself.
+ */
+.placed-handle,
+.placed-knob {
+  /* How far the frame stands out of the thing, and how large it is. */
+  --off: min(0px, (100% - var(--room)) / 2);
+  --whole: max(100%, var(--room));
   position: absolute;
-  display: grid;
-  place-items: center;
+}
+.placed-handle {
+  --in: min(1.375rem, var(--whole) / 4);
   inline-size: 2.75rem;
   block-size: 2.75rem;
-  margin: -1.375rem;
   pointer-events: auto;
-  scale: calc(1 / var(--held-scale, 1));
 }
 .placed-handle[data-handle^='top'] {
-  inset-block-start: min(0px, (100% - var(--room)) / 2);
+  inset-block-start: calc(var(--off) + var(--in) - 2.75rem);
 }
 .placed-handle[data-handle^='bottom'] {
-  inset-block-end: min(0px, (100% - var(--room)) / 2);
+  inset-block-end: calc(var(--off) + var(--in) - 2.75rem);
 }
 .placed-handle[data-handle$='left'] {
-  inset-inline-start: min(0px, (100% - var(--room)) / 2);
+  inset-inline-start: calc(var(--off) + var(--in) - 2.75rem);
 }
 .placed-handle[data-handle$='right'] {
-  inset-inline-end: min(0px, (100% - var(--room)) / 2);
+  inset-inline-end: calc(var(--off) + var(--in) - 2.75rem);
 }
 .placed-handle:is([data-handle='left'], [data-handle='right']) {
-  inset-block-start: 50%;
+  inset-block-start: calc(50% - 1.375rem);
   cursor: ew-resize;
 }
 .placed-handle:is([data-handle='top-left'], [data-handle='bottom-right']) {
@@ -1630,16 +1635,32 @@ html:has(.files-sheet[open]) {
 .placed-handle:is([data-handle='top-right'], [data-handle='bottom-left']) {
   cursor: nesw-resize;
 }
-.placed-handle::after {
-  content: '';
+.placed-knob {
   inline-size: var(--knob);
   block-size: var(--knob);
+  margin: calc(var(--knob) / -2);
   border: 2px solid var(--color-paper-mark);
   border-radius: 50%;
   background: var(--color-paper);
+  box-shadow: var(--shadow-handle);
+  scale: calc(1 / var(--held-scale, 1));
 }
-.placed-handle:is([data-handle='left'], [data-handle='right'])::after {
+.placed-knob[data-knob^='top'] {
+  inset-block-start: var(--off);
+}
+.placed-knob[data-knob^='bottom'] {
+  inset-block-end: var(--off);
+}
+.placed-knob[data-knob$='left'] {
+  inset-inline-start: var(--off);
+}
+.placed-knob[data-knob$='right'] {
+  inset-inline-end: var(--off);
+}
+.placed-knob:is([data-knob='left'], [data-knob='right']) {
+  inset-block-start: 50%;
   inline-size: calc(0.6 * var(--knob));
+  margin-inline: calc(-0.3 * var(--knob));
   border-radius: 999px;
 }
 @media (pointer: coarse) {
@@ -1909,12 +1930,29 @@ html:has(.files-sheet[open]) {
   padding-inline-start: calc(var(--space-2) + 4px);
 }
 
-.sign-pad-box,
+.sign-panel,
+.make-panel,
 .sign-image {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   min-inline-size: 0;
+}
+.sign-panel input[type='text'] {
+  /* A name begins at the side of its own script. */
+  unicode-bidi: plaintext;
+}
+.make-panel input[type='url'] {
+  direction: ltr;
+}
+.sign-panel > .hint:empty {
+  display: none;
+}
+.sign-inks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
 }
 /* Each system gives this field a width of its own. */
 .sign-image > input[type='file'] {
@@ -1939,15 +1977,69 @@ html:has(.files-sheet[open]) {
 .sign-row .text-input {
   max-inline-size: 20rem;
 }
+.sign-pad-box {
+  position: relative;
+}
 .sign-pad {
+  display: block;
   inline-size: 100%;
-  max-inline-size: 37.5rem;
   border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-row);
+  border-radius: var(--radius-bar);
   /* Ink is chosen for paper, so the pad is paper in the dark as well. */
   background: var(--color-paper);
   touch-action: none;
+  user-select: none;
   cursor: crosshair;
+}
+.sign-baseline {
+  stroke: color-mix(in srgb, var(--color-on-paper) 65%, var(--color-paper));
+  stroke-width: 2;
+  stroke-dasharray: 7 6;
+}
+/* On the line until something is drawn there. */
+.sign-pad-how {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3) var(--space-3) 15%;
+  color: color-mix(in srgb, var(--color-on-paper) 65%, var(--color-paper));
+  font-size: var(--text-small);
+  text-align: center;
+  pointer-events: none;
+}
+.sign-pad-how[data-shown='false'] {
+  visibility: hidden;
+}
+.sign-clear {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  min-inline-size: var(--size-control);
+  min-block-size: var(--size-control);
+  padding-inline: var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--color-paper-mark);
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
+  cursor: pointer;
+}
+/* As they come onto the page. */
+.stamp-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--space-2);
+}
+.stamp-choice {
+  min-block-size: 3.25rem;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--stamp);
+  border-radius: var(--radius-button);
+  background: var(--color-paper);
+  color: var(--stamp);
+  font-weight: var(--weight-strong);
+  cursor: pointer;
 }
 .sign-made {
   display: flex;

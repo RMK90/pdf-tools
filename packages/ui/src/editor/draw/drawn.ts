@@ -14,7 +14,8 @@ import {
   type Way,
 } from '@pdf-tools/pdf-core';
 import { smoothStroke } from '../../ink.ts';
-import type { DrawnInput, Thumbnail } from '../../model.ts';
+import type { Kin } from '../../ink-colours.ts';
+import type { DrawnInput } from '../../model.ts';
 import type { PageShape } from '../../pages.ts';
 import { besideBox, newKey, type Box } from '../../placement.ts';
 import { TEXT_COLOURS, type TextColour } from '../../text-items.ts';
@@ -33,11 +34,8 @@ export interface LineStyle {
 }
 
 /** Something of a size of its own, which can go on any number of pages. */
-export interface Made {
-  readonly id: number;
+export interface Made extends Kin {
   readonly name: StampName;
-  readonly content: RemoteContent;
-  readonly picture: Thumbnail;
   readonly size: readonly [width: number, height: number];
   /** For people who cannot see it on the screen. */
   readonly says?: string;

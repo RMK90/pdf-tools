@@ -29,6 +29,7 @@ import { scheduleWarmUp, warmUpPage } from './warm-up.ts';
 import { Workspace } from './workspace.ts';
 import '@pdf-tools/ui/tokens.css';
 import '@pdf-tools/ui/fonts.css';
+import '@pdf-tools/ui/parts.css';
 import '@pdf-tools/ui/components.css';
 import '@pdf-tools/ui/workspace.css';
 import './page.css';

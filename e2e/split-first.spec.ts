@@ -48,7 +48,7 @@ for (const locale of toolLocales) {
 
 for (const locale of toolLocales) {
   for (const [id, how] of [
-    ['add-text', 'text.how'],
+    ['add-text', 'first.add-text'],
     ['header-footer', 'header.how'],
   ] as const) {
     test(`${id}, ${locale}: a finger taps, and a mouse clicks`, async ({ page }) => {

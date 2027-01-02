@@ -294,7 +294,7 @@ test('a press on text opens its options, and the page stays under the pointer @c
   const before = await boxOf(ui.placed);
   await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
   await page.mouse.down();
-  await expect(ui.frame.locator('[data-item=larger]')).toBeVisible();
+  await expect(ui.frame.locator('[data-item=duplicate]')).toBeVisible();
   await expect(ui.tab('text')).toHaveAttribute('aria-selected', 'true');
   const after = await boxOf(ui.placed);
   await page.mouse.up();
@@ -328,7 +328,8 @@ for (const quarters of [1, 2, 3]) {
     expect(Math.abs((await boxOf(ui.placed)).y - moved.y)).toBeLessThan(1);
     await page.keyboard.press('Shift+ArrowLeft');
     // Larger, as it lies.
-    await press(ui.frame.locator('[data-item=larger]'));
+    await ui.placed.focus();
+    for (let step = 0; step < 2; step++) await page.keyboard.press('+');
     await expect
       .poll(async () => (await boxOf(ui.placed)).width / moved.width)
       .toBeGreaterThan(1.1);

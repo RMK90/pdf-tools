@@ -1,4 +1,4 @@
-import type { ComponentChildren } from 'preact';
+import { Fragment, type ComponentChildren } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { TurnedPicture } from './picture.tsx';
 import type { Thumbnail } from './model.ts';
@@ -390,7 +390,10 @@ function Frame({
     >
       {stays === undefined &&
         HANDLES[widened === undefined ? 'corners' : 'sides'].map((handle) => (
-          <span key={handle} class="placed-handle" data-handle={handle} />
+          <Fragment key={handle}>
+            <span class="placed-knob" data-knob={handle} />
+            <span class="placed-handle" data-handle={handle} />
+          </Fragment>
         ))}
     </div>
   );

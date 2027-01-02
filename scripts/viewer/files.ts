@@ -73,9 +73,11 @@ function editor(page: Page, frame: Frame) {
 }
 type Editor = ReturnType<typeof editor>;
 
+/** Enter on the page puts something where there is room. */
+const frameStage = (ui: Editor) => ui.frame.locator('.stage-scroller');
 async function typed(ui: Editor, text: string) {
   await ui.open('text');
-  await ui.act('add-item');
+  await frameStage(ui).press('Enter');
   await ui.page.keyboard.insertText(text);
   await ui.page.keyboard.press('Escape');
 }
@@ -100,7 +102,7 @@ async function drawn(ui: Editor) {
     await ui.drag(from, to);
   }
   await ui.choose('note');
-  await ui.act('add-shape');
+  await frameStage(ui).press('Enter');
   await ui.page.keyboard.insertText('A note: ask Ada.');
   await ui.page.keyboard.press('Escape');
   await ui.choose('stamp');
@@ -153,7 +155,7 @@ async function remarked(ui: Editor) {
   await mark('Highlight').first().focus();
   await ui.frame.locator('.item-tools label:has(input[value=blue])').click();
   await mark('Note').first().focus();
-  await press(ui.frame.locator('[data-item=remove]'));
+  await press(ui.frame.locator('[data-item=delete]'));
 }
 async function added(ui: Editor) {
   await ui.open('pages');

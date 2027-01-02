@@ -5,6 +5,7 @@ import * as mupdf from 'mupdf';
 import { chooseFiles, openPages, openTool, pdfFile, press, toolPages, unfold } from './frame.ts';
 
 export { press };
+export { putOnPage } from './put-on-page.ts';
 
 /** The tools that show the pages of a file, each in every locale. */
 export const pageTools = toolPages.filter((page) => page.tool?.run.pages !== undefined);

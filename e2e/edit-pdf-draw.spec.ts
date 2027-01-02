@@ -15,7 +15,7 @@ import {
   toolPages,
 } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { controls, download, openPdf, press, pull, swipe, tool } from './pages-ui.ts';
+import { controls, download, openPdf, press, pull, putOnPage, swipe, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
 /** Drawing on the pages, in the editor. See docs/tools/edit-pdf-draw.md. */
@@ -297,8 +297,7 @@ for (const size of [WIDE, PHONE]) {
     await expect(ui.placed).toHaveCount(2);
     for (const name of ['note', 'box'] as const) {
       await choose(ui, name);
-      await openTab(ui.frame, 'draw');
-      await press(ui.act('add-shape'));
+      await putOnPage(ui.frame);
     }
     await expect(ui.placed).toHaveCount(4);
     await choose(ui, 'image');
@@ -311,7 +310,7 @@ for (const size of [WIDE, PHONE]) {
     // In "Text" too, and it knows of what another tab has put there.
     await openTab(ui.frame, 'text');
     await ui.strip.locator('label:has(input[value=tick])').click();
-    await press(ui.act('add-item'));
+    await putOnPage(ui.frame);
     await expect(ui.placed).toHaveCount(6);
     const view = await boxOf(ui.stage);
     const boxes = await Promise.all((await ui.placed.all()).map(boxOf));
@@ -404,7 +403,7 @@ test('everything but the pen works with the keyboard alone @cross', async ({ pag
   // From the pen to the line, the arrow and the box.
   for (let step = 0; step < 3; step++) await page.keyboard.press('ArrowRight');
   await expect(ui.strip.locator('input[value=box]')).toBeChecked();
-  await ui.act('add-shape').focus();
+  await ui.stage.focus();
   await page.keyboard.press('Enter');
   await expect(ui.placed).toBeFocused();
   await page.keyboard.press('ArrowLeft');
@@ -416,7 +415,7 @@ test('everything but the pen works with the keyboard alone @cross', async ({ pag
   // The choice is about the box that was placed, so the tool is still the same.
   await ui.strip.locator('input[value=box]').focus();
   for (let step = 0; step < 2; step++) await page.keyboard.press('ArrowRight');
-  await ui.act('add-shape').focus();
+  await ui.stage.focus();
   await page.keyboard.press('Enter');
   await expect(ui.note).toBeFocused();
   await page.keyboard.type('Look');

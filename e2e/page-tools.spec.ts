@@ -18,6 +18,7 @@ import {
   tool,
   type Ui,
   press,
+  putOnPage,
 } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
@@ -76,8 +77,8 @@ const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<vo
   // A text goes with its page, see "edit-pdf.spec.ts" for the rest.
   'edit-pdf': async (page, frame, ui) => {
     await openTab(frame, 'text');
-    await frame.locator('.choice-row label', { hasText: ui.t('text.tick') }).click();
-    await press(frame.locator('[data-action=add-item]'));
+    await frame.locator('label:has(input[value=tick])').click();
+    await putOnPage(frame);
     await openPages(frame);
     // The column shows no more than two whole pages in this window.
     await dragPage(page, ui, 1, 2);
