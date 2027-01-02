@@ -87,7 +87,6 @@ type Open = 'more' | 'help' | 'bar-more';
 /** Kept for the visit, whichever file is open. Nowhere else. */
 const visit = { hasPanel: undefined as boolean | undefined };
 
-
 /** The tools, the bars and the pages: everything there is while a file is open. */
 export function Work(props: WorkProps) {
   const { says, setup, model, state: file, pages, edited: state, onState } = props;
@@ -113,6 +112,8 @@ export function Work(props: WorkProps) {
   const [sideTab, setSideTab] = useState<SideTab>('pages');
   const [outline, setOutline] = useState<readonly OutlineEntry[]>();
   const [hasBanner, setHasBanner] = useState(true);
+  /** The room of a banner that was closed stays above the pages, so that nothing moves below the hand. */
+  const [roomLeft, setRoomLeft] = useState(0);
   const { page } = state;
   const order = useMemo(() => pages.items.map((item) => item.page), [pages.items]);
 
@@ -553,6 +554,9 @@ export function Work(props: WorkProps) {
           count={fields.count}
           onNext={fields.onNext}
           onClose={() => {
+            setRoomLeft(
+              root.current?.querySelector<HTMLElement>('.part-banner')?.offsetHeight ?? 0,
+            );
             setHasBanner(false);
           }}
         />
@@ -574,6 +578,7 @@ export function Work(props: WorkProps) {
         <div
           class="editor-area"
           data-strip={isPhone && hasStrip ? '' : undefined}
+          style={{ '--room-left': `${String(roomLeft)}px` }}
           onContextMenu={(event) => {
             // A finger that is held has the menu of its phone, for words.
             if ('pointerType' in event && event.pointerType === 'touch') return;

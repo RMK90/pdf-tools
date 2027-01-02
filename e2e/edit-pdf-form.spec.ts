@@ -18,6 +18,7 @@ import { openOther } from './editor-ui.ts';
 import { doubleTap } from './fingers.ts';
 import { act, orderOf, organise, organiser } from './organise-ui.ts';
 import { expectNoNetwork } from './no-network.ts';
+import { expectNothingMoves } from './screen-measures.ts';
 import { download, openPdf, press, tick, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
@@ -182,7 +183,11 @@ for (const locale of own) {
       expect(sideways).toBe(0);
       await press(ui.next);
       await expect(ui.field('agree')).toBeFocused();
-      await press(ui.banner.getByRole('button', { name: ui.t('viewer.close') }));
+      // One line, and nothing moves below the hand when it goes.
+      expect((await ui.banner.boundingBox())?.height).toBeLessThanOrEqual(46);
+      await expectNothingMoves(ui.field('agree'), () =>
+        press(ui.banner.getByRole('button', { name: ui.t('viewer.close') })),
+      );
       await expect(ui.banner).toHaveCount(0);
       // The fields are there as before.
       await expect(ui.field('agree')).toBeVisible();

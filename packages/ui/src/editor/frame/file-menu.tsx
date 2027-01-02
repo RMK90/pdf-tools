@@ -134,7 +134,14 @@ export function HomeButton({
     >
       <svg aria-hidden="true" viewBox="0 0 27 27" class="editor-mark">
         {MARK.map(([x, y], at) => (
-          <rect key={at} {...{ x, y }} width={12} height={12} rx={3} fill={`var(--mark-${String(at)})`} />
+          <rect
+            key={at}
+            {...{ x, y }}
+            width={12}
+            height={12}
+            rx={3}
+            fill={`var(--mark-${String(at)})`}
+          />
         ))}
       </svg>
     </button>
