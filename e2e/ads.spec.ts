@@ -4,7 +4,7 @@ import { createTranslator } from '@pdf-tools/i18n';
 import { adBuilds } from '../playwright.config.ts';
 import { toolPages } from './frame.ts';
 import { standInForGoogle } from './google-ads.ts';
-import { pages, toolLocales } from './site.ts';
+import { isNewHome, pages, toolLocales } from './site.ts';
 
 /**
  * The layout rules of D-026, on builds with FEATURE_ADS=true: one with every slot, one as the config
@@ -41,7 +41,9 @@ const shortPages = pages.filter(
 const expectedOn = ({ ads }: Build, id: string, screen: Screen) =>
   Object.entries(ads.slots).flatMap(([name, slot]) => {
     const size = slot[screen];
-    const isHere = name.startsWith(id === 'home' ? 'home-' : 'tool-');
+    // The home page with "Open a file" has one place alone, after what was measured.
+    const ofHome = isNewHome ? name === 'home-top' : name.startsWith('home-');
+    const isHere = id === 'home' ? ofHome : name.startsWith('tool-');
     return isHere && slot.enabled && size !== undefined ? [{ name, size }] : [];
   });
 

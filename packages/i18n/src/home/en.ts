@@ -54,6 +54,7 @@ export const home: HomeWords = {
   },
   star: 'Star a tool to keep it at the top.',
   source: { title: 'Open source', text: 'Anyone can read the code.' },
+  languages: { title: 'Seven languages', text: 'Most tools in all seven.' },
   search: {
     pdfTo: 'Compress a PDF to {size}',
     imageTo: 'Resize an image to {size}',

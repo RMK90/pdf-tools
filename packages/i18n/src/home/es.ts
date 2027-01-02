@@ -54,6 +54,7 @@ export const home: HomeWords = {
   },
   star: 'Marca una herramienta con la estrella para tenerla arriba.',
   source: { title: 'Código abierto', text: 'Cualquiera puede leer el código.' },
+  languages: { title: 'Siete idiomas', text: 'La mayoría de las herramientas, en los siete.' },
   search: {
     pdfTo: 'Comprimir un PDF a {size}',
     imageTo: 'Reducir una imagen a {size}',

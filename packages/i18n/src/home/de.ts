@@ -55,6 +55,7 @@ export const home: HomeWords = {
   },
   star: 'Mit dem Stern bleibt ein Tool oben.',
   source: { title: 'Offener Quellcode', text: 'Jeder kann den Code lesen.' },
+  languages: { title: 'Sieben Sprachen', text: 'Die meisten Tools in allen sieben.' },
   search: {
     pdfTo: 'PDF auf {size} komprimieren',
     imageTo: 'Bild auf {size} verkleinern',

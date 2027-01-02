@@ -54,6 +54,7 @@ export const home: HomeWords = {
   },
   star: 'Ajoutez une étoile à un outil pour le garder en haut.',
   source: { title: 'Code ouvert', text: 'Tout le monde peut lire le code.' },
+  languages: { title: 'Sept langues', text: 'La plupart des outils, dans les sept.' },
   search: {
     pdfTo: 'Compresser un PDF à {size}',
     imageTo: 'Réduire une image à {size}',

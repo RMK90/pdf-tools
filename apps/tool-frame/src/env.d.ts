@@ -13,6 +13,8 @@ declare const __EXCEL__: boolean;
 declare const __EDITOR__: boolean;
 /** False in builds without the tools for ZIP files. */
 declare const __ARCHIVES__: boolean;
+/** False in builds without the home page with "Open a file". */
+declare const __OPEN_FILE__: boolean;
 declare const __SHELL_ORIGIN__: string;
 declare const __TOOLS__: readonly import('@pdf-tools/tools').FrameTool[];
 declare const __LIMITS__: import('@pdf-tools/config').SiteConfig['limits'];
@@ -37,5 +39,17 @@ declare module 'virtual:id-photo' {
   }
   export const loadPhotoWords: Readonly<
     Partial<Record<import('@pdf-tools/i18n/words').Locale, () => Promise<IdPhotos>>>
+  >;
+}
+
+/** What the card "Open a file" says, and the tools it leads to. */
+declare module 'virtual:home' {
+  interface HomeCard {
+    readonly card: { readonly title: string; readonly text: string };
+    readonly open: import('@pdf-tools/i18n/words').OpenWords;
+    readonly tools: readonly import('@pdf-tools/ui/open-file.tsx').OpenTool[];
+  }
+  export const loadHomeWords: Readonly<
+    Partial<Record<import('@pdf-tools/i18n/words').Locale, () => Promise<HomeCard>>>
   >;
 }

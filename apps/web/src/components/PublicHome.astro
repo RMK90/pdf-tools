@@ -1,0 +1,122 @@
+---
+/** The home page of the public site as long as the new one waits, see new-site.ts in packages/tools. */
+import {
+  capitalised,
+  createPartsTranslator,
+  createTranslator,
+  languageList,
+} from '@pdf-tools/i18n';
+import type { Page } from '@pdf-tools/tools';
+import AdColumn from './AdColumn.astro';
+import AdSlot from './AdSlot.astro';
+import GroupPanel from './GroupPanel.astro';
+import HeadingText from './HeadingText.astro';
+import Icon from './Icon.astro';
+import LegalLink from './LegalLink.astro';
+import Message from './Message.astro';
+import SearchScripts from './SearchScripts.astro';
+import ToolSearch from './ToolSearch.astro';
+import YourTools from './YourTools.astro';
+import Base from '../layouts/Base.astro';
+import { showsAd } from '../lib/ads.ts';
+import { groupedTools, homeDescription, revision, siteLocales, sourceUrl } from '../lib/site.ts';
+
+interface Props {
+  page: Page;
+}
+
+const { page } = Astro.props;
+const { locale } = page;
+const t = createTranslator(locale);
+const groups = groupedTools(locale);
+const source = createPartsTranslator(locale)('home.promiseSource', {
+  revision: revision.slice(0, 7),
+});
+const side = ['home-side', 'home-side-lower'];
+const languages = languageList(locale, siteLocales);
+const points = [
+  { title: t('home.pointUploads'), text: t('home.pointUploadsText') },
+  { title: t('home.pointAccount'), text: t('home.pointAccountText') },
+  {
+    title: capitalised(locale, t('home.pointLanguages', { languages })),
+    text: t(siteLocales.length > 2 ? 'home.pointLanguagesMany' : 'home.pointLanguagesText'),
+  },
+];
+---
+
+<Base page={page} text={{ title: t('home.pageTitle'), description: homeDescription(locale) }}>
+  <SearchScripts />
+  <section data-zone="top" aria-labelledby="home-title" class="border-b border-(--color-border)">
+    <div class="page grid items-center gap-10 py-10 md:py-13 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
+      <div class="flex flex-col gap-5">
+        <p class="eyebrow">{t('home.eyebrow')}</p>
+        <h1 id="home-title" class="title text-4xl md:text-5xl">
+          <HeadingText text={t('home.title')} />
+        </h1>
+        <p class="max-w-xl text-lg text-(--color-text-muted)">{t('home.intro')}</p>
+        <ToolSearch locale={locale} />
+        <YourTools locale={locale} />
+      </div>
+      <section aria-labelledby="promise" class="card flex flex-col gap-4 p-6">
+        <h2 id="promise" class="text-lg font-semibold">
+          <HeadingText text={t('home.promise')} />
+        </h2>
+        <ul class="flex flex-col gap-4">
+          <li class="flex items-start gap-3">
+            <Icon name="check" class="size-5.5 text-(--color-accent)" />
+            {t('home.promiseBrowser')}
+          </li>
+          <li class="flex items-start gap-3">
+            <Icon name="check" class="size-5.5 text-(--color-accent)" />
+            {t('home.promiseTested')}
+          </li>
+          <li class="flex items-start gap-3">
+            <Icon name="check" class="size-5.5 text-(--color-accent)" />
+            <a href={sourceUrl} class="underline">
+              <Message parts={source} />
+            </a>
+          </li>
+        </ul>
+        <p class="border-t border-(--color-border) pt-3">
+          <LegalLink page="privacy" locale={locale} class="text-link font-semibold">
+            {t('home.promiseMore')}
+          </LegalLink>
+        </p>
+      </section>
+    </div>
+  </section>
+
+  <div class="page flex flex-col gap-9 py-8 md:py-12">
+    <AdSlot name="home-top" locale={locale} />
+    <div
+      class:list={[
+        { 'wide:grid wide:grid-cols-[minmax(0,1fr)_18.75rem] wide:gap-10': side.some(showsAd) },
+      ]}
+    >
+      <section id="tools" aria-label={t('home.tools')} class="scroll-mt-6">
+        {groups.length === 0 && <p>{t('home.empty')}</p>}
+        {/* One group below the other, so that a short one leaves no room empty beside a long one. */}
+        <div class="grid grid-cols-1 gap-5">
+          {groups.map(({ group, tools: inside }, index) => (
+            <>
+              {index === 3 && <AdSlot name="home-feed" locale={locale} class="my-4" />}
+              <GroupPanel group={group} pages={inside.map(({ page: toolPage }) => toolPage)} />
+            </>
+          ))}
+        </div>
+      </section>
+      <AdColumn names={side} locale={locale} />
+    </div>
+    <ul class="grid gap-5 md:grid-cols-3">
+      {points.map(({ title, text }) => (
+        <li>
+          <h2 class="text-lg font-semibold">
+            <HeadingText text={title} />
+          </h2>
+          <p class="mt-1.5 text-(--color-text-muted)">{text}</p>
+        </li>
+      ))}
+    </ul>
+    <AdSlot name="home-end" locale={locale} />
+  </div>
+</Base>

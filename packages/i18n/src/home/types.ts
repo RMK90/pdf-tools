@@ -56,6 +56,8 @@ export interface HomeWords {
     readonly ocr: Measured;
   };
   readonly star: string;
+  /** For a build with all seven. */
+  readonly languages: { readonly title: string; readonly text: string };
   readonly source: { readonly title: string; readonly text: string };
   readonly search: {
     /** What a size that has no page of its own leads to, with "{size}". */

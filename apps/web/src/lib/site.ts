@@ -34,6 +34,8 @@ import {
   groupTools,
   guides,
   hasNewHome,
+  openIds,
+  openVariants,
   optionNames,
   publishedGuides,
   publishedTools,
@@ -329,6 +331,18 @@ export function onwardPages({ tool, variant, locale }: Page): Record<string, str
       id,
       encodeURI(toolPage(id, locale).path),
     ]),
+  );
+}
+
+/** The pages that can follow the card "Open a file", by the id that the frame says. */
+export function openPages(locale: Locale): Record<string, string> {
+  return Object.fromEntries(
+    openIds.flatMap((id) => {
+      const own = openVariants[id];
+      const wanted = own === undefined ? id : `${own.tool}/${own.variant}`;
+      const page = pages.find((one) => one.id === wanted && one.locale === locale);
+      return page === undefined ? [] : [[id, encodeURI(page.path)]];
+    }),
   );
 }
 

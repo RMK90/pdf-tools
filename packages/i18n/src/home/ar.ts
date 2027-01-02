@@ -61,6 +61,7 @@ export const home: HomeWords = {
   },
   star: 'ضع نجمة على أداة لتبقى في الأعلى.',
   source: { title: 'مفتوح المصدر', text: 'يمكن لأي شخص قراءة الشيفرة.' },
+  languages: { title: 'سبع لغات', text: 'معظم الأدوات متاحة بها كلها.' },
   search: {
     pdfTo: 'ضغط ملف PDF إلى {size}',
     imageTo: 'تصغير صورة إلى {size}',

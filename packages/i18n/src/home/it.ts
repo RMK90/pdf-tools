@@ -54,6 +54,7 @@ export const home: HomeWords = {
   },
   star: 'Metti la stella a uno strumento per tenerlo in alto.',
   source: { title: 'Codice aperto', text: 'Chiunque può leggere il codice.' },
+  languages: { title: 'Sette lingue', text: 'La maggior parte degli strumenti, in tutte e sette.' },
   search: {
     pdfTo: 'Comprimere un PDF a {size}',
     imageTo: "Ridurre un'immagine a {size}",

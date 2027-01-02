@@ -1,0 +1,170 @@
+---
+import { createTranslator, homeWords } from '@pdf-tools/i18n';
+import type { Page } from '@pdf-tools/tools';
+import { frameUrl, openPages } from '../../lib/site.ts';
+import ToolIcon from '../ToolIcon.astro';
+import 'virtual:failure-words.css';
+
+/**
+ * "Open a file". The zone that takes the file is the tool frame, so this page never has it (SPECS.md 7.1). What is
+ * drawn here is only a picture of the empty zone, until the frame is there, and the line below.
+ */
+interface Props {
+  page: Page;
+}
+
+const { page } = Astro.props;
+const { locale } = page;
+const t = createTranslator(locale);
+const { card } = homeWords[locale];
+---
+
+{/* The sandbox is that of ToolPage.astro, with its reasons. */}
+<section id="tool-frame" tabindex="-1" aria-label={card.title} class="open-card" data-open-card>
+  <iframe
+    title={card.title}
+    data-src={frameUrl(page)}
+    data-locale={locale}
+    data-tool="open-file"
+    data-onward={JSON.stringify(openPages(locale))}
+    sandbox="allow-scripts allow-same-origin allow-downloads"
+    referrerpolicy="no-referrer"
+  ></iframe>
+  <div data-cover>
+    <span class="mark">
+      <ToolIcon tool="edit-pdf" isCopy class="size-7" />
+    </span>
+    <h2>{card.title}</h2>
+    <p>{card.text}</p>
+    <p class="wait">{t('files.loading')}</p>
+  </div>
+  <form data-recovery>
+    <p role="status"></p>
+    <button></button>
+  </form>
+  <div class="foot">
+    <p>{card.uploads}</p>
+    <a href="#tools" class="text-link">
+      {card.all}
+    </a>
+  </div>
+</section>
+<script>
+  import '../../scripts/tool-frame.ts';
+  import '../../scripts/open-card.ts';
+</script>
+
+<style>
+  .open-card {
+    /* The same for every file and for none, so that this page cannot tell them apart. */
+    --open-block-size: 22.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.875rem;
+    border-radius: var(--radius-sheet);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-menu);
+  }
+  iframe,
+  [data-cover],
+  form {
+    grid-area: 1 / 1;
+    inline-size: 100%;
+    block-size: var(--open-block-size);
+    border: 0;
+    border-radius: 0.875rem;
+  }
+  iframe {
+    display: block;
+  }
+  [data-cover] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.875rem;
+    padding: 1.5rem;
+    border: 2px dashed var(--color-border-control);
+    background: var(--color-surface-raised);
+    text-align: center;
+  }
+  .open-card[data-frame='ready'] [data-cover],
+  .open-card[data-frame='late'] [data-cover] {
+    visibility: hidden;
+  }
+  .mark {
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    border-radius: 0.875rem;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  h2 {
+    font-size: 1.75rem;
+    line-height: 1.2;
+  }
+  [data-cover] p {
+    max-inline-size: 22.5rem;
+    color: var(--color-text-muted);
+  }
+  /* Nobody reads it on a fast line. */
+  .wait {
+    min-block-size: 3.25rem;
+    font-size: var(--text-small);
+    animation: wait 0s linear 0.4s both;
+  }
+  @keyframes wait {
+    from {
+      visibility: hidden;
+    }
+  }
+  form {
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--color-surface);
+    text-align: center;
+  }
+  form button {
+    min-block-size: var(--size-control);
+    padding: 0.5rem 1.5rem;
+    border-radius: var(--radius-button);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 600;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 0.75rem;
+    padding: 0.5rem 0.625rem 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+  }
+  .foot a {
+    min-block-size: 1.5rem;
+    font-weight: 600;
+  }
+  /* While a file is held over the page, the frame is the whole window, and so takes it. See "open-card.ts". */
+  .open-card[data-over] > iframe {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    block-size: 100%;
+    border-radius: 0;
+  }
+  @media (width >= 60rem) {
+    .open-card {
+      --open-block-size: 21rem;
+    }
+  }
+</style>

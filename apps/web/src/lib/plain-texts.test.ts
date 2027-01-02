@@ -1,6 +1,7 @@
 import {
   catalogues,
   guideContent,
+  homeWords,
   idPhotoWords,
   toolContent,
   type Locale,
@@ -105,9 +106,11 @@ const screenTexts = (locale: Locale) => [
     }),
   ...textsIn(catalogues[locale], 'messages'),
   ...textsIn({ ...idPhotoWords[locale], page: undefined }, 'id-photo'),
+  ...textsIn(homeWords[locale], 'home'),
 ];
 const guideTexts = (locale: Locale) =>
-  publishedGuides(guides, 'production').flatMap(({ id }) =>
+  // And the one that comes with the new home page.
+  [...publishedGuides(guides, 'production').map(({ id }) => id), 'how-we-test'].flatMap((id) =>
     locale === 'en' || locale === 'ar' ? textsIn(guideContent[id]?.[locale], id) : [],
   );
 const allTexts = (locale: Locale) => [
@@ -198,8 +201,14 @@ describe.each(siteLocales.filter((locale) => !isOpen(locale)))('in %s', (locale)
         path !== 'edit-pdf/title',
     );
     const own = screenTexts(locale).filter(
-      // The home page has no file field, and says it once itself.
-      ([path]) => !['messages/files.promise', 'messages/home.pointUploads'].includes(path),
+      // Each home page says it once itself: the older one has no file field, and the other has a card.
+      ([path]) =>
+        ![
+          'messages/files.promise',
+          'messages/home.pointUploads',
+          'home/card/uploads',
+          'home/ticks/tested',
+        ].includes(path),
     );
     expect(found([...read, ...own, ...guideTexts(locale)], plain.uploads)).toEqual([]);
     expect(plain.uploads.test(catalogues[locale]['files.promise'])).toBe(true);

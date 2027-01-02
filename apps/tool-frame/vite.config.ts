@@ -1,12 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { isHiddenFromSearch, loadSiteConfig, robotsTxt } from '@pdf-tools/config';
-import { catalogues, idPhotoWords, isLocale, toolContent, type Locale } from '@pdf-tools/i18n';
+import {
+  catalogues,
+  homeWords,
+  idPhotoWords,
+  isLocale,
+  toolContent,
+  type Locale,
+} from '@pdf-tools/i18n';
 import {
   buildPages,
   findsScannedTables,
   frameTexts,
   frameTools,
+  hasNewHome,
+  openTexts,
   optionNames,
   photoChoices,
   publishedTools,
@@ -27,7 +36,11 @@ const siteLocales = config.locales.filter(isLocale);
  * The frame of each tool page lives at the same path as the page. Opened on its own, it sends
  * people to that page, so the path is all it needs (the tool and language arrive from the shell).
  */
-const framePages = buildPages(tools, siteLocales).filter(({ tool }) => tool?.tier === 1);
+const isNewHome = hasNewHome(config.siteEnv);
+const framePages = buildPages(tools, siteLocales).filter(
+  // The card "Open a file" is a frame of the home page.
+  ({ id, tool }) => tool?.tier === 1 || (isNewHome && id === 'home'),
+);
 const framePaths = framePages.map(({ path }) => path);
 
 const WORDS = 'virtual:words';
@@ -166,6 +179,11 @@ export default defineConfig(({ mode }) => {
         choices: photoChoices(locale),
         words: idPhotoWords[locale].tool,
       })),
+      byLanguage('virtual:home', 'loadHomeWords', (locale) => {
+        const { card, open } = homeWords[locale];
+        const { title, text } = card;
+        return { card: { title, text }, open, tools: openTexts(tools, toolContent, locale) };
+      }),
       hostingFiles(),
     ],
     define: {
@@ -179,6 +197,7 @@ export default defineConfig(({ mode }) => {
       ),
       __EXCEL__: JSON.stringify(tools.some(({ run }) => run.operation === 'pdf-to-excel')),
       __EDITOR__: JSON.stringify(tools.some(({ run }) => run.stage === 'editor')),
+      __OPEN_FILE__: JSON.stringify(isNewHome),
       __ARCHIVES__: JSON.stringify(tools.some(({ run }) => run.archives === true)),
       __DIAGNOSTICS__: JSON.stringify(config.siteEnv !== 'production'),
       __LIMITS__: JSON.stringify(limits),
