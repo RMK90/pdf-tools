@@ -13,7 +13,7 @@ import { useFocusPlaced } from '../../focus-placed.ts';
 import { placeStyle } from '../../page-stage.tsx';
 import { FinePicture, TurnedPicture } from '../../picture.tsx';
 import { PicturePicker } from '../../picture-picker.tsx';
-import { PickButton } from '../../object-tools.tsx';
+import { LookButton, PickButton } from '../../object-tools.tsx';
 import {
   Button,
   ColourDots,
@@ -424,6 +424,11 @@ export function useDrawing({
       onChange={recolour}
     />
   );
+  const fillWith = (one: Fill | 'none') => {
+    refill(one === 'none' ? undefined : one);
+    // It looks like a way to hide something, and is none.
+    if (one !== 'none') tellAbout?.('hides', says('drawHides'));
+  };
   const widthPick = (
     <PickButton
       name="thickness"
@@ -444,12 +449,45 @@ export function useDrawing({
         label: says(one === 'none' ? 'drawNoFill' : FILL_LABELS[one]),
       }))}
       value={shown.fill ?? 'none'}
-      onChange={(one) => {
-        refill(one === 'none' ? undefined : one);
-        // It looks like a way to hide something, and is none.
-        if (one !== 'none') tellAbout?.('hides', says('drawHides'));
-      }}
+      onChange={fillWith}
     />
+  );
+  const canFill = tool === 'box' || tool === 'oval';
+  /** On a phone the kinds fill the strip, and one dot holds all else. */
+  const look = (
+    <LookButton
+      labels={[t('text.colour'), says('drawWidth'), ...(canFill ? [says('drawFill')] : [])]}
+      colour={cssColour(TEXT_COLOURS[colour])}
+    >
+      {dots('sheet', colour)}
+      <SegmentedChoice
+        label={says('drawWidth')}
+        labelAt="above"
+        isWide
+        segments={lineNames.map((one) => ({ value: one, label: says(LINE_LABELS[one]) }))}
+        value={line}
+        onChange={thicken}
+      />
+      {canFill && (
+        <ColourDots<Fill | 'none'>
+          label={says('drawFill')}
+          isLabelSeen
+          size="sheet"
+          dots={[
+            { value: 'none', label: says('drawNoFill'), colour: 'var(--dot-none)' },
+            ...fillNames.flatMap((one) =>
+              one === 'none'
+                ? []
+                : [{ value: one, label: says(FILL_LABELS[one]), colour: cssColour(FILLS[one]) }],
+            ),
+          ]}
+          value={fill ?? 'none'}
+          onChange={fillWith}
+        />
+      )}
+      {/* The pill that says it elsewhere would lie below the sheet. */}
+      {canFill && fill !== undefined && <p class="hint">{says('drawHides')}</p>}
+    </LookButton>
   );
   const chosenMade = current && madeOf(current);
   /** Of the chosen one: a picture and a code have none that could be another one. */
@@ -513,9 +551,15 @@ export function useDrawing({
           onChange={setShapeKind}
         />
       )}
-      {dots('bar', colour)}
-      {tool !== 'note' && widthPick}
-      {(tool === 'box' || tool === 'oval') && fillPick}
+      {isPhone && tool !== 'note' ? (
+        look
+      ) : (
+        <>
+          {dots('bar', colour)}
+          {tool !== 'note' && widthPick}
+          {canFill && fillPick}
+        </>
+      )}
     </>
   );
   const problemHere =

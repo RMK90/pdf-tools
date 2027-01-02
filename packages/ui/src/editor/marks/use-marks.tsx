@@ -10,7 +10,7 @@ import {
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { cssColour } from '../../ink-colours.ts';
-import { ColourDots } from '../../parts/index.ts';
+import { ColourDots, type ColourDot } from '../../parts/index.ts';
 import { useFocusPlaced } from '../../focus-placed.ts';
 import { useMedia } from '../../media.ts';
 import { TurnedPicture } from '../../picture.tsx';
@@ -102,6 +102,19 @@ const FILL_LABELS = {
 } as const satisfies Record<Fill, string>;
 const fillNames = Object.keys(HIGHLIGHTS) as readonly Fill[];
 const colourNames = Object.keys(TEXT_COLOURS) as readonly TextColour[];
+
+/** Colours beside the kinds in a strip. */
+const IN_STRIP = 3;
+
+/** The first few, and always the present one: in place of the last, if it is a later one. */
+function fewWith<Value extends string>(
+  value: Value | undefined,
+  most: number,
+  all: readonly ColourDot<Value>[],
+): readonly ColourDot<Value>[] {
+  const at = all.findIndex((one) => one.value === value);
+  return at < most ? all.slice(0, most) : [...all.slice(0, most - 1), ...all.slice(at, at + 1)];
+}
 
 /** What of the page under a click leaves that click to a mark along words. */
 const TAKEN = 'button, input, textarea, select, .draw-layer, [data-placed], .note-box';
@@ -281,23 +294,25 @@ export function useMarks({
     const { mark, colour } = inFile;
     return { isFill: mark.kind === 'highlight', now: colour ?? nameOfColour(mark) };
   })();
+  /** In a strip there is room for three beside the kinds. The bar of a mark has all of them. */
   const dots = (
     isFill: boolean,
     value: MarkColour | undefined,
     onPick: (to: MarkColour) => void,
+    most = Infinity,
   ) => (
     <ColourDots<MarkColour>
       label={t('text.colour')}
       size="bar"
-      dots={
-        isFill
+      dots={fewWith(value, most, [
+        ...(isFill
           ? fillNames.map((one) => ({
               ...{ value: one, label: says(FILL_LABELS[one]), colour: cssColour(HIGHLIGHTS[one]) },
             }))
           : colourNames.map((one) => ({
               ...{ value: one, label: t(`colour.${one}`), colour: cssColour(TEXT_COLOURS[one]) },
-            }))
-      }
+            }))),
+      ])}
       value={value}
       onChange={onPick}
     />
@@ -342,9 +357,14 @@ export function useMarks({
         settings: (
           <>
             <MarkKinds {...{ says, onTool }} hasPen={!isWide} value={kind} onKind={setKind} />
-            {dots(kind === 'highlight', colours[kind], (colour) => {
-              setColours((now) => ({ ...now, [kind]: colour }));
-            })}
+            {dots(
+              kind === 'highlight',
+              colours[kind],
+              (colour) => {
+                setColours((now) => ({ ...now, [kind]: colour }));
+              },
+              isWide ? undefined : IN_STRIP,
+            )}
           </>
         ),
         hint: says(hasFinger ? 'markHowTouch' : 'markHow'),

@@ -1,5 +1,13 @@
-import type { ComponentChildren } from 'preact';
-import { BottomBar, BottomBarItem, Button, OptionsBar, Sheet } from '../../parts/index.ts';
+import type { ComponentChildren, RefObject } from 'preact';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import {
+  BottomBar,
+  BottomBarItem,
+  Button,
+  IconButton,
+  OptionsBar,
+  Sheet,
+} from '../../parts/index.ts';
 import type { PartIconName } from '../../parts/index.ts';
 import { useLanguage } from '../../text.tsx';
 import type { EditorTool, Says } from '../contract.ts';
@@ -122,19 +130,62 @@ interface SettingsProps {
   readonly onDone: () => void;
 }
 
+/** Whether the strip has room for the word "Done" beside all there is to choose. A tick is shorter. */
+function useRoomForDone(strip: RefObject<HTMLElement | null>, isPhone: boolean): boolean {
+  const [hasRoom, setHasRoom] = useState(true);
+  /** How much longer the word is. It is known while it is there. */
+  const longer = useRef(0);
+  const measure = () => {
+    const own = strip.current?.querySelector<HTMLElement>('.part-options-own');
+    const last = own?.lastElementChild;
+    const button = strip.current?.querySelector<HTMLElement>('[data-action=tool-done]');
+    if (!isPhone || !own || !last || !button) return;
+    const ends = [own.firstElementChild ?? last, last].map((one) => one.getBoundingClientRect());
+    const needed =
+      Math.max(...ends.map(({ right }) => right)) - Math.min(...ends.map(({ left }) => left));
+    const { width } = own.getBoundingClientRect();
+    // What is on the screen, and not what was last asked for: a font can come in between.
+    const isWord = button.matches('.part-button');
+    if (isWord) longer.current = button.getBoundingClientRect().width - TICK;
+    // The word comes back only where there is clearly room for it, or the two would take turns.
+    setHasRoom(isWord ? needed <= width + 0.5 : needed <= width - longer.current - TICK / 4);
+  };
+  useLayoutEffect(measure);
+  useLayoutEffect(() => {
+    window.addEventListener('resize', measure);
+    void document.fonts.ready.then(measure);
+    return () => {
+      window.removeEventListener('resize', measure);
+    };
+  }, [isPhone]);
+  return hasRoom;
+}
+/** In pixels, as wide as a button with a sign alone. */
+const TICK = 44;
+
 /** The settings of the tool that is on: over the top of the pages, or on a phone above the bottom bar. */
 export function ToolSettings({ says, label, isPhone, children, onDone }: SettingsProps) {
+  const strip = useRef<HTMLDivElement>(null);
+  const hasRoom = useRoomForDone(strip, isPhone);
   return (
-    <div class="tool-settings" data-settings="">
+    <div ref={strip} class="tool-settings" data-settings="">
       <OptionsBar
         kind={isPhone ? 'strip' : 'bar'}
         label={label}
         end={
-          isPhone && (
+          isPhone &&
+          (!hasRoom ? (
+            <IconButton
+              icon="check"
+              label={says('lineDone')}
+              data-action="tool-done"
+              onPress={onDone}
+            />
+          ) : (
             <Button kind="plain" isSlim data-action="tool-done" onPress={onDone}>
               {says('lineDone')}
             </Button>
-          )
+          ))
         }
       >
         {children}

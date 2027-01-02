@@ -124,10 +124,12 @@ function Words({
   readonly page: PageShape;
 }) {
   const first = useRef<HTMLSpanElement>(null);
+  const heights = heightsOf(words);
   const placed = words.map((word, at) => {
     const next = words[at + 1];
     const isLast = next?.line !== word.line;
-    const [left, top, right, bottom] = reaching(word, isLast ? undefined : next);
+    const [left, , right] = reaching(word, isLast ? undefined : next);
+    const [top, bottom] = heights.get(word) ?? [word.box[1], word.box[3]];
     const [across, down] = [right - left, bottom - top];
     // Text that runs up or down the page.
     const isUpright = word.text.length > 1 && down > across * 2;
@@ -176,17 +178,42 @@ function Words({
   );
 }
 
+/** A selected line is one band, so its words are all as high. Another size of letters in it stays as it is. */
+function heightsOf(
+  words: readonly PlacedWord[],
+): ReadonlyMap<PlacedWord, readonly [number, number]> {
+  const heights = new Map<PlacedWord, readonly [number, number]>();
+  const lines = new Map<number, PlacedWord[]>();
+  for (const word of words) lines.set(word.line, [...(lines.get(word.line) ?? []), word]);
+  for (const line of lines.values()) {
+    const top = Math.min(...line.map(({ box }) => box[1]));
+    const bottom = Math.max(...line.map(({ box }) => box[3]));
+    for (const word of line) {
+      const [, above, , below] = word.box;
+      const isLevel = (word.turn ?? 0) % 180 === 0;
+      if (isLevel && bottom - top < (below - above) * ALIKE) heights.set(word, [top, bottom]);
+    }
+  }
+  return heights;
+}
+
 const px = (points: number) => `${String(points)}px`;
 
-/** Up to the next word, if that is where the line goes on. */
+/** A band is at most so many times as high as the letters of a word in it. */
+const ALIKE = 1.6;
+/** In points: the edges of two words are seldom whole pixels, and the page would show through between them. Enough for a phone too,
+ * where a point is little more than half a pixel. */
+const OVERLAP = 2;
+
+/** Up to the next word, and a little into it, if that is where the line goes on. */
 function reaching({ text, box }: PlacedWord, next: PlacedWord | undefined): Box {
   if (next === undefined) return box;
   const [left, top, right, bottom] = box;
   const most = (bottom - top) * 1.5;
   if (isRtlWord(text)) {
     const gap = left - next.box[2];
-    return gap > 0 && gap < most ? [next.box[2], top, right, bottom] : box;
+    return gap > 0 && gap < most ? [next.box[2] - OVERLAP, top, right, bottom] : box;
   }
   const gap = next.box[0] - right;
-  return gap > 0 && gap < most ? [left, top, next.box[0], bottom] : box;
+  return gap > 0 && gap < most ? [left, top, next.box[0] + OVERLAP, bottom] : box;
 }

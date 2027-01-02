@@ -43,6 +43,7 @@ before, and no side is longer than 2,400.
 - On a phone the lines that can be changed (`edit-pdf-line.md`) lie over the words and let every touch through, or a held finger would
   select nothing. A tap finds its line by the place.
 - A click that takes a selection back does nothing else. Only a link works with it.
+- A selected line is one even band. All words of it are as high as its highest one and reach two points into the next, and the colour gets its transparency as one layer (`.page-words`). Each word by itself was darker or lighter where two of them touch.
 - Pulling selects only where the press was on the page itself. A tool with which pulling means something else, such as drawing, puts a layer
   of its own over the page (`over`), and gets the press there.
 - With the mouse, the ends of a selection come from the places of the words (`nearestLetter`) and not from the browser, which jumps to

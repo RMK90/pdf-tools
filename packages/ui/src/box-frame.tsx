@@ -240,6 +240,8 @@ export function useBoxDrag(rules: BoxRules, chosen?: () => Held | undefined) {
         const pinch = pinched.current;
         if (pinch === undefined) return;
         cancelAnimationFrame(pinch.frame);
+        // Both fingers can go at once, before the screen has shown where they came to.
+        if (isKept && pinch.frame !== 0) acts.current.showPinch();
         pinched.current = undefined;
         setIsHeld(false);
         pinch.onEnd?.(isKept);

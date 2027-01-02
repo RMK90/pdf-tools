@@ -142,9 +142,16 @@ export function useSelecting({ root, pages, reads, marker }: Setup): Selecting {
     let isHeld = true;
     let now = from;
     let frame = 0;
+    /** Where it began, in the words. */
+    let start: readonly [node: Node, at: number] | undefined;
     const select = () => {
+      const selection = getSelection();
+      // Firefox says "selectstart" for what is selected here too, and takes it back when that is refused below.
+      if (isBegun && selection?.rangeCount === 0 && start?.[0].isConnected === true)
+        selection.collapse(...start);
       if (isBegun) selectTo(now);
       else isBegun = selectTo(now, from);
+      if (selection?.anchorNode) start = [selection.anchorNode, selection.anchorOffset];
     };
     /** Beyond the edge of the view it goes on by itself, the faster the further away. */
     const follow = () => {

@@ -1,8 +1,10 @@
 import type { ComponentChildren, RefObject } from 'preact';
-import { MenuButton, useIsPhone, type MenuItem } from './parts/index.ts';
+import { useRef, useState } from 'preact/hooks';
+import { DropOrSheet, MenuButton, useIsPhone, type MenuItem } from './parts/index.ts';
 import { FloatingBar } from './parts/floating-bar.tsx';
 import type { PartIconName } from './parts/icon.tsx';
 import type { Rect } from './parts/place.ts';
+import { useTopLayer } from './parts/surface.ts';
 import type { ObjectBar } from './editor/contract.ts';
 import { useLanguage } from './text.tsx';
 
@@ -93,4 +95,64 @@ export function PickButton<Value extends string>({
     },
   }));
   return <MenuButton icon={icon} label={label} items={items} data-pick={name} />;
+}
+
+interface LookProps {
+  /** All that is in there: "Colour, Thickness and Fill". */
+  readonly labels: readonly string[];
+  /** The present one, as it comes onto the page. */
+  readonly colour: string;
+  readonly children: ComponentChildren;
+}
+
+/** How what comes next will look, behind one dot: a strip has no room for all colours beside the rest. */
+export function LookButton({ labels, colour, children }: LookProps) {
+  const { t, locale } = useLanguage();
+  const button = useRef<HTMLButtonElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const label = new Intl.ListFormat(locale).format(labels);
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        class="part-icon-button"
+        aria-label={label}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        title={label}
+        data-pick="look"
+        onClick={() => {
+          setIsOpen(true);
+        }}
+      >
+        <span class="part-dot-face" style={{ '--dot': colour }} />
+      </button>
+      {isOpen && (
+        <AboveAll>
+          <DropOrSheet
+            title={label}
+            by={button}
+            closeLabel={t('viewer.close')}
+            onClose={() => {
+              setIsOpen(false);
+            }}
+          >
+            <div class="look-sheet">{children}</div>
+          </DropOrSheet>
+        </AboveAll>
+      )}
+    </>
+  );
+}
+
+/** The strip it belongs to lies below the bar with the tools, which would cover it. */
+function AboveAll({ children }: { readonly children: ComponentChildren }) {
+  const room = useRef<HTMLDivElement>(null);
+  useTopLayer(room);
+  return (
+    <div ref={room} class="above-all">
+      {children}
+    </div>
+  );
 }

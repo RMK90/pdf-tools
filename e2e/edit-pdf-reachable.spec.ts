@@ -215,7 +215,12 @@ const PLACES: readonly Place[] = [
         phone: [settings('[data-pick=kind]'), `[role=menu] [data-item=${kind}]`],
       })),
       { to: 'its size', wide: [settings('input[inputmode]')] },
-      { to: 'its colour', wide: [settings(choice('blue'))] },
+      {
+        to: 'its colour',
+        wide: [settings(choice('blue'))],
+        // On a phone the strip has one dot for everything that has no room in it.
+        phone: [settings('[data-pick=look]'), `.look-sheet ${choice('blue')}`],
+      },
       { to: 'bold', wide: [settings('button[aria-keyshortcuts*="Control+B"]')] },
     ],
   },
@@ -282,10 +287,15 @@ const PLACES: readonly Place[] = [
         to: kind,
         wide: [settings(choice(kind))],
       })),
-      { to: 'a colour', wide: [settings(choice('blue'))] },
+      {
+        to: 'a colour',
+        wide: [settings(choice('blue'))],
+        phone: [settings('[data-pick=look]'), `.look-sheet ${choice('red')}`],
+      },
       {
         to: 'how thick',
         wide: [settings('[data-pick=thickness]'), '[role=menu] [data-item=thick]'],
+        phone: [settings('[data-pick=look]'), `.look-sheet ${choice('thick')}`],
       },
       {
         to: 'a fill',
@@ -293,6 +303,11 @@ const PLACES: readonly Place[] = [
           settings(choice('box')),
           settings('[data-pick=fill]'),
           '[role=menu] [data-item=yellow]',
+        ],
+        phone: [
+          settings(choice('box')),
+          settings('[data-pick=look]'),
+          `.look-sheet ${choice('yellow')}`,
         ],
       },
     ],

@@ -1990,13 +1990,36 @@ html:has(.files-sheet) {
   padding-inline-start: calc(var(--space-2) + 4px);
 }
 
+/* Holds what stands above everything, and nothing of its own. */
+.above-all {
+  position: fixed;
+  inset: 0;
+  inline-size: auto;
+  block-size: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+}
 .sign-panel,
+.look-sheet,
 .make-panel,
 .sign-image {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   min-inline-size: 0;
+}
+.look-sheet {
+  gap: var(--space-4);
+  /* A dot with a line through it. */
+  --dot-none: linear-gradient(
+    to top right,
+    var(--color-paper) 46%,
+    var(--color-paper-danger) 46% 54%,
+    var(--color-paper) 54%
+  );
 }
 .sign-panel input[type='text'] {
   /* A name begins at the side of its own script. */

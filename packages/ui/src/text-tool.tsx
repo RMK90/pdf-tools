@@ -7,7 +7,7 @@ import { useFocusPlaced } from './focus-placed.ts';
 import { cssColour } from './ink-colours.ts';
 import { HistoryTools, letterOf, useUndoKeys, type HistoryEdit } from './history-tools.tsx';
 import type { Thumbnail, ToolModel } from './model.ts';
-import { ObjectTools, PickButton } from './object-tools.tsx';
+import { LookButton, ObjectTools, PickButton } from './object-tools.tsx';
 import {
   Button,
   CheckRow,
@@ -404,10 +404,10 @@ export function useTexts({
       }}
     />
   );
-  const dots = (size: 'bar' | 'sheet') => (
+  const dots = (size: 'bar' | 'sheet', labelAt?: 'hidden') => (
     <ColourDots
       label={t('text.colour')}
-      isLabelSeen={size === 'sheet'}
+      isLabelSeen={size === 'sheet' && labelAt === undefined}
       size={size}
       dots={colourNames.map((one) => ({
         ...{ value: one, label: t(`colour.${one}`), colour: cssColour(TEXT_COLOURS[one]) },
@@ -508,7 +508,13 @@ export function useTexts({
         kindChoice('hidden')
       )}
       {sizeField('hidden')}
-      {dots('bar')}
+      {isPhone ? (
+        <LookButton labels={[t('text.colour')]} colour={cssColour(TEXT_COLOURS[shownStyle.colour])}>
+          {dots('sheet', 'hidden')}
+        </LookButton>
+      ) : (
+        dots('bar')
+      )}
       <IconButton
         icon="bold"
         label={t('text.bold')}

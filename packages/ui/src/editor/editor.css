@@ -45,6 +45,8 @@
 }
 .page-words {
   transform-origin: 0 0;
+  /* Of all selected words together. Of each alone, two that touch were darker there, or lighter. */
+  opacity: 0.35;
 }
 .page-words > [data-word] {
   /* Chromium paints the break after a selected word as well, which lay on the next one as a dark stripe. */
@@ -63,7 +65,8 @@
   writing-mode: vertical-rl;
 }
 .page-words > [data-word]::selection {
-  background: color-mix(in srgb, var(--color-paper-mark) 35%, transparent);
+  /* Safari makes a colour without any transparency half as strong. */
+  background: color-mix(in srgb, var(--color-paper-mark) 99.6%, transparent);
   color: transparent;
 }
 .page-found {

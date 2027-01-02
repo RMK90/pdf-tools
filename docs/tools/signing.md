@@ -54,6 +54,10 @@ distance from them. Where the 44 pixels lie over another thing, the press goes t
 **What is shown meanwhile.** During a movement only `transform` changes, once for each picture of the screen. The tool hears of it when the hand lets go. So
 no page is drawn, nothing is laid out, and one movement is one step for undo. Text at a side handle and lines are drawn anew, since stretching them would look wrong.
 
+**As sharp as the page.** The engine draws a thing once, 900 pixels long, which is enough for the largest zoom. On a page it is mostly seen 50 to 150 pixels long, and a
+browser that makes a picture so much smaller leaves pixels out: Arabic letters were jagged. So `FinePicture` (`picture.tsx`) draws it by halves with the pixels that the
+screen has there, and again when that changes. In another colour a text stays as it was until the engine has drawn it.
+
 **At the edge.** Within 56 pixels of an edge the pages scroll, faster the nearer the hand is, and the thing stays under it. Not at once for a thing that was
 taken hold of there: only on the way to the edge.
 

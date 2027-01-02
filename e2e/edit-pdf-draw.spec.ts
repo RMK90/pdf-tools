@@ -88,6 +88,14 @@ async function choose(ui: Editor, name: string) {
 }
 /** One of the choices that open at a button, in the settings of a tool or the bar of a thing. */
 async function pick(ui: Editor, name: 'thickness' | 'fill', value: string) {
+  // The strip of a phone has all of them behind one dot.
+  const look = ui.settings.locator('[data-pick=look]');
+  if ((await look.count()) > 0) {
+    await press(look);
+    await press(ui.frame.locator(`.look-sheet label:has(input[value="${value}"])`).first());
+    await ui.frame.page().keyboard.press('Escape');
+    return;
+  }
   await press(ui.frame.locator(`[data-pick=${name}]`).first());
   await press(ui.frame.locator(`[data-item="${value}"]`));
 }
@@ -438,13 +446,30 @@ test('what lies inside of a box can still be reached, and its line chooses the b
 test('no choice covers what is on the page', async ({ page }) => {
   const ui = await open(page);
   await choose(ui, 'box');
-  await press(ui.settings.locator('[data-pick=fill]'));
-  const fills = await ui.frame
-    .locator('[role=menu] [data-item]')
-    .evaluateAll((items) => items.map((item) => (item as HTMLElement).dataset['item'] ?? ''));
-  expect(fills).toEqual(['none', 'yellow', 'green', 'blue', 'pink']);
-  await press(ui.item('yellow'));
-  await expect(ui.hint).toHaveText(ui.says('drawHides'));
+  const fills = ['none', 'yellow', 'green', 'blue', 'pink'];
+  const look = ui.settings.locator('[data-pick=look]');
+  if ((await look.count()) > 0) {
+    // On a phone in a sheet, which says it itself.
+    await press(look);
+    const sheet = ui.frame.locator('.look-sheet');
+    const all = sheet.locator('.part-dots').last().locator('input');
+    expect(
+      await all.evaluateAll((items) => items.map((item) => (item as HTMLInputElement).value)),
+    ).toEqual(fills);
+    await expect(sheet.getByText(ui.says('drawHides'))).toHaveCount(0);
+    await press(sheet.locator('label:has(input[value=pink])'));
+    await expect(sheet.getByText(ui.says('drawHides'))).toBeInViewport();
+    await ui.frame.page().keyboard.press('Escape');
+  } else {
+    await press(ui.settings.locator('[data-pick=fill]'));
+    expect(
+      await ui.frame
+        .locator('[role=menu] [data-item]')
+        .evaluateAll((items) => items.map((item) => (item as HTMLElement).dataset['item'] ?? '')),
+    ).toEqual(fills);
+    await press(ui.item('yellow'));
+    await expect(ui.hint).toHaveText(ui.says('drawHides'));
+  }
   // The darkest words are at least 4.5 times as dark as the darkest fill, as on a page of any site.
   const light = (parts: readonly number[]) => {
     const [r = 0, g = 0, b = 0] = parts.map((part) =>
