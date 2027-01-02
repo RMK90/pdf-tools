@@ -360,6 +360,15 @@ export function useLines(setup: Setup): LinesView {
     onClick: (event) => {
       const target = event.target as Element;
       const stage = target.closest('.stage');
+      if (stage !== null && target === stage) {
+        // The line came between the press and the release, so this click is neither for it nor for the page.
+        const at = lineAt(spotOn(stage, event));
+        if (at === undefined || pressedAt.current === undefined) return;
+        if (lineAt(pressedAt.current)?.line !== at.line) return;
+        event.stopPropagation();
+        choose(at);
+        return;
+      }
       // The keyboard presses links too, at no place on the page.
       if (stage === null || !target.matches('.page-link') || event.detail === 0) return;
       const line = lineAt(spotOn(stage, event));
