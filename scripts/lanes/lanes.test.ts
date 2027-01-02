@@ -23,9 +23,16 @@ const env = { ...process.env, GATE_HELD: undefined, GATE_LOOK: '0.05', E2E_WORKE
 const sh = (file: string, ...args: string[]) =>
   spawnSync(bash, [file, ...args], { env, encoding: 'utf8', cwd: root });
 const lane = (...args: string[]) => sh(`${session}/run.sh`, ...args);
-const git = (cwd: string, ...args: string[]) => {
+const git = (cwd: string, ...args: string[]) => gitAt(undefined, cwd, ...args);
+/** With the date of a commit, where it matters. */
+const gitAt = (date: string | undefined, cwd: string, ...args: string[]) => {
   const own = ['-c', 'user.name=Test', '-c', 'user.email=test@users.noreply.github.com'];
-  const { status, stdout, stderr } = spawnSync('git', [...own, ...args], { cwd, encoding: 'utf8' });
+  const when = date === undefined ? {} : { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date };
+  const { status, stdout, stderr } = spawnSync('git', [...own, ...args], {
+    cwd,
+    encoding: 'utf8',
+    env: { ...process.env, ...when },
+  });
   if (status !== 0) throw new Error(stderr);
   return stdout.trim();
 };
@@ -124,6 +131,18 @@ test('the places of commands that were killed are free again', () => {
   expect(lane('a', 'echo', 'hello').stdout).toContain('hello');
   rmSync(`${session}/light`, { recursive: true });
   mkdirSync(`${session}/light`);
+});
+
+test('a place that changes hands while somebody looks at it stays with the new holder', () => {
+  const place = `${root}/changing`;
+  // The first holder ends and another one takes the place, just between reading the number and asking for the process.
+  const { stdout } = sh(
+    '-c',
+    `. "${session}/places.sh"; mkdir "${place}"; echo 1 > "${place}/pid"
+    kill() { echo $$ > "${place}/pid"; return 1; }
+    free_if_gone "${place}"; cat "${place}/pid" && echo held`,
+  );
+  expect(stdout).toContain('held');
 });
 
 test('the main session waits for every place, and works alone', () => {
@@ -262,4 +281,25 @@ test('a lane is silent when neither a commit nor a note is younger than 20 minut
   ]);
   expect(silentLanes(signs, ago(0)).map(({ lane: name }) => name)).toEqual(['b', 'd']);
   expect(silentLanes(signs, ago(0))[0]?.minutes).toBe(20);
+});
+
+test('the watch names a silent lane, however the folder of the worktrees was written', () => {
+  const old = `${root}/old`;
+  mkdirSync(`${old}/a`, { recursive: true });
+  mkdirSync(`${old}/b`);
+  for (const name of ['a', 'b']) git(`${old}/${name}`, 'init', '--quiet');
+  git(`${old}/a`, 'commit', '--quiet', '--allow-empty', '-m', 'now');
+  gitAt('2027-01-01T00:00:00Z', `${old}/b`, 'commit', '--quiet', '--allow-empty', '-m', 'long ago');
+  // As a shell on Windows says it: "/c/...", which Node does not find.
+  const asShell = old.replace(/^([A-Z]):/i, (_, drive: string) => `/${drive.toLowerCase()}`);
+  const start = path.join(import.meta.dirname, 'start.sh');
+  expect(sh(start, `${root}/watched`, asShell, 'a', 'b').status).toBe(0);
+  const { stdout, stderr } = spawnSync(
+    process.execPath,
+    [path.join(import.meta.dirname, 'watch.ts'), `${root}/watched`],
+    { encoding: 'utf8' },
+  );
+  expect(stderr).toBe('');
+  expect(stdout).toMatch(/^SILENT, lane b: no commit and no note for \d+ minutes$/m);
+  expect(stdout).not.toContain('SILENT, lane a');
 });

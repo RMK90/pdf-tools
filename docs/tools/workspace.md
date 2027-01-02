@@ -24,6 +24,8 @@ those that show a page to work on, at 1280x900 and 390x844, in all three engines
 
 - A tool fills the window as soon as it has a file, in every state, also while it works and with its result. That
   never depends on what is in the file. The frame sends `fill`, without a value; the page around it takes the height from the window.
+- Without scripts the place of the tool says in one line that it needs them (`tool.needsScripts`, `<noscript>` in `ToolPage.astro`, the only
+  component that has the frame). The line "The tool didn't load" stays away then (`global.css`). Proof: `e2e/recovery.spec.ts`.
 - Every part of a tool stands in `Workspace`, as `stage` or as `side`. Both share one root, so that a tool finds
   its parts in either.
 - Messages of the tool and problems stand in one place (`.says`), which does not move the page.
@@ -38,6 +40,19 @@ those that show a page to work on, at 1280x900 and 390x844, in all three engines
 - `compare` has two named places instead of a list (`compare-files.tsx`). The order of the files is the order of the places.
 - `compare` takes the same layout once it has an answer: the pages on one side, the differences beside them. It does
   so for files that are the same, too, so the page around the tool learns nothing.
+
+## What can be pressed
+
+Proof: `e2e/first-window.spec.ts` measures every tool with its file and its result, `e2e/one-scrollbar.spec.ts` with long
+lists, and `e2e/tool-targets.spec.ts` the states between, all with `e2e/measure-step.js`.
+
+- Whatever can be pressed is 44 pixels high and wide, with a mouse too. Beside a large page a row of a file has the
+  name above and the buttons below, and links that save one file are as high as a button.
+- No text is under 12 pixels, and nothing reaches over the edge of the window or of the part it stands in. What does not fit in one row
+  of choices goes into the next one: a row that scrolls sideways hides what is in it.
+- `node scripts/design/tool-steps/steps.ts --out=<folder>` takes a picture of every step of every tool, with each thing
+  unfolded, and `tool-steps/sheets.ts` puts them beside one another. With `--measure` it measures the same steps, and
+  `tool-steps/table.ts` lists the faults. Run it after a change that many tools share.
 
 ## One scrollbar
 

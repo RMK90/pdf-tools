@@ -249,6 +249,14 @@ describe('deleting pages while reordering', () => {
     expect(keptPages(marked, 'act').map(({ page }) => page)).toEqual([2]);
   });
 
+  test('one page is named, and of several the number is said', () => {
+    const moved = apply(start(4), { type: 'move', from: 3, to: 0 });
+    const noticeOf = (...positions: number[]) =>
+      editPages(moved, { type: 'remove', positions }).notice;
+    expect(noticeOf(0)).toEqual({ type: 'removed', count: 1, isRemoved: true, page: 4 });
+    expect(noticeOf(0, 1)).toEqual({ type: 'removed', count: 2, isRemoved: true });
+  });
+
   test('a marked page is brought back by deleting it again', () => {
     const back = apply(
       start(3),

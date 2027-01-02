@@ -97,7 +97,8 @@
 
 .help-text {
   position: absolute;
-  z-index: 3;
+  /* Above the row that stays in view over the pages. */
+  z-index: 4;
   inset-block-start: 100%;
   inset-inline-end: 0;
   inline-size: min(100%, 24rem);
@@ -127,6 +128,12 @@
   display: grid;
   gap: var(--space-3);
   min-inline-size: 0;
+}
+
+/* All shapes are in view, in rows, three of them on a phone. */
+.workspace-stage > .choice-row {
+  flex-wrap: wrap;
+  overflow: visible;
 }
 
 /* One line is kept free, so that the button stays where it is. */
@@ -317,9 +324,35 @@
     justify-self: center;
     inline-size: min(100%, 23rem);
   }
-  /* Beside the page the words of a file need the room more than its buttons. */
-  .workspace-side .file-actions > .icon-button {
-    inline-size: 2.25rem;
+  /* Beside the page a name gets all of the width, and the buttons stand in the line of the size. */
+  .workspace-side .file:has(.handle) {
+    grid-template:
+      'handle preview name name' auto
+      'handle preview details actions' auto
+      'handle preview numbers numbers' auto / auto auto minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+  .workspace-side .file:has(.handle) > .file-text {
+    display: contents;
+  }
+  .workspace-side .file:has(.handle) .file-name {
+    grid-area: name;
+  }
+  .workspace-side .file:has(.handle) .file-text > .hint {
+    grid-area: details;
+  }
+  /* A file that cannot be used has no numbers, and a reason that needs the width. */
+  .workspace-side .file:has(.handle) .file-text > :is(.file-numbers, .problem) {
+    grid-area: numbers;
+  }
+  .workspace-side .file:has(.handle) > .file-actions {
+    grid-area: actions;
+  }
+  .workspace-side .file > .handle {
+    grid-area: handle;
+  }
+  .workspace-side .file:has(.handle) > .preview {
+    grid-area: preview;
   }
   .workspace-side .file > .handle {
     inline-size: 1.25rem;
@@ -402,6 +435,13 @@
   .workspace-side .options {
     gap: var(--space-2);
   }
+  /* In one row, also with a wide font. */
+  .workspace-side .text-starts > .stage-tools {
+    gap: var(--space-1);
+  }
+  .workspace-side .text-starts .button {
+    padding-inline: var(--space-3);
+  }
   /* The panel scrolls, so nothing in it does (scroll-box.ts). Two lists have rules of their own. */
   .workspace-side :is(.page-scroller, .part-scroller, .redact-list, .crop-report) {
     block-size: auto;
@@ -445,7 +485,6 @@
     grid-area: list;
   }
   .workspace-side .part-row {
-    --size-control: 2.5rem;
     grid-template-columns: 1.75rem minmax(0, 1fr) auto auto;
     grid-template-rows: 1.5rem auto;
     grid-template-areas:
@@ -456,9 +495,6 @@
   }
   .workspace-side .part-swatch {
     block-size: 1.375rem;
-  }
-  .workspace-side .part-row .icon-button {
-    inline-size: 2rem;
   }
   .workspace-side .part-handle {
     inline-size: 1.75rem;

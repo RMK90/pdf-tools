@@ -128,6 +128,17 @@ for (const locale of written) {
       await expect(ui.taken).toHaveCount(3);
       await expect(ui.saveAll).toBeInViewport();
       expect(await widestGap(frame, '.zip-taken')).toBeLessThan(MOST_GAP);
+      // The size stands beside the name, not above it.
+      const apart = await frame.locator('.zip-taken > li').evaluateAll((rows) =>
+        rows.map((row) => {
+          const [name, bytes] = [...row.querySelectorAll('a > bdi, .hint > bdi')].map((text) => {
+            const { top, height } = text.getBoundingClientRect();
+            return top + height / 2;
+          });
+          return Math.abs((name ?? 0) - (bytes ?? 99));
+        }),
+      );
+      expect(Math.max(...apart)).toBeLessThan(3);
       await check();
     });
   }

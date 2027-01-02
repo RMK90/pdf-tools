@@ -117,14 +117,15 @@ export function HeaderSlots({ shape, options, texts, onOptions }: Props) {
               class="slot-says"
               data-slot-says={name}
               data-place={place}
-              dir="auto"
               aria-hidden="true"
               style={{
                 [edge === 'top' ? 'insetBlockStart' : 'insetBlockEnd']: `calc(${block} + 0.5rem)`,
               }}
             >
-              {/* Until it is drawn, what was typed. */}
-              {(texts.length === filled.length ? texts[filled.indexOf(name)] : undefined) ?? text}
+              {/* Until it is drawn, what was typed. Its direction is that of the text alone, or it would change sides. */}
+              <bdi>
+                {(texts.length === filled.length ? texts[filled.indexOf(name)] : undefined) ?? text}
+              </bdi>
             </span>
           ),
           open === name && (

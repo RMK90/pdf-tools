@@ -1,5 +1,6 @@
 import { expect, test, type Frame } from '@playwright/test';
 import { chooseFiles, openTool, pdfFile, toolPages, unfold } from './frame.ts';
+import { measured } from './measure-step.ts';
 import { chooseWay, hideFiles, open, showFiles, tool } from './pages-ui.ts';
 import { READ, scan, scanFile } from './scan-ui.ts';
 import { filesFor } from './tool-files.ts';
@@ -140,12 +141,19 @@ for (const height of [900, 640]) {
       await expect.poll(counted).toBeLessThanOrEqual(1);
       if ((await frame.locator('details[data-fold]').count()) > 0) await unfold(frame);
       await expect.poll(counted).toBeLessThanOrEqual(1);
+      // What was folded away, and below the result, can be pressed as easily. One height is enough for it.
+      const arePressed = async () => {
+        if (height !== 900 || id === 'edit-pdf') return;
+        expect.soft((await measured(frame)).small).toEqual([]);
+      };
+      await arePressed();
       const start = frame.locator('[data-action=start]');
       // It needs a password first, and its result has no list.
       if (id === 'protect' || !(await start.isEnabled())) return;
       await start.click();
       await expect(frame.locator('.job[data-result], .job[data-answer]').first()).toBeVisible(WORK);
       await expect.poll(counted).toBeLessThanOrEqual(1);
+      await arePressed();
     });
   }
 }

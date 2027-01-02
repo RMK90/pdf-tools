@@ -110,7 +110,13 @@ export type PageNotice =
       readonly total: number;
     }
   | { readonly type: 'moved-many'; readonly count: number; readonly position: number }
-  | { readonly type: 'removed'; readonly count: number; readonly isRemoved: boolean }
+  | {
+      readonly type: 'removed';
+      readonly count: number;
+      readonly isRemoved: boolean;
+      /** The only one, where it stays in the list. */
+      readonly page?: number;
+    }
   | { readonly type: 'last-page' }
   /** Parts are counted from 1. "moved" counts pages taken from other parts. */
   | {
@@ -326,9 +332,15 @@ function editOnce(state: PagesState, edit: Exclude<PageEdit, { type: 'undo' | 'r
       if (marked.every(({ removed }) => removed === true)) {
         return { state, notice: { type: 'last-page' } };
       }
+      const [only] = marking;
+      const page = only === undefined ? undefined : items[only]?.page;
+      const isNamed = marking.size === 1 && page !== undefined && edit.leaves !== true;
       return {
         state: { ...state, items: marked },
-        notice: { type: 'removed', count: marking.size, isRemoved },
+        notice: {
+          ...{ type: 'removed', count: marking.size, isRemoved },
+          ...(isNamed ? { page: page + 1 } : {}),
+        },
       };
     }
     case 'insert': {

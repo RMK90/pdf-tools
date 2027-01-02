@@ -1,6 +1,7 @@
 import {
   EngineError,
   type EngineSession,
+  type FormField,
   type LineChange,
   type RemoteEngine,
 } from '@pdf-tools/pdf-core';
@@ -1187,6 +1188,20 @@ describe('tools that write on pages', () => {
     await workspace.start({}, input);
     expect(operate.mock.calls[0]?.[1].input).toEqual(input);
     expect(JSON.stringify(workspace.state)).not.toMatch(/geheim|privat/);
+  });
+
+  test('hand on no code word of a form', async () => {
+    const pin = { key: '7', type: 'text', value: '', isSecret: true } as FormField;
+    const formFields = () => Promise.resolve({ kind: 'fields' as const, fields: [pin] });
+    const startEngine = () => {
+      const session = fake.start();
+      return { ...session, engine: { ...session.engine, formFields } };
+    };
+    const reads = { multiFile: false, showsPages: 'stage', readsForm: true } as const;
+    workspace = new Workspace(setup({ ...reads, startEngine }));
+    await ready();
+    await workspace.start({}, { formValues: { 7: 'geheim', 8: 'seen' } });
+    expect(operate.mock.calls[0]?.[1].input.formValues).toEqual({ 7: '', 8: 'seen' });
   });
 
   test('tell the interface when text cannot be written, and go on', async () => {
