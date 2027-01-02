@@ -33,7 +33,11 @@ those that show a page to work on, at 1280x900 and 390x844, in all three engines
   the button (`data-empty` in `components.css`). The frame keeps the height of the empty tool and sends nothing.
   `e2e/skipped-file.spec.ts` goes through every tool at 1280 and 390 px, and through every language on a phone.
 - A tool for several files (`bates`) shows their list beside the page. On a phone lists come after the options.
-- Choices of two or three short values are one row of chips, with the hint of the chosen one only (`chips.tsx`). Places on
+- Buttons, ticks, fields and sheets are the parts of `packages/ui/src/parts`. One button of a view is `primary`. What can't be
+  used yet is `isOff`, and keeps the focus. A link that saves a file and a field for files are no buttons, so they
+  have the class `button`, which looks the same. Passwords stand in the same box, without `Field`, since nothing may hold them.
+- Choices of two or three short values are one `SegmentedChoice`, with the hint of the chosen one only (`chips.tsx`). Nine shapes
+  of a picture, or the sizes of a photo, stay a row of `choice-row`, which takes more lines. Places on
   a page are chosen on a small picture of a page (`PlacePicker`); their names are there for screen readers.
 - A single file that needs a password shows the field and the main button, and no empty page. In `unlock` the main button takes
   the password. The state never holds it: the button asks the field.
@@ -64,8 +68,8 @@ Proof: `e2e/one-scrollbar.spec.ts`, for every tool.
 - `split` is the exception: its list of files takes the room that is left and scrolls, at any height, and the panel
   does not.
 - `compare` gives its list what is left, too.
-- `edit-pdf` has a frame of its own: its options lie above the page, and a column of small pages before it, which scrolls, too. It
-  is a second thing to work on, not part of the options (`edit-pdf.md`).
+- `edit-pdf` has all of the window, and a frame of its own (`edit-pdf.md`). Its pages scroll, and so does each panel beside them by itself
+  (`edit-pdf-pages.md`).
 - On a narrow screen the page of every tool with a grid of pages scrolls, and nothing in it. The files of `split` open over the
   page. What is scrolled into view is measured from above the main button and below the bar, which stay in place (`coveredIn`).
 

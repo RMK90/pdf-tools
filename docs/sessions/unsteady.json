@@ -49,6 +49,22 @@
       }
     },
     {
+      "test": "edit-pdf-form.spec.ts › one undo goes back through fields, text and pages, and shows where",
+      "seen": [
+        {
+          "session": "S47",
+          "project": "mobile",
+          "where": "here, 2027-01-02"
+        }
+      ],
+      "cause": {
+        "session": "S47",
+        "of": "tool",
+        "what": "A press on the open page did not hold the view: where the page before filled more of it, the bar went on naming that page, or it opened under the hand 100 ms later",
+        "isMended": true
+      }
+    },
+    {
       "test": "edit-pdf-line.spec.ts › what is found and copied are the new words of a line, and no longer the old ones @cross",
       "seen": [
         {
@@ -60,12 +76,17 @@
           "session": "S45",
           "project": "dark",
           "where": "https://github.com/RMK90/pdf-tools/actions/runs/53082820708"
+        },
+        {
+          "session": "S47",
+          "project": "mobile",
+          "where": "https://github.com/RMK90/pdf-tools/actions/runs/53278592923"
         }
       ],
       "cause": {
-        "session": "S45",
+        "session": "S47",
         "of": "test",
-        "what": "It selected a line while the words of the page were being read again, and now waits for them",
+        "what": "It pressed the keys for copying while the listener for it was still on its way to the frame, two milliseconds later in the trace, so nothing answered. In S45 it also selected a line while the words were being read again",
         "isMended": true
       }
     },
@@ -98,6 +119,22 @@
         "session": "S46",
         "of": "tool",
         "what": "Safari tells of scrolling late: a page that was about to open still opened after Home had left it, and the view went back to it",
+        "isMended": true
+      }
+    },
+    {
+      "test": "edit-pdf-things.spec.ts › with the keyboard › text: every step is one undo, and it is saved where it was seen @cross",
+      "seen": [
+        {
+          "session": "S47",
+          "project": "chromium",
+          "where": "here, 2027-01-02"
+        }
+      ],
+      "cause": {
+        "session": "S47",
+        "of": "tool",
+        "what": "A text was gone until the engine had drawn it in its new colour, and the test was green only when it looked in that moment: it waited for a pixel that the thin letters of a sharper picture never cover whole",
         "isMended": true
       }
     },

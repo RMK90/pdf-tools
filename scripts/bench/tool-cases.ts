@@ -177,6 +177,28 @@ function whole(folder: string, size: string): string[] {
   return [path];
 }
 
+/** A tick on the open page of the editor, with its tool for text. */
+const addMark = async (frame: Frame) => {
+  await frame.locator('[data-tool=text]').click();
+  await frame.locator('.tool-settings label:has(input[value=tick])').click();
+  await frame.locator('.stage-scroller').press('Enter');
+  await frame.locator('[data-placed]').first().waitFor();
+};
+/** Something in "Organise pages" of the editor, and back to the page. */
+const organise = async (frame: Frame, work: () => Promise<void>) => {
+  await frame.locator('[data-action=organise]').click();
+  await frame.locator('[data-organise] .tile').first().waitFor();
+  await work();
+  const done = frame.locator('[data-organise] [data-action=done]');
+  if ((await done.count()) > 0) await done.click();
+};
+const moveFirst = (frame: Frame) =>
+  organise(frame, async () => {
+    const first = frame.locator('[data-organise] .tile').first();
+    await first.press('Space');
+    await first.press('Alt+ArrowRight');
+  });
+
 /** A form in the editor. Run "pnpm bench:tools edit-pdf-form edit-pdf-form-permanent". */
 const editorForm = (flatten: boolean): ToolCase => ({
   page: 'edit-pdf',
@@ -184,12 +206,11 @@ const editorForm = (flatten: boolean): ToolCase => ({
   prepare: async (frame) => {
     await frame.locator('.stage[data-drawn=true]').waitFor();
     await frame.locator('.form-control').fill('Mona Ahmad');
-    if (flatten) await frame.locator('[data-option=permanent]').check();
-    await frame.locator('[data-tab=text]').click();
-    await frame.locator('.choice-row label', { hasText: 'Tick' }).click();
-    await frame.locator('[data-action=add-item]').click();
-    await frame.locator('[data-tab=pages]').click();
-    await frame.getByRole('button', { name: 'Move forward', exact: true }).click();
+    await addMark(frame);
+    await moveFirst(frame);
+    if (!flatten) return;
+    await frame.locator('[data-split=more]').click();
+    await frame.locator('[data-option=permanent]').check();
   },
   engine: (engine, [file]) => {
     if (file === undefined) throw new Error('No file');
@@ -248,18 +269,19 @@ const editorFinish = ({ size, hidden = false, password }: Finishing): ToolCase =
   files: withUnseen,
   prepare: async (frame) => {
     await frame.locator('.stage[data-drawn=true]').waitFor();
-    await frame.locator('.choice-row label', { hasText: 'Tick' }).click();
-    await frame.locator('[data-action=add-item]').click();
-    await frame.locator('[data-tab=pages]').click();
-    await frame.locator('[data-panel=crop]').click();
-    await frame.locator('.box-kept').press('Shift+ArrowUp');
-    await frame.locator('[data-action=finish]').click();
+    await addMark(frame);
+    await organise(frame, async () => {
+      await frame.locator('[data-organise] .tile').first().press('Space');
+      await frame.locator('[data-action=crop]').click();
+      await frame.locator('.box-kept').press('Shift+ArrowUp');
+      await frame.locator('[data-action=crop-done]').click();
+    });
+    await frame.locator('[data-split=more]').click();
     if (hidden) await frame.locator('[data-option=hidden]').check();
-    if (size !== undefined) await frame.locator(`.finish-panel input[value=${size}]`).check();
+    if (size !== undefined) await frame.locator(`.finish-size input[value=${size}]`).check();
     if (password === undefined) return;
     await frame.locator('[data-option=password]').check();
-    for (const field of await frame.locator('.new-password .text-input').all())
-      await field.fill(password);
+    await frame.locator('[data-option=new-password]').fill(password);
   },
   engine: async (engine, [file]) => {
     if (file === undefined) throw new Error('No file');
@@ -319,6 +341,7 @@ const editorLine = (toOther: (text: string) => string): ToolCase => {
     files: whole,
     prepare: async (frame) => {
       await frame.locator('.stage[data-drawn=true]').waitFor();
+      await frame.locator('[data-tool=line]').click();
       const line = frame.locator('[data-line]').first();
       const words = await line.getAttribute('aria-label');
       await line.click();
@@ -326,8 +349,7 @@ const editorLine = (toOther: (text: string) => string): ToolCase => {
       if (isInOurs) await frame.locator('.line-preview').waitFor();
       await frame.locator('.line-field input').press('Enter');
       await frame.locator('[data-line-picture]').waitFor();
-      await frame.locator('[data-tab=pages]').click();
-      await frame.getByRole('button', { name: 'Move forward', exact: true }).click();
+      await moveFirst(frame);
     },
     engine: async (engine, [file]) => {
       if (file === undefined) throw new Error('No file');
@@ -371,18 +393,15 @@ const editorAdds: ToolCase = {
   },
   prepare: async (frame) => {
     await frame.locator('.stage[data-drawn=true]').waitFor();
-    const addMark = async () => {
-      await frame.locator('[data-tab=text]').click();
-      await frame.locator('.choice-row label', { hasText: 'Tick' }).click();
-      await frame.locator('[data-action=add-item]').click();
-    };
-    await addMark();
-    await frame.locator('[data-tab=pages]').click();
-    await frame.locator('[data-panel=add]').click();
-    await frame.locator('.page-panel input[type=file]').setInputFiles(addedPath);
-    // The first of the new pages is open then.
-    await frame.locator('.page-cell[data-position="1"][aria-current]').waitFor();
-    await addMark();
+    await addMark(frame);
+    await organise(frame, async () => {
+      const tiles = frame.locator('[data-organise] .tile[aria-selected=true]');
+      await frame.locator('[data-organise] input[type=file]').setInputFiles(addedPath);
+      // The new pages are chosen then, and a press of Enter opens one.
+      await tiles.first().waitFor();
+      await tiles.first().press('Enter');
+    });
+    await addMark(frame);
   },
   engine: (engine, [file]) => {
     if (file === undefined) throw new Error('No file');
@@ -398,6 +417,36 @@ const editorAdds: ToolCase = {
     const [first = [], more = []] = [id, added].map(pagesOf);
     const picks = [...first.slice(0, 1), ...more, ...first.slice(1)];
     engine.save(engine.assemble(picks), { protectLike: id });
+  },
+};
+
+/** Every page a second time in the editor. Run "pnpm bench:tools edit-pdf-copies". */
+const editorCopies: ToolCase = {
+  page: 'edit-pdf',
+  files: whole,
+  prepare: async (frame) => {
+    await frame.locator('.stage[data-drawn=true]').waitFor();
+    await frame.locator('[data-action=organise]').click();
+    const tiles = frame.locator('[data-organise] .tile');
+    await tiles.first().press('ControlOrMeta+a');
+    await frame.locator('[data-action=duplicate]').click();
+    await frame.locator('[data-action=done]').click();
+  },
+  engine: (engine, [file]) => {
+    if (file === undefined) throw new Error('No file');
+    const id = engine.open(file);
+    const count = engine.pageCount(id);
+    const twice = engine.openWithCopies(
+      id,
+      Array.from({ length: count }, (_, page) => page),
+    );
+    const curves = [[5, 5, 15, 15, 20, 20]] as const;
+    const line = { type: 'strokes', size: [20, 20], color: [0, 0, 0] } as const;
+    const strokes = [{ width: 2, start: [0, 0], curves }] as const;
+    const place = { content: 0, page: count, at: [100, 100] } as const;
+    const document = engine.stamp(twice, [{ ...line, strokes }], [place]);
+    const pages = Array.from({ length: count * 2 }, (_, page) => ({ document, page }));
+    engine.save(engine.assemble(pages), { protectLike: id });
   },
 };
 
@@ -498,10 +547,8 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
     files: whole,
     prepare: async (frame) => {
       await frame.locator('.stage[data-drawn=true]').waitFor();
-      await frame.locator('.choice-row label', { hasText: 'Tick' }).click();
-      await frame.locator('[data-action=add-item]').click();
-      await frame.locator('[data-tab=pages]').click();
-      await frame.getByRole('button', { name: 'Move forward', exact: true }).click();
+      await addMark(frame);
+      await moveFirst(frame);
     },
     engine: (engine, [file]) => {
       if (file === undefined) throw new Error('No file');
@@ -537,8 +584,7 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       for (let view = 0; view < 40; view++)
         await frame.locator('.stage-scroller').press('PageDown');
       await frame.locator('.stage[data-drawn=true]').waitFor();
-      await frame.locator('.choice-row label', { hasText: 'Tick' }).click();
-      await frame.locator('[data-action=add-item]').click();
+      await addMark(frame);
     },
     engine: (engine, [file]) => {
       if (file === undefined) throw new Error('No file');
@@ -562,13 +608,15 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
     files: whole,
     prepare: async (frame) => {
       await frame.locator('.stage[data-drawn=true]').waitFor();
-      await frame.locator('[data-tab=sign]').click();
-      await frame.locator('input[value=type]').press('Space');
+      await frame.locator('[data-tool=sign]').click();
+      await frame.locator('[data-sheet] input[value=type]').press('Space');
       await frame.getByLabel('Your name', { exact: true }).fill('Ann Example');
       await frame.locator('[data-action=add-name]').click();
       await frame.locator('[data-placed]').waitFor();
-      await frame.locator('[data-tab=pages]').click();
-      await frame.getByRole('button', { name: 'Rotate right', exact: true }).click();
+      await organise(frame, async () => {
+        await frame.locator('[data-organise] .tile').first().press('Space');
+        await frame.locator('[data-action=rotate]').click();
+      });
     },
     engine: (engine, [file]) => {
       if (file === undefined) throw new Error('No file');
@@ -587,14 +635,13 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
     files: whole,
     prepare: async (frame) => {
       await frame.locator('.stage[data-drawn=true]').waitFor();
-      await frame.locator('[data-tab=draw]').click();
-      await frame.locator('input[value=box]').press('Space');
-      await frame.locator('[data-action=add-shape]').click();
-      await frame.locator('input[value=stamp]').press('Space');
+      await frame.locator('[data-tool=shape]').click();
+      await frame.locator('.tool-settings input[value=box]').press('Space');
+      await frame.locator('.stage-scroller').press('Enter');
+      await frame.locator('[data-tool=stamp]').click();
       await frame.locator('[data-stamp=Paid]').click();
       await frame.locator('[data-placed]').nth(1).waitFor();
-      await frame.locator('[data-tab=pages]').click();
-      await frame.getByRole('button', { name: 'Move forward', exact: true }).click();
+      await moveFirst(frame);
     },
     engine: (engine, [file]) => {
       if (file === undefined) throw new Error('No file');
@@ -627,10 +674,9 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       await frame.locator('.stage[data-drawn=true]').waitFor();
       await frame.locator('.stage [data-word]').first().waitFor({ state: 'attached' });
       await frame.locator('.stage-scroller').press('Shift+ArrowRight');
-      await frame.locator('[data-words=note]').click();
+      await frame.locator('.word-bar-room [data-action=note]').click();
       await frame.locator('.mark-box textarea').fill('Is this right?');
-      await frame.locator('[data-tab=pages]').click();
-      await frame.getByRole('button', { name: 'Move forward', exact: true }).click();
+      await moveFirst(frame);
     },
     engine: (engine, [file]) => {
       if (file === undefined) throw new Error('No file');
@@ -655,6 +701,7 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
   // The same with a letter that the font lacks, so that the line goes into a font of ours.
   'edit-pdf-own-font': editorLine((text) => `${withoutLastWord(text)} ż`),
   'edit-pdf-add': editorAdds,
+  'edit-pdf-copies': editorCopies,
   'header-footer': {
     files: whole,
     // A number on every page, and the date.
@@ -740,7 +787,7 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       for (const field of await frame.locator('.new-password input[type=password]').all())
         await field.fill('Open Sesame 7!');
       // The names hidden: everything is packed twice, and both ZIPs are opened again.
-      await frame.locator('.options > label.choice input').check();
+      await frame.locator('.options .part-check-row input').first().check();
     },
   },
   unzip: {

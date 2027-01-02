@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { tools } from '@pdf-tools/tools';
-import { download, openTool, resultLink, toolPages } from './frame.ts';
+import { download, openTool, pressSave, resultLink, toolPages } from './frame.ts';
 import { realFiles, type RealFile } from './real-files.ts';
 
 /**
@@ -35,9 +35,12 @@ for (const { id } of tools) {
       await expect(frame.locator('[data-file]')).toHaveCount(files.length, WORK);
       await expect(frame.locator('[data-file=opening]')).toHaveCount(0, WORK);
       await real.prepare?.(frame);
-      const start = frame.locator('[data-action=start]');
-      await expect(start).toBeEnabled(WORK);
-      await start.click();
+      if (id === 'edit-pdf') await pressSave(frame);
+      else {
+        const start = frame.locator('[data-action=start]');
+        await expect(start).toBeEnabled(WORK);
+        await start.click();
+      }
     }
     const { gives } = real;
     if (typeof gives !== 'string') {

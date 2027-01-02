@@ -76,6 +76,7 @@ export const en: Addresses = {
   guides: 'guides',
   'guides/pdf-metadata': 'what-metadata-does-a-pdf-have',
   'guides/arabic-text': 'why-arabic-copied-from-pdf-is-wrong',
+  'guides/how-we-test': 'how-we-test',
   privacy: 'privacy',
   terms: 'terms',
   about: 'about',

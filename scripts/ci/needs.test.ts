@@ -18,7 +18,10 @@ describe('what a change needs', () => {
 
   test.each([
     ['the words of the pages', ['docs/KEYWORDS.md', 'docs/sessions/S20-report.md']],
-    ['the figures of the guides', ['docs/tools/inspect.md', 'docs/studies/arabic-text.md']],
+    [
+      'the figures of the guides',
+      ['docs/tools/inspect.md', 'docs/tools/pdf-to-word.md', 'docs/studies/arabic-text.md'],
+    ],
     ['a unit test', ['packages/pdf-core/src/repair.test.ts', 'fixtures/pdf.test.ts']],
   ])('the unit tests alone: %s', (_name, files) => {
     expect(kindOf(files)).toBe('unit');

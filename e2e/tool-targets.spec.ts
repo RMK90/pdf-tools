@@ -29,12 +29,21 @@ for (const size of windows) {
     expect((await measured(frame)).small).toEqual([]);
   });
 
-  test(`watermark, ${at}: the field for a picture`, async ({ page }) => {
+  test(`watermark, ${at}: the field for a picture comes below the choice, which stays`, async ({
+    page,
+  }) => {
     await page.setViewportSize(size);
     const frame = await openTool(page, path('watermark'));
     await chooseFiles(frame, filesFor('watermark'));
-    await press(frame.locator('label', { has: frame.locator('input[value=picture]') }));
+    const choice = frame.locator('label', { has: frame.locator('input[value=picture]') });
+    // Somebody has come to the choice, and sees what it does.
+    await choice.evaluate((label) => {
+      label.scrollIntoView({ block: 'center' });
+    });
+    const before = await choice.boundingBox();
+    await press(choice);
     await expect(frame.locator('.sign-image')).toBeVisible();
+    expect((await choice.boundingBox())?.y).toBeCloseTo(before?.y ?? NaN, 0);
     expect((await measured(frame)).small).toEqual([]);
   });
 
@@ -106,6 +115,22 @@ for (const size of windows) {
     });
     expect(isOnTop).toEqual([true, true, true, true, true]);
   });
+
+  for (const id of ['merge', 'images-to-pdf']) {
+    test(`${id}, ${at}: the row of a file is as high as its words and buttons, and no higher`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      const frame = await openTool(page, path(id));
+      await chooseFiles(frame, filesFor(id));
+      const rows = frame.locator('.workspace-side .file');
+      await expect(rows.nth(1).locator('.hint')).toBeVisible();
+      for (const row of await rows.all()) {
+        const box = await row.boundingBox();
+        expect(box?.height).toBeLessThan(110);
+      }
+    });
+  }
 
   for (const locale of ['ar', 'fr'] as const) {
     test(`reorder, ${at}, ${locale}: where a page was stands in one line below it @cross`, async ({

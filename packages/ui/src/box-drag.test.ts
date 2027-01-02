@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { dragBox, GRIPS, type Hold } from './box-drag.ts';
+import { dragBox, GRIPS, pinchWithin, type Hold } from './box-drag.ts';
 
 const area = { width: 1000, height: 800 };
 const start = { x: 200, y: 100, width: 400, height: 300 };
@@ -131,5 +131,31 @@ describe('with a shape to keep', () => {
       width: 100,
       height: 50,
     });
+  });
+});
+
+describe('with two fingers', () => {
+  const middle = { x: 400, y: 250 };
+  const pinched = (scale: number, to = middle, more = {}) =>
+    pinchWithin(start, { scale, from: middle, to }, { area, least: 10, ...more });
+
+  test('it grows around the middle between them, and keeps its proportions', () => {
+    expect(pinched(1.5)).toEqual({ x: 100, y: 25, width: 600, height: 450 });
+    expect(pinched(0.5)).toEqual({ x: 300, y: 175, width: 200, height: 150 });
+  });
+
+  test('it goes along with them', () => {
+    expect(pinched(1, { x: 430, y: 240 })).toEqual({ ...start, x: 230, y: 90 });
+  });
+
+  test('it stays in the area, and never gets thinner than it may', () => {
+    expect(pinched(9)).toEqual({ x: 0, y: 0, width: 1000, height: 750 });
+    expect(pinched(0.001)).toMatchObject({ height: 10 });
+    expect(pinched(1, { x: 2000, y: 2000 })).toEqual({ ...start, x: 600, y: 500 });
+  });
+
+  test('of a picture it begins and ends on whole numbers', () => {
+    const box = pinched(0.777, middle, { isWhole: true });
+    for (const side of Object.values(box)) expect(Number.isInteger(side)).toBe(true);
   });
 });

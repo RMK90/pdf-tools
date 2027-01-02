@@ -16,7 +16,6 @@ import { FilePicker } from './file-picker.tsx';
 import { FileView, useLookAtFile } from './file-view.tsx';
 import { cropProblem, marginsOf, noCrop, type CropProblem } from './crop.ts';
 import { CompareFiles } from './compare-files.tsx';
-import { CropStage } from './crop-stage.tsx';
 import { batesFirsts, batesNumber } from './bates.ts';
 import type { IdPhotoMode } from './id-photo-mode.ts';
 import type { EditorMode } from './editor-mode.ts';
@@ -24,18 +23,13 @@ import type { ExcelMode } from './excel-mode.ts';
 import type { ScanMode } from './scan-mode.ts';
 import type { PhotoWork } from './id-photo-plan.ts';
 import { cropTarget, startCrop, type CropTarget } from './picture-crop.ts';
-import { PictureCropStage } from './picture-crop-stage.tsx';
 import type { Box } from './placement.ts';
 import { inspectInput, inspectProblem, mayKeep, type InspectProblem } from './inspect-report.ts';
-import { InspectTool } from './inspect-tool.tsx';
 import { addBoxes, noBoxes, redactMarks } from './redact-boxes.ts';
-import { RedactTool } from './redact-tool.tsx';
 import { PropertiesForm } from './properties-form.tsx';
 import { PasswordPrompt, type PasswordPromptHandle } from './password-prompt.tsx';
 import { ResizePanel } from './resize-panel.tsx';
 import { SamplePage } from './sample-page.tsx';
-import { HeaderSlots, HeaderStarts } from './header-slots.tsx';
-import { FormFill } from './form-fill.tsx';
 import { formatBytes } from './format.ts';
 import { Answer, Result, Working, type NextTools } from './job.tsx';
 import type {
@@ -51,10 +45,10 @@ import { useIsBeside } from './media.ts';
 import { NewPassword, type NewPasswordHandle } from './new-password.tsx';
 import { defaultsOf, OptionsPanel } from './options-panel.tsx';
 import { PageGrid } from './page-grid.tsx';
-import { keptPages, type PageChoice, type PageNotice, type PagesState } from './pages.ts';
-import { emptySigning, signingInput, SignTool } from './sign-tool.tsx';
+import { PageNoticeText } from './page-notice.tsx';
+import { keptPages, type PageChoice, type PagesState } from './pages.ts';
+import { emptySigning, signingInput } from './signing.ts';
 import { emptyText, textInput } from './text-items.ts';
-import { TextTool } from './text-tool.tsx';
 import { StampPicture, StampPreview, stampProblem, type StampProblem } from './stamp-preview.tsx';
 import { FilesLine } from './split-files.tsx';
 import { splitProblem, type SplitProblem } from './split-parts.ts';
@@ -66,6 +60,7 @@ import { willDo, type Will } from './will.ts';
 import type { WordScanMode } from './word-scan-mode.ts';
 import { hasNothingToEdit, WordTool, type Before } from './word-tool.tsx';
 import { fillsWindow, Fold, hasStage, Workspace } from './workspace.tsx';
+import { Button } from './parts/index.ts';
 
 export interface ToolViewProps {
   readonly tool: Pick<FrameTool, 'accepts' | 'multiFile' | 'limits' | 'run' | 'fields'>;
@@ -95,6 +90,8 @@ export interface ToolViewProps {
   readonly wordScan?: WordScanMode | undefined;
   /** Of the tools for ZIP files. */
   readonly archive?: ArchiveMode | undefined;
+  /** Of the tools that work on a large page or picture, see "stages.tsx". */
+  readonly stages?: typeof import('./stages.tsx') | undefined;
 }
 
 /** Shows any tool that takes files and makes one, from its registry entry (SPECS.md 5.2). */
@@ -145,6 +142,7 @@ function ToolView({
   editor,
   wordScan,
   archive,
+  stages,
 }: ToolViewProps) {
   const [state, setState] = useState(model.state);
   useEffect(() => model.subscribe(setState), [model]);
@@ -177,6 +175,8 @@ function ToolView({
   const [signing, setSigning] = useState(emptySigning);
   const [texts, setTexts] = useState(emptyText);
   const [edited, setEdited] = useState(editor?.begin);
+  /** Only until the first file is there: after that it says nothing new. */
+  const [wasOpened, setWasOpened] = useState(false);
   const [redacted, setRedacted] = useState(noBoxes);
   const [cropping, setCropping] = useState(noCrop);
   const [formValues, setFormValues] = useState<FormValues>({});
@@ -186,6 +186,7 @@ function ToolView({
     setSigning(({ made }) => ({ ...emptySigning, made }));
     setTexts(emptyText);
     setEdited(editor?.begin);
+    if (fileKey !== undefined) setWasOpened(true);
     setRedacted(noBoxes);
     setCropping(noCrop);
     setFormValues({});
@@ -222,13 +223,9 @@ function ToolView({
   /** Undefined until something is changed. */
   const [properties, setProperties] = useState<DocumentProperties>();
   const shownProperties = properties ?? state.properties;
-  /** Of the editor: the pages that were to be a file of their own, for another try. */
-  const only = useRef<readonly number[]>(undefined);
-  const start = (pagesOnly?: readonly number[]) => {
+  const start = () => {
     const input = inputOf();
-    only.current = pagesOnly;
-    if (input === undefined) return;
-    void model.start(options, pagesOnly === undefined ? input : { ...input, only: pagesOnly });
+    if (input !== undefined) void model.start(options, input);
   };
   /** Of tables that were not found, their lines are left. */
   const startRows = () => {
@@ -244,20 +241,6 @@ function ToolView({
     setOptions(kept);
     void model.start(kept, inspectInput(inspection, kept));
   };
-  /** The same in the editor, whose pages and choices are still there. */
-  const keepInEditor = (kinds: readonly Thing[]) => {
-    const kept = edited && editor?.keeping(edited, kinds);
-    if (kept === undefined || editor === undefined) return;
-    setEdited(kept);
-    const input = editor.input(kept);
-    // A password has to be typed again.
-    if (input === undefined) model.edit();
-    else
-      void model.start(
-        options,
-        only.current === undefined ? input : { ...input, only: only.current },
-      );
-  };
   /** Undefined when something is still missing, which the interface then says. */
   const inputOf = (): WorkInput | undefined => {
     if (archive !== undefined) {
@@ -266,7 +249,6 @@ function ToolView({
     }
     if (tool.run.stage === 'sign') return { stamps: signingInput(signing) };
     if (tool.run.stage === 'text') return { stamps: textInput(texts) };
-    if (editor !== undefined) return edited && editor.input(edited);
     if (tool.run.stage === 'form') return { formValues };
     if (tool.run.stage === 'crop') return { cropping };
     if (tool.run.stage === 'redact') {
@@ -290,11 +272,9 @@ function ToolView({
   };
   const problem = (): PageProblem | undefined => {
     switch (tool.run.stage) {
-      case 'editor': {
-        if (state.adding?.isOpening === true) return 'files.opening';
-        const says = edited && editor?.problem(edited, state.pages, state.adding);
-        return says === undefined ? undefined : { says };
-      }
+      // It saves in its own window.
+      case 'editor':
+        return undefined;
       case 'sign':
         return signing.placed.length === 0 ? 'sign.needsOne' : undefined;
       case 'text':
@@ -346,6 +326,19 @@ function ToolView({
   const isIdle = job.type === 'idle' || job.type === 'failed';
   const fills = fillsWindow(state);
   const onLook = useLookAtFile(model, files);
+  const noticeProps = {
+    maxBytes,
+    multiple: tool.multiFile,
+    choice: grid?.choice,
+    firstOnly: undefined,
+  };
+  const told = useMemo(
+    () =>
+      notice !== undefined && isToldAll(notice)
+        ? { text: <NoticeText {...noticeProps} notice={notice} /> }
+        : undefined,
+    [notice],
+  );
   const change = (some: OptionValues) => {
     if (some['format'] !== undefined) setHasFormat(true);
     setOptions((current) => ({ ...current, ...some, ...inStep(some, locale, tool.fields) }));
@@ -362,7 +355,6 @@ function ToolView({
       }}
       onUnlock={tool.multiFile ? (key, password) => void model.unlock(key, password) : undefined}
       onLook={onLook}
-      pagesNow={tool.run.stage === 'editor' ? state.pages?.items.length : undefined}
       errorOf={archive?.errorOf}
       {...(tool.run.numbersFiles === true ? { numbers: numbersOf(state, options) } : {})}
     />
@@ -376,6 +368,7 @@ function ToolView({
       onChange={(name, value) => {
         change({ [name]: value });
       }}
+      afterFirst={needsPicture && <StampPicture model={model} onPicture={setPicture} />}
     >
       {between}
     </OptionsPanel>
@@ -451,9 +444,9 @@ function ToolView({
         />
       );
     }
-    if (crop !== undefined) {
+    if (crop !== undefined && stages !== undefined) {
       return (
-        <PictureCropStage
+        <stages.PictureCropStage
           {...crop}
           isMoved={drawnCrop?.key === crop.key}
           onBox={(box) => {
@@ -474,46 +467,45 @@ function ToolView({
     const common = { key: fileKey, model, pages };
     switch (tool.run.stage) {
       case 'sign':
-        return <SignTool model={model} pages={pages} state={signing} onChange={setSigning} />;
-      case 'text':
-        return <TextTool {...common} form={state.form} state={texts} onChange={setTexts} />;
-      case 'editor':
         return (
-          editor !== undefined &&
-          edited !== undefined && (
-            <editor.Tool
-              {...common}
-              form={state.form}
-              state={edited}
-              onState={(by) => {
-                setEdited((now) => now && by(now));
-              }}
-              onSave={start}
-            />
+          stages && (
+            <stages.SignTool model={model} pages={pages} state={signing} onChange={setSigning} />
           )
         );
+      case 'text':
+        return (
+          stages && (
+            <stages.TextTool {...common} form={state.form} state={texts} onChange={setTexts} />
+          )
+        );
+      case 'editor':
+        return null;
       case 'redact':
         return (
-          <RedactTool
-            {...common}
-            colour={String(options['colour'])}
-            state={redacted}
-            onChange={setRedacted}
-          >
-            {panel}
-          </RedactTool>
+          stages && (
+            <stages.RedactTool
+              {...common}
+              colour={String(options['colour'])}
+              state={redacted}
+              onChange={setRedacted}
+            >
+              {panel}
+            </stages.RedactTool>
+          )
         );
       case 'inspect':
         return (
-          <InspectTool
-            {...common}
-            inspection={state.inspection}
-            labels={labels.options}
-            options={options}
-            onOption={(thing, isWanted) => {
-              change({ [thing]: isWanted });
-            }}
-          />
+          stages && (
+            <stages.InspectTool
+              {...common}
+              inspection={state.inspection}
+              labels={labels.options}
+              options={options}
+              onOption={(thing, isWanted) => {
+                change({ [thing]: isWanted });
+              }}
+            />
+          )
         );
       case 'letters':
         return (
@@ -546,8 +538,9 @@ function ToolView({
         );
       case 'form':
         return (
+          stages &&
           state.form !== undefined && (
-            <FormFill
+            <stages.FormFill
               {...common}
               form={state.form}
               values={formValues}
@@ -556,22 +549,24 @@ function ToolView({
               }}
             >
               {panel}
-            </FormFill>
+            </stages.FormFill>
           )
         );
       case 'crop':
         return (
-          <CropStage
-            {...common}
-            state={cropping}
-            onChange={setCropping}
-            fields={tool.fields}
-            labels={labels.options}
-            options={options}
-            onOptions={change}
-          >
-            {which}
-          </CropStage>
+          stages && (
+            <stages.CropStage
+              {...common}
+              state={cropping}
+              onChange={setCropping}
+              fields={tool.fields}
+              labels={labels.options}
+              options={options}
+              onOptions={change}
+            >
+              {which}
+            </stages.CropStage>
+          )
         );
       case 'preview':
         return (
@@ -582,7 +577,6 @@ function ToolView({
             firstFile={files.length > 1 ? first.file.name : undefined}
           >
             {isBeside && tool.multiFile && list}
-            {needsPicture && <StampPicture model={model} onPicture={setPicture} />}
             {panel}
             {which}
             {!isBeside && tool.multiFile && list}
@@ -590,26 +584,33 @@ function ToolView({
         );
       case 'header':
         return (
-          <StampPreview
-            {...common}
-            options={options}
-            picture={undefined}
-            firstFile={undefined}
-            over={(shape, texts) => (
-              <HeaderSlots shape={shape} options={options} texts={texts} onOptions={change} />
-            )}
-          >
-            <HeaderStarts options={options} onOptions={change} />
-            <OptionsPanel
-              // The texts are written on the page.
-              fields={tool.fields.filter(({ type }) => type !== 'text')}
-              labels={labels.options}
-              values={options}
-              onChange={(name, value) => {
-                change({ [name]: value });
-              }}
-            />
-          </StampPreview>
+          stages && (
+            <StampPreview
+              {...common}
+              options={options}
+              picture={undefined}
+              firstFile={undefined}
+              over={(shape, texts) => (
+                <stages.HeaderSlots
+                  shape={shape}
+                  options={options}
+                  texts={texts}
+                  onOptions={change}
+                />
+              )}
+            >
+              <stages.HeaderStarts options={options} onOptions={change} />
+              <OptionsPanel
+                // The texts are written on the page.
+                fields={tool.fields.filter(({ type }) => type !== 'text')}
+                labels={labels.options}
+                values={options}
+                onChange={(name, value) => {
+                  change({ [name]: value });
+                }}
+              />
+            </StampPreview>
+          )
         );
       case undefined:
         return null;
@@ -661,6 +662,20 @@ function ToolView({
     );
   };
 
+  if (editor !== undefined && edited !== undefined && files.length > 0) {
+    return (
+      <div class="tool" data-window="" ref={root}>
+        <editor.Window
+          {...{ model, state, edited, next, comfortable, told }}
+          accepts={tool.accepts}
+          onState={(by) => {
+            setEdited((now) => now && by(now));
+          }}
+        />
+        <Announcement {...noticeProps} notice={told === undefined ? notice : undefined} />
+      </div>
+    );
+  }
   return (
     <div
       class="tool"
@@ -697,7 +712,6 @@ function ToolView({
           pages={pages}
           scan={scan}
           excel={excel}
-          editor={editor}
           onRows={startRows}
           wordScan={wordScan}
           archive={archive}
@@ -730,7 +744,6 @@ function ToolView({
           scan={scan}
           before={before}
           excel={excel}
-          editor={editor}
           onRows={startRows}
           wordScan={wordScan}
           archive={archive}
@@ -738,12 +751,10 @@ function ToolView({
             void model.start(options, { archive: decision });
           }}
           onKeep={
-            job.report.type === 'finish' && (job.report.kinds ?? []).length > 0
-              ? keepInEditor
-              : job.report.type === 'inspect' &&
-                  mayKeep(state.inspection, options, job.report.kinds ?? [])
-                ? startKeeping
-                : undefined
+            job.report.type === 'inspect' &&
+            mayKeep(state.inspection, options, job.report.kinds ?? [])
+              ? startKeeping
+              : undefined
           }
           onChange={() => {
             model.edit();
@@ -768,6 +779,11 @@ function ToolView({
       )}
       {isIdle && wordScan !== undefined && files.length === 0 && (
         <wordScan.Above isToolLost={state.notLoaded === true} />
+      )}
+      {editor?.lost !== undefined && !wasOpened && (
+        <p class="notice" data-lost="" role="status">
+          {editor.lost}
+        </p>
       )}
       {isIdle && !isCompare && (
         <div class="source">
@@ -819,29 +835,6 @@ function ToolView({
               isCompare ? (isOnlyNewer ? 'compare.needsOlder' : 'compare.needsNewer') : undefined
             }
             canUnlock={onlyUnlocks && lockedState?.isChecking === false}
-            choice={
-              editor !== undefined &&
-              edited !== undefined && (
-                <editor.AtSave
-                  form={state.form}
-                  state={edited}
-                  onState={(by) => {
-                    setEdited((now) => now && by(now));
-                  }}
-                />
-              )
-            }
-            more={
-              editor !== undefined &&
-              edited !== undefined && (
-                <editor.Finish
-                  state={edited}
-                  onState={(by) => {
-                    setEdited((now) => now && by(now));
-                  }}
-                />
-              )
-            }
             onStart={
               locked === undefined
                 ? () => {
@@ -872,7 +865,7 @@ function ToolView({
           onRetry={() => {
             // The button goes away with this.
             root.current?.querySelector<HTMLElement>('input[type=file]')?.focus();
-            if (job.type === 'failed') start(only.current);
+            if (job.type === 'failed') start();
             else model.retry();
           }}
         />
@@ -946,10 +939,6 @@ interface StartProps {
   readonly missing: 'compare.needsOlder' | 'compare.needsNewer' | undefined;
   /** It takes the password that is asked for, and goes on with it. */
   readonly canUnlock: boolean;
-  /** Something to choose directly before it starts. */
-  readonly choice: ComponentChildren;
-  /** What most people leave alone, folded away after the button. */
-  readonly more: ComponentChildren;
   readonly onStart: () => void;
   /** On a phone: what will be made, in one line above the button. */
   readonly files: ComponentChildren;
@@ -966,8 +955,6 @@ function Start({
   will,
   missing: missingSays,
   canUnlock,
-  choice,
-  more,
   onStart,
   files: filesLine,
 }: StartProps) {
@@ -1002,20 +989,16 @@ function Start({
     <div class="start" data-lists-files={filesLine !== undefined}>
       {isHeavy && <p class="warning">{t('files.heavy')}</p>}
       {filesLine}
-      {choice}
-      <button
-        type="button"
-        class="button"
-        data-kind="main"
+      <Button
+        kind="primary"
         data-action="start"
-        disabled={
+        isOff={
           !canUnlock && (missing > 0 || extra > 0 || !isReady || isBlocked || problem !== undefined)
         }
-        onClick={onStart}
+        onPress={onStart}
       >
         {text}
-      </button>
-      {more}
+      </Button>
       {/* Always one line, so that the button does not move when it changes. */}
       <p class="hint start-says">{says()}</p>
     </div>
@@ -1043,19 +1026,19 @@ function Problem({ job, isLost, errorOf, onRetry }: ProblemProps) {
         )}
       </div>
       {code === 'not-loaded' && (
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          data-action="retry"
-          onClick={onRetry}
-        >
+        <Button data-action="retry" onPress={onRetry}>
           {t('tool.retry')}
-        </button>
+        </Button>
       )}
     </>
   );
 }
+
+/** Everyone can see that a file moved. Why something did not happen has to be said. */
+const isToldAll = (notice: Notice | undefined): boolean =>
+  notice?.type === 'too-large' ||
+  notice?.type === 'cancelled' ||
+  (notice?.type === 'added' && (notice.wrongType !== undefined || notice.isFirstOnly === true));
 
 /** Always present, because screen readers only follow a region that was there before its text. */
 interface AnnouncementProps {
@@ -1068,11 +1051,7 @@ interface AnnouncementProps {
 
 function Announcement(props: AnnouncementProps) {
   const { notice } = props;
-  // Everyone can see that a file moved. Why something did not happen has to be said.
-  const isVisible =
-    notice?.type === 'too-large' ||
-    notice?.type === 'cancelled' ||
-    (notice?.type === 'added' && (notice.wrongType !== undefined || notice.isFirstOnly === true));
+  const isVisible = isToldAll(notice);
   return (
     <p role="status" class={isVisible ? 'notice' : 'visually-hidden'}>
       {notice !== undefined && <NoticeText {...props} notice={notice} />}
@@ -1135,75 +1114,6 @@ function useFocusAfterJob(root: { current: HTMLElement | null }, { files, job }:
     const target = files.length === 0 ? 'input[type=file]' : '[data-action=start]';
     root.current?.querySelector<HTMLElement>(target)?.focus();
   });
-}
-
-function PageNoticeText({ change, isRemoval }: { change: PageNotice; isRemoval: boolean }) {
-  const { t } = useLanguage();
-  switch (change.type) {
-    case 'chosen': {
-      const { page, isChosen } = change;
-      if (isRemoval) return <>{t(isChosen ? 'pages.marked' : 'pages.unmarked', { page })}</>;
-      const count = t('pages.chosenCount', { count: change.count });
-      return <>{`${t(isChosen ? 'pages.chosen' : 'pages.unchosen', { page })} ${count}`}</>;
-    }
-    case 'chosen-many':
-      return (
-        <>{t(isRemoval ? 'pages.markedCount' : 'pages.chosenCount', { count: change.count })}</>
-      );
-    case 'rotated':
-      return <>{t('pages.rotated', { page: change.page, degrees: change.rotation })}</>;
-    case 'rotated-many':
-      return <>{t('pages.rotatedMany', { count: change.count })}</>;
-    case 'moved': {
-      const { page, position, total } = change;
-      return <>{t('pages.moved', { page, position, total })}</>;
-    }
-    case 'moved-many':
-      return <>{t('pages.movedMany', { count: change.count, position: change.position })}</>;
-    case 'removed':
-      if (change.page !== undefined) {
-        const { page, isRemoved } = change;
-        return <>{t(isRemoved ? 'pages.marked' : 'pages.unmarked', { page })}</>;
-      }
-      return (
-        <>{t(change.isRemoved ? 'pages.removed' : 'pages.restored', { count: change.count })}</>
-      );
-    case 'last-page':
-      return <>{t('pages.keepOne')}</>;
-    case 'part-page': {
-      const { page, part, isAdded, moved = 0 } = change;
-      const said = t(isAdded ? 'parts.added' : 'parts.taken', { page, part });
-      return <>{moved > 0 ? `${said} ${t('parts.fromOthers', { count: moved })}` : said}</>;
-    }
-    case 'part-pages': {
-      const said = t('parts.run', { count: change.count, part: change.part });
-      const { moved } = change;
-      return <>{moved > 0 ? `${said} ${t('parts.fromOthers', { count: moved })}` : said}</>;
-    }
-    case 'part-new': {
-      const said = t('parts.new', { part: change.part });
-      const { moved } = change;
-      return <>{moved > 0 ? `${said} ${t('parts.fromOthers', { count: moved })}` : said}</>;
-    }
-    case 'part-active':
-      return <>{t('parts.activeNow', { part: change.part })}</>;
-    case 'part-deleted':
-      return <>{t('parts.deleted', { part: change.part })}</>;
-    case 'part-placed':
-      return <>{t('parts.placed', { part: change.part, position: change.position })}</>;
-    case 'parts-made':
-      return <>{t('parts.made', { count: change.count })}</>;
-    case 'parts-cleared':
-      return <>{t('parts.cleared')}</>;
-    case 'cuts-removed':
-      return <>{t('parts.cutsRemoved')}</>;
-    case 'undone':
-      return <>{t('pages.undone')}</>;
-    case 'redone':
-      return <>{t('pages.redone')}</>;
-    case 'reset':
-      return <>{t('pages.wasReset')}</>;
-  }
 }
 
 type PageProblem =

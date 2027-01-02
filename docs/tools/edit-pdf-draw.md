@@ -1,11 +1,12 @@
 # Drawing in "Edit PDF"
 
-The tab "Draw" of `edit-pdf.md`, on staging. Code: `packages/ui/src/editor/draw/` and `packages/pdf-core/src/annotate/`. Proof: the tests
+The tools "Draw", "Shape", "Note", "Image", "Stamp" and "QR code" of `edit-pdf.md`, on staging. Code: `packages/ui/src/editor/draw/` and `packages/pdf-core/src/annotate/`. Proof: the tests
 beside both, `apps/tool-frame/src/editor/turned-pages.test.ts`, the golden cases `annotate-*`, and `e2e/edit-pdf-draw.spec.ts`.
 
 ## What it does
 
-- A pen, a line, an arrow, a box, an oval, a note, an image, a stamp and a QR code, on any page. "Select" moves and changes them.
+- A pen, a line, an arrow, a box, an oval, a note, an image, a stamp and a QR code, on any page. They are handled as everything else on a page: `signing.md`, "Handling".
+- An image, a stamp and a code are made in a panel at the button, on a phone in a sheet. A new note opens where it was put.
 - Four colours and three thicknesses. A box and an oval can be filled in four light colours, and have no fill at first.
 - Stamps: Approved, Paid, Draft, the date of today, and an image of the visitor. The words are those of the language of the page.
 - A file holds up to 500 of them, and a note up to 1,000 characters.
@@ -52,26 +53,20 @@ The saved page was looked at in the viewers of Chrome and Edge (S45). Both show 
 - The places are shares of the box of the drawing. Making it larger moves the lines apart, and they stay as thick as they were.
 - Safari drags a selected drawing like a picture at the next stroke, which then ends. So the layer prevents what the browser does at `mousedown`, as the pad for signatures does.
 - A second finger ends a stroke without a trace: it makes the pages larger.
+- A pen takes over from a finger. The hand that holds it lies on the page before its tip does, and what that began is no stroke.
 
 ## What can be pressed
 
 - With a tool that draws, a layer lies over the page and all else is paper: also fields, and what was drawn before. Only what is chosen can be moved, which is what was drawn last.
-- With "Select", or in another tab, a box without a fill, a line and a drawing are held by their lines, 20 pixels wide. What lies between can
+- With "Select", or with a tool that does not draw, a box without a fill, a line and a drawing are held by their lines, 20 pixels wide. What lies between can
   be pressed. So a text can go into a box.
 - **While something draws, pulling draws, and selects no words, on every page** (`pulls` in `stage-view.ts`). With "Select", and with images, stamps and codes, words
-  can be selected as in the other tabs (`edit-pdf-reader.md`, "Text").
+  can be selected as with the other tools (`edit-pdf-reader.md`, "Text").
 - The mouse draws on a page that is not open with the first press, which opens it. A finger scrolls there, and a tap opens the page.
-- The corner that resizes listens to `mousedown` too, which does nothing. Chrome gives the press of a finger to the nearest thing that is made for
-  clicks. Without it that was the button beside the corner, and the thing was moved.
-- On a phone the options are one line under the bar that names the tool, its colour and its line: the pen is chosen from the start, so the page is free before the first
-  stroke. A tap on the line opens them, and a tap on a tool that draws closes them again. An image, a stamp and a code still need a press of their own in
-  the options, which stay open for it. The arrow keys go through the tools without closing anything.
-  The line stands there also while they are open, or the page would move under the first stroke.
-- A browser adds the press of a mouse to every tap, a moment later. The buttons for a new note have come up below the page by then, and near the lower edge
-  the press met them instead of the page: the note lost the keyboard. So a tap that draws gets no such press (`draw-layer.tsx`).
-- The first stroke puts open options away too. To scroll the open page with one finger, choose "Select".
-- Choosing a drawing from another tab opens this one with "Select", so that the next press does not draw.
-- The pen needs a pointer. All else has "Add to the middle of the page" for the keyboard, then the arrows, plus, minus and Delete.
+- On a phone the pen is in "Mark", beside the highlighter: both are for marking by hand. The strip above the lower bar has one dot in the present colour, which opens the colours, the thickness and the fill (`LookButton`), and "Done" ends it. So nothing in it has to be pulled along. "Shape" and "Text" have that dot too.
+- A browser adds the press of a mouse to every tap, a moment later. What came up for a new note met that press instead of the page, and the note lost the keyboard. So a tap that draws gets no such press (`draw-layer.tsx`).
+- To scroll the open page with one finger, end the tool. Two fingers scroll and zoom at any time.
+- The pen needs a pointer. With every other tool, Enter on the page places the thing, then come the keys of `signing.md`, "Handling".
 - To give a line another direction, draw it again. Its corner changes only how long it is.
 
 ## QR codes

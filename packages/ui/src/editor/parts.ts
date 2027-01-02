@@ -2,7 +2,7 @@ import type { FormValues } from '@pdf-tools/pdf-core';
 import { emptyForm, formInput, isFormChanged, undoForm, type FormState } from '../form-state.ts';
 import type { HistoryEdit } from '../history-tools.tsx';
 import type { DrawnInput, StampInput, WorkInput } from '../model.ts';
-import { emptySigning, signingInput, undoSigning, type SignState } from '../sign-tool.tsx';
+import { emptySigning, signingInput, undoSigning, type SignState } from '../signing.ts';
 import { cropsInput, noCrops, undoCrops, type CropPages } from './crop-state.ts';
 import { drawnInput, emptyDrawn, isSaved, undoDrawn, type DrawState } from './draw/drawn.ts';
 import {
@@ -16,7 +16,7 @@ import { emptyMarks, hasMarks, marksInput, undoMarks, type MarkState } from './m
 import { emptyText, textInput, undoText, type TextState } from '../text-items.ts';
 
 /**
- * What a tab adds to the editor, apart from what it shows (docs/tools/edit-pdf.md, "A new tab"). What it
+ * What a tab adds to the editor, apart from what it shows (docs/tools/edit-pdf.md, "A new tool"). What it
  * shows is a `TabView`, in "view.ts".
  */
 

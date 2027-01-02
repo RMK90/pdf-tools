@@ -8,6 +8,7 @@ import { formatRanges, pagesIn, parseRanges, type RangeError } from './ranges.ts
 import { seenOf, showIn, useSeen } from './scroll-box.ts';
 import { outputParts, unassigned, type PartEdit } from './split-parts.ts';
 import { Parts, useLanguage } from './text.tsx';
+import { Button } from './parts/index.ts';
 
 interface PanelProps {
   readonly pages: PagesState;
@@ -116,27 +117,21 @@ export function PartsList({ pages, onEdit }: PanelProps) {
           )}
         </p>
         <div class="page-tools">
-          <button
-            type="button"
-            class="button"
-            data-kind="plain"
-            onClick={() => {
+          <Button
+            onPress={() => {
               edit({ type: 'new-part' });
             }}
           >
             {t('parts.add')}
-          </button>
+          </Button>
           {hasPages && rest.length > 0 && (
-            <button
-              type="button"
-              class="button"
-              data-kind="plain"
-              onClick={() => {
+            <Button
+              onPress={() => {
                 edit({ type: 'rest' });
               }}
             >
               {t('parts.rest')}
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -289,7 +284,7 @@ function PartRow({
         <Icon name="remove" />
       </button>
       <span
-        class="handle part-handle"
+        class="handle row-handle"
         aria-hidden="true"
         onPointerDown={(event) => {
           if (event.button !== 0) return;

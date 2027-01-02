@@ -6,6 +6,7 @@ import { Chips, PlacePicker, type Chip } from './chips.tsx';
 import { inOwnLanguage } from './language-choices.ts';
 import type { OptionValues } from './model.ts';
 import { NumberInput } from './number-input.tsx';
+import { Button, CheckRow, Field as TextField } from './parts/index.ts';
 import { useLanguage } from './text.tsx';
 import { Fold } from './workspace.tsx';
 
@@ -21,6 +22,8 @@ interface Props {
   readonly values: OptionValues;
   /** One option at a time: two can change before the panel is drawn again. */
   readonly onChange: (name: string, value: OptionValues[string]) => void;
+  /** What the first option asks for. It stands right below it, so that nothing above it moves when it comes. */
+  readonly afterFirst?: ComponentChildren;
   /** What belongs to the options in view, above those that are folded away. */
   readonly children?: ComponentChildren;
 }
@@ -28,7 +31,8 @@ interface Props {
 export const defaultsOf = (fields: readonly OptionField[]): OptionValues =>
   Object.fromEntries(fields.map((field) => [field.name, field.default]));
 
-export function OptionsPanel({ fields, labels, values, onChange, children }: Props) {
+export function OptionsPanel(props: Props) {
+  const { fields, labels, values, onChange, afterFirst, children } = props;
   const { t } = useLanguage();
   if (fields.length === 0) return null;
   const shown = fields.filter(
@@ -47,10 +51,13 @@ export function OptionsPanel({ fields, labels, values, onChange, children }: Pro
         }}
       />
     ));
+  const inView = shown.filter(({ isExtra }) => isExtra !== true);
   const extra = shown.filter(({ isExtra }) => isExtra === true);
   return (
     <section class="options" aria-label={t('options.title')}>
-      {controls(shown.filter(({ isExtra }) => isExtra !== true))}
+      {controls(inView.slice(0, 1))}
+      {afterFirst}
+      {controls(inView.slice(1))}
       {children}
       {extra.length > 0 && (
         <Fold name="more" title={t('options.more')}>
@@ -66,7 +73,7 @@ export function ChoiceRow({ field, labels, value, onChange }: FieldProps) {
   const id = useId();
   if (field.type !== 'choice') return null;
   return (
-    <fieldset class="choice-row">
+    <fieldset role="radiogroup" class="choice-row">
       <legend class="visually-hidden">{labels?.label}</legend>
       {field.choices.map((choice) => (
         <label key={choice}>
@@ -138,7 +145,7 @@ function Field({ field, labels, value, onChange }: FieldProps) {
     const other = t('options.otherLanguages');
     const chosen = others.find((choice) => choice === value);
     return (
-      <fieldset>
+      <fieldset role="radiogroup">
         <legend>{labels?.label}</legend>
         {shown.map(item)}
         {others.length > 0 && (
@@ -157,45 +164,35 @@ function Field({ field, labels, value, onChange }: FieldProps) {
     );
   }
   if (field.type === 'toggle') {
+    return <CheckRow label={labels?.label ?? ''} isChecked={value === true} onChange={onChange} />;
+  }
+  if (field.type === 'colour') {
     return (
-      <label class="choice">
+      <div class="number" data-inline="">
+        <label for={id}>{labels?.label}</label>
         <input
-          type="checkbox"
-          checked={value === true}
-          onChange={({ currentTarget }) => {
-            onChange(currentTarget.checked);
+          id={id}
+          value={String(value)}
+          class="colour-input"
+          type="color"
+          onInput={({ currentTarget }) => {
+            onChange(currentTarget.value);
           }}
         />
-        {labels?.label}
-      </label>
+      </div>
     );
   }
-  if (field.type === 'text' || field.type === 'colour') {
-    const common = {
-      id,
-      value: String(value),
-      onInput: ({ currentTarget }: { readonly currentTarget: { readonly value: string } }) => {
-        onChange(currentTarget.value);
-      },
-    };
+  if (field.type === 'text') {
     const input = (
-      <div
-        class="number"
-        data-inline={field.type === 'colour' || field.maxLength <= INLINE_LETTERS || undefined}
-      >
-        <label for={id}>{labels?.label}</label>
-        {field.type === 'colour' ? (
-          <input {...common} class="colour-input" type="color" />
-        ) : (
-          <input
-            {...common}
-            class="text-input"
-            type="text"
-            dir="auto"
-            autocomplete="off"
-            maxLength={field.maxLength}
-          />
-        )}
+      <div class="number" data-inline={field.maxLength <= INLINE_LETTERS || undefined}>
+        <TextField
+          id={id}
+          label={labels?.label ?? ''}
+          value={String(value)}
+          dir="auto"
+          maxLength={field.maxLength}
+          onInput={onChange}
+        />
       </div>
     );
     if (labels?.starts === undefined) return input;
@@ -204,18 +201,15 @@ function Field({ field, labels, value, onChange }: FieldProps) {
         {input}
         <div class="stage-tools" role="group" aria-label={t('options.starts')}>
           {labels.starts.map((text) => (
-            <button
+            <Button
               key={text}
-              type="button"
-              class="button"
-              data-kind="plain"
               data-start-text=""
-              onClick={() => {
+              onPress={() => {
                 onChange(text);
               }}
             >
               {text}
-            </button>
+            </Button>
           ))}
         </div>
       </div>

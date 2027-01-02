@@ -1,20 +1,23 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
-import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
+import { createTranslator, type Locale } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
-import { chooseFiles, openTab, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
-import { expectNoNetwork } from './no-network.ts';
 import {
-  controls,
-  download,
-  openPdf,
-  pageNumbers,
-  press,
-  pull,
-  rotations,
-  tick,
-  tool,
-} from './pages-ui.ts';
+  chooseFiles,
+  expectTool,
+  expectWork,
+  openTool,
+  pdfFile,
+  resultLink,
+  saveButton,
+  saveFile,
+  toolPages,
+  useTool,
+} from './frame.ts';
+import { openOther, withPages } from './editor-ui.ts';
+import { organiser } from './organise-ui.ts';
+import { expectNoNetwork } from './no-network.ts';
+import { download, openPdf, pageNumbers, press, pull, rotations, tick, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
 /** Signing, and turning and deleting pages, in the editor. See docs/tools/edit-pdf.md. */
@@ -27,12 +30,9 @@ const WIDE = { width: 1280, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
 function editor(frame: Frame, locale: Locale) {
-  const ui = controls(frame, locale, ID);
   const t = createTranslator(locale);
   return {
-    ...ui,
-    says: createSays(locale, ui.labels.says),
-    frame,
+    ...organiser(frame, locale),
     pad: frame.locator('.sign-pad'),
     addDrawing: frame.locator('[data-action=add-drawing]'),
     name: frame.getByLabel(t('sign.name'), { exact: true }),
@@ -41,14 +41,10 @@ function editor(frame: Frame, locale: Locale) {
     placed: frame.locator('[data-placed]'),
     layer: frame.locator('.placed-layer'),
     stage: frame.locator('.stage-scroller'),
-    at: frame.locator('.stage-pages [aria-live]'),
-    strip: frame.locator('.editor-strip'),
-    tab: (name: string) => frame.locator(`[data-tab="${name}"]`),
-    current: frame.locator('.page-cell[aria-current]'),
-    rotate: ui.button(t('pages.rotateRight')),
-    remove: ui.button(t('pages.delete')),
-    undo: ui.button(t('pages.undo')),
-    redo: ui.button(t('pages.redo')),
+    at: frame.locator('.stage-at'),
+    sheet: frame.locator('[data-sheet=signature]'),
+    undo: frame.locator('[data-history=undo]').first(),
+    redo: frame.locator('[data-history=redo]').first(),
   };
 }
 type Editor = ReturnType<typeof editor>;
@@ -69,8 +65,13 @@ const boxOf = async (locator: Locator) => {
   return box;
 };
 
+/** With the panel that makes a signature, which opens with the tool. */
+async function openSign(ui: Editor) {
+  if ((await ui.sheet.count()) === 0) await useTool(ui.frame, 'sign');
+  await expect(ui.pad).toBeVisible();
+}
 async function draw(page: Page, ui: Editor) {
-  await openTab(ui.frame, 'sign');
+  await openSign(ui);
   await ui.pad.hover();
   const { x, y, width, height } = await boxOf(ui.pad);
   const at = (across: number, down: number) => ({ x: x + width * across, y: y + height * down });
@@ -83,14 +84,8 @@ async function sign(page: Page, ui: Editor) {
   await press(ui.addDrawing);
   await expect(ui.placed).toHaveCount(before + 1);
 }
-/** On a phone the options lie over the page until they are closed. */
-async function putAway(ui: Editor) {
-  const close = ui.strip.locator('[data-close]');
-  if ((await close.count()) > 0) await press(close);
-}
 async function write(page: Page, ui: Editor, text: string, [x, y]: readonly [number, number]) {
-  await openTab(ui.frame, 'text');
-  await putAway(ui);
+  await useTool(ui.frame, 'text');
   const before = await ui.placed.count();
   await ui.layer.scrollIntoViewIfNeeded();
   const box = await boxOf(ui.layer);
@@ -102,12 +97,10 @@ async function write(page: Page, ui: Editor, text: string, [x, y]: readonly [num
   await expect(ui.placed).toHaveCount(before + 1);
 }
 async function turnPage(ui: Editor, times = 1) {
-  await openTab(ui.frame, 'pages');
-  for (let time = 0; time < times; time++) await press(ui.rotate);
+  await withPages(ui, [1], 'rotate', times);
 }
 async function save(page: Page, ui: Editor) {
-  await press(ui.start);
-  await expect(resultLink(ui.frame)).toBeVisible(WORK);
+  await saveFile(ui.frame);
   return download(page, resultLink(ui.frame));
 }
 
@@ -150,8 +143,6 @@ for (const locale of own) {
     await expectNoNetwork(page, {
       async load() {
         ui = await open(page, locale);
-        await openTab(ui.frame, 'pages');
-        await expect(ui.cells.first().locator('img')).toBeVisible();
       },
       async operate() {
         await sign(page, ui);
@@ -159,13 +150,9 @@ for (const locale of own) {
         await turnPage(ui);
         // Beside the lines of the page, since a click on one opens it.
         await write(page, ui, 'After', [0.2, 0.8]);
-        // The second page goes, and the third is open in its place.
-        await openTab(ui.frame, 'pages');
-        await press(ui.cell(2));
-        await press(ui.remove);
-        await expect(ui.cells).toHaveCount(3);
-        await press(ui.start);
-        await expect(resultLink(ui.frame)).toBeVisible(WORK);
+        await withPages(ui, [2], 'delete');
+        await expect(ui.at).toHaveText(ui.t('stage.page', { page: 1, total: 3 }));
+        await saveFile(ui.frame);
       },
     });
     const { name, bytes } = await download(page, resultLink(ui.frame));
@@ -185,15 +172,14 @@ for (const locale of own) {
     const ui = await open(page, locale);
     await sign(page, ui);
     await turnPage(ui);
-    await press(ui.remove);
-    await expect(ui.cells).toHaveCount(3);
+    await withPages(ui, [1], 'delete');
     await expect(ui.placed).toHaveCount(0);
     // The page that came next is open now.
     await expect(ui.at).toHaveText(ui.t('stage.page', { page: 1, total: 3 }));
-    await expect(ui.current).toHaveAccessibleName(ui.t('pages.pageAt', { page: 2, position: 1 }));
+    await expect(ui.frame.locator('.stage')).toHaveAttribute('data-number', '1');
 
     await press(ui.undo);
-    await expect(ui.cells).toHaveCount(4);
+    await expect(ui.at).toHaveText(ui.t('stage.page', { page: 1, total: 4 }));
     await expect(ui.placed).toHaveCount(1);
     const [across, down] = [await boxOf(ui.placed), await boxOf(ui.layer)];
     expect(down.width).toBeGreaterThan(down.height);
@@ -206,9 +192,9 @@ for (const locale of own) {
     await press(ui.undo);
     await expect(ui.placed).toHaveCount(0);
     await expect(ui.undo).toHaveAttribute('aria-disabled', 'true');
-    await expect(ui.start).toBeDisabled();
+    await expectWork(ui.frame, false);
     for (let step = 0; step < 3; step++) await press(ui.redo);
-    await expect(ui.cells).toHaveCount(3);
+    await expect(ui.at).toHaveText(ui.t('stage.page', { page: 1, total: 3 }));
     await expect(ui.redo).toHaveAttribute('aria-disabled', 'true');
     const pdf = openPdf((await save(page, ui)).bytes);
     expect(pageNumbers(pdf)).toEqual([2, 3, 4]);
@@ -217,33 +203,39 @@ for (const locale of own) {
 
   for (const size of [WIDE, PHONE]) {
     const isWide = size === WIDE;
-    test(`${locale}, ${String(size.width)}: a first visit takes a tab, a signature and one button`, async ({
+    test(`${locale}, ${String(size.width)}: a first visit takes a tool, a signature and one button`, async ({
       page,
     }) => {
       await page.setViewportSize(size);
       const ui = await open(page, locale);
-      await openTab(ui.frame, 'sign');
-      await expect(ui.start).toBeDisabled();
-      // Everything it takes is in view, without scrolling the options or the page.
-      for (const part of [ui.pad, ui.addDrawing, ui.start]) {
+      await openSign(ui);
+      await expectWork(ui.frame, false);
+      // Everything it takes is in view, without scrolling the panel.
+      for (const part of [ui.pad, ui.addDrawing]) {
         await expect(part).toBeInViewport({ ratio: 1 });
       }
+      // The sheet of a phone slides in.
+      await ui.sheet.evaluate((sheet) =>
+        Promise.all(
+          (sheet.closest('.part-sheet')?.getAnimations() ?? []).map(({ finished }) => finished),
+        ),
+      );
       const pad = await boxOf(ui.pad);
       expect(pad.height).toBeGreaterThanOrEqual(90);
       if (!isWide) expect(pad.width).toBeGreaterThanOrEqual(320);
-      if (isWide) expect((await boxOf(ui.stage)).height).toBeGreaterThanOrEqual(480);
+      if (isWide) expect((await boxOf(ui.stage)).height).toBeGreaterThanOrEqual(700);
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
 
       await draw(page, ui);
-      // Drawing neither scrolls the options nor closes them.
-      await expect(ui.strip).toBeVisible();
-      expect(await ui.strip.evaluate(({ scrollTop }) => scrollTop)).toBe(0);
+      // Drawing neither moves the panel nor closes it.
+      await expect(ui.sheet).toBeVisible();
       expect((await boxOf(ui.pad)).y).toBeCloseTo(pad.y, 0);
       await press(ui.addDrawing);
       await expect(ui.placed).toHaveCount(1);
-      // On a phone the options make room for it.
-      if (!isWide) await expect(ui.strip).toHaveCount(0);
+      // The panel has done its work, and the signature is chosen.
+      await expect(ui.sheet).toHaveCount(0);
+      await expectTool(ui.frame, 'select');
       await expect(ui.placed).toBeInViewport({ ratio: 0.9 });
       const pdf = openPdf((await save(page, ui)).bytes);
       expect(pageNumbers(pdf)).toEqual([1, 2, 3, 4]);
@@ -255,49 +247,30 @@ for (const locale of own) {
       const ui = await open(page, locale);
       await turnPage(ui, 4);
       // All the way round, there is nothing to save.
-      await expect(ui.start).toBeDisabled();
+      await expectWork(ui.frame, false);
       await turnPage(ui);
-      await expect(ui.start).toBeEnabled();
+      await expectWork(ui.frame);
       const pdf = openPdf((await save(page, ui)).bytes);
       expect(rotations(pdf)).toEqual([90, 0, 0, 0]);
     });
   }
 }
 
-test('the last page stays, and it says why', async ({ page }) => {
-  const ui = await open(page, 'en', 2);
-  await openTab(ui.frame, 'pages');
-  // The last page goes, and the one before it is open.
-  await press(ui.cell(2));
-  await press(ui.remove);
-  await expect(ui.cells).toHaveCount(1);
-  await expect(ui.at).toHaveText('Page 1 of 1');
-  await press(ui.remove);
-  await expect(ui.cells).toHaveCount(1);
-  await expect(
-    ui.frame.getByRole('alert').filter({ hasText: ui.t('pages.keepOne') }),
-  ).toBeVisible();
-  await press(ui.undo);
-  await expect(ui.cells).toHaveCount(2);
-  await expect(ui.frame.getByText(ui.t('pages.keepOne'))).toHaveCount(0);
-});
-
-test('a press on text opens its options, and the page stays under the pointer @cross', async ({
+test('a press on text shows what can be done with it, and the page stays under the pointer @cross', async ({
   page,
 }) => {
   await page.setViewportSize(WIDE);
   const ui = await open(page);
   await write(page, ui, 'Hello', [0.5, 0.3]);
-  // Its options take less room than those of text, how much depends on the letters of the device.
-  await openTab(ui.frame, 'pages');
+  await page.keyboard.press('Escape');
+  await useTool(ui.frame, 'select');
   await isDrawn(ui);
   const before = await boxOf(ui.placed);
   await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
   await page.mouse.down();
-  await expect(ui.frame.locator('[data-item=larger]')).toBeVisible();
-  await expect(ui.tab('text')).toHaveAttribute('aria-selected', 'true');
-  const after = await boxOf(ui.placed);
   await page.mouse.up();
+  await expect(ui.frame.locator('.part-floating-bar')).toBeVisible();
+  const after = await boxOf(ui.placed);
   expect(Math.abs(after.x - before.x)).toBeLessThan(1);
   expect(Math.abs(after.y - before.y)).toBeLessThan(1);
 });
@@ -328,7 +301,8 @@ for (const quarters of [1, 2, 3]) {
     expect(Math.abs((await boxOf(ui.placed)).y - moved.y)).toBeLessThan(1);
     await page.keyboard.press('Shift+ArrowLeft');
     // Larger, as it lies.
-    await press(ui.frame.locator('[data-item=larger]'));
+    await ui.placed.focus();
+    for (let step = 0; step < 2; step++) await page.keyboard.press('+');
     await expect
       .poll(async () => (await boxOf(ui.placed)).width / moved.width)
       .toBeGreaterThan(1.1);
@@ -359,9 +333,9 @@ for (const quarters of [1, 2, 3]) {
 test('the keys sign, turn and delete, without a mouse @cross', async ({ page }) => {
   await page.setViewportSize(WIDE);
   const ui = await open(page);
-  await ui.tab('text').focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(ui.tab('sign')).toBeFocused();
+  await ui.stage.focus();
+  await page.keyboard.press('s');
+  await expect(ui.sheet).toBeVisible();
   const type = ui.frame.getByRole('radio', { name: ui.t('sign.type'), exact: true });
   await ui.frame.getByRole('radio', { name: ui.t('sign.draw'), exact: true }).focus();
   await page.keyboard.press('ArrowRight');
@@ -375,21 +349,26 @@ test('the keys sign, turn and delete, without a mouse @cross', async ({ page }) 
   await page.keyboard.press('Shift+ArrowUp');
   await expect.poll(async () => (await boxOf(ui.placed)).y).toBeLessThan(before.y);
 
-  await ui.current.focus();
+  await ui.act('organise').focus();
+  await page.keyboard.press('Enter');
+  await ui.tile(1).focus();
+  await page.keyboard.press('Space');
   await page.keyboard.press('r');
-  await expect.poll(async () => (await boxOf(ui.placed)).height).toBeGreaterThan(before.height * 2);
   await page.keyboard.press('Shift+R');
   await page.keyboard.press('Shift+R');
-  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ControlOrMeta+d');
+  await expect(ui.tiles).toHaveCount(5);
   await page.keyboard.press('Delete');
-  await expect(ui.cells).toHaveCount(3);
-  await expect(ui.cell(3)).toBeFocused();
-  await ui.start.focus();
+  await expect(ui.tiles).toHaveCount(4);
+  await page.keyboard.press('Escape');
+  await expect(ui.view).toHaveCount(0);
+  await expect.poll(async () => (await boxOf(ui.placed)).height).toBeGreaterThan(before.height * 2);
+  await saveButton(ui.frame).focus();
   await page.keyboard.press('Enter');
   await expect(resultLink(ui.frame)).toBeVisible(WORK);
   const pdf = openPdf((await download(page, resultLink(ui.frame))).bytes);
-  expect(pageNumbers(pdf)).toEqual([1, 3, 4]);
-  expect(rotations(pdf)).toEqual([270, 0, 0]);
+  expect(pageNumbers(pdf)).toEqual([1, 2, 3, 4]);
+  expect(rotations(pdf)).toEqual([270, 0, 0, 0]);
   expect(wayOf(pdf, 0, 'Ann Example')).toEqual([0, -1]);
 });
 
@@ -397,14 +376,14 @@ test('a signature is gone with the file, and was never kept anywhere', async ({ 
   await page.setViewportSize(WIDE);
   const ui = await open(page);
   await sign(page, ui);
+  await openSign(ui);
   await expect(ui.made).toHaveCount(1);
-  await ui.frame.locator('input[type=file]').setInputFiles([pdfFile('other.pdf', 2)]);
-  await expect(ui.frame.locator('[data-file] [data-name]')).toHaveText(['other.pdf']);
-  await isDrawn(ui);
-  await openTab(ui.frame, 'sign');
+  await page.keyboard.press('Escape');
+  await openOther(page, ui.frame, pdfFile('other.pdf', 2));
+  await openSign(ui);
   for (const nothing of [ui.placed, ui.made]) await expect(nothing).toHaveCount(0);
   // The pad is empty too, so there is nothing to add.
-  await expect(ui.addDrawing).toBeDisabled();
+  await expect(ui.addDrawing).toHaveAttribute('aria-disabled', 'true');
   await expect(ui.undo).toHaveAttribute('aria-disabled', 'true');
   const kept = await ui.frame.evaluate(async () => [
     localStorage.length,
@@ -415,12 +394,12 @@ test('a signature is gone with the file, and was never kept anywhere', async ({ 
   expect(kept).toEqual([0, 0, 0, '']);
 });
 
-test('the tab that is opened next stays open, while a text is still being drawn', async ({
+test('the tool that is chosen next stays on, while a text is still being drawn', async ({
   page,
 }) => {
   await page.setViewportSize(WIDE);
   const ui = await open(page);
-  await openTab(ui.frame, 'text');
+  await useTool(ui.frame, 'text');
   // Beside the lines of the page, since a click on one opens it.
   await ui.layer.click({ position: { x: 600, y: 300 } });
   await expect(ui.typing).toBeFocused();
@@ -428,14 +407,13 @@ test('the tab that is opened next stays open, while a text is still being drawn'
   // Both at once, before the engine has drawn the text.
   await ui.typing.evaluate((field) => {
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    const tab = document.querySelector<HTMLElement>('[data-tab=pages]');
-    tab?.focus();
-    tab?.click();
+    const tool = document.querySelector<HTMLElement>('[data-tool=highlight]');
+    tool?.focus();
+    tool?.click();
   });
   await expect(ui.placed).toHaveCount(1);
   await expect(ui.placed.locator('canvas')).toBeVisible();
-  await expect(ui.tab('pages')).toHaveAttribute('aria-selected', 'true');
-  await expect(ui.tab('pages')).toBeFocused();
+  await expectTool(ui.frame, 'highlight');
 });
 
 test('a signature is put in the same place on every page that is left, as each is seen', async ({
@@ -443,17 +421,14 @@ test('a signature is put in the same place on every page that is left, as each i
 }) => {
   await page.setViewportSize(WIDE);
   const ui = await open(page);
-  await openTab(ui.frame, 'pages');
-  await press(ui.cell(4));
-  await press(ui.remove);
-  await press(ui.cell(1));
-  await press(ui.rotate);
-  await openTab(ui.frame, 'sign');
+  await withPages(ui, [4], 'delete');
+  await withPages(ui, [1], 'rotate');
+  await openSign(ui);
   await tick(ui.frame.getByRole('radio', { name: ui.t('sign.type'), exact: true }));
   await ui.name.fill('Ann Example');
   await page.keyboard.press('Enter');
   await expect(ui.placed).toHaveCount(1);
-  await press(ui.frame.locator('[data-item=everyPage]'));
+  await press(ui.frame.locator('.part-floating-bar [data-action=everyPage]'));
   const pdf = openPdf((await save(page, ui)).bytes);
   expect(pageNumbers(pdf)).toEqual([1, 2, 3]);
   for (const at of [0, 1, 2]) expect(wayOf(pdf, at, 'Ann Example')).toEqual([1, 0]);

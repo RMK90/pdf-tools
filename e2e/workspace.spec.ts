@@ -55,7 +55,10 @@ for (const { width, height } of windows) {
     }) => {
       await page.setViewportSize({ width, height });
       const frame = await openWithFile(page, id, locale);
-      const start = frame.locator('[data-action=start]');
+      // The editor saves from its bar at the top, and has no other main button.
+      const start = frame
+        .locator(id === 'edit-pdf' ? '.save-place button' : '[data-action=start]')
+        .first();
       // The page around the tool gives it the window, which takes a moment.
       await expect
         .poll(async () => {
@@ -68,7 +71,7 @@ for (const { width, height } of windows) {
       expect(stage.height).toBeGreaterThan(height * 0.4);
       expect(stage.width).toBeGreaterThan(width * 0.55);
       const isBeside = main.x >= stage.x + stage.width || main.x + main.width <= stage.x;
-      // In the editor it stands in the line of the file, above the page.
+      // In the editor it stands above the page.
       expect(isBeside || main.y >= stage.end || main.end <= stage.y).toBe(true);
     });
   }

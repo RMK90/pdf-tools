@@ -10,7 +10,7 @@ import {
   type Locale,
 } from '@pdf-tools/i18n';
 import { chooseFiles, download, merge, openTool, pdfFile } from './frame.ts';
-import { config, legalPath, pages } from './site.ts';
+import { config, legalPath, nameOfGroup, pages } from './site.ts';
 import { expectValuesInPlace } from './values.ts';
 
 const legalContent = config.flags.ads ? legalContentWithAds : textsWithoutAds;
@@ -123,7 +123,7 @@ for (const [address, locale] of missing) {
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map(({ id }) => id)).toEqual([]);
 
-    const group = page.getByRole('link', { name: t('group.sign'), exact: true });
+    const group = page.getByRole('link', { name: nameOfGroup(locale, 'sign'), exact: true });
     await group.click();
     await expect(page).toHaveURL(new RegExp(`/${locale}/#group-sign$`));
     await expect(page.locator('#group-sign')).toBeInViewport();

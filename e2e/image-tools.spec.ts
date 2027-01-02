@@ -308,7 +308,7 @@ test('work that is cancelled stops, and can be started again', async ({ page }) 
   await frame.evaluate(() => {
     document.querySelector<HTMLButtonElement>('[data-action=start]')?.click();
     requestAnimationFrame(() => {
-      document.querySelector<HTMLButtonElement>('.job .button')?.click();
+      document.querySelector<HTMLButtonElement>('.job button')?.click();
     });
   });
   await expect(ui.start).toBeEnabled();

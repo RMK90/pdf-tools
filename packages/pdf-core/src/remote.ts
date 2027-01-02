@@ -48,7 +48,12 @@ export function serveEngine(port: Port, engine: EngineCalls | Promise<EngineCall
     queue = queue.then(async () => {
       try {
         const method = (await engine)[name] as (...values: readonly unknown[]) => unknown;
+        let percent = -1;
         const onProgress: OnProgress = (progress) => {
+          // Thousands of messages in a row kept every timer of the page waiting in Chromium.
+          const now = Math.floor(progress * 100);
+          if (now === percent) return;
+          percent = now;
           port.postMessage({ id, progress } satisfies Answer, []);
         };
         const result = await method(...values, ...(wantsProgress ? [onProgress] : []));
@@ -124,6 +129,7 @@ export function connectEngine(port: Port): RemoteEngine {
     repair: call('repair'),
     compare: call('compare'),
     redact: call('redact'),
+    openWithCopies: call('openWithCopies'),
     pageCount: call('pageCount'),
     pageSizes: call('pageSizes'),
     outlinePages: call('outlinePages'),

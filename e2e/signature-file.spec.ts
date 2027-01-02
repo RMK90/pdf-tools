@@ -2,7 +2,15 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { createTranslator, type Locale } from '@pdf-tools/i18n';
 import * as mupdf from 'mupdf';
-import { chooseFiles, openTab, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
+import {
+  chooseFiles,
+  openTab,
+  openTool,
+  pdfFile,
+  resultLink,
+  saveFile,
+  toolPages,
+} from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { download, openPdf, press, pull, tick } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
@@ -24,14 +32,16 @@ function controls(frame: Frame, locale: Locale) {
     ...{ frame, t },
     pad: frame.locator('.sign-pad'),
     add: frame.locator('[data-action=add-drawing]'),
-    save: frame.getByRole('button', { name: t('sign.saveFile'), exact: true }),
+    // The bar beside a placed one has such a button too.
+    save: frame
+      .locator('.sign-panel')
+      .getByRole('button', { name: t('sign.saveFile'), exact: true }),
     note: frame.getByText(t('sign.saveNote'), { exact: true }),
-    blue: way(t('colour.blue')),
+    blue: frame.locator('.sign-panel label:has(input[value=blue])'),
     typed: way(t('sign.type')),
     image: way(t('sign.image')),
     picture: frame.getByLabel(t('sign.choosePicture'), { exact: true }),
     placed: frame.locator('[data-placed]'),
-    start: frame.locator('[data-action=start]'),
   };
 }
 
@@ -40,11 +50,18 @@ async function open(page: Page, path: string, locale: Locale) {
   await chooseFiles(frame, [FILE]);
   await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
   await openTab(frame, 'sign');
-  return controls(frame, locale);
+  const ui = controls(frame, locale);
+  // The sheet of a phone slides in.
+  await ui.pad.evaluate((pad) =>
+    Promise.all(
+      (pad.closest('.part-sheet')?.getAnimations() ?? []).map(({ finished }) => finished),
+    ),
+  );
+  return ui;
 }
 type Ui = ReturnType<typeof controls>;
 
-/** From a fifth to four fifths of the pad, so that its size is known: 365 by 125 with the pen. */
+/** From a fifth to four fifths of the pad, so that its size is known. */
 async function draw(page: Page, ui: Ui) {
   await ui.pad.hover();
   const box = await ui.pad.boundingBox();
@@ -56,7 +73,12 @@ async function draw(page: Page, ui: Ui) {
   await pull(page, at(0.2, 0.7), at(0.5, 0.2));
   await pull(page, at(0.5, 0.2), at(0.8, 0.8));
 }
-const DRAWN = [365, 125] as const;
+/** In the units of the pad, with the pen. */
+const drawnSize = async ({ pad }: Ui) => {
+  const [, , width = 0, height = 0] =
+    (await pad.getAttribute('viewBox'))?.split(' ').map(Number) ?? [];
+  return [0.6 * width + 5, 0.6 * height + 5] as const;
+};
 
 async function save(page: Page, ui: Ui) {
   const event = page.waitForEvent('download');
@@ -129,19 +151,21 @@ for (const { id, locale, path } of cases) {
       await page.setViewportSize(size);
       const ui = await open(page, path, locale);
       await expect(ui.save).toBeDisabled();
-      await expect(ui.note).toBeVisible();
       const before = await ui.pad.boundingBox();
+      const drawn = await drawnSize(ui);
       await draw(page, ui);
       // Nothing moves under the finger.
       expect(await ui.pad.boundingBox()).toEqual(before);
       await expect(ui.save).toBeEnabled();
       if (id === 'edit-pdf') {
-        // All of it fits beside the pad, or below it in the sheet of a phone.
-        for (const part of [ui.pad, ui.add, ui.save, ui.note]) {
+        // All of it fits into the panel, or into the sheet of a phone.
+        for (const part of [ui.pad, ui.add, ui.save]) {
           await expect(part).toBeInViewport({ ratio: 1 });
         }
       }
+      await expect(ui.note).toBeHidden();
       const { name, bytes } = await save(page, ui);
+      await expect(ui.note).toBeVisible();
       expect(name).toBe(`${ui.t('sign.fileName')}.png`);
       expect(bytes.subarray(1, 4).toString()).toBe('PNG');
       // 8 bits, and colours with their opacity.
@@ -150,8 +174,8 @@ for (const { id, locale, path } of cases) {
       const ratio = await ui.frame.evaluate(() => devicePixelRatio);
       const scale = Math.max(1, ((before?.width ?? 0) * ratio) / 600);
       const [width, height] = [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
-      expect(Math.abs(width - DRAWN[0] * scale)).toBeLessThan(6 * scale);
-      expect(Math.abs(height - DRAWN[1] * scale)).toBeLessThan(6 * scale);
+      expect(Math.abs(width - drawn[0] * scale)).toBeLessThan(6 * scale);
+      expect(Math.abs(height - drawn[1] * scale)).toBeLessThan(6 * scale);
       // It is still there to be added.
       await press(ui.add);
       await expect(ui.placed).toHaveCount(1);
@@ -178,7 +202,7 @@ for (const { id, locale, path } of cases) {
         before = await kept(page);
       },
       async operate() {
-        await tick(ui.blue);
+        await press(ui.blue);
         await draw(page, ui);
         picture = (await save(page, ui)).bytes;
         expect(await kept(page)).toEqual(before);
@@ -196,8 +220,7 @@ for (const { id, locale, path } of cases) {
     // On the printed picture in the lower half of the page, so that a background would be seen.
     await ui.placed.focus();
     for (let step = 0; step < 8; step++) await page.keyboard.press('Shift+ArrowDown');
-    await press(ui.start);
-    await expect(resultLink(ui.frame)).toBeVisible(WORK);
+    await saveFile(ui.frame);
     const after = openPdf((await download(page, resultLink(ui.frame))).bytes);
     const { changed, whitened, most } = gained(openPdf(FILE.buffer), after, 0);
     expect(changed).toBeGreaterThan(3000);

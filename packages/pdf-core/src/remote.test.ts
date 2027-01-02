@@ -90,3 +90,19 @@ test('passes progress to the caller before the result', async () => {
   expect(seen).toEqual([0.5, 1, 7]);
   expect(await remote.merge([1])).toBe(7);
 });
+
+test('says a share once for every percent, however often the work reports it', async () => {
+  const pages = 2000;
+  const { remote } = connect({
+    merge: (_ids, _options, onProgress) => {
+      // Two rounds over all pages, since some work reads a file twice.
+      for (let page = 1; page <= 2 * pages; page++) onProgress?.(((page - 1) % pages) / pages);
+      onProgress?.(1);
+      return 7;
+    },
+  });
+  const seen: number[] = [];
+  await remote.merge([1], { outline: 'keep' }, (share) => seen.push(share));
+  expect(seen).toHaveLength(201);
+  expect(seen.at(-1)).toBe(1);
+});

@@ -75,6 +75,7 @@ export const ar: Addresses = {
   guides: 'أدلة',
   'guides/pdf-metadata': 'ما-هي-البيانات-الوصفية-لملف-pdf',
   'guides/arabic-text': 'لماذا-تظهر-الحروف-العربية-مقلوبة-عند-النسخ-من-pdf',
+  'guides/how-we-test': 'كيف-نختبر',
   privacy: 'سياسة-الخصوصية',
   terms: 'شروط-الاستخدام',
   about: 'عن-الموقع',

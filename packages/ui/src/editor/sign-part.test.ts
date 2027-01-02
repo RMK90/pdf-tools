@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Box } from '../placement.ts';
-import { changePlaced, emptySigning, undoSigning, type SignState } from '../sign-tool.tsx';
+import { changePlaced, emptySigning, undoSigning, type SignState } from '../signing.ts';
 import { editorParts, hasWork, inputOf } from './parts.ts';
 import { beginWith, changePart, pagesChanged, step, type EditorState } from './steps.ts';
 

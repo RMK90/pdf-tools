@@ -126,6 +126,32 @@ test('goes on without a network, and shows no text of the tool before', async ({
   expect(saved.countPages()).toBe(3);
 });
 
+test('a result stays when the code of the next tool does not arrive, and goes on with the next try', async ({
+  page,
+}) => {
+  // The tools with a large page have a script of their own, which comes after this tool is shown.
+  const stages = /\/assets\/stages-[^/]+\.js$/;
+  let asked = 0;
+  await page.route(stages, (route) => {
+    asked += 1;
+    return route.abort('internetdisconnected');
+  });
+  const frame = await openTool(page, pathOf('rotate', 'en'));
+  await chooseFiles(frame, [pdfFile('one.pdf', 2)]);
+  await press(frame.getByRole('button', { name: createTranslator('en')('pages.rotateRight') }));
+  await merge(frame);
+  const before = asked;
+  await press(frame.locator('[data-next=crop]'));
+  await expect.poll(() => asked).toBeGreaterThan(before);
+  await expect(frame.locator('[data-next=crop]')).toBeVisible();
+  await expect(frameOf(page)).toHaveAttribute('data-tool', 'rotate');
+
+  await page.unroute(stages);
+  await press(frame.locator('[data-next=crop]'));
+  await expect(frameOf(page)).toHaveAttribute('data-tool', 'crop');
+  await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible();
+});
+
 test('a locked result asks for its password again, which never goes along', async ({ page }) => {
   const frame = await openTool(page, pathOf('compress', 'en'));
   const ui = controls(frame, 'en');

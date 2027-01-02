@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { slugsOf } from './addresses/index.ts';
+import { waitsWithNewSite } from './new-site.ts';
 import type { ToolDefinition } from './types.ts';
 
 /** Tools that change what pages show and what a file says about itself, see docs/tools/edit.md. */
@@ -23,7 +24,7 @@ export const editPdf: ToolDefinition = {
   related: ['add-text', 'reorder', 'sign', 'fill-form', 'redact'],
   next: ['sign', 'compress', 'protect'],
   options: z.strictObject({}),
-  stagingOnly: true,
+  ...waitsWithNewSite,
   run: {
     kind: 'browser',
     operation: 'edit-pdf',

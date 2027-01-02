@@ -97,7 +97,7 @@ test('the result of protect can be looked at, though it needs the new password',
   await chooseFiles(frame, filesFor('protect'));
   await expect(frame.locator('[data-action=start]')).toBeEnabled(WORK);
   for (const field of [0, 1])
-    await frame.locator('.new-password .text-input').nth(field).fill('s3');
+    await frame.locator('.new-password .part-field-box > input').nth(field).fill('s3');
   await press(frame.locator('[data-action=start]'));
   await expect(frame.locator('[data-made] canvas').first()).toBeVisible(WORK);
 });

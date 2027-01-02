@@ -1,19 +1,30 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { isHiddenFromSearch, loadSiteConfig, robotsTxt } from '@pdf-tools/config';
-import { catalogues, idPhotoWords, isLocale, toolContent, type Locale } from '@pdf-tools/i18n';
+import {
+  catalogues,
+  homeWords,
+  idPhotoWords,
+  isLocale,
+  toolContent,
+  type Locale,
+} from '@pdf-tools/i18n';
 import {
   buildPages,
   findsScannedTables,
   frameTexts,
   frameTools,
+  hasNewHome,
+  openTexts,
   optionNames,
   photoChoices,
   publishedTools,
   tools as allTools,
+  type ToolRunner,
 } from '@pdf-tools/tools';
 import { defineConfig, type Plugin } from 'vite';
 import { documentHeaders, headersFile } from './src/headers.ts';
+import { needsStages } from './src/needs-stages.ts';
 
 const config = loadSiteConfig(process.env);
 const tools = publishedTools(allTools, config.siteEnv);
@@ -27,7 +38,11 @@ const siteLocales = config.locales.filter(isLocale);
  * The frame of each tool page lives at the same path as the page. Opened on its own, it sends
  * people to that page, so the path is all it needs (the tool and language arrive from the shell).
  */
-const framePages = buildPages(tools, siteLocales).filter(({ tool }) => tool?.tier === 1);
+const isNewHome = hasNewHome(config.siteEnv);
+const framePages = buildPages(tools, siteLocales).filter(
+  // The card "Open a file" is a frame of the home page.
+  ({ id, tool }) => tool?.tier === 1 || (isNewHome && id === 'home'),
+);
 const framePaths = framePages.map(({ path }) => path);
 
 const WORDS = 'virtual:words';
@@ -117,12 +132,37 @@ function hostingFiles(): Plugin {
       const index = bundle['index.html'];
       const frame = index?.type === 'asset' ? String(index.source) : '';
       const scripts = Object.values(bundle).filter((file) => file.type === 'chunk');
-      /** Asks for the words of its language at once, and not only when the script comes to it. */
-      const frameIn = (locale: Locale) => {
-        const words = scripts.find(({ facadeModuleId }) => facadeModuleId === wordsId(locale));
-        if (words === undefined) throw new Error(`The build has no words for "${locale}"`);
-        const link = `<link rel="modulepreload" crossorigin href="/${words.fileName}" />`;
-        return frame.replace('</head>', `  ${link}\n  </head>`);
+      const begun = scripts.find(({ isEntry }) => isEntry)?.fileName;
+      /** A script and all that it imports, but for what the page starts with. */
+      const withImports = (name: string, found = new Set<string>()): ReadonlySet<string> => {
+        if (name === begun || found.has(name)) return found;
+        found.add(name);
+        for (const { fileName, imports } of scripts)
+          if (fileName === name) for (const one of imports) withImports(one, found);
+        return found;
+      };
+      const scriptOf = (isIt: (module: string) => boolean, what: string) => {
+        const script = scripts.find(({ facadeModuleId }) => isIt(facadeModuleId ?? ''));
+        if (script === undefined) throw new Error(`The build has no ${what}`);
+        return script.fileName;
+      };
+      const endsIn = (file: string) => (module: string) =>
+        module.replaceAll('\\', '/').endsWith(file);
+      /** Asks at once for the words of its language and the code of its tool, and not one after another. */
+      const frameIn = (locale: Locale, run: ToolRunner | undefined) => {
+        const words = scriptOf((module) => module === wordsId(locale), `words for "${locale}"`);
+        const needed = [
+          words,
+          ...(run?.stage === 'editor' ? [scriptOf(endsIn('/src/editor/index.ts'), 'editor')] : []),
+          ...(run !== undefined && needsStages(run)
+            ? [scriptOf(endsIn('/ui/src/stages.tsx'), 'stages')]
+            : []),
+        ];
+        const all = new Set(needed.flatMap((name) => [...withImports(name)]));
+        const links = [...all].map(
+          (name) => `  <link rel="modulepreload" crossorigin href="/${name}" />\n`,
+        );
+        return frame.replace('</head>', `${links.join('  ')}  </head>`);
       };
       // Staging keeps crawlers out. Elsewhere the pages of this origin say "noindex" themselves.
       const robots = isHiddenFromSearch(config) ? { 'robots.txt': robotsTxt(config) } : {};
@@ -140,8 +180,8 @@ function hostingFiles(): Plugin {
       for (const [name, text] of Object.entries(robots)) emit(name, text);
       // The pages for measuring the engine are built without the frame.
       if (index !== undefined) {
-        for (const { path, locale } of framePages) {
-          emit(`${path.slice(1)}index.html`, frameIn(locale));
+        for (const { path, locale, tool } of framePages) {
+          emit(`${path.slice(1)}index.html`, frameIn(locale, tool?.run));
         }
       }
       emit('_headers', headersFile(config));
@@ -166,6 +206,15 @@ export default defineConfig(({ mode }) => {
         choices: photoChoices(locale),
         words: idPhotoWords[locale].tool,
       })),
+      byLanguage('virtual:home', 'loadHomeWords', (locale) => {
+        const { card, open, idPhoto } = homeWords[locale];
+        const { title, text } = card;
+        return {
+          card: { title, text },
+          open,
+          tools: openTexts(tools, toolContent, locale, { 'id-photo': idPhoto }),
+        };
+      }),
       hostingFiles(),
     ],
     define: {
@@ -179,6 +228,7 @@ export default defineConfig(({ mode }) => {
       ),
       __EXCEL__: JSON.stringify(tools.some(({ run }) => run.operation === 'pdf-to-excel')),
       __EDITOR__: JSON.stringify(tools.some(({ run }) => run.stage === 'editor')),
+      __OPEN_FILE__: JSON.stringify(isNewHome),
       __ARCHIVES__: JSON.stringify(tools.some(({ run }) => run.archives === true)),
       __DIAGNOSTICS__: JSON.stringify(config.siteEnv !== 'production'),
       __LIMITS__: JSON.stringify(limits),

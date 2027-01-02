@@ -21,6 +21,17 @@ export interface FormState {
   readonly page: number;
 }
 
+/** A copy of a page has fields of its own, whose keys begin with the number of the copy. */
+export const keyOnCopy = (page: number, key: string): string =>
+  `copy ${String(page)}:${copiedFrom(key).key}`;
+
+const ON_COPY = /^copy (\d+):(.*)$/s;
+/** The copy that a field is on, and the key that it has on the page itself. */
+export function copiedFrom(key: string): { readonly page?: number; readonly key: string } {
+  const [, page, own] = ON_COPY.exec(key) ?? [];
+  return own === undefined ? { key } : { page: Number(page), key: own };
+}
+
 export const emptyForm: FormState = {
   values: {},
   isPermanent: false,

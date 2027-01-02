@@ -111,9 +111,16 @@ export const toolIcons: Readonly<Record<ToolId, ToolIcon>> = {
   flatten: { path: 'M12 2l9 4-9 4-9-4z M12 13v5 M9 15.5l3 3 3-3 M3 22h18' },
 };
 
-/** The icon of a tool, by its id. */
+/** Pages of a tool that stand in the lists by themselves, each by its id within the tool. */
+export const pageIcons: Readonly<Record<string, ToolIcon>> = {
+  'id-photo': {
+    path: 'M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M15 9a3 3 0 1 1-6 0a3 3 0 0 1 6 0z M7.5 22v-1.5a4.5 4.5 0 0 1 9 0V22',
+  },
+};
+
+/** The icon of a tool, by its id, or that of a page with one of its own. */
 export function iconOf(id: string): ToolIcon {
-  const icon = Object.entries(toolIcons).find(([known]) => known === id)?.[1];
+  const icon = Object.entries({ ...toolIcons, ...pageIcons }).find(([known]) => known === id)?.[1];
   if (icon === undefined) throw new Error(`The tool "${id}" has no icon`);
   return icon;
 }

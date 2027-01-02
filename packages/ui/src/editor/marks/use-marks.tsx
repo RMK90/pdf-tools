@@ -9,8 +9,11 @@ import {
 } from '@pdf-tools/pdf-core';
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import { Chips } from '../../chips.tsx';
+import { cssColour } from '../../ink-colours.ts';
+import { ColourDots, type ColourDot } from '../../parts/index.ts';
 import { useFocusPlaced } from '../../focus-placed.ts';
+import { useMedia } from '../../media.ts';
+import { LookButton } from '../../object-tools.tsx';
 import { TurnedPicture } from '../../picture.tsx';
 import { placeStyle } from '../../page-stage.tsx';
 import type { PageImages } from '../../model.ts';
@@ -22,10 +25,12 @@ import { useLanguage } from '../../text.tsx';
 import { ownBox, pageOf, seenBox, seenPage, turnBetween, turnSpot } from '../../turned.ts';
 import { MAX_NOTE } from '../draw/drawn.ts';
 import type { PageReads } from '../reads.ts';
-import { selectedParts } from '../selecting.ts';
+import type { ObjectBar } from '../contract.ts';
+import { selectedParts, type Marker } from '../selecting.ts';
 import { areasOf } from './areas.ts';
 import { isOnMark } from './hits.ts';
 import { MarkBox } from './mark-box.tsx';
+import { lastMark, MarkKinds, type MarkKind } from './mark-kinds.tsx';
 import {
   addOnWords,
   isFullOfMarks,
@@ -63,6 +68,8 @@ export interface MarksView {
   readonly edition: (page: number) => string;
   /** What can be done with selected words. Lies over the pages. */
   readonly bar: ComponentChildren;
+  /** For `useSelecting`, while the tool is "Highlight". */
+  readonly marker: Marker | undefined;
   /** A click on the page, before anything else there hears of it. Says whether it was for a mark. */
   readonly onClick: (event: MouseEvent) => boolean;
 }
@@ -97,6 +104,19 @@ const FILL_LABELS = {
 const fillNames = Object.keys(HIGHLIGHTS) as readonly Fill[];
 const colourNames = Object.keys(TEXT_COLOURS) as readonly TextColour[];
 
+/** Colours beside the kinds in a strip. */
+const IN_STRIP = 3;
+
+/** The first few, and always the present one: in place of the last, if it is a later one. */
+function fewWith<Value extends string>(
+  value: Value | undefined,
+  most: number,
+  all: readonly ColourDot<Value>[],
+): readonly ColourDot<Value>[] {
+  const at = all.findIndex((one) => one.value === value);
+  return at < most ? all.slice(0, most) : [...all.slice(0, most - 1), ...all.slice(at, at + 1)];
+}
+
 /** What of the page under a click leaves that click to a mark along words. */
 const TAKEN = 'button, input, textarea, select, .draw-layer, [data-placed], .note-box';
 
@@ -117,17 +137,24 @@ export function useMarks({
   reads,
   onGo,
   says,
+  tool,
+  onTool,
+  isWide = true,
 }: Setup): MarksView {
   const { t } = useLanguage();
   const { page, added } = state;
   const [colours, setColours] = useState<Record<WordStyle['kind'], MarkColour>>({
     ...{ highlight: 'yellow', underline: 'red', strike: 'red' },
   });
+  const [kind, setKind] = useState<MarkKind>(lastMark.kind);
   /** The mark whose note is open, and whether its words are about to be typed. */
   const [noted, setNoted] = useState<number>();
   const typesIn = useRef<number>(undefined);
   const [problem, setProblem] = useState<string>();
   const focusPlaced = useFocusPlaced(root);
+  const hasFinger = useMedia('(pointer: coarse)');
+  /** Narrower than 390 pixels the strip has room for one dot beside the kinds. */
+  const isNarrow = useMedia('(width < 24.375rem)');
   const shape = seenPage(pages, page);
   const current = added.find(({ key }) => key === selected);
   const files = useFileMarks(model, pages, state, selected);
@@ -145,7 +172,11 @@ export function useMarks({
     typesIn.current = key;
     setNoted(key);
   };
-  const add = (kind: WordStyle['kind'], on: readonly WordsOnPage[], withNote: boolean) => {
+  const add = (
+    kind: WordStyle['kind'],
+    on: readonly WordsOnPage[],
+    how: 'note' | 'choose' | 'go on',
+  ) => {
     const first = on.find((one) => one.page === page) ?? on[0];
     if (first === undefined) return;
     if (isFullOfMarks(state, on.length)) {
@@ -159,10 +190,15 @@ export function useMarks({
     const after = addOnWords(state, style, on);
     const mark = after.added.slice(added.length).find((one) => one.page === first.page);
     onChange(() => after);
+    if (how === 'go on') {
+      // The next words are marked in the same way, and the view stays where it is.
+      say(says('markDone'));
+      return;
+    }
     if (first.page !== page) onGo(first.page);
     onSelect(mark?.key);
     if (mark === undefined) return;
-    if (withNote) openNote(mark.key);
+    if (how === 'note') openNote(mark.key);
     else focusPlaced(mark.key);
     say(says('markDone'));
   };
@@ -173,6 +209,13 @@ export function useMarks({
       say(t(document.execCommand('copy') ? 'text.copied' : 'inspect.notCopied'));
       return;
     }
+    add(
+      action === 'note' ? 'highlight' : action,
+      await wordsNow(),
+      action === 'note' ? 'note' : 'choose',
+    );
+  };
+  const wordsNow = async (): Promise<readonly WordsOnPage[]> => {
     const parts = selectedParts(root.current, { pages, reads }) ?? [];
     const found = await Promise.all(
       parts.map(async ({ page: of, range }): Promise<WordsOnPage[]> => {
@@ -183,7 +226,22 @@ export function useMarks({
         return areas.length === 0 ? [] : [{ page: of, areas, words: read.written.slice(...own) }];
       }),
     );
-    add(action === 'note' ? 'highlight' : action, found.flat(), action === 'note');
+    return found.flat();
+  };
+  /** Always the same one, since a pull that began with it also ends with it. */
+  const marker = useRef<Marker>(undefined);
+  const mark = useRef<() => Promise<void>>(undefined);
+  mark.current = async () => {
+    add(lastMark.kind, await wordsNow(), 'go on');
+  };
+  marker.current ??= {
+    isHeld: false,
+    onPulled: () => {
+      void mark.current?.().finally(() => {
+        getSelection()?.removeAllRanges();
+        if (marker.current !== undefined) marker.current.isHeld = false;
+      });
+    },
   };
 
   const remove = (key: number) => {
@@ -239,11 +297,88 @@ export function useMarks({
     const { mark, colour } = inFile;
     return { isFill: mark.kind === 'highlight', now: colour ?? nameOfColour(mark) };
   })();
+  /** In a strip there is room for three beside the kinds. The bar of a mark has all of them. */
+  const dots = (
+    isFill: boolean,
+    value: MarkColour | undefined,
+    onPick: (to: MarkColour) => void,
+    most = Infinity,
+    size: 'bar' | 'sheet' = 'bar',
+  ) => (
+    <ColourDots<MarkColour>
+      label={t('text.colour')}
+      isLabelSeen={size === 'sheet'}
+      size={size}
+      dots={fewWith(value, most, [
+        ...(isFill
+          ? fillNames.map((one) => ({
+              ...{ value: one, label: says(FILL_LABELS[one]), colour: cssColour(HIGHLIGHTS[one]) },
+            }))
+          : colourNames.map((one) => ({
+              ...{ value: one, label: t(`colour.${one}`), colour: cssColour(TEXT_COLOURS[one]) },
+            }))),
+      ])}
+      value={value}
+      onChange={onPick}
+    />
+  );
+  const bar: ObjectBar | undefined = chosen && {
+    label: 'mark' in chosen ? nameInFile(chosen) : nameOf(chosen),
+    lead:
+      palette !== undefined ? (
+        dots(palette.isFill, palette.now, recolour)
+      ) : inFile !== undefined && !Object.values(inFile.mark.can).includes(true) ? (
+        <p class="mark-fixed">{says('commentFixed')}</p>
+      ) : undefined,
+    actions: [
+      ...(current !== undefined || inFile?.mark.can.note === true
+        ? [
+            {
+              ...{ id: 'note', label: says('markNote'), icon: 'note' as const },
+              onPress: () => {
+                openNote(chosen.key);
+              },
+            },
+          ]
+        : []),
+      {
+        ...{ id: 'delete', label: t('thing.delete'), icon: 'delete' as const },
+        ...{ startsGroup: true, isKept: true },
+        onPress: () => {
+          remove(chosen.key);
+        },
+      },
+    ],
+  };
+  const isMarking = tool === 'highlight';
+  const colourWith = (colour: MarkColour) => {
+    setColours((now) => ({ ...now, [kind]: colour }));
+  };
   return {
+    marker: isMarking ? marker.current : undefined,
     images: files.images,
     edition: files.edition,
     view: {
       options: null,
+      bar,
+      ...(isMarking && {
+        settings: (
+          <>
+            <MarkKinds {...{ says, onTool }} hasPen={!isWide} value={kind} onKind={setKind} />
+            {isNarrow ? (
+              <LookButton
+                labels={[t('text.colour')]}
+                colour={cssColour(rgbOf(kind, colours[kind]))}
+              >
+                {dots(kind === 'highlight', colours[kind], colourWith, undefined, 'sheet')}
+              </LookButton>
+            ) : (
+              dots(kind === 'highlight', colours[kind], colourWith, isWide ? undefined : IN_STRIP)
+            )}
+          </>
+        ),
+        hint: says(hasFinger ? 'markHowTouch' : 'markHow'),
+      }),
       things: {
         items:
           shape === undefined
@@ -347,57 +482,13 @@ export function useMarks({
           }}
         />
       ),
-      tools: chosen !== undefined && (
-        <>
-          {/* The open tab can have colours of its own beside these. */}
-          <strong>{says(KIND_LABELS['mark' in chosen ? chosen.mark.kind : chosen.kind])}</strong>
-          {palette !== undefined && (
-            <Chips<MarkColour>
-              label={t('text.colour')}
-              chips={
-                palette.isFill
-                  ? fillNames.map((one) => ({ value: one, label: says(FILL_LABELS[one]) }))
-                  : colourNames.map((one) => ({ value: one, label: t(`colour.${one}`) }))
-              }
-              value={palette.now}
-              onChange={recolour}
-            />
-          )}
-          {inFile !== undefined && !Object.values(inFile.mark.can).includes(true) && (
-            <p class="hint">{says('commentFixed')}</p>
-          )}
-          {(current !== undefined || inFile?.mark.can.note === true) && (
-            <button
-              type="button"
-              class="button"
-              data-kind="plain"
-              data-item="note"
-              onClick={() => {
-                openNote(chosen.key);
-              }}
-            >
-              {says('markNote')}
-            </button>
-          )}
-          <button
-            type="button"
-            class="button"
-            data-kind="plain"
-            data-item="remove"
-            onClick={() => {
-              remove(chosen.key);
-            }}
-          >
-            {t('sign.remove')}
-          </button>
-        </>
-      ),
       problem,
     },
     bar: (
       <WordBar
         root={root}
         says={says}
+        marker={isMarking ? marker.current : undefined}
         onAct={(action) => {
           void act(action);
         }}

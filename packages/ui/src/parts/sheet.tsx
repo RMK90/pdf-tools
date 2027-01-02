@@ -1,11 +1,13 @@
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { IconButton } from './button.tsx';
-import type { Children } from './common.ts';
+import type { Children, Place } from './common.ts';
 import { keyboardHeight } from './place.ts';
 import { focusablesIn, useSurface } from './surface.ts';
 
 interface Props {
   readonly title: string;
+  /** The button that opens it. Safari gives a button no focus when it is pressed, so nobody else knows where it goes back to. */
+  readonly by?: Place | undefined;
   readonly closeLabel: string;
   readonly onClose: () => void;
   /** Stays at its lower edge while the rest scrolls: the one main button. */
@@ -26,7 +28,7 @@ const FAST = 0.5;
  * `--sheet-floor` on an element around it is the height of a bar that stays in view below it. The page around the
  * tool can say how high the keyboard is with `--keyboard`, as a frame does not learn it from every browser.
  */
-export function Sheet({ title, closeLabel, onClose, foot, children }: Props) {
+export function Sheet({ title, by: opener, closeLabel, onClose, foot, children }: Props) {
   const id = useId();
   const room = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
@@ -36,6 +38,7 @@ export function Sheet({ title, closeLabel, onClose, foot, children }: Props) {
   );
   useSurface({
     surface: sheet,
+    by: opener,
     onClose,
     keepsFocus: true,
     // A field would bring up the keyboard, over what one has come to see.

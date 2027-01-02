@@ -1,12 +1,22 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
-import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
+import type { Locale } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
 import { marksPdf, markAuthors, markWords } from '../fixtures/marks.ts';
 import { readerPdf, readerText } from '../fixtures/reader.ts';
-import { chooseFiles, openTab, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
+import {
+  chooseFiles,
+  openTool,
+  pdfFile,
+  resultLink,
+  saveFile,
+  toolPages,
+  useTool,
+} from './frame.ts';
+import { openComments, withPages } from './editor-ui.ts';
+import { organiser } from './organise-ui.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { controls, download, openPdf, press, pull, tool } from './pages-ui.ts';
+import { download, openPdf, press, pull, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
 /** Marks along words, marks that a file has, and the list of them. See docs/tools/edit-pdf-marks.md. */
@@ -29,23 +39,19 @@ const marked = asPdf('marked.pdf', marksPdf());
 const book = asPdf('book.pdf', readerPdf());
 
 function editor(frame: Frame, locale: Locale) {
-  const ui = controls(frame, locale, ID);
   return {
-    ...ui,
-    frame,
-    t: createTranslator(locale),
-    says: createSays(locale, ui.labels.says),
+    ...organiser(frame, locale),
     view: frame.locator('.stage-scroller'),
-    strip: frame.locator('.editor-strip'),
     sheet: (number: number) => frame.locator(`.stage-page[data-number="${String(number - 1)}"]`),
-    bar: frame.locator('.word-bar'),
-    act: (name: string) => frame.locator(`[data-words=${name}]`),
-    item: (name: string) => frame.locator(`[data-item="${name}"]`),
+    bar: frame.locator('.word-bar-room .part-floating-bar'),
+    act: (name: string) => frame.locator(`.word-bar-room [data-action=${name}]`),
+    /** In the bar beside a chosen mark. That of selected words stands outside of what scrolls. */
+    item: (name: string) => frame.locator(`.stage-scroller [data-action=${name}]`),
     placed: frame.locator('.stage [data-placed]'),
     chosen: frame.locator('.stage [data-placed][data-selected=true], .stage [data-placed]:focus'),
     note: frame.locator('.mark-box textarea'),
-    undo: ui.button(createTranslator(locale)('pages.undo')),
-    redo: ui.button(createTranslator(locale)('pages.redo')),
+    undo: frame.locator('[data-history=undo]').first(),
+    redo: frame.locator('[data-history=redo]').first(),
   };
 }
 type Editor = ReturnType<typeof editor>;
@@ -98,10 +104,7 @@ async function mark(ui: Editor, name: string, from: Locator, to = from) {
   await expect(ui.bar).toHaveCount(0);
 }
 async function save(page: Page, ui: Editor): Promise<mupdf.PDFDocument> {
-  const close = ui.strip.locator('[data-close]');
-  if ((await close.count()) > 0) await press(close);
-  await press(ui.start);
-  await expect(resultLink(ui.frame)).toBeVisible(WORK);
+  await saveFile(ui.frame);
   return openPdf((await download(page, resultLink(ui.frame))).bytes);
 }
 const marksOn = (pdf: mupdf.PDFDocument, number: number) =>
@@ -165,7 +168,7 @@ for (const locale of own) {
           await expect(ui.placed).toHaveAccessibleName(
             ui.says('markNamed', { kind: ui.says('commentHighlight'), text: 'this page' }),
           );
-          await expect(ui.item('remove')).toBeVisible();
+          await expect(ui.item('delete')).toBeVisible();
           const pdf = await save(page, ui);
           const [only, ...others] = marksOn(pdf, 1);
           expect(others).toEqual([]);
@@ -243,11 +246,10 @@ test.describe('the bar', () => {
       (await hasFinger(ui)) ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
     await click(words.x + 20, words.y + 120);
     await expect(ui.note).toHaveCount(0);
-    await expect(ui.item('remove')).toHaveCount(0);
+    await expect(ui.item('delete')).toHaveCount(0);
     await click(words.x + 10, words.y + words.height / 2);
     await expect(ui.note).toHaveValue('Is it?');
-    await expect(ui.frame.locator('.item-tools strong')).toHaveText(ui.says('commentHighlight'));
-    await ui.frame.locator('.item-tools label:has(input[value=green])').click();
+    await ui.frame.locator('.part-floating-bar label:has(input[value=green])').click();
     const pdf = await save(page, ui);
     const [only] = marksOn(pdf, 1);
     expect(only?.getContents()).toBe('Is it?');
@@ -309,7 +311,9 @@ test.describe('the bar', () => {
       (await hasFinger(ui))
         ? page.touchscreen.tap(word.x + 9, word.y + word.height / 2)
         : page.mouse.click(word.x + 9, word.y + word.height / 2);
-    // It is chosen already, so the click is for the words.
+    // With the tool for lines the click is for the words.
+    await useTool(ui.frame, 'line');
+    await expect(ui.frame.locator('.line').first()).toBeAttached(WORK);
     await click();
     await expect(ui.frame.locator('.line-field input')).toBeFocused();
   });
@@ -322,8 +326,7 @@ test('a mark turns with its page, and is in its place in a file with turned page
   const ui = await open(page, 'en', pdfFile('report.pdf', 2));
   const words = wordsOn(ui, 1);
   await mark(ui, 'highlight', words.nth(0), words.nth(1));
-  await openTab(ui.frame, 'pages');
-  await press(ui.button(ui.t('pages.rotateRight')));
+  await withPages(organiser(ui.frame, 'en'), [1], 'rotate');
   await expect
     .poll(async () => {
       const box = await boxOf(ui.frame.locator('.stage [data-placed]'));
@@ -376,16 +379,17 @@ test.describe('a mark that the file has', () => {
     await expect(frame.locator('canvas')).toBeVisible();
     await expect.poll(() => pictureAt(ui, 303, 210)).toEqual([255, 255, 255]);
     const before = await boxOf(frame);
-    for (let step = 0; step < 3; step++) await page.keyboard.press('Shift+ArrowDown');
-    await page.keyboard.press('Shift+ArrowLeft');
+    // Ten pixels at 100 % each, which are 7.5 points.
+    for (let step = 0; step < 4; step++) await page.keyboard.press('Shift+ArrowDown');
+    for (let step = 0; step < 2; step++) await page.keyboard.press('Shift+ArrowLeft');
     const after = await boxOf(frame);
     expect(after.y).toBeGreaterThan(before.y + 30);
     expect(after.x).toBeLessThan(before.x - 10);
     const pdf = await save(page, ui);
     const moved = marksOn(pdf, 1).find((one) => one.getType() === 'Square');
     const [x, y] = moved?.getBounds() ?? [];
-    expect(Math.round(x ?? 0)).toBe(280);
-    expect(Math.round(y ?? 0)).toBe(242);
+    expect(Math.round(x ?? 0)).toBe(285);
+    expect(Math.round(y ?? 0)).toBe(212);
     expect(moved?.getAuthor()).toBe(markAuthors.second);
   });
 
@@ -414,7 +418,7 @@ test.describe('a mark that the file has', () => {
     await expect(box).toContainText(markAuthors.first);
     await expect(box).toContainText('May 17, 2024');
     await expect(box).toContainText(markWords.reply);
-    await ui.frame.locator('.item-tools label:has(input[value=blue])').click();
+    await ui.frame.locator('.part-floating-bar label:has(input[value=blue])').click();
     await expect.poll(() => pictureAt(ui, 100, 52)).toEqual([255, 255, 255]);
     await press(ui.item('note'));
     await expect(ui.note).toBeFocused();
@@ -424,7 +428,7 @@ test.describe('a mark that the file has', () => {
     await expect(box.locator('.mark-written')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await clickAt(ui, 508, 130);
-    await press(ui.item('remove'));
+    await press(ui.item('delete'));
     await expect(fileMark(ui, 'Note')).toHaveCount(0);
     await press(ui.undo);
     await expect(fileMark(ui, 'Note')).toHaveCount(1);
@@ -444,8 +448,8 @@ test.describe('a mark that the file has', () => {
     await clickAt(ui, 100, 330);
     await expect(fileMark(ui, 'Text box')).toBeFocused();
     await expect(ui.item('note')).toHaveCount(0);
-    await expect(ui.frame.locator('.item-tools')).toContainText(ui.says('commentFixed'));
-    await press(ui.item('remove'));
+    await expect(ui.frame.locator('.part-floating-bar')).toContainText(ui.says('commentFixed'));
+    await press(ui.item('delete'));
     const pdf = await save(page, ui);
     expect(marksOn(pdf, 1).map((one) => one.getType())).not.toContain('FreeText');
   });
@@ -464,23 +468,26 @@ for (const locale of own) {
         },
         async operate() {
           const list = ui.frame.locator('[data-panel=comments]');
-          const openList = async () => {
-            if (size === PHONE) await press(ui.frame.locator('[data-reader=view]'));
-            await press(ui.frame.locator('[data-reader=comments]'));
-          };
+          const openList = () => openComments(ui.frame);
           await openList();
           await expect(list.locator('[data-comment]')).toHaveCount(13);
-          await expect(list.locator('h3')).toHaveCount(3);
           await expect(list).toContainText(markWords.reply);
           await expect(list).toContainText(ui.says('commentHidden'));
-          await press(list.locator('section').nth(1).locator('[data-comment=note]'));
+          await press(
+            list
+              .locator('[data-comment=note]')
+              .filter({
+                hasText: ui.says('commentAt', { kind: ui.says('drawNote'), page: 2 }),
+              })
+              .first(),
+          );
           await expect(ui.sheet(2)).toHaveClass(/\bstage\b/);
           await expect(ui.note).toHaveValue(markWords.note);
-          await expect(ui.item('remove')).toBeVisible();
-          await press(ui.item('remove'));
+          await expect(ui.item('delete')).toBeVisible();
+          await press(ui.item('delete'));
           if (size === PHONE) await openList();
           await expect(list.locator('[data-comment]')).toHaveCount(12);
-          await press(list.locator('[data-reader=close]'));
+          await press(list.locator('[data-close]'));
           const pdf = await save(page, ui);
           expect(marksOn(pdf, 2)).toHaveLength(1);
         },

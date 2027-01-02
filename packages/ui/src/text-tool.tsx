@@ -1,23 +1,37 @@
 import { marks, type FormInfo } from '@pdf-tools/pdf-core';
 import { longDate, type MessageKey } from '@pdf-tools/i18n/words';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Chips } from './chips.tsx';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import type { ObjectBar } from './editor/contract.ts';
 import { useFocusPlaced } from './focus-placed.ts';
+import { cssColour } from './ink-colours.ts';
 import { HistoryTools, letterOf, useUndoKeys, type HistoryEdit } from './history-tools.tsx';
 import type { Thumbnail, ToolModel } from './model.ts';
-import { NumberInput } from './number-input.tsx';
+import { LookButton, ObjectTools, PickButton } from './object-tools.tsx';
+import {
+  Button,
+  CheckRow,
+  ColourDots,
+  IconButton,
+  NumberField,
+  SegmentedChoice,
+  useIsPhone,
+  type BarAction,
+  type PartIconName,
+} from './parts/index.ts';
 import { PageStage } from './page-stage.tsx';
 import type { PageShape, PagesState, Rotation } from './pages.ts';
-import { ItemTools, PlacedItems, StillItems } from './placed-items.tsx';
-import { freePlace, middleOf, moveBox, newKey, scaleBox, type Box } from './placement.ts';
+import { PlacedItems, StillItems } from './placed-items.tsx';
+import { freePlace, middleOf, moveBox, newKey, type Box } from './placement.ts';
 import { seenPart } from './seen-part.ts';
 import type { StageSetup, StageView } from './stage-view.ts';
+import type { Change } from './use-holding.ts';
 import {
   alignments,
   amend,
   boxOf,
   change,
+  duplicateText,
   fitted,
   LINE_HEIGHT,
   MAX_ITEMS,
@@ -26,11 +40,14 @@ import {
   pictureOf,
   realigned,
   resized,
+  retyped,
   sideOf,
   SIZES,
   TEXT_COLOURS,
   undoText,
   upsert,
+  widened,
+  wordsOf,
   type Extent,
   type ItemStyle,
   type Spot,
@@ -41,7 +58,16 @@ import {
 } from './text-items.ts';
 import { turnedStyle } from './picture.tsx';
 import { useLanguage } from './text.tsx';
-import { ownBox, pageOf, placedOn, seenBox, seenPage, turnShape } from './turned.ts';
+import {
+  onPage,
+  ownBox,
+  pageOf,
+  placedOn,
+  seenBox,
+  seenPage,
+  turnShape,
+  type TurnedPage,
+} from './turned.ts';
 import { Workspace } from './workspace.tsx';
 
 interface Props {
@@ -61,7 +87,15 @@ const NAMES = {
   dot: 'text.dot',
   date: 'sign.date',
 } as const satisfies Record<Kind, MessageKey>;
+const ICONS = {
+  text: 'text',
+  tick: 'check',
+  cross: 'close',
+  dot: 'dot',
+  date: 'date',
+} as const satisfies Record<Kind, PartIconName>;
 const colourNames = Object.keys(TEXT_COLOURS) as TextColour[];
+const ALIGN_ICONS = { start: 'alignStart', center: 'alignMiddle', end: 'alignEnd' } as const;
 /** Longest side of the pictures on the stage, sharp at the largest zoom of most screens. */
 const PIXELS = { text: 900, mark: 160 } as const;
 /** Room for a text of a few words, which has none yet. In shares of the size of its letters. */
@@ -90,6 +124,8 @@ export function useTexts({
   surroundings,
   state,
   onChange,
+  tool,
+  onPlaced,
 }: TextsSetup): StageView & {
   /** Begins a text there, whatever is chosen to be added. */
   readonly typeAt: (at: Spot) => void;
@@ -97,7 +133,6 @@ export function useTexts({
   readonly adds: Kind;
 } {
   const { locale, t } = useLanguage();
-  const id = useId();
   const [kind, setKind] = useState<Kind>('text');
   const [style, setStyle] = useState<ItemStyle>({
     size: 12,
@@ -115,8 +150,19 @@ export function useTexts({
   const { drawn, failed, ask, stills } = usePictures(model, state, draft?.key, pages, onChange);
 
   const focusPlaced = useFocusPlaced(root, isOpen);
+  /** Of a text whose side is pulled, in multiples of the size of its letters. */
+  const pulledHeight = useRef<number>(undefined);
 
-  const extentOf = (item: TextItem) => drawn.get(pictureOf(item).name)?.extent;
+  /** How each text was seen last. It stays so in another colour, until the engine has drawn that. */
+  const [last] = useState(() => new Map<number, { readonly text: string; readonly as: Drawn }>());
+  const drawnOf = (item: TextItem): Drawn | undefined => {
+    const text = item.kind === 'text' ? item.text : '';
+    const as = drawn.get(pictureOf(item).name);
+    if (as !== undefined) last.set(item.key, { text, as });
+    const before = last.get(item.key);
+    return as ?? (before?.text === text ? before.as : undefined);
+  };
+  const extentOf = (item: TextItem) => drawnOf(item)?.extent;
   /** On the page that is open, unless another is given. */
   const seen = (item: TextItem, extent = extentOf(item), on = shape) => {
     const box = boxOf(item, extent);
@@ -126,12 +172,27 @@ export function useTexts({
     items
       .filter((item) => item.page === at && item.key !== draft?.key)
       .flatMap((item) => {
-        const { picture, extent, hasFailed } = drawn.get(pictureOf(item).name) ?? {};
+        const { picture, extent, hasFailed } = drawnOf(item) ?? {};
         if (item.kind === 'text' && extent === undefined) return [];
         const isBad = hasFailed === true ? { hasProblem: true } : {};
-        return [
-          { key: item.key, ...seen(item, extent, on), picture, name: nameOf(item), ...isBad },
-        ];
+        const { box, turn } = seen(item, extent, on);
+        const own = { key: item.key, box, turn, picture, name: nameOf(item), ...isBad };
+        if (item.kind !== 'text' || on === undefined) return [own];
+        const pictureBox =
+          item.width === undefined ? undefined : seenBox(item, wordsOf(item, extent), on).box;
+        // On a page that was turned since, its sides are no longer left and right.
+        const sides = {
+          widened: (wide: Box) => (
+            <Words
+              item={widened(item, wide)}
+              page={on}
+              onMeasured={(height) => {
+                pulledHeight.current = height / item.size;
+              }}
+            />
+          ),
+        };
+        return [{ ...own, pictureBox, ...(turn === 0 ? sides : {}) }];
       });
   const current = items.find(({ key }) => key === selected);
   const shownStyle: ItemStyle = { ...style, ...current, ...draft };
@@ -164,6 +225,7 @@ export function useTexts({
         : item;
     onChange((before) => change(before, upsert(before.items, made)));
     setSelected(key);
+    onPlaced?.(key);
     focusPlaced(key);
     setSaid(t('sign.placed', { page: positionOf(page) + 1 }));
   };
@@ -190,7 +252,7 @@ export function useTexts({
   const type = (text: string) => {
     if (draft === undefined || shape === undefined) return;
     // Until it has a letter, a box has no direction, and grows from where the page was clicked.
-    const typed = fitted({ ...draft, text }, pageOf(draft, shape));
+    const typed = fitted(retyped(draft, text), pageOf(draft, shape));
     setDraft({ ...typed, at: text.trim() === '' ? draft.at : typed.at });
     const isEmpty = text.trim() === '';
     onChange((before) => {
@@ -206,6 +268,7 @@ export function useTexts({
     settle();
     if (draft.text.trim() === '') return;
     setSelected(draft.key);
+    onPlaced?.(draft.key);
     if (goesToItem) focusPlaced(draft.key);
   };
   const open = (key: number) => {
@@ -221,16 +284,31 @@ export function useTexts({
   const alter = (item: TextItem, group?: string) => {
     onChange((before) => change(before, upsert(before.items, item), group));
   };
-  const place = (key: number, box: Box) => {
+  const place = (key: number, box: Box, { page: to = page, isWidth = false }: Change) => {
     const item = items.find((one) => one.key === key);
     if (item === undefined || shape === undefined) return;
+    if (to !== page) {
+      const on = seenPage(pages, to);
+      if (on !== undefined) moveTo(item, box, to, on);
+      return;
+    }
+    if (isWidth && item.kind === 'text') {
+      const after = widened(item, box);
+      const { name } = pictureOf(after);
+      // Shown as the browser has it until the engine has drawn it.
+      const height = pulledHeight.current ?? box.height / item.size;
+      if (!drawn.has(name)) drawn.set(name, { extent: [box.width / item.size, height] });
+      alter(after, `place ${String(key)}`);
+      return;
+    }
     alter(resized(item, ownBox(item, box, shape), extentOf(item)), `place ${String(key)}`);
   };
-  const scale = (by: number) => {
-    if (current === undefined || shape === undefined) return;
-    const { box } = seen(current);
-    const scaled = ownBox(current, scaleBox(box, box.width * by, shape), shape);
-    alter(resized(current, scaled, extentOf(current)));
+  /** Put down on another page, upright as it was seen on this one. */
+  const moveTo = (item: TextItem, box: Box, to: number, on: TurnedPage) => {
+    if (shape === undefined) return;
+    const { turn } = seen(item);
+    const there = onPage(item, to, on, turn);
+    alter(resized(there, ownBox(there, box, on), extentOf(item)), `place ${String(item.key)}`);
   };
   const remove = (key: number) => {
     onChange((before) =>
@@ -243,32 +321,40 @@ export function useTexts({
     setSaid(t('sign.removed'));
     root.current?.querySelector<HTMLElement>('.stage-scroller')?.focus();
   };
-  /** For what is chosen, and for whatever comes next. */
+  const duplicate = (key: number) => {
+    const item = items.find((one) => one.key === key);
+    if (item === undefined || shape === undefined) return;
+    if (items.length >= MAX_ITEMS) {
+      setIsFull(true);
+      return;
+    }
+    const copy = newKey();
+    const own = pageOf(item, shape);
+    onChange((before) => duplicateText(before, key, copy, extentOf(item), own));
+    setSelected(copy);
+    focusPlaced(copy);
+    setSaid(t('sign.placed', { page: positionOf(page) + 1 }));
+  };
+  /** For what is chosen or typed in, and for whatever comes next. */
   const restyle = (wanted: Partial<ItemStyle>) => {
     setStyle((before) => ({ ...before, ...wanted }));
-    if (current === undefined || shape === undefined) return;
-    if (current.kind !== 'text') {
+    const item = draft ?? current;
+    if (item === undefined || shape === undefined) return;
+    if (item.kind !== 'text') {
       if (wanted.colour === undefined && wanted.size === undefined) return;
-      const { colour = current.colour, size = current.size } = wanted;
-      alter({ ...current, colour, size });
+      const { colour = item.colour, size = item.size } = wanted;
+      alter({ ...item, colour, size });
       return;
     }
-    const { align = current.align, ...others } = wanted;
-    const own = pageOf(current, shape);
-    alter(fitted({ ...realigned(current, align, extentOf(current)), ...others }, own));
-  };
-  /** Also while a box is typed in, which stays open. */
-  const toggleBold = () => {
-    const wanted = { isBold: !shownStyle.isBold };
-    if (draft === undefined) {
-      restyle(wanted);
-      return;
-    }
-    const after = { ...draft, ...wanted };
-    setStyle((before) => ({ ...before, ...wanted }));
-    setDraft(after);
+    const { align = item.align, ...others } = wanted;
+    const own = pageOf(item, shape);
+    const after = fitted({ ...realigned(item, align, extentOf(item)), ...others }, own);
+    if (draft !== undefined) setDraft(after);
     // An empty box is not among the others yet.
     if (items.some(({ key }) => key === after.key)) alter(after);
+  };
+  const toggleBold = () => {
+    restyle({ isBold: !shownStyle.isBold });
   };
   /** A click that only ends the typing in a box does not begin another. */
   const endsTyping = useRef(false);
@@ -292,87 +378,195 @@ export function useTexts({
         : draft !== undefined && draft.text.length >= MAX_LETTERS
           ? t('text.full', { count: MAX_LETTERS })
           : undefined;
-  return {
-    options: (
-      <>
-        <Chips
+  const isPhone = useIsPhone();
+  const adds = tool === undefined || tool === 'text';
+  const kindChoice = (labelAt: 'above' | 'hidden') => (
+    <SegmentedChoice
+      label={t('text.what')}
+      labelAt={labelAt}
+      segments={KINDS.map((one) => ({ value: one, label: t(NAMES[one]), icon: ICONS[one] }))}
+      value={kind}
+      onChange={setKind}
+    />
+  );
+  const sizeField = (labelAt: 'beside' | 'hidden') => (
+    <NumberField
+      label={t('text.size')}
+      labelAt={labelAt}
+      value={Math.round(shownStyle.size * 10) / 10}
+      min={SIZES.min}
+      max={SIZES.max}
+      isInteger={false}
+      isNarrow
+      data-option="size"
+      onChange={(size) => {
+        restyle({ size });
+      }}
+    />
+  );
+  const dots = (size: 'bar' | 'sheet', labelAt?: 'hidden') => (
+    <ColourDots
+      label={t('text.colour')}
+      isLabelSeen={size === 'sheet' && labelAt === undefined}
+      size={size}
+      dots={colourNames.map((one) => ({
+        ...{ value: one, label: t(`colour.${one}`), colour: cssColour(TEXT_COLOURS[one]) },
+      }))}
+      value={shownStyle.colour}
+      onChange={(colour) => {
+        restyle({ colour });
+      }}
+    />
+  );
+  const alignChoices = alignments.map((one) => ({ value: one, label: t(`text.${one}`) }));
+  const isText = current?.kind === 'text';
+  const actionsFor = (item: TextItem): readonly BarAction[] => {
+    const isWords = item.kind === 'text';
+    const looks: readonly BarAction[] = [
+      {
+        ...{ id: 'bold', label: t('text.bold'), icon: 'bold', isIconOnly: true },
+        ...{ isPressed: isWords && item.isBold, onPress: toggleBold },
+      },
+      {
+        ...{ id: 'paper', label: t('text.paper'), icon: 'rectangle', isIconOnly: true },
+        isPressed: isWords && item.hasPaper,
+        onPress: () => {
+          restyle({ hasPaper: !(isWords && item.hasPaper) });
+        },
+      },
+      {
+        ...{ id: 'edit', label: t('thing.edit'), icon: 'edit' },
+        onPress: () => {
+          open(item.key);
+        },
+      },
+    ];
+    // A phone has no room for them beside the rest, and finds them under "More".
+    const sides = alignChoices.map(({ value, label }): BarAction => ({
+      ...{ id: `align-${value}`, label: `${t('text.align')}: ${label}`, icon: ALIGN_ICONS[value] },
+      isUnderMore: true,
+      isPressed: isWords && item.align === value,
+      onPress: () => {
+        restyle({ align: value });
+      },
+    }));
+    return [
+      ...(isWords ? looks : []),
+      {
+        ...{ id: 'duplicate', label: t('thing.duplicate'), icon: 'copy' },
+        onPress: () => {
+          duplicate(item.key);
+        },
+      },
+      ...(isWords && isPhone ? sides : []),
+      {
+        ...{ id: 'delete', label: t('thing.delete'), icon: 'delete' },
+        ...{ startsGroup: true, isKept: true, isIconOnly: isWords && isPhone },
+        onPress: () => {
+          remove(item.key);
+        },
+      },
+    ];
+  };
+  const bar: ObjectBar | undefined =
+    current === undefined || draft !== undefined
+      ? undefined
+      : {
+          label: nameOf(current),
+          lead: (
+            <>
+              {dots('bar')}
+              {isText && sizeField('hidden')}
+              {isText && !isPhone && (
+                <PickButton
+                  name="align"
+                  icon={ALIGN_ICONS[current.align]}
+                  label={t('text.align')}
+                  choices={alignChoices}
+                  value={current.align}
+                  onChange={(align) => {
+                    restyle({ align });
+                  }}
+                />
+              )}
+            </>
+          ),
+          actions: actionsFor(current),
+        };
+  const settings = (
+    <>
+      {isPhone ? (
+        <PickButton
+          name="kind"
+          icon={ICONS[kind]}
           label={t('text.what')}
-          chips={KINDS.map((one) => ({ value: one, label: t(NAMES[one]) }))}
+          choices={KINDS.map((one) => ({ value: one, label: t(NAMES[one]) }))}
           value={kind}
           onChange={setKind}
         />
-        <div class="stage-tools">
-          <button
-            type="button"
-            class="button"
-            data-kind="plain"
-            data-action="add-item"
-            onClick={addInTheMiddle}
-          >
-            {t('text.add')}
-          </button>
-          <p class="hint">{t('text.how')}</p>
-        </div>
+      ) : (
+        kindChoice('hidden')
+      )}
+      {sizeField('hidden')}
+      {isPhone ? (
+        <LookButton labels={[t('text.colour')]} colour={cssColour(TEXT_COLOURS[shownStyle.colour])}>
+          {dots('sheet', 'hidden')}
+        </LookButton>
+      ) : (
+        dots('bar')
+      )}
+      <IconButton
+        icon="bold"
+        label={t('text.bold')}
+        isPressed={shownStyle.isBold}
+        aria-keyshortcuts="Control+B Meta+B"
+        onPress={toggleBold}
+      />
+    </>
+  );
+  return {
+    bar,
+    ...(tool === 'text' || (tool !== undefined && draft !== undefined) ? { settings } : {}),
+    options: (
+      <>
+        {kindChoice('above')}
         <div class="text-style">
-          <NumberInput
-            label={t('text.size')}
-            value={Math.round(shownStyle.size * 10) / 10}
-            min={SIZES.min}
-            max={SIZES.max}
-            isInteger={false}
-            isInline
-            whenEmpty={12}
-            onChange={(size) => {
-              restyle({ size });
-            }}
-          />
-          <Chips
-            label={t('text.colour')}
-            chips={colourNames.map((one) => ({ value: one, label: t(`colour.${one}`) }))}
-            value={shownStyle.colour}
-            onChange={(colour) => {
-              restyle({ colour });
-            }}
-          />
-          <Chips
+          {sizeField('beside')}
+          {dots('sheet')}
+          <SegmentedChoice
             label={t('text.align')}
-            chips={alignments.map((one) => ({ value: one, label: t(`text.${one}`) }))}
+            labelAt="above"
+            segments={alignChoices}
             value={shownStyle.align}
             onChange={(align) => {
               restyle({ align });
             }}
           />
-          <div class="text-looks">
-            <button
-              type="button"
-              class="button"
-              data-kind="plain"
+          <div
+            class="text-looks"
+            onMouseDown={(event) => {
+              // The box that is being typed in keeps the focus, and phones their keyboard.
+              if (draft !== undefined) event.preventDefault();
+            }}
+          >
+            <Button
+              icon="bold"
               data-option="bold"
-              aria-pressed={shownStyle.isBold}
               aria-keyshortcuts="Control+B Meta+B"
-              onMouseDown={(event) => {
-                // The box that is being typed in keeps the focus, and phones their keyboard.
-                if (draft !== undefined) event.preventDefault();
-              }}
-              onClick={toggleBold}
+              isPressed={shownStyle.isBold}
+              onPress={toggleBold}
             >
               {t('text.bold')}
-            </button>
-            <label class="choice">
-              <input
-                type="checkbox"
-                data-option="paper"
-                checked={shownStyle.hasPaper}
-                aria-describedby={`${id}-paper`}
-                onChange={({ currentTarget }) => {
-                  restyle({ hasPaper: currentTarget.checked });
-                }}
-              />
-              {t('text.paper')}
-            </label>
-            <p id={`${id}-paper`} class="hint choice-hint">
-              {t('text.paperNote')}
-            </p>
+            </Button>
+            <CheckRow
+              label={t('text.paper')}
+              hint={t('text.paperNote')}
+              data-option="paper"
+              isChecked={shownStyle.hasPaper}
+              onChange={(hasPaper) => {
+                restyle({ hasPaper });
+              }}
+            />
           </div>
         </div>
       </>
@@ -382,6 +576,7 @@ export function useTexts({
       onChange: place,
       onSettle: settle,
       onRemove: remove,
+      onDuplicate: duplicate,
       onOpen: open,
       hint: t('text.keys'),
     },
@@ -401,11 +596,14 @@ export function useTexts({
       );
     },
     onBlank: (at) => {
-      if (endsTyping.current) {
+      if (!adds) {
+        setSelected(undefined);
+      } else if (endsTyping.current) {
         endsTyping.current = false;
         setSelected(undefined);
       } else add(at);
     },
+    ...(adds ? { onPlace: addInTheMiddle } : {}),
     over: shape !== undefined && draft !== undefined && (
       <Typing
         key={draft.key}
@@ -424,61 +622,6 @@ export function useTexts({
           stopTyping(byKey);
         }}
       />
-    ),
-    tools: current !== undefined && (
-      <>
-        {(
-          [
-            [
-              'edit',
-              'text.edit',
-              () => {
-                open(current.key);
-              },
-              current.kind === 'text',
-            ],
-            [
-              'smaller',
-              'sign.smaller',
-              () => {
-                scale(1 / 1.2);
-              },
-              true,
-            ],
-            [
-              'larger',
-              'sign.larger',
-              () => {
-                scale(1.2);
-              },
-              true,
-            ],
-            [
-              'remove',
-              'sign.remove',
-              () => {
-                remove(current.key);
-              },
-              true,
-            ],
-          ] as const
-        )
-          .filter(([, , , isPossible]) => isPossible)
-          .map(([action, label, act]) => (
-            <button
-              key={action}
-              type="button"
-              class="button"
-              data-kind="plain"
-              data-item={action}
-              onClick={() => {
-                act();
-              }}
-            >
-              {t(label)}
-            </button>
-          ))}
-      </>
     ),
     problem,
     first: { step: 'first.add-text', isNeeded: items.length === 0 && draft === undefined },
@@ -499,7 +642,8 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
   const [said, setSaid] = useState('');
   const { page } = state;
   const shape = pages.shapes[page];
-  const { options, things, over, onBlank, tools, problem, first, help } = useTexts({
+  const [isHeld, setIsHeld] = useState(false);
+  const { options, things, over, onBlank, onPlace, bar, problem, first, help } = useTexts({
     ...{ model, pages, root, selected, state, onChange },
     onSelect: setSelected,
     positionOf: (at) => at,
@@ -540,10 +684,11 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
             page={page}
             help={
               <p>
-                {t('stage.keys')} {help}
+                {t('stage.place')} {t('stage.keys')} {help}
               </p>
             }
             first={first}
+            beside={<ObjectTools {...{ bar, root, isHeld }} />}
             onPage={(to) => {
               setSelected(undefined);
               onChange((before) => ({ ...before, page: to, group: undefined }));
@@ -554,13 +699,14 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
                 page={shape}
                 selected={selected}
                 onSelect={setSelected}
+                onHold={setIsHeld}
                 {...things}
                 {...(onBlank === undefined ? {} : { onBlank })}
+                {...(onPlace === undefined ? {} : { onPlace })}
               />
             )}
             {over}
           </PageStage>
-          <ItemTools isShown={tools !== false}>{tools}</ItemTools>
           <p role="status" class="visually-hidden">
             {said}
           </p>
@@ -665,6 +811,40 @@ function inside(item: TextItem, extent: Extent, name: string, shape: PageShape):
   return { ...item, at: { x: item.at.x + moved.x - box.x, y: moved.y } };
 }
 
+/** The words of a box as the browser sets them, in the letters that the file will have. */
+function Words({
+  item: { text, size, align, isBold, hasPaper, colour },
+  page,
+  onMeasured,
+}: {
+  readonly item: TextBox;
+  readonly page: PageShape;
+  /** Its height, in points. */
+  readonly onMeasured: (height: number) => void;
+}) {
+  const own = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const width = own.current?.closest('.placed-layer')?.clientWidth ?? 0;
+    if (own.current !== null && width > 0)
+      onMeasured((own.current.offsetHeight * page.width) / width);
+  });
+  return (
+    <span
+      ref={own}
+      class="words"
+      data-paper={hasPaper}
+      style={{
+        fontSize: `${String((size / page.width) * 100)}cqi`,
+        textAlign: align,
+        fontWeight: isBold ? 700 : 400,
+        color: cssColour(TEXT_COLOURS[colour]),
+      }}
+    >
+      {text}
+    </span>
+  );
+}
+
 interface TypingProps {
   readonly item: TextBox;
   /** As it was turned when the box was put there. */
@@ -702,10 +882,11 @@ function Typing({ item, page, turn, onText, onBold, onMeasured, onDone }: Typing
           : { insetInlineStart: share(item.at.x, page.width) }),
         insetBlockStart: share(item.at.y, page.height),
         maxInlineSize: share(item.wrap, page.width),
+        ...(item.width === undefined ? {} : { inlineSize: share(item.width, page.width) }),
         fontSize: `${String((item.size / page.width) * 100)}cqi`,
         textAlign: item.align,
         fontWeight: item.isBold ? 700 : 400,
-        color: `rgb(${TEXT_COLOURS[item.colour].map((part) => Math.round(part * 255)).join(' ')})`,
+        color: cssColour(TEXT_COLOURS[item.colour]),
       }}
     >
       {/* Gives the box its size. The mark at the end keeps an empty last line. */}

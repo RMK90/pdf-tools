@@ -34,7 +34,7 @@ export function controls(frame: Frame, locale: Locale, id: string) {
     start: frame.locator('[data-action=start]'),
     choice: (option: string, value: string) =>
       frame
-        .getByRole('group', { name: label(option), exact: true })
+        .getByRole('radiogroup', { name: label(option), exact: true })
         .getByRole('radio', { name: labels.options[option]?.choices?.[value] ?? '', exact: true }),
     number: (option: string) => frame.getByRole('spinbutton', { name: label(option) }),
     report: frame.locator('.size-text'),

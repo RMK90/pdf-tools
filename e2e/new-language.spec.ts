@@ -1,6 +1,15 @@
 import { expect, test, type Frame } from '@playwright/test';
 import { countLine, createTranslator, longDate, toolContent } from '@pdf-tools/i18n';
-import { chooseFiles, download, openTool, pdfFile, press, resultLink, toolFrame } from './frame.ts';
+import {
+  chooseFiles,
+  download,
+  openTool,
+  pdfFile,
+  press,
+  resultLink,
+  saveButton,
+  toolFrame,
+} from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { openPdf, pageNumbers, rotations } from './pages-ui.ts';
 import { otherLocales, pages } from './site.ts';
@@ -106,7 +115,8 @@ for (const locale of otherLocales) {
         return;
       }
       await chooseFiles(frame, filesFor(id));
-      const start = frame.locator('[data-action=start]');
+      const isEditor = id === 'edit-pdf';
+      const start = isEditor ? saveButton(frame) : frame.locator('[data-action=start]');
       await expect(start).toBeVisible(WORK);
       await frame.locator('details').evaluateAll((folds) => {
         for (const fold of folds) (fold as HTMLDetailsElement).open = true;
@@ -118,6 +128,11 @@ for (const locale of otherLocales) {
       expect(overflow).toBe(0);
       if (await start.isDisabled()) return;
       await press(start);
+      if (isEditor) {
+        await expect(frame.locator('[data-action=start]')).toBeVisible();
+        expect(await cutOff(frame)).toEqual([]);
+        return;
+      }
       // Some tools first ask for more, such as a password. They say so in words that must fit too.
       const done = frame.getByText(
         id === 'repair' ? t('repair.title.sound') : (toolContent[id]?.labels[locale].done ?? '-'),

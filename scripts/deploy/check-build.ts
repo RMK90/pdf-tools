@@ -7,11 +7,22 @@ import {
   strictTransport,
   type SiteConfig,
 } from '@pdf-tools/config';
-import { hasLegalPages, isLocale, toolContent } from '@pdf-tools/i18n';
+import {
+  catalogues,
+  guideContent,
+  hasLegalPages,
+  homeWords,
+  isLocale,
+  toolContent,
+} from '@pdf-tools/i18n';
 import {
   findsScannedTables,
+  guides,
+  hasNewHome,
   iconOf,
   optionNames,
+  pageIcons,
+  publishedGuides,
   publishedTools,
   tools,
   type ToolDefinition,
@@ -74,6 +85,8 @@ export function checkBuild(
     ...scanProblems(files, publishedTools(all, config.siteEnv)),
     ...waitingProblems(files, publishedTools(all, config.siteEnv)),
     ...scanTableProblems(files, publishedTools(all, config.siteEnv)),
+    ...homeProblems(files, published, config),
+    ...guideProblems(files, config),
   );
 
   const headers = files.get('_headers') ?? '';
@@ -117,11 +130,14 @@ function iconProblems(
   { siteEnv }: SiteConfig,
 ): string[] {
   if (siteEnv !== 'production') return [];
+  // The home page of before shows the icon of the tool for its pages too.
+  const waiting = hasNewHome(siteEnv) ? [] : Object.keys(pageIcons);
+  const early = [...held.map(({ id }) => id), ...waiting];
   return [...files].flatMap(([name, text]) => [
-    ...held
+    ...early
       // Between quotes of any kind, since a path can begin like another one.
-      .filter(({ id }) => ['"', "'", '`'].some((quote) => text.includes(iconOf(id).path + quote)))
-      .map(({ id }) => `${name} has the icon of "${id}", which is not published yet`),
+      .filter((id) => ['"', "'", '`'].some((quote) => text.includes(iconOf(id).path + quote)))
+      .map((id) => `${name} has the icon of "${id}", which is not published yet`),
     ...(name.split('/').includes('tool-icons')
       ? [`${name} shows all icons, for staging alone`]
       : []),
@@ -150,6 +166,23 @@ const textsIn = (part: unknown): string[] =>
       ? Object.values(part).flatMap(textsIn)
       : [];
 
+/**
+ * Takes the sentences out of a file that the public site says anyway, in its tools and its messages. What waits can
+ * say the same, alone or as a part of such a sentence, and only outside of it is it a sign.
+ */
+function withoutPublic(waiting: readonly string[], published: ReadonlySet<string>) {
+  const around = [
+    ...Object.entries(toolContent)
+      .filter(([id]) => published.has(id))
+      .map(([, content]) => content),
+    catalogues,
+  ]
+    .flatMap(textsIn)
+    .filter((sentence) => waiting.some((text) => sentence.includes(text)));
+  return (content: string) =>
+    around.reduce((left, sentence) => left.replaceAll(sentence, ''), content);
+}
+
 /** What a tool says that is not published yet: on its card, on its page and in the tool itself. */
 function textProblems(
   files: BuiltFiles,
@@ -167,16 +200,14 @@ function textProblems(
     const own = all.filter((text): text is string => typeof text === 'string');
     return { id, own: own.filter(({ length }) => length >= OWN_LENGTH) };
   });
-  // A sentence of a public tool can hold such a text. Only outside of that sentence it is a sign.
-  const waiting = texts.flatMap(({ own }) => own);
-  const around = Object.entries(toolContent)
-    .filter(([id]) => published.has(id))
-    .flatMap(([, content]) => textsIn(content))
-    .filter((sentence) => waiting.some((text) => sentence.includes(text)));
+  const rest = withoutPublic(
+    texts.flatMap(({ own }) => own),
+    published,
+  );
   return [...files].flatMap(([name, content]) => {
-    const rest = around.reduce((left, sentence) => left.replaceAll(sentence, ''), content);
+    const left = rest(content);
     return texts
-      .filter(({ own }) => own.some((text) => rest.includes(text)))
+      .filter(({ own }) => own.some((text) => left.includes(text)))
       .map(({ id }) => `${name} has the texts of "${id}", which is not published yet`);
   });
 }
@@ -224,6 +255,36 @@ function scanTableProblems(files: BuiltFiles, published: readonly ToolDefinition
       ? [`${name} finds tables in scans, which is not published yet`]
       : [],
   );
+}
+
+/** What a guide says stays on staging with it. */
+function guideProblems(files: BuiltFiles, { siteEnv }: SiteConfig): string[] {
+  const shown = publishedGuides(guides, siteEnv);
+  return guides
+    .filter((guide) => !shown.includes(guide))
+    .flatMap(({ id }) => {
+      const says = Object.values(guideContent[id] ?? {}).flatMap(
+        ({ description, intro, fromTool }) => [description, intro, fromTool],
+      );
+      return [...files]
+        .filter(([, text]) => says.some((sentence) => text.includes(sentence)))
+        .map(([name]) => `${name} has the guide "${id}", which is not published yet`);
+    });
+}
+
+/** The public site says nothing of the home page with "Open a file" as long as it waits. */
+function homeProblems(
+  files: BuiltFiles,
+  published: ReadonlySet<string>,
+  { siteEnv }: SiteConfig,
+): string[] {
+  if (hasNewHome(siteEnv)) return [];
+  const says = textsIn(homeWords).filter(({ length }) => length >= OWN_LENGTH);
+  const rest = withoutPublic(says, published);
+  return [...files]
+    .map(([name, text]) => [name, rest(text)] as const)
+    .filter(([, text]) => says.some((sentence) => text.includes(sentence)))
+    .map(([name]) => `${name} has the texts of the new home page, which is not published yet`);
 }
 
 /** What only the writer of Word files with the layout has: the height of a row. */

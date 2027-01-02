@@ -1,9 +1,16 @@
-import type { DocumentId, OnProgress, PageCrop, RemoteEngine } from '@pdf-tools/pdf-core';
+import type {
+  DocumentId,
+  FormValues,
+  OnProgress,
+  PageCrop,
+  RemoteEngine,
+} from '@pdf-tools/pdf-core';
 import {
   boxOf,
   isRearranged,
   isTurned,
   keptPages,
+  originOf,
   type DrawnInput,
   type PageItem,
   type StampInput,
@@ -98,55 +105,116 @@ const steps: readonly Step[] = [
 
 /** A file that pages of the result come from: the one that was opened, or one whose pages were added. */
 interface Source {
+  /** As it was opened, or with copies of its pages after them all. */
   readonly id: DocumentId;
-  /** The number of its first page among all pages, and how many it has. */
-  readonly first: number;
-  readonly count: number;
+  /** Opened here, and closed here. */
+  readonly isOwn: boolean;
+  /** Of every page that is kept, the number in this file, by the one among all pages. */
+  readonly numbers: Numbers;
   readonly task: OwnTask;
 }
-
-const isIn = ({ first, count }: Pick<Source, 'first' | 'count'>, page: number) =>
-  page >= first && page < first + count;
+type Numbers = ReadonlyMap<number, number>;
 
 /** The files whose pages are kept, each with its part of the work. */
-function sourcesOf(task: Task, kept: readonly PageItem[]): readonly Source[] {
+async function sourcesOf(
+  engine: RemoteEngine,
+  task: Task,
+  kept: readonly PageItem[],
+): Promise<readonly Source[]> {
   const { id, pages } = onePdf(task);
-  const { added = [] } = task;
+  const { added = [], input } = task;
   const own = { id, key: undefined, first: 0, count: pages.own, hasFields: true };
-  const numbers = new Set(kept.map(({ page }) => page));
-  const crops = (task.input.crops ?? []).flatMap(({ page, share }): PageCrop[] => {
+  const crops = (input.crops ?? []).flatMap(({ page, share }): PageCrop[] => {
     const shape = pages.shapes[page];
     if (shape === undefined) return [];
     const { x, y, width, height } = boxOf(share, shape);
     return [{ page, box: [x, y, width, height] }];
   });
-  return [own, ...added]
-    .filter((source) => kept.some(({ page }) => isIn(source, page)))
-    .map(({ key, hasFields, ...source }) => ({
-      ...source,
+  const sources: Source[] = [];
+  for (const { id: opened, key, first, count, hasFields } of [own, ...added]) {
+    const numbers = new Map<number, number>();
+    /** In the order of their numbers, so that the same copies are made of the same pages each time. */
+    const copies: { readonly page: number; readonly origin: number }[] = [];
+    for (const { page } of kept) {
+      const origin = originOf(pages, page) - first;
+      if (origin < 0 || origin >= count) continue;
+      if (pages.copies.has(page)) copies.push({ page, origin });
+      else numbers.set(page, origin);
+    }
+    copies.sort((one, other) => one.page - other.page);
+    for (const [at, { page }] of copies.entries()) numbers.set(page, count + at);
+    if (numbers.size === 0) continue;
+    const isOwn = copies.length > 0;
+    const document = isOwn
+      ? await engine.openWithCopies(
+          opened,
+          copies.map(({ origin }) => origin),
+        )
+      : opened;
+    const answers = {
+      ...answersOf(input.formValues, key),
+      ...(isOwn &&
+        (await answersOnCopies(engine, document, input.formValues, { key, numbers, copies }))),
+    };
+    sources.push({
+      ...{ id: document, isOwn, numbers },
       task: {
         ...task,
-        crops: thoseIn(crops, source, numbers),
+        crops: thoseIn(crops, numbers),
         input: {
-          lines: thoseIn(task.input.lines ?? [], source, numbers),
-          fileMarks: thoseIn(task.input.fileMarks ?? [], source, numbers),
-          stamps: stampsIn(task.input.stamps, source, numbers),
-          drawn: drawnIn(task.input.drawn, source, numbers),
-          formValues: answersOf(task.input.formValues, key),
-          flattens: task.input.flattens === true && hasFields,
-          ...(task.input.only && { only: task.input.only }),
+          lines: thoseIn(input.lines ?? [], numbers),
+          fileMarks: thoseIn(input.fileMarks ?? [], numbers),
+          stamps: stampsIn(input.stamps, numbers),
+          drawn: drawnIn(input.drawn, numbers),
+          formValues: answers,
+          flattens: input.flattens === true && hasFields,
+          ...(input.only && { only: input.only }),
         },
       },
-    }));
+    });
+  }
+  return sources;
+}
+
+/**
+ * Answers in the fields of copies, with the keys that those fields have. They stand on a copy in the order in which
+ * they stand on its page.
+ */
+async function answersOnCopies(
+  engine: RemoteEngine,
+  document: DocumentId,
+  values: FormValues | undefined,
+  {
+    key,
+    numbers,
+    copies,
+  }: {
+    readonly key: string | undefined;
+    readonly numbers: Numbers;
+    readonly copies: readonly { readonly page: number; readonly origin: number }[];
+  },
+): Promise<FormValues> {
+  const answered = copies.map((copy) => ({ ...copy, own: answersOf(values, key, copy.page) }));
+  if (answered.every(({ own }) => Object.keys(own).length === 0)) return {};
+  const { fields } = await engine.formFields(document);
+  const byPage = Map.groupBy(fields, ({ page }) => page);
+  const found: Record<string, FormValues[string]> = {};
+  for (const { page, origin, own } of answered) {
+    const here = byPage.get(numbers.get(page) ?? -1) ?? [];
+    for (const [at, field] of (byPage.get(origin) ?? []).entries()) {
+      const [value, copy] = [own[field.key], here[at]];
+      if (value !== undefined && copy !== undefined) found[copy.key] = value;
+    }
+  }
+  return found;
 }
 
 /** Of things on pages, those in one file. What lay on a page that was deleted is not written anywhere. */
 function stampsIn(
   { contents, places }: StampInput = { contents: [], places: [] },
-  source: Pick<Source, 'first' | 'count'>,
-  kept: ReadonlySet<number>,
+  numbers: Numbers,
 ): StampInput {
-  const here = thoseIn(places, source, kept);
+  const here = thoseIn(places, numbers);
   const used = [...new Set(here.map(({ content }) => content))];
   return {
     contents: used.flatMap((content) => contents[content] ?? []),
@@ -157,10 +225,9 @@ function stampsIn(
 /** The same of what is drawn over them. Only stamps have a content. */
 function drawnIn(
   { contents, annotations }: DrawnInput = { contents: [], annotations: [] },
-  source: Pick<Source, 'first' | 'count'>,
-  kept: ReadonlySet<number>,
+  numbers: Numbers,
 ): DrawnInput {
-  const here = thoseIn(annotations, source, kept);
+  const here = thoseIn(annotations, numbers);
   const used = [...new Set(here.flatMap((one) => (one.kind === 'stamp' ? [one.content] : [])))];
   return {
     contents: used.flatMap((content) => contents[content] ?? []),
@@ -176,12 +243,12 @@ function drawnIn(
  */
 const thoseIn = <One extends { readonly page: number }>(
   all: readonly One[],
-  source: Pick<Source, 'first' | 'count'>,
-  kept: ReadonlySet<number>,
+  numbers: Numbers,
 ): readonly One[] =>
-  all
-    .filter(({ page }) => kept.has(page) && isIn(source, page))
-    .map((one) => ({ ...one, page: one.page - source.first }));
+  all.flatMap((one) => {
+    const page = numbers.get(one.page);
+    return page === undefined ? [] : [{ ...one, page }];
+  });
 
 /**
  * Each part of the work in turn, and the pages at the end. So a text stays with its page. New pages are
@@ -201,7 +268,8 @@ export async function saveEdited(
   const all = keptPages(pages, 'act');
   const kept = only === undefined ? all : all.filter(({ page }) => only.includes(page));
   const isNew = makesPages(task);
-  const sources = sourcesOf(task, kept).map((source) => ({
+  const opened = await sourcesOf(engine, task, kept);
+  const sources = opened.map((source) => ({
     ...source,
     needed: steps.filter(({ isNeeded }) => isNeeded(source.task)),
   }));
@@ -219,32 +287,30 @@ export async function saveEdited(
   const partOf = (index: number) => (share: number) => {
     onProgress((index + share) / count);
   };
-  const close = async (first: number, opened: DocumentId) => {
-    const copy = written.get(first);
-    written.delete(first);
-    if (copy !== undefined && copy !== opened) await engine.close(copy);
+  const close = async (source: DocumentId) => {
+    const copy = written.get(source);
+    written.delete(source);
+    if (copy !== undefined && copy !== source) await engine.close(copy);
   };
-  /** What each file has become, by its first page. */
-  const written = new Map<number, DocumentId>();
+  /** What each file has become. */
+  const written = new Map<DocumentId, DocumentId>();
   try {
-    for (const { id: opened, first, task: own, needed } of sources) {
-      written.set(first, opened);
+    for (const { id: source, task: own, needed } of sources) {
+      written.set(source, source);
       for (const { run } of needed) {
-        const before = written.get(first) ?? opened;
+        const before = written.get(source) ?? source;
         const after = await run(engine, before, own, partOf(done++));
-        written.set(first, after);
+        written.set(source, after);
         // The engine goes on in a copy that it made for the step before.
-        if (before !== opened && before !== after) await engine.close(before);
+        if (before !== source && before !== after) await engine.close(before);
       }
     }
-    const looks = withLines.map(({ id: opened, first, count: own, task: { input } }) => ({
-      ...{ opened, drawn: written.get(first) ?? opened, changes: input.lines ?? [] },
-      places: kept.map(({ page }) =>
-        isIn({ first, count: own }, page) ? page - first : undefined,
-      ),
+    const looks = withLines.map(({ id: source, numbers, task: { input } }) => ({
+      ...{ opened: source, drawn: written.get(source) ?? source, changes: input.lines ?? [] },
+      places: kept.map(({ page }) => numbers.get(page)),
     }));
-    const withMarks = sources.map(({ id: opened, task: { input } }) => ({
-      ...{ id: opened, changes: input.fileMarks ?? [], drawn: input.drawn },
+    const withMarks = sources.map(({ id: source, task: { input } }) => ({
+      ...{ id: source, changes: input.fileMarks ?? [], drawn: input.drawn },
     }));
     /** The finished file, once the marks and the lines in it were looked at. */
     const finished = async (suffix: string, edited: Blob): Promise<NamedBlob> => {
@@ -260,37 +326,39 @@ export async function saveEdited(
         return { name: named, blob: edited, ...(work && { report: work }) };
       }
       // Their memory is needed for what comes now.
-      for (const { id: opened, first } of sources) await close(first, opened);
+      for (const source of sources) await close(source.id);
       const done = await isLast(engine, task, { blob: edited, like: id }, (share) => {
         onProgress((asEdited + share * last) / count);
       });
-      const { blob, report, opened } = done;
+      const { blob, report, opened: like } = done;
       try {
-        await lookAtMarks(engine, withMarks, blob, opened);
+        await lookAtMarks(engine, withMarks, blob, like);
         if (work !== undefined) await lookAtLinesAgain(engine, { edited, like: id, looks }, done);
         return { name: named, blob, report: { ...report, ...(work && { work }) } };
       } finally {
-        await engine.close(opened);
+        await engine.close(like);
       }
     };
     // Nothing was written, so that it is the file as it was chosen.
     const [chosen] = task.files;
     if (works === 0 && chosen !== undefined) return await finished(SUFFIX, chosen);
     if (!isNew) {
-      return await finished(SUFFIX, await engine.save(written.get(0) ?? id, { protectLike: id }));
+      return await finished(SUFFIX, await engine.save(written.get(id) ?? id, { protectLike: id }));
     }
     const picks = kept.flatMap(({ page, rotation }) => {
-      const source = sources.find((one) => isIn(one, page));
-      const document = source && written.get(source.first);
-      return source === undefined || document === undefined
-        ? []
-        : [{ document, page: page - source.first, rotation }];
+      const source = sources.find(({ numbers }) => numbers.has(page));
+      const document = source && written.get(source.id);
+      const own = source?.numbers.get(page);
+      return document === undefined || own === undefined ? [] : [{ document, page: own, rotation }];
     });
     const blob = await makeFrom(engine, picks, { like: id, onProgress: partOf(done) });
     const suffix = only === undefined ? SUFFIX : suffixOf(kept.map((item) => all.indexOf(item)));
     return await finished(suffix, blob);
   } finally {
-    for (const { id: opened, first } of sources) await close(first, opened);
+    for (const source of sources) {
+      await close(source.id);
+      if (source.isOwn) await engine.close(source.id);
+    }
   }
 }
 

@@ -1,0 +1,440 @@
+/*
+ * The window of the editor (docs/tools/edit-pdf.md): bars above and below, and the pages with all that is left.
+ * What belongs to a tool lies over the pages and never beside them, so that nothing moves when it opens.
+ * Logical properties only.
+ */
+html:has([data-window]) {
+  overflow: hidden;
+}
+body:has([data-window]) > #tool {
+  padding: 0;
+}
+.tool[data-window] {
+  display: block;
+  position: relative;
+  block-size: 100vh;
+  block-size: 100dvh;
+  overflow: clip;
+  background: var(--color-ground);
+}
+.editor-window {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  block-size: 100%;
+  min-block-size: 0;
+}
+/* All pages at once lie over the page, which keeps its place meanwhile. The top bar stays, but on a phone. */
+.editor-organise {
+  position: absolute;
+  z-index: var(--layer-bar);
+  inset: calc(var(--safe-top) + var(--bar-app)) 0 0;
+}
+.editor-window[data-tool='organise'] > :is(.part-tool-bar, .part-bottom-bar, .editor-body) {
+  visibility: hidden;
+}
+
+/* A sheet that opens from a bar lies over the other bars too. */
+.part-app-bar:has(.part-sheet-room) {
+  z-index: var(--layer-sheet);
+}
+/* The top bar. Both ends are as wide as each other, so that the pages and the zoom stand in the middle. */
+.app-start,
+.app-middle,
+.app-end {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+.app-start,
+.app-end {
+  flex: 1 1 0;
+  gap: 0.25rem;
+}
+.app-start {
+  min-inline-size: 6rem;
+}
+.app-end {
+  flex-basis: auto;
+  justify-content: end;
+}
+/* What is left over goes to the name of the file. With more room the middle stands in the middle. */
+@media (width < 80rem) {
+  .app-end {
+    flex-grow: 0;
+  }
+}
+.app-middle {
+  flex: none;
+}
+.editor-mark {
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
+}
+.file-name {
+  min-inline-size: 0;
+  font-weight: var(--weight-strong);
+}
+.file-name > bdi {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.page-moves,
+.zoom-moves {
+  display: flex;
+  align-items: center;
+}
+.page-number {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--size-control);
+}
+.page-field {
+  box-sizing: content-box;
+  min-inline-size: 1.5rem;
+  block-size: 1.875rem;
+  padding: 0 0.375rem;
+  border: 1px solid var(--ground-line);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.page-field:focus-visible {
+  outline: var(--focus-ring);
+}
+.page-total {
+  padding-inline: 0.5rem;
+  white-space: nowrap;
+}
+.page-go {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.page-go .page-field {
+  block-size: var(--size-control);
+  min-inline-size: 4rem;
+  /* Safari on a phone enlarges the page for a field with smaller letters. */
+  font-size: 1rem;
+}
+.save-place {
+  position: relative;
+  flex: none;
+  margin-inline-start: var(--space-2);
+}
+
+/* The pages with what stands beside them. */
+.editor-body {
+  display: flex;
+  flex: 1;
+  min-block-size: 0;
+}
+.editor-area {
+  position: relative;
+  flex: 1;
+  min-inline-size: 0;
+  /* What lies over the pages stays below the bars and the sheets. */
+  isolation: isolate;
+  overflow: clip;
+}
+.editor-area > .stage-box {
+  display: block;
+  block-size: 100%;
+}
+.editor-area .stage-scroller {
+  block-size: 100%;
+  /* The bar with the settings of a tool fits above the first page, and covers nothing of it. */
+  padding-block: calc(var(--bar-options) + 0.75rem + var(--room-left, 0px)) 4rem;
+  padding-inline: 0.75rem;
+  overflow-x: auto;
+  overflow-y: scroll;
+  overflow-anchor: none;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-ground);
+  touch-action: pan-x pan-y;
+}
+.editor-area .stage-scroller:focus-visible {
+  outline-offset: -3px;
+}
+.stage-sheet > .stage-page {
+  box-shadow: var(--shadow-page);
+}
+.panel-back {
+  position: absolute;
+  z-index: var(--layer-options);
+  inset-block-end: 0.75rem;
+  inset-inline-start: 0.75rem;
+  border-radius: var(--radius-button);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-tile);
+}
+.page-chip {
+  position: absolute;
+  z-index: var(--layer-options);
+  inset-block-end: 0.75rem;
+  inset-inline-start: 0.75rem;
+}
+/* What is said about the line that is open, for as long as it is so. */
+.editor-told {
+  position: absolute;
+  z-index: var(--layer-hint);
+  inset-block-end: calc(var(--space-4) + var(--hint-floor, 0px));
+  inset-inline: var(--space-3);
+  inline-size: fit-content;
+  margin-inline: auto;
+  pointer-events: none;
+}
+.editor-alert {
+  position: absolute;
+  z-index: var(--layer-hint);
+  inset-block-start: calc(var(--bar-options) + 0.5rem);
+  inset-inline: var(--space-3);
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+.editor-alert > p {
+  max-inline-size: 34rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-row);
+  background: var(--color-surface);
+  color: var(--color-danger);
+  font-size: var(--text-small);
+  box-shadow: var(--shadow-tile);
+}
+
+/* A name or a password in another language than the editor begins where its own letters do. */
+.tool[data-window] .part-field-box > input {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/* While there is no page to show. */
+.editor-ground {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-block-size: 0;
+  padding: var(--space-4);
+  overflow: auto;
+}
+.editor-opening {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+.state-card {
+  display: grid;
+  gap: var(--space-4);
+  inline-size: min(26rem, 100%);
+  padding: var(--space-6);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-page);
+}
+.state-card > .part-icon {
+  inline-size: 2rem;
+  block-size: 2rem;
+  color: var(--color-accent);
+}
+.state-card[data-state='failed'] > .part-icon {
+  color: var(--color-danger);
+}
+.state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Saving, and what comes of it. */
+.saving {
+  display: flex;
+  position: absolute;
+  z-index: var(--layer-sheet);
+  inset-block-end: calc(var(--space-4) + var(--safe-bottom));
+  inset-inline: 0;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 2 * var(--space-3));
+  margin-inline: auto;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-bar);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-menu);
+}
+.saving > .progress {
+  inline-size: 8rem;
+}
+.editor-notice {
+  position: absolute;
+  z-index: var(--layer-sheet);
+  inset-block-start: calc(var(--safe-top) + var(--bar-app) + 0.5rem);
+  inset-inline: 0;
+  inline-size: min(34rem, 100% - 2 * var(--space-3));
+  margin-inline: auto;
+  overflow: clip;
+  border-radius: var(--radius-row);
+  box-shadow: var(--shadow-menu);
+}
+.finish {
+  display: grid;
+  gap: var(--space-3);
+}
+/* A scroll bar can take some of the width, and the choices break their lines then. */
+.finish,
+.finish-size {
+  grid-template-columns: minmax(0, 1fr);
+}
+.finish-size .part-segment-face {
+  padding-inline: 0.25rem;
+}
+.finish-size,
+.saved,
+.saved-next {
+  display: grid;
+  gap: var(--space-2);
+}
+.saved {
+  gap: var(--space-4);
+}
+.saved-file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.saved-file > bdi:first-of-type {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-strong);
+}
+.saved-file > .part-icon {
+  flex: none;
+  color: var(--color-accent);
+}
+.saved a.part-button {
+  text-decoration: none;
+}
+.saved-next > h3,
+.editor-help h3 {
+  margin: 0;
+  font-size: var(--text-small);
+}
+.save-note {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+  text-align: center;
+}
+
+/* "Help" and "More". */
+.editor-help {
+  display: grid;
+  gap: var(--space-4);
+  font-size: var(--text-small);
+}
+.editor-help section {
+  display: grid;
+  gap: var(--space-2);
+}
+.editor-help ul {
+  padding-inline-start: 1.25rem;
+}
+.editor-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+.editor-keys > div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.editor-keys dd {
+  margin: 0;
+}
+.editor-keys kbd {
+  padding: 0.0625rem 0.375rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-small);
+  font: inherit;
+  white-space: nowrap;
+}
+.more-tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.more-tools[data-second] {
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* The settings of a tool. The box itself has the place, and the bar fills it. */
+.tool-settings {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  z-index: var(--layer-options);
+}
+.tool-settings:has(> [data-kind='strip']) {
+  inset-block: auto 0;
+}
+.tool-settings > .part-options {
+  position: static;
+}
+
+@media (width < 48rem) {
+  .editor-organise {
+    inset: 0;
+  }
+  .editor-window[data-tool='organise'] > .part-app-bar {
+    visibility: hidden;
+  }
+  /* So do all comments. */
+  .editor-body > .comments-panel {
+    position: absolute;
+    z-index: calc(var(--layer-bar) + 1);
+    inset: 0;
+  }
+  .app-start {
+    flex: 1 1 auto;
+  }
+  .app-end {
+    flex: none;
+    gap: 0;
+  }
+  .editor-area .stage-scroller {
+    padding-block: calc(0.75rem + var(--room-left, 0px) + var(--room-search, 0px)) 0.75rem;
+  }
+  .editor-area[data-search] {
+    --room-search: calc(var(--size-control) + 0.75rem);
+  }
+  /* The strip lies over the end of the last page. So there is room to scroll it free. */
+  .editor-area[data-strip] .stage-scroller {
+    padding-block-end: calc(var(--bar-strip) + 0.75rem);
+  }
+  .editor-area[data-strip] > .page-chip {
+    inset-block-end: calc(var(--bar-strip) + 0.75rem);
+  }
+  /* The pill stands above the number of the page. */
+  .editor-area {
+    --hint-floor: 2.125rem;
+  }
+  .editor-area[data-strip] {
+    --hint-floor: calc(var(--bar-strip) + 2.125rem);
+  }
+  .tool-settings .part-options {
+    overflow-x: auto;
+  }
+}

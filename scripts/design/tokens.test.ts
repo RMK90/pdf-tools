@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { groups } from '@pdf-tools/tools';
+import { tasks } from '@pdf-tools/tools';
 import postcss, { type Rule } from 'postcss';
 import { expect, test } from 'vitest';
 import { contrast } from './contrast.ts';
@@ -97,7 +97,7 @@ for (const [scheme, colours] of Object.entries({ light, dark, top })) {
     }
   });
 
-  test.each([...groups, 'images', 'files'])(
+  test.each(tasks.map(({ group }) => group))(
     `${scheme}: the colours of the group %s can be read`,
     (group) => {
       expect(ratio(`group-${group}-text`, `group-${group}-tint`)).toBeGreaterThanOrEqual(4.5);

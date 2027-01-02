@@ -1,7 +1,7 @@
 ---
 import { createTranslator, idPhotoWords } from '@pdf-tools/i18n';
 import type { Page, ToolGroup } from '@pdf-tools/tools';
-import { nameOf, searchTextOf, summaryOf, tablesPage } from '../lib/site.ts';
+import { groupName, nameOf, searchTextOf, summaryOf, tablesPage } from '../lib/site.ts';
 import Icon from './Icon.astro';
 import ToolIcon from './ToolIcon.astro';
 
@@ -27,7 +27,7 @@ const { byCountry } = idPhotoWords[locale].tables;
       <Icon name={group} class="size-5.5" />
     </span>
     <h2 id={`group-${group}`} class="grow scroll-mt-6 text-lg font-semibold text-(--group-text)">
-      {t(`group.${group}`)}
+      {groupName(group, locale)}
     </h2>
     <span class="text-sm">{t('group.count', { count: pages.length })}</span>
   </div>

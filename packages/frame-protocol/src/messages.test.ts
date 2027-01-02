@@ -6,8 +6,11 @@ describe('messages from the shell to the frame', () => {
     { type: 'init', locale: 'en', tool: 'merge' },
     { type: 'init', locale: 'ar', tool: 'compress-to-size', variant: '200-kb' },
     { type: 'init', locale: 'en', tool: 'merge', perf: true },
+    { type: 'init', locale: 'en', tool: 'edit-pdf', lost: true },
+    { type: 'init', locale: 'en', tool: 'compress-to-size', size: '350kb' },
     { type: 'init', locale: 'en', tool: 'compress-to-size', variant: '200-kb', perf: true },
     { type: 'choose', country: 'US', document: 'green-card' },
+    { type: 'back' },
   ])('accepts %j', (message) => {
     expect(parseShellMessage(message)).toEqual(message);
   });
@@ -29,12 +32,16 @@ describe('messages from the shell to the frame', () => {
       'an undefined wish for measurements',
       { type: 'init', locale: 'en', tool: 'merge', perf: undefined },
     ],
+    ['a lost file with its name', { type: 'init', locale: 'en', tool: 'merge', lost: 'a.pdf' }],
+    ['a size that is none', { type: 'init', locale: 'en', tool: 'merge', size: '350 kb of a.pdf' }],
+    ['a size of nothing', { type: 'init', locale: 'en', tool: 'merge', size: '0kb' }],
     ['an id that is not a plain identifier', { type: 'init', locale: 'en', tool: '../merge' }],
     ['a very long id', { type: 'init', locale: 'en', tool: 'a'.repeat(65) }],
     ['a value of the wrong type', { type: 'init', locale: 1, tool: 'merge' }],
     ['a message of the other direction', { type: 'status', status: 'idle' }],
     ['a choice without a document', { type: 'choose', country: 'US' }],
     ['a choice with more', { type: 'choose', country: 'US', document: 'visa', file: 'a.jpg' }],
+    ['a way back that says more', { type: 'back', saves: true }],
     ['a country that is no identifier', { type: 'choose', country: 'U S', document: 'visa' }],
   ])('rejects %s', (_name, message) => {
     expect(parseShellMessage(message)).toBeUndefined();
@@ -48,6 +55,9 @@ describe('messages from the frame to the shell', () => {
     // About 1,500 files on a phone.
     { type: 'height', height: 1000 * HEIGHT_STEP },
     { type: 'fill' },
+    { type: 'window' },
+    { type: 'home' },
+    { type: 'release' },
     { type: 'open', tool: 'compress-to-size' },
     { type: 'status', status: 'idle' },
     { type: 'status', status: 'working' },
@@ -71,6 +81,9 @@ describe('messages from the frame to the shell', () => {
     ['the next tool with something about the file', { type: 'open', tool: 'merge', name: 'a.pdf' }],
     ['an address in place of a tool', { type: 'open', tool: '//example.org' }],
     ['why the tool fills the window', { type: 'fill', pages: 3 }],
+    ['why the tool covers the window', { type: 'window', name: 'a.pdf' }],
+    ['what was let go', { type: 'release', files: 1 }],
+    ['an address in place of the home page', { type: 'home', to: '//example.org' }],
     ['a height that is not a number', { type: 'height', height: String(HEIGHT_STEP) }],
     ['a message of the other direction', { type: 'init', locale: 'en', tool: 'merge' }],
   ])('rejects %s', (_name, message) => {

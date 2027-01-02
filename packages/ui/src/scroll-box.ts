@@ -70,7 +70,7 @@ export function useSeen(find: () => HTMLElement | null, onSeen: (box: HTMLElemen
     look();
     const observer = new ResizeObserver(look);
     observer.observe(box);
-    const panel = box.closest('.workspace-side, .files-sheet');
+    const panel = box.closest('.workspace-side, .files-sheet .part-body');
     if (panel !== null) observer.observe(panel);
     // Scrolling does not bubble, but it can be caught on its way down.
     document.addEventListener('scroll', onScroll, { capture: true, passive: true });

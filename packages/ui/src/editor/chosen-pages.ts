@@ -10,6 +10,8 @@ type RangeState = Pick<PagesState, 'rangeText' | 'rangeError'>;
  */
 export interface ChosenPages {
   readonly pages: ReadonlySet<number>;
+  /** From here, Shift chooses all pages up to another. */
+  readonly anchor?: number | undefined;
   /** As it was typed, for as long as the pages stand as they did then. */
   readonly typed?: (RangeState & { readonly items: readonly PageItem[] }) | undefined;
 }
@@ -36,8 +38,32 @@ export function typePages(
 export function togglePage({ pages }: ChosenPages, page: number): ChosenPages {
   const chosen = new Set(pages);
   if (!chosen.delete(page)) chosen.add(page);
-  return { pages: chosen };
+  return { pages: chosen, anchor: page };
 }
+
+export const onlyPage = (page: number): ChosenPages => ({ pages: new Set([page]), anchor: page });
+
+/** All pages from the anchor up to this one. They come to the others, or take their place. */
+export function extendTo(
+  { pages, anchor }: ChosenPages,
+  items: readonly PageItem[],
+  page: number,
+  adds = false,
+): ChosenPages {
+  const placeOf = (one: number) => items.findIndex((item) => item.page === one);
+  // Without one, or if it is gone, from the beginning.
+  const ends = [Math.max(anchor === undefined ? 0 : placeOf(anchor), 0), placeOf(page)];
+  const run = items.slice(Math.min(...ends), Math.max(...ends) + 1).map((item) => item.page);
+  return {
+    pages: new Set(adds ? [...pages, ...run] : run),
+    anchor: items[ends[0] ?? 0]?.page,
+  };
+}
+
+export const allPages = (items: readonly PageItem[]): ChosenPages => ({
+  pages: new Set(items.map(({ page }) => page)),
+  anchor: items[0]?.page,
+});
 
 /** Those that are there, in the order in which they stand. */
 export const chosenOf = ({ pages }: ChosenPages, items: readonly PageItem[]): number[] =>

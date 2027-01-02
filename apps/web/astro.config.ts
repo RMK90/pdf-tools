@@ -3,13 +3,40 @@ import { fileURLToPath } from 'node:url';
 import { isAdTest, isHiddenFromSearch, loadSiteConfig } from '@pdf-tools/config';
 import tailwindcss from '@tailwindcss/vite';
 import { isLocale } from '@pdf-tools/i18n';
+import { hasNewHome } from '@pdf-tools/tools';
 import { defineConfig } from 'astro/config';
 import { FAILURE_STYLES, failureStyles, failureWords } from './src/lib/failure-words.ts';
+import { withEarlyScripts } from './src/lib/early-scripts.ts';
 import { headersFile, redirectsFile } from './src/lib/headers.ts';
 import { withStarter } from './src/lib/starter.ts';
 
 const config = loadSiteConfig(process.env);
+/** Only one of them is in the build, so that the public site holds neither the code nor the styles of the other. */
+const home = hasNewHome(config.siteEnv) ? 'home/NewHome.astro' : 'PublicHome.astro';
 const wordsOfFailure = failureWords(config.locales.filter(isLocale));
+
+/** Names every file that the scripts of a page need in the page itself. */
+async function nameScripts(dir: URL): Promise<void> {
+  const cwd = fileURLToPath(dir);
+  const scripts = new Map<string, string>();
+  for await (const name of glob('_astro/*.js', { cwd }))
+    scripts.set(
+      name.slice('_astro/'.length),
+      await readFile(new URL(name.replaceAll('\\', '/'), dir), 'utf8'),
+    );
+  const codeOf = (name: string): string => {
+    const code = scripts.get(name);
+    if (code === undefined)
+      throw new Error(`A script imports "${name}", which is not in the build`);
+    return code;
+  };
+  for await (const name of glob('**/*.html', { cwd })) {
+    const file = new URL(encodeURI(name.replaceAll('\\', '/')), dir);
+    const html = await readFile(file, 'utf8');
+    const named = withEarlyScripts(html, codeOf);
+    if (named !== html) await writeFile(file, named);
+  }
+}
 
 /** Starts the scripts of every page in the way that the policy with ads trusts. */
 async function startScripts(dir: URL): Promise<string[]> {
@@ -47,6 +74,11 @@ export default defineConfig({
         load: (id) => (id === FAILURE_STYLES ? failureStyles(wordsOfFailure) : undefined),
       },
     ],
+    resolve: {
+      alias: {
+        'virtual:home': fileURLToPath(new URL(`./src/components/${home}`, import.meta.url)),
+      },
+    },
     build: { assetsInlineLimit: 0 },
     define: {
       __FAILURE_WORDS__: JSON.stringify(wordsOfFailure),
@@ -83,6 +115,7 @@ export default defineConfig({
           });
         },
         'astro:build:done': async ({ dir }) => {
+          await nameScripts(dir);
           const hashes = config.flags.ads ? await startScripts(dir) : [];
           // Astro builds the script of every component, whether a page has it or not.
           if (!config.flags.ads) await removeAdScript(dir);

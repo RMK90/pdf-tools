@@ -1,9 +1,11 @@
 import { expect, type Frame, type Page } from '@playwright/test';
-import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
+import { createTranslator, type Locale } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
 import { linesPdf } from '../fixtures/letters-invoices.ts';
-import { chooseFiles, openTool, resultLink } from './frame.ts';
-import { controls, download, openPdf, press, tool } from './pages-ui.ts';
+import { movePages } from './editor-ui.ts';
+import { chooseFiles, openTool, resultLink, saveFile, useTool } from './frame.ts';
+import { organiser } from './organise-ui.ts';
+import { download, openPdf, tool } from './pages-ui.ts';
 
 /** Helpers for tests of lines that are in the file already, see docs/tools/edit-pdf-line.md. */
 
@@ -13,13 +15,11 @@ export const WIDE = { width: 1280, height: 900 };
 export const PHONE = { width: 390, height: 844 };
 
 export function editor(frame: Frame, locale: Locale) {
-  const ui = controls(frame, locale, ID);
   const t = createTranslator(locale);
-  const says = createSays(locale, ui.labels.says);
+  const ui = organiser(frame, locale);
+  const { says } = ui;
   return {
     ...ui,
-    frame,
-    says,
     /** A line by what it says now. */
     line: (text: string) =>
       frame.getByRole('group', { name: says('lines') }).getByRole('button', {
@@ -29,18 +29,19 @@ export function editor(frame: Frame, locale: Locale) {
     field: frame.getByRole('textbox', { name: says('lineField') }),
     marked: frame.locator('.line-marks > mark'),
     pictures: frame.locator('[data-line-picture]'),
-    problem: frame.locator('.stage-box [role=alert]'),
-    note: frame.locator('.editor-note'),
-    done: frame.locator('[data-line-action=done]'),
-    keep: frame.locator('[data-line-action=keep]'),
+    problem: frame.locator('.editor-alert'),
+    /** Said for a moment, when the tool is chosen. */
+    hint: frame.locator('.part-hint'),
+    /** About the line that is open. */
+    note: frame.locator('.editor-told'),
+    done: frame.locator('.line-tools [data-action=done]'),
+    keep: frame.locator('.line-tools [data-action=keep]'),
     typing: frame.getByRole('textbox', { name: t('text.typing') }),
     placed: frame.locator('[data-placed]'),
     layer: frame.locator('.placed-layer'),
     stage: frame.locator('.stage-scroller'),
-    strip: frame.locator('.editor-strip'),
-    later: frame.locator('[data-page=later]'),
-    undo: frame.getByRole('button', { name: t('pages.undo'), exact: true }),
-    redo: frame.getByRole('button', { name: t('pages.redo'), exact: true }),
+    undo: frame.locator('[data-history=undo]').first(),
+    redo: frame.locator('[data-history=redo]').first(),
   };
 }
 export type Editor = ReturnType<typeof editor>;
@@ -56,12 +57,13 @@ export async function open(page: Page, locale: Locale = 'en', file = letter()) {
   const ui = editor(frame, locale);
   await chooseFiles(frame, [file]);
   await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
+  await useTool(frame, 'line');
   return { frame, ui };
 }
 
 export const isTouch = (frame: Frame) =>
   frame.evaluate(() => matchMedia('(pointer: coarse)').matches);
-/** What stands above the page while a line can be chosen. */
+/** What is said when the tool is chosen. */
 export const howTo = async ({ frame, says }: Editor) =>
   says((await isTouch(frame)) ? 'lineHowTap' : 'lineHow');
 /** With whatever the device has. A finger goes through the lines, so that it can select what is below. */
@@ -92,14 +94,13 @@ export async function change(ui: Editor, from: string, to: string) {
   await expect(ui.line(to)).toBeVisible();
 }
 
-export async function goTo(frame: Frame, ui: Editor, page: number) {
-  for (let at = 0; at < page; at++) await press(ui.later);
+export async function goTo(frame: Frame, _ui: Editor, pages: number) {
+  await movePages(frame, pages);
   await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible();
 }
 
-export async function saved(page: Page, frame: Frame, ui: Editor) {
-  await press(ui.start);
-  await expect(resultLink(frame)).toBeVisible(WORK);
+export async function saved(page: Page, frame: Frame) {
+  await saveFile(frame);
   return openPdf((await download(page, resultLink(frame))).bytes);
 }
 export const textOf = (pdf: mupdf.PDFDocument, page: number) =>

@@ -1,7 +1,7 @@
 import { loadSiteConfig, type SiteConfig } from '@pdf-tools/config';
 import { exampleProduction } from '@pdf-tools/config/example';
-import { toolContent } from '@pdf-tools/i18n';
-import { toolIcons, tools, type VariantDefinition } from '@pdf-tools/tools';
+import { catalogues, guideContent, homeWords, toolContent } from '@pdf-tools/i18n';
+import { pageIcons, toolIcons, tools, type VariantDefinition } from '@pdf-tools/tools';
 import { expect, test } from 'vitest';
 import { checkBuild, type BuiltFiles } from './check-build.ts';
 
@@ -80,6 +80,18 @@ test('refuses a tool on the public site that only staging may have', () => {
     // Published since D-123.
     expect(checkBuild(site, files, production)).not.toContain(expected);
   }
+});
+
+test('refuses the icon of a page of a tool while the public site keeps its home page', () => {
+  const files = new Map([
+    ['en/index.html', `<path d="${pageIcons['id-photo']?.path ?? '-'}"></path>`],
+  ]);
+  const found = (one: SiteConfig) =>
+    checkBuild('shell', files, one).filter((problem) => / icon\b/.test(problem));
+  expect(found(loadSiteConfig(exampleProduction))).toEqual([
+    'en/index.html has the icon of "id-photo", which is not published yet',
+  ]);
+  expect(found(config)).toEqual([]);
 });
 
 test('refuses the icon of a tool that is not published yet, and the page of all icons', () => {
@@ -385,4 +397,45 @@ test('refuses a production build that still shows a placeholder', () => {
     'en/terms/index.html shows the placeholder [OPERATOR NAME]',
     'en/terms/index.html shows the placeholder contact@placeholder.invalid',
   ]);
+});
+
+test('lets a public page say what the editor or the new home page will say too', () => {
+  const production = loadSiteConfig(exampleProduction);
+  const noneFound = Object.values(catalogues.en).find(
+    (message) => typeof message === 'string' && message.includes(homeWords.en.search.noneText),
+  );
+  if (typeof noneFound !== 'string') throw new Error('The public search says something else');
+  const unchanged = catalogues.en['will.pdf'];
+  expect(toolContent['edit-pdf']?.labels.en.says?.['saveOriginal']).toBe(unchanged);
+  const files = new Map([
+    ['en/index.html', noneFound],
+    ['assets/en.js', `a:"${unchanged}",b:"${noneFound}"`],
+    ['assets/both.js', `${noneFound} ${homeWords.en.card.text}`],
+  ]);
+  const found = checkBuild('tool', files, production).join('\n');
+  expect(found).not.toMatch(/(en\/index\.html|assets\/en\.js) has the texts/);
+  expect(found).toContain('assets/both.js has the texts of the new home page');
+});
+
+test('refuses a sentence of the new home page on the public site', () => {
+  const production = loadSiteConfig(exampleProduction);
+  const problem = (name: string) =>
+    `${name} has the texts of the new home page, which is not published yet`;
+  const files = new Map([
+    ['en/index.html', homeWords.en.intro],
+    ['assets/fr.js', homeWords.fr.card.text],
+    ['assets/de.js', 'Hier wird zusammengefügt'],
+    ['en/guides/index.html', guideContent['how-we-test']?.en.intro ?? ''],
+  ]);
+  for (const site of ['shell', 'tool'] as const) {
+    const found = checkBuild(site, files, production);
+    expect(found).toEqual(
+      expect.arrayContaining([problem('en/index.html'), problem('assets/fr.js')]),
+    );
+    expect(found).toContain(
+      'en/guides/index.html has the guide "how-we-test", which is not published yet',
+    );
+    expect(found).not.toContain(problem('assets/de.js'));
+    expect(checkBuild(site, files, config).join()).not.toContain('new home page');
+  }
 });

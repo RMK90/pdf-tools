@@ -7,7 +7,13 @@ Code: `packages/ui/src/editor/marks/`, `packages/pdf-core/src/annotate/` with `i
 
 ## Marks along words
 
-- Select words in any tab and a small bar offers to highlight, underline or strike them through, to put a note on them, or to copy them.
+- Select words with "Select" and a small bar offers to highlight, underline or strike them through, to put a note on them, or to copy them.
+- **With "Highlight" as the tool, pulling over words marks them at once**, in the colour and the way that were used last, and no bar appears. Nothing is chosen
+  afterwards, so the next words can follow. The strip of the tool changes the way and the colour. A double click marks one word.
+- On a phone one finger that begins on a word, or within 22 pixels of one, marks. Further away it scrolls, and two fingers always scroll and zoom (`selecting.ts`).
+- **One thing at a time.** What is chosen is a thing on the page or words, never both: there is one bar, and Delete is for what is seen chosen. Selecting words lets go of the thing (`work.tsx`), and choosing a thing of the words.
+- At 390 pixels the strip has room for four kinds, three colours and "Done", in every language. The present colour is always one of the three, and the bar of a mark has all four. Where the word "Done" has no room it is a tick (`phone.tsx`).
+- A chosen mark has the bar of everything on a page (`signing.md`, "Handling"): its colours, a note, and "Delete". It is never moved.
 - **The bar lies above or below the words, never over them.** With a finger it stands at the lower edge of the view, or at the upper one when the words
   are down there, and leaves 32 pixels for the handles and the menu of the phone.
 - **Without a mouse:** Shift and the arrows select by words and by lines, from the last place that was searched or the first word in view.
@@ -87,7 +93,7 @@ It does not look for the words on the page itself, which stay, or for the same w
 
 ## Comments
 
-The list of all marks and notes by page, with their words, their replies, and the name and the date that the file gives. Beside the search on a wide screen, in the menu of the view on a phone. A click goes there and
+The list of all marks and notes by page, with their words, their replies, and the name and the date that the file gives. At the end of a wide window, and on a phone all of it, from "More" (`edit-pdf-pages.md`). A click goes there and
 chooses it. Marks that the page does not show, because the file says so, are in the list, with a remark, and can be removed only after they
 were chosen there.
 

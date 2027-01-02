@@ -6,7 +6,7 @@ import { fixture } from '../fixtures/index.ts';
 import { shownLines, writtenFonts, writtenLines } from '../fixtures/written-text.ts';
 import { chooseFiles, fixtureFile, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { download, openPdf, press, pull, tick } from './pages-ui.ts';
+import { act, download, openPdf, press, pull, putOnPage, tick } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
 /** Text, marks and dates on pages, see docs/tools/add-text.md. */
@@ -21,16 +21,17 @@ function controls(frame: Frame, locale: Locale) {
   return {
     t,
     labels,
-    choice: (name: string) => frame.getByRole('radio', { name, exact: true }),
+    choice: (name: string) =>
+      frame.locator('.workspace-side').getByRole('radio', { name, exact: true }),
     start: frame.locator('[data-action=start]'),
-    add: frame.locator('[data-action=add-item]'),
     typing: frame.getByRole('textbox', { name: t('text.typing') }),
-    size: frame.getByLabel(t('text.size'), { exact: true }),
-    bold: button(t('text.bold')),
+    size: frame.locator('.text-style input[data-option=size]'),
+    bold: frame.locator('[data-option=bold]'),
     paper: frame.locator('[data-option=paper]'),
     layer: frame.locator('.placed-layer'),
     placed: frame.locator('[data-placed]'),
-    item: (action: string) => frame.locator(`[data-item=${action}]`),
+    scroller: frame.locator('.stage-scroller'),
+    corner: frame.locator('.placed-handle[data-handle=bottom-right]'),
     stage: frame.locator('.stage'),
     later: frame.locator('[data-page=later]'),
     undo: button(t('pages.undo')),
@@ -106,13 +107,14 @@ for (const locale of both) {
         await expect(ui.placed).toBeFocused();
 
         await tick(ui.choice(ui.t('text.tick')));
-        await clickPage(page, ui, 0.3, 0.45);
+        // Away from the bar beside the text.
+        await clickPage(page, ui, 0.3, 0.9);
         await expect(ui.placed).toHaveCount(2);
         await press(ui.later);
         await expect(ui.placed).toHaveCount(0);
         await tick(ui.choice(ui.t('sign.date')));
         await press(ui.bold);
-        await press(ui.add);
+        await putOnPage(frame);
         await expect(ui.placed).toHaveCount(1);
         await expect(ui.placed.locator('canvas')).toBeVisible();
 
@@ -137,7 +139,7 @@ for (const locale of both) {
         violations.map(({ id: rule, nodes }) => [rule, nodes.map((node) => node.html)]),
       ).toEqual([]);
     };
-    await press(ui.add);
+    await putOnPage(frame);
     await page.keyboard.type(lines[locale][0]);
     await check();
     await page.keyboard.press('Escape');
@@ -239,22 +241,23 @@ test('a text is dragged, resized, changed and removed, and each can be undone @c
   expect(Math.abs((await boxOf(ui.placed)).x - moved.x)).toBeLessThan(1);
 
   await press(ui.placed);
-  await ui.placed.hover();
   const chosen = await boxOf(ui.placed);
-  const corner = { x: chosen.x + chosen.width + 2, y: chosen.y + chosen.height + 2 };
+  // Around something small the corners stand further out.
+  const handle = await boxOf(ui.corner);
+  const corner = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
   await pull(page, corner, { x: corner.x + 30, y: corner.y });
   const larger = await boxOf(ui.placed);
   expect(larger.width).toBeGreaterThan(chosen.width + 15);
   expect(Math.abs(larger.x - chosen.x)).toBeLessThan(2);
 
-  await press(ui.item('edit'));
+  await act(frame, 'edit');
   await expect(ui.typing).toHaveValue('Ann');
   await page.keyboard.type('a');
   await page.keyboard.press('Escape');
   await expect(ui.placed).toHaveAccessibleName(/Anna/);
-  await tick(ui.choice(ui.t('colour.blue')));
+  await press(frame.locator('.workspace-side label:has(input[value=blue])'));
   await tick(ui.paper);
-  await press(ui.item('remove'));
+  await act(frame, 'delete');
   await expect(ui.placed).toHaveCount(0);
   await expect(ui.start).toBeDisabled();
   await page.keyboard.press('ControlOrMeta+z');
@@ -336,13 +339,14 @@ test('text is added, moved, changed and removed with the keyboard alone @cross',
   page,
 }) => {
   const { frame, ui } = await open(page);
-  await ui.add.focus();
+  await ui.scroller.focus();
   await page.keyboard.press('Enter');
   await expect(ui.typing).toBeFocused();
   await page.keyboard.type('One');
   await page.keyboard.press('Escape');
   await expect(ui.placed).toBeFocused();
   const before = await boxOf(ui.placed);
+  // A pixel at 100 %, and ten with Shift.
   for (let step = 0; step < 3; step++) await page.keyboard.press('Shift+ArrowLeft');
   await page.keyboard.press('ArrowUp');
   const moved = await boxOf(ui.placed);
@@ -409,7 +413,7 @@ test('letters that no font has are said, and can be corrected', async ({ page })
   await page.keyboard.type('漢字');
   await page.keyboard.press('Escape');
   await expect(frame.getByText(ui.t('sign.noLetters'))).toBeVisible();
-  await press(ui.item('edit'));
+  await act(frame, 'edit');
   await ui.typing.fill('Kanji');
   await page.keyboard.press('Escape');
   await expect(frame.getByText(ui.t('sign.noLetters'))).toHaveCount(0);
@@ -417,7 +421,7 @@ test('letters that no font has are said, and can be corrected', async ({ page })
 
 test('both limits are said, and nothing is added beyond them', async ({ page }) => {
   const { frame, ui } = await open(page);
-  await press(ui.add);
+  await putOnPage(frame);
   await ui.typing.fill('a'.repeat(1000));
   await expect(frame.getByText(ui.t('text.full', { count: 1000 }))).toBeVisible();
   await page.keyboard.type('b');
@@ -427,15 +431,15 @@ test('both limits are said, and nothing is added beyond them', async ({ page }) 
 
   await tick(ui.choice(ui.t('text.dot')));
   // Without the mouse, which would take a minute for so many. One at a time, as people click.
-  await ui.add.evaluate(async (button: HTMLElement) => {
+  await ui.scroller.evaluate(async (scroller: HTMLElement) => {
     for (let count = 0; count < 500; count++) {
-      button.click();
+      scroller.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       await new Promise((resolve) => setTimeout(resolve));
     }
   });
   await expect(frame.getByText(ui.t('text.tooMany', { count: 500 }))).toBeVisible();
   await expect(ui.placed).toHaveCount(500);
-  await press(ui.item('remove'));
+  await act(frame, 'delete');
   await expect(ui.placed).toHaveCount(499);
   await expect(frame.getByText(ui.t('text.tooMany', { count: 500 }))).toHaveCount(0);
 });
@@ -455,7 +459,7 @@ test('the result of a file that needs a password needs the same one, and keeps i
   await frame.getByLabel(ui.t('password.label', { name: 'locked.pdf' })).fill('secret');
   await press(frame.getByRole('button', { name: ui.t('password.submit'), exact: true }));
   await tick(ui.choice(ui.t('text.dot')));
-  await press(ui.add);
+  await putOnPage(frame);
   const { bytes } = await save(page, frame, ui);
   const after = openPdf(bytes);
   expect(after.needsPassword()).toBe(true);

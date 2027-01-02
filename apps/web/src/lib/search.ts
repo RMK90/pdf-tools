@@ -4,7 +4,7 @@
  */
 
 /** Makes one form of what people type in several ways and do not tell apart when they search. */
-function plain(text: string): string {
+export function plain(text: string): string {
   return (
     text
       // Takes letters apart, so that the next line drops accents, diacritics and the hamza on a letter.

@@ -9,6 +9,7 @@ import { useLanguage } from '../text.tsx';
 import { Fold, Workspace } from '../workspace.tsx';
 import type { Says } from './index.tsx';
 import { Save } from './save.tsx';
+import { Button } from '../parts/index.ts';
 
 /** Programs disagree on how any other letter becomes a key (docs/studies/zip-passwords.md). */
 const TYPED = /^[\x20-\x7E]{1,99}$/;
@@ -77,17 +78,14 @@ function Left({
   readonly onDecide: (decision: ArchiveDecision) => void;
 }) {
   const button = (left: 'as-is' | 'leave-out', text: string) => (
-    <button
-      type="button"
-      class="button"
-      data-kind="plain"
+    <Button
       data-left={left}
-      onClick={() => {
+      onPress={() => {
         onDecide({ left });
       }}
     >
       {text}
-    </button>
+    </Button>
   );
   return (
     <>
@@ -141,29 +139,24 @@ function Size({
       {keepsScans && <p class="hint">{says('scansKept')}</p>}
       <div class="job-actions">
         {zips > 0 && (
-          <button
-            type="button"
-            class="button"
-            data-kind="main"
+          <Button
+            kind="primary"
             data-send="several"
-            onClick={() => {
+            onPress={() => {
               onDecide({ send: 'several' });
             }}
           >
             {says('sendSeveral', { count: zips })}
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
+        <Button
           data-send="one"
-          onClick={() => {
+          onPress={() => {
             onDecide({ send: 'one' });
           }}
         >
           {says('sendOne', { count, size: sizeOf(size) })}
-        </button>
+        </Button>
       </div>
     </>
   );
