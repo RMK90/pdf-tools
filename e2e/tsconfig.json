@@ -1,5 +1,5 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2024", "ESNext.TypedArrays", "DOM", "DOM.Iterable"] },
-  "include": [".", "../scripts/viewer", "../scripts/design/editor.ts"]
+  "include": [".", "../scripts/viewer"]
 }
