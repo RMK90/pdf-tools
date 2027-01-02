@@ -17,6 +17,7 @@ import {
   Menu,
   ToolBar,
 } from '../../parts/index.ts';
+import { PageNoticeText } from '../../page-notice.tsx';
 import { copiesMadeOf, originOf, type PageEdit, type PagesState } from '../../pages.ts';
 import { PlacedItems } from '../../placed-items.tsx';
 import type { Surroundings } from '../../placement.ts';
@@ -92,7 +93,7 @@ export function Work(props: WorkProps) {
   const { says, setup, model, state: file, pages, edited: state, onState } = props;
   const { name, onRename, onHome, onOther, onClose, onSave, saving, isBusy, leaves } = props;
   const { t } = useLanguage();
-  const { form } = file;
+  const { form, notice } = file;
   const isPhone = useMedia('(width < 48rem)');
   const isNarrow = useMedia('(width < 64rem)');
   const isTouch = useMedia('(pointer: coarse)');
@@ -560,8 +561,15 @@ export function Work(props: WorkProps) {
         {showsPanel && (
           <SidePanel
             {...{ model, pages, setup, page, says, outline }}
-            tab={sideTab}
-            onTab={setSideTab}
+            // One list of comments is enough: the one that was opened last.
+            tab={areCommentsOpen && sideTab === 'comments' ? 'pages' : sideTab}
+            onTab={(to) => {
+              setSideTab(to);
+              if (to !== 'comments' || !areCommentsOpen) return;
+              const pressed = document.activeElement;
+              reader.close();
+              if (pressed instanceof HTMLElement) pressed.focus();
+            }}
             onFold={() => {
               setHasPanel(false);
             }}
@@ -820,6 +828,10 @@ export function Work(props: WorkProps) {
       )}
       <p role="status" class="visually-hidden">
         {said}
+      </p>
+      {/* What was moved, turned, copied or taken back. */}
+      <p role="status" class="visually-hidden">
+        {notice?.type === 'pages' && <PageNoticeText change={notice.change} isRemoval={false} />}
       </p>
     </div>
   );

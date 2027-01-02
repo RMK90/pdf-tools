@@ -143,6 +143,26 @@ const PLACES: readonly Place[] = [
     ],
   },
   {
+    name: 'the panels beside the page',
+    file: marks,
+    ways: [
+      // On a phone the grid of all pages is for that, and the chip with the number.
+      { to: 'another page', wide: ['[data-panel=side] .tile[data-position="1"]'], phone: [] },
+      { to: 'folding them away', wide: ['[data-action=fold]'], phone: [] },
+      { to: 'having them back', wide: ['[data-action=fold]', '[data-action=panel]'], phone: [] },
+      {
+        to: 'a comment in the narrow list',
+        wide: ['[data-panel=side] [data-tab=comments]', '[data-panel=side] [data-comment]'],
+        phone: [],
+      },
+      {
+        to: 'a comment with its answers',
+        wide: ['[data-reader=comments]', '.comments-panel [data-comment]'],
+        phone: [...more('comments'), '.comments-panel [data-comment]'],
+      },
+    ],
+  },
+  {
     name: 'zoom',
     file: marks,
     ways: ['fit-width', 'fit-page', '100', '400'].map((id) => ({
@@ -322,11 +342,23 @@ const PLACES: readonly Place[] = [
         wide: ['[data-action=add]', `[role=menu] [data-item=${id}]`],
         phone: ['[data-action=add-at-end]', `:is([role=menu], [role=dialog]) [data-item=${id}]`],
       })),
-      ...['crop-all', 'crop-none', 'crop-done'].map((name) => ({
-        to: name,
-        wide: ['[data-organise] [data-action=crop]', `[data-action=${name}]`],
-      })),
     ],
+  },
+  {
+    name: 'cropping',
+    file: marks,
+    before: async (ui, page, by) => {
+      await by(ui.act('organise'));
+      await by(ui.tile(1));
+      await by(ui.act('crop'));
+      // The other choices are off while there is nothing to take away or to repeat.
+      await expect(ui.frame.locator('[data-box]')).toBeFocused();
+      await page.keyboard.press('Shift+ArrowUp');
+    },
+    ways: ['crop-all', 'crop-none', 'crop-done'].map((name) => ({
+      to: name,
+      wide: [`[data-action=${name}]`],
+    })),
   },
   {
     name: 'a form',
@@ -356,7 +388,9 @@ const byKeys =
   (page: Page): Hand =>
   async (target) => {
     await goByKeys(page, target);
-    const isChoice = await target.evaluate((element) => element.matches('label, [type=checkbox]'));
+    const isChoice = await target.evaluate((element) =>
+      element.matches('label, [type=checkbox], [role=option]'),
+    );
     await page.keyboard.press(isChoice ? 'Space' : 'Enter');
   };
 async function goByKeys(page: Page, target: Locator): Promise<void> {

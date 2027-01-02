@@ -353,6 +353,8 @@ test('on a phone, a finger pulls a handle, and a page that was cropped can be sh
   await expect(none).not.toHaveAttribute('aria-disabled', 'true');
   await press(none);
   await expect(none).toHaveAttribute('aria-disabled', 'true');
+  await press(ui.act('crop-done'));
+  await press(ui.act('done'));
   await expectWork(ui.frame, false);
 });
 
