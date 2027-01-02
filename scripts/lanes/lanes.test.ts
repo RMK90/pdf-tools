@@ -126,6 +126,18 @@ test('the places of commands that were killed are free again', () => {
   mkdirSync(`${session}/light`);
 });
 
+test('a place that changes hands while somebody looks at it stays with the new holder', () => {
+  const place = `${root}/changing`;
+  // The first holder ends and another one takes the place, just between reading the number and asking for the process.
+  const { stdout } = sh(
+    '-c',
+    `. "${session}/places.sh"; mkdir "${place}"; echo 1 > "${place}/pid"
+    kill() { echo $$ > "${place}/pid"; return 1; }
+    free_if_gone "${place}"; cat "${place}/pid" && echo held`,
+  );
+  expect(stdout).toContain('held');
+});
+
 test('the main session waits for every place, and works alone', () => {
   const { stdout, status } = sh(
     `${session}/quiet.sh`,
