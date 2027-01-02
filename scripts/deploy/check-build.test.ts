@@ -1,6 +1,6 @@
 import { loadSiteConfig, type SiteConfig } from '@pdf-tools/config';
 import { exampleProduction } from '@pdf-tools/config/example';
-import { homeWords, toolContent } from '@pdf-tools/i18n';
+import { guideContent, homeWords, toolContent } from '@pdf-tools/i18n';
 import { toolIcons, tools, type VariantDefinition } from '@pdf-tools/tools';
 import { expect, test } from 'vitest';
 import { checkBuild, type BuiltFiles } from './check-build.ts';
@@ -376,11 +376,15 @@ test('refuses a sentence of the new home page on the public site', () => {
     ['en/index.html', homeWords.en.intro],
     ['assets/fr.js', homeWords.fr.card.text],
     ['assets/de.js', 'Hier wird zusammengefügt'],
+    ['en/guides/index.html', guideContent['how-we-test']?.en.intro ?? ''],
   ]);
   for (const site of ['shell', 'tool'] as const) {
     const found = checkBuild(site, files, production);
     expect(found).toEqual(
       expect.arrayContaining([problem('en/index.html'), problem('assets/fr.js')]),
+    );
+    expect(found).toContain(
+      'en/guides/index.html has the guide "how-we-test", which is not published yet',
     );
     expect(found).not.toContain(problem('assets/de.js'));
     expect(checkBuild(site, files, config).join()).not.toContain('new home page');
