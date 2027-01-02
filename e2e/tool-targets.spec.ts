@@ -108,7 +108,7 @@ for (const size of windows) {
   });
 
   for (const locale of ['ar', 'fr'] as const) {
-    test(`reorder, ${at}, ${locale}: where a page was stands in one line below it`, async ({
+    test(`reorder, ${at}, ${locale}: where a page was stands in one line below it @cross`, async ({
       page,
     }) => {
       await page.setViewportSize(size);
@@ -133,7 +133,7 @@ for (const size of windows) {
   }
 
   for (const locale of ['ar', 'en'] as const) {
-    test(`header-footer, ${at}, ${locale}: a text is said below the place where it goes`, async ({
+    test(`header-footer, ${at}, ${locale}: a text is said below the place where it goes @cross`, async ({
       page,
     }) => {
       await page.setViewportSize(size);

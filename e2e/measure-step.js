@@ -21,7 +21,8 @@
   };
   const nameOf = (element) => {
     const own = element.getAttribute('aria-label') ?? element.getAttribute('title');
-    const words = (own ?? element.textContent ?? '').trim() || (element.parentElement?.className ?? '');
+    const words =
+      (own ?? element.textContent ?? '').trim() || (element.parentElement?.className ?? '');
     const sort = element.classList[0] ?? element.tagName.toLowerCase();
     return `${sort} "${words.replace(/\s+/g, ' ').slice(0, 32)}"`;
   };
@@ -108,7 +109,9 @@
     widerBy: Math.max(0, root.scrollWidth - innerWidth),
     sideways: unique(sideways.map(nameOf)),
     shortened: unique(shortened.map(nameOf)),
-    scrolling: scrolling.map((box) => (box === root ? 'the page' : (box.classList[0] ?? box.tagName))),
+    scrolling: scrolling.map((box) =>
+      box === root ? 'the page' : (box.classList[0] ?? box.tagName),
+    ),
     main:
       main === undefined || place === undefined
         ? 'none'

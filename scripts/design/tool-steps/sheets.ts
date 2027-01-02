@@ -31,7 +31,9 @@ await page.goto(pathToFileURL(path.resolve('scripts/design/tool-steps/sheets.htm
 for (const tool of tools) {
   if (tool === 'sheets' || tool.endsWith('.json')) continue;
   const folder = path.resolve(values.from, tool);
-  const pictures = readdirSync(folder).filter((file) => file.startsWith(`${values.width}-`) && file.endsWith('.png'));
+  const pictures = readdirSync(folder).filter(
+    (file) => file.startsWith(`${values.width}-`) && file.endsWith('.png'),
+  );
   const figures = pictures
     .sort()
     .map(
