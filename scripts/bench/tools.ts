@@ -187,7 +187,7 @@ async function run(
     if (!startsItself) {
       await frame.evaluate(READY);
       await prepare?.(frame);
-      await frame.locator('[data-action=start]:enabled').waitFor();
+      await frame.locator('[data-action=start]:not([aria-disabled=true])').waitFor();
     }
     const times = await frame.evaluate<Times>(startsItself ? WAIT : START);
     await saveStallTrace(frame, {

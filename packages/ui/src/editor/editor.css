@@ -759,14 +759,14 @@
     flex-wrap: nowrap;
     max-inline-size: 40rem;
   }
-  [data-fills]:has(> [data-editor]) > .start > :is(.at-save, .button) {
+  [data-fills]:has(> [data-editor]) > .start > :is(.at-save, .button, .part-button) {
     flex: none;
   }
   [data-fills]:has(> [data-editor]) > .start > .start-says {
     order: -1;
     min-block-size: 0;
   }
-  [data-fills]:has(> [data-editor]) > .start > .button {
+  [data-fills]:has(> [data-editor]) > .start > :is(.button, .part-button) {
     inline-size: auto;
   }
   /* The way to the other pages stands beside the tabs. */

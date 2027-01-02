@@ -43,7 +43,7 @@
 [data-fills] > .source .preview {
   display: none;
 }
-[data-fills] > .source > .picker > .button {
+[data-fills] > .source > .picker > :is(.button, .part-button) {
   padding-inline: var(--space-4);
 }
 [data-fills] > .source > .files {
@@ -147,7 +147,7 @@
   gap: var(--space-2);
 }
 /* As wide as its words, below or beside what it is about. */
-.says > .button {
+.says > :is(.button, .part-button) {
   justify-self: start;
 }
 .says:not(:has(.problem, .notice)) {
@@ -190,7 +190,7 @@
   [data-fills] > .start {
     gap: var(--space-1);
   }
-  [data-fills] > .start > .button {
+  [data-fills] > .start > :is(.button, .part-button) {
     inline-size: 100%;
   }
   /* The page scrolls, and nothing in it does. In a split the bar has a line for the files. */
@@ -242,7 +242,7 @@
   .item-tools > .stage-tools {
     gap: var(--space-1);
   }
-  .item-tools .button {
+  .item-tools :is(.button, .part-button) {
     padding-inline: var(--space-2);
     font-size: var(--text-small);
     white-space: nowrap;
@@ -263,7 +263,7 @@
     flex-wrap: wrap;
     block-size: auto;
   }
-  .stage-pages.page-sticky > .button {
+  .stage-pages.page-sticky > :is(.button, .part-button) {
     padding-inline: var(--space-2);
     font-size: var(--text-small);
     white-space: nowrap;
@@ -317,7 +317,7 @@
     align-self: stretch;
     min-block-size: 0;
   }
-  .compare-place > .button {
+  .compare-place > :is(.button, .part-button) {
     align-self: center;
   }
   [data-compare] > .start {
@@ -377,7 +377,7 @@
   [data-fills] > .start {
     grid-area: start;
   }
-  [data-fills] > .start > .button {
+  [data-fills] > .start > :is(.button, .part-button) {
     inline-size: 100%;
   }
   .workspace-stage {
@@ -443,7 +443,7 @@
   }
 
   /* The files that pages are picked for, with little above them. */
-  .workspace-side .parts-status > .page-tools > .button {
+  .workspace-side .parts-status > .page-tools > :is(.button, .part-button) {
     padding-inline: var(--space-3);
   }
   .workspace-side > .parts[data-cuts] {
@@ -489,7 +489,7 @@
   .workspace-side .part-swatch {
     block-size: 1.375rem;
   }
-  .workspace-side .part-handle {
+  .workspace-side .row-handle {
     inline-size: 1.75rem;
   }
   /* The field says which pages, and the colour which file is in turn. */

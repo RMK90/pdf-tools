@@ -258,7 +258,7 @@ const editorFinish = ({ size, hidden = false, password }: Finishing): ToolCase =
     if (size !== undefined) await frame.locator(`.finish-panel input[value=${size}]`).check();
     if (password === undefined) return;
     await frame.locator('[data-option=password]').check();
-    for (const field of await frame.locator('.new-password .text-input').all())
+    for (const field of await frame.locator('.new-password .part-field-box > input').all())
       await field.fill(password);
   },
   engine: async (engine, [file]) => {
@@ -740,7 +740,7 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       for (const field of await frame.locator('.new-password input[type=password]').all())
         await field.fill('Open Sesame 7!');
       // The names hidden: everything is packed twice, and both ZIPs are opened again.
-      await frame.locator('.options > label.choice input').check();
+      await frame.locator('.options .part-check-row input').check();
     },
   },
   unzip: {

@@ -15,6 +15,7 @@ import {
   type SplitWay,
 } from './split-parts.ts';
 import { Parts, useLanguage } from './text.tsx';
+import { Button } from './parts/index.ts';
 
 interface Props {
   readonly pages: PagesState;
@@ -194,18 +195,15 @@ function AskDiscard({ onAnswer }: { readonly onAnswer: (isDiscarded: boolean) =>
     keep.current?.focus();
   }, []);
   const button = (label: string, isDiscarded: boolean, extra: object = {}) => (
-    <button
-      type="button"
-      class="button"
-      data-kind="plain"
+    <Button
       data-discard={isDiscarded}
-      onClick={() => {
+      onPress={() => {
         onAnswer(isDiscarded);
       }}
       {...extra}
     >
       {label}
-    </button>
+    </Button>
   );
   return (
     <div
@@ -218,7 +216,7 @@ function AskDiscard({ onAnswer }: { readonly onAnswer: (isDiscarded: boolean) =>
     >
       <p id={id}>{t('parts.askDiscard')}</p>
       <div class="page-tools">
-        {button(t('parts.keepFiles'), false, { ref: keep })}
+        {button(t('parts.keepFiles'), false, { place: keep })}
         {button(t('parts.discard'), true)}
       </div>
     </div>

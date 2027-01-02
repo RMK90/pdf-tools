@@ -64,7 +64,7 @@ const MEASURE_IN_PAGE = `new Promise((resolve) => {
   input.addEventListener('change', () => { chosen = performance.now(); }, { capture: true });
   new MutationObserver(() => {
     const start = document.querySelector('[data-action=start]');
-    if (ready === 0 && start && !start.disabled) {
+    if (ready === 0 && start && start.ariaDisabled !== 'true') {
       ready = performance.now();
       setTimeout(() => {
         started = performance.now();

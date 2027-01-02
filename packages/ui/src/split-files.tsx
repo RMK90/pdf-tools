@@ -9,6 +9,7 @@ import { seenOf, useSeen } from './scroll-box.ts';
 import { drawnParts, outputParts } from './split-parts.ts';
 import { Parts, useLanguage } from './text.tsx';
 import { keepInside } from './viewer.tsx';
+import { Button } from './parts/index.ts';
 
 interface Props {
   readonly pages: PagesState;
@@ -80,19 +81,16 @@ function CutFiles({ pages: { plan }, onEdit }: Props) {
             )}
           </span>
         </p>
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
+        <Button
           id={`${row}-out`}
           aria-labelledby={`${row}-out ${row}-pages`}
-          aria-pressed={isOut}
-          onClick={() => {
+          isPressed={isOut}
+          onPress={() => {
             onEdit({ type: 'parts', edit: { type: 'leave-out', part: index } });
           }}
         >
           {t('parts.leaveOut')}
-        </button>
+        </Button>
       </li>,
     );
   }
@@ -161,16 +159,13 @@ export function FilesLine({ pages, onEdit }: Props) {
         <Icon name="up" />
       </button>
       {isPick && (
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          onClick={() => {
+        <Button
+          onPress={() => {
             onEdit({ type: 'parts', edit: { type: 'new-part' } });
           }}
         >
           {t('parts.add')}
-        </button>
+        </Button>
       )}
       {isOpen && (
         <FilesSheet

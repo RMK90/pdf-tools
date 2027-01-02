@@ -35,6 +35,7 @@ import { Parts, useLanguage } from './text.tsx';
 import type { WordScanMode } from './word-scan-mode.ts';
 import { WordRefusal, WordResult, type Before } from './word-tool.tsx';
 import { Workspace } from './workspace.tsx';
+import { Button } from './parts/index.ts';
 
 /** A heading that takes the focus when it appears, so that the change is noticed. */
 function StepHeading({ id, text }: { id?: string; text: string }) {
@@ -68,15 +69,9 @@ export function Working({ job, labels, scan, onCancel, onStop }: WorkingProps) {
       <StepHeading id={id} text={labels.working} />
       <progress class="progress" aria-labelledby={id} value={job.share} max={1} />
       {scan !== undefined && pages !== undefined && <scan.Pages pages={pages} />}
-      <button
-        type="button"
-        class="button"
-        data-kind="plain"
-        data-action={keepsPages ? 'stop' : 'cancel'}
-        onClick={keepsPages ? onStop : onCancel}
-      >
+      <Button data-action={keepsPages ? 'stop' : 'cancel'} onPress={keepsPages ? onStop : onCancel}>
         {keepsPages ? scan.stop : t('progress.cancel')}
-      </button>
+      </Button>
     </section>
   );
 }
@@ -174,14 +169,8 @@ function GoOn({ onChange, onRestart }: GoOnProps) {
   const { t } = useLanguage();
   return (
     <div class="job-actions">
-      {onChange && (
-        <button type="button" class="button" data-kind="plain" onClick={onChange}>
-          {t('result.change')}
-        </button>
-      )}
-      <button type="button" class="button" data-kind="plain" onClick={onRestart}>
-        {t('result.restart')}
-      </button>
+      {onChange && <Button onPress={onChange}>{t('result.change')}</Button>}
+      <Button onPress={onRestart}>{t('result.restart')}</Button>
     </div>
   );
 }

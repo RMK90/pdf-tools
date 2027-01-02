@@ -8,6 +8,7 @@ import { groupPlaces, type PlaceGroup } from './redact-boxes.ts';
 import { useLanguage } from './text.tsx';
 import { useIsBeside } from './media.ts';
 import { Workspace } from './workspace.tsx';
+import { Button } from './parts/index.ts';
 
 interface Props {
   readonly report: RedactedReport;
@@ -106,21 +107,18 @@ export function RedactReportView({ report, model, onMark }: Props) {
                   >
                     {nameOf(group)}
                   </button>
-                  <button
-                    type="button"
-                    class="button"
-                    data-kind="plain"
+                  <Button
                     aria-label={
                       group.text === ''
                         ? t('redact.markNotes')
                         : t('redact.markThese', { text: isolate(group.text) })
                     }
-                    onClick={() => {
+                    onPress={() => {
                       onMark(group.places);
                     }}
                   >
                     {t('redact.mark')}
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

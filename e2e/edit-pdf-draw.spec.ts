@@ -485,7 +485,7 @@ test('no choice covers what is on the page', async ({ page }) => {
   const ui = await open(page);
   await choose(ui, 'box');
   await openTab(ui.frame, 'draw');
-  const filling = ui.strip.getByRole('group', { name: ui.says('drawFill'), exact: true });
+  const filling = ui.strip.getByRole('radiogroup', { name: ui.says('drawFill'), exact: true });
   const fills = await filling
     .locator('input')
     .evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));

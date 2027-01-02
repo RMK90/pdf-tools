@@ -6,6 +6,7 @@ import { Icon } from './icon.tsx';
 import type { CompareReport, Thumbnail, ToolModel } from './model.ts';
 import { useLanguage } from './text.tsx';
 import { Workspace } from './workspace.tsx';
+import { Button } from './parts/index.ts';
 
 interface Props {
   readonly report: CompareReport;
@@ -93,18 +94,15 @@ export function CompareView({ report: { pairs, total, textless }, model }: Props
           </div>
           <div class="compare-sides" role="group" aria-label={t('compare.which')}>
             {SIDES.map((one) => (
-              <button
+              <Button
                 key={one}
-                type="button"
-                class="button"
-                data-kind="plain"
-                aria-pressed={side === one}
-                onClick={() => {
+                isPressed={side === one}
+                onPress={() => {
                   setSide(one);
                 }}
               >
                 {t(one === 0 ? 'compare.before' : 'compare.after')}
-              </button>
+              </Button>
             ))}
           </div>
           <div class="compare-pages" data-side={side}>

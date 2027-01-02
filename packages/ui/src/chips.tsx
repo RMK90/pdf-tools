@@ -1,9 +1,10 @@
 import { useId } from 'preact/hooks';
+import { SegmentedChoice } from './parts/index.ts';
 
 export interface Chip<Value extends string> {
   readonly value: Value;
   readonly label: string;
-  /** Shown while it is the chosen one, and always there for screen readers. */
+  /** Shown while it is the chosen one, and read out when it becomes that. */
   readonly hint?: string | undefined;
 }
 
@@ -17,41 +18,19 @@ interface Props<Value extends string> {
 
 /** One choice of a few short ones: its name, and the choices in a row beside it. */
 export function Chips<Value extends string>({ label, chips, value, onChange }: Props<Value>) {
-  const id = useId();
+  const hint = chips.find((chip) => chip.value === value)?.hint;
   return (
-    <div role="group" aria-labelledby={id} class="chips">
-      <span id={id} class="chips-label">
+    <div class="chips">
+      <span class="chips-label" aria-hidden="true">
         {label}
       </span>
       <div class="choice-row">
-        {chips.map((chip) => (
-          <label key={chip.value}>
-            <input
-              type="radio"
-              name={`${id}-chip`}
-              value={chip.value}
-              checked={chip.value === value}
-              aria-describedby={chip.hint === undefined ? undefined : `${id}-${chip.value}`}
-              onChange={() => {
-                onChange(chip.value);
-              }}
-            />
-            <span>{chip.label}</span>
-          </label>
-        ))}
+        <SegmentedChoice label={label ?? ''} segments={chips} value={value} onChange={onChange} />
       </div>
-      {chips.map(
-        (chip) =>
-          chip.hint !== undefined && (
-            <p
-              key={chip.value}
-              id={`${id}-${chip.value}`}
-              class="hint"
-              hidden={chip.value !== value}
-            >
-              {chip.hint}
-            </p>
-          ),
+      {chips.some((chip) => chip.hint !== undefined) && (
+        <p class="hint" aria-live="polite">
+          {hint}
+        </p>
       )}
     </div>
   );

@@ -22,6 +22,7 @@ import { Parts, useLanguage } from './text.tsx';
 import { turnShape } from './turned.ts';
 import { useViewer } from './viewer.tsx';
 import { Help } from './workspace.tsx';
+import { Button } from './parts/index.ts';
 
 interface Props {
   readonly pages: PagesState;
@@ -780,7 +781,7 @@ export function PageGrid({
             </label>
           )}
           {/* Drawn by CSS, so that the name of the page is all that its text says. */}
-          {owner !== undefined && <span class="part-badge" data-text={owner + 1} />}
+          {owner !== undefined && <span class="file-badge" data-text={owner + 1} />}
           {/* A state, not a part of the name: drawn by CSS, read from the description. */}
           {isMarked && <span class="page-mark" data-text={t('pages.willGo')} />}
           {setup.canRotate && !setup.canMove && (
@@ -899,31 +900,25 @@ export function PageGrid({
   };
   const choosing = canChoose && !setup.canMove;
   const allOrNone = (['all', 'none'] as const).map((which) => (
-    <button
+    <Button
       key={which}
-      type="button"
-      class="button"
-      data-kind="plain"
-      onClick={() => {
+      onPress={() => {
         onEdit({ type: 'select', which });
       }}
     >
       {t(`pages.${which}`)}
-    </button>
+    </Button>
   ));
   const turning = setup.canRotate && !setup.canMove;
   const turns = ([-90, 90] as const).map((turn) => (
-    <button
+    <Button
       key={turn}
-      type="button"
-      class="button"
-      data-kind="plain"
-      onClick={() => {
+      onPress={() => {
         onEdit({ type: 'rotate', pages: chosenPositions(pages) ?? 'all', turn });
       }}
     >
       {t(turn < 0 ? 'pages.rotateLeft' : 'pages.rotateRight')}
-    </button>
+    </Button>
   ));
   const tileActions = (isInLine: boolean) => (
     <TileActions
@@ -970,16 +965,13 @@ export function PageGrid({
       {setup.canMove && (
         <>
           <HistoryTools pages={pages} onEdit={onEdit}>
-            <button
-              type="button"
-              class="button"
-              data-kind="plain"
-              onClick={() => {
+            <Button
+              onPress={() => {
                 onEdit({ type: 'reset' });
               }}
             >
               {t('pages.reset')}
-            </button>
+            </Button>
           </HistoryTools>
           {tileActions(false)}
         </>
