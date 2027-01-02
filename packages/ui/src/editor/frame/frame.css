@@ -179,7 +179,7 @@ body:has([data-window]) > #tool {
   position: absolute;
   z-index: var(--layer-options);
   inset-block-end: 0.75rem;
-  inset-inline-end: 0.75rem;
+  inset-inline-start: 0.75rem;
 }
 .editor-alert {
   position: absolute;
