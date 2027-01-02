@@ -103,6 +103,25 @@ test('refuses the icon of a tool that is not published yet, and the page of all 
   expect(found(config)).toEqual([]);
 });
 
+test('refuses the page of the parts on the public site, its script and its looks', () => {
+  const production = loadSiteConfig(exampleProduction);
+  const files = new Map([
+    ['en/parts/index.html', ''],
+    ['_astro/parts.js', 'e(`div`,{class:`shop-ground`})'],
+    ['_astro/parts.css', '.shop-ground{display:grid}'],
+    // What the parts themselves are called is no sign.
+    ['_astro/editor.css', '.part-button{display:flex}'],
+  ]);
+  const found = (config: SiteConfig) =>
+    checkBuild('shell', files, config).filter((one) => one.includes('the parts'));
+  expect(found(production)).toEqual([
+    'en/parts/index.html shows the parts, for staging alone',
+    '_astro/parts.js shows the parts, for staging alone',
+    '_astro/parts.css shows the parts, for staging alone',
+  ]);
+  expect(found(config)).toEqual([]);
+});
+
 test('refuses the sentences of a tool that is not published yet, on its page and in the tool', () => {
   const production = loadSiteConfig(exampleProduction);
   const content = toolContent['edit-pdf'];

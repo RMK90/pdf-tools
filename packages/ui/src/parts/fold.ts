@@ -13,13 +13,22 @@ interface Wish {
   readonly roomOf: () => number;
   /** Of the button that holds the rest. */
   readonly more: number;
+  /** That button is there in any case. */
+  readonly hasMore?: boolean | undefined;
 }
 
 /**
  * Which things of a row are shown. All are drawn once, to measure them, before anything is seen. Then the last ones
  * go as long as the row is wider than its room, and come back when there is room again.
  */
-export function useFold({ row, keys, kept, roomOf, more }: Wish): readonly boolean[] {
+export function useFold({
+  row,
+  keys,
+  kept,
+  roomOf,
+  more,
+  hasMore = false,
+}: Wish): readonly boolean[] {
   const key = keys.join('\n');
   const [fold, setFold] = useState<{ key: string; shown: readonly boolean[] }>();
   const measured = useRef<{ key: string; widths: number[]; gap: number; rest: number }>(undefined);
@@ -53,7 +62,10 @@ export function useFold({ row, keys, kept, roomOf, more }: Wish): readonly boole
     }
     const put = () => {
       const { widths, gap, rest } = measured.current ?? { widths: [], gap: 0, rest: 0 };
-      const shown = shownIn(widths, kept, { room: roomOf() - rest, gap, more });
+      const room = roomOf() - rest;
+      const shown = hasMore
+        ? shownIn(widths, kept, { room: room - gap - more, gap, more: -gap })
+        : shownIn(widths, kept, { room, gap, more });
       setFold((now) =>
         now?.key === key && now.shown.every((one, at) => one === shown[at]) ? now : { key, shown },
       );

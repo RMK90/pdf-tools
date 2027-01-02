@@ -503,6 +503,7 @@ function SignatureMaker({ w }: Says) {
           <Scribble />
         </div>
       )}
+      {way === 'image' && <MenuButton icon="more" label={w.more} items={thingItems(w)} />}
       <div class="shop-between">
         <ColourDots
           label={w.ink}
@@ -828,7 +829,7 @@ function Whole({ w }: Says) {
               )}
               <div class="shop-paper" />
             </div>
-            <Panel side="end" title={w.comments} closeLabel={w.close} onClose={nothing}>
+            <Panel side="end" title={w.comments} count={3} closeLabel={w.close} onClose={nothing}>
               <p class="shop-pad-in">{w.note}</p>
             </Panel>
           </div>

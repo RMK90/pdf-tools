@@ -120,7 +120,7 @@
   .part-action,
   .part-tool,
   .part-eye,
-  button.part-chip,
+  :where(button).part-chip,
   .part-item,
   .part-tab
 ) {
@@ -142,7 +142,7 @@
   .part-action,
   .part-tool,
   .part-eye,
-  button.part-chip,
+  :where(button).part-chip,
   .part-item,
   .part-tab
 ):focus-visible {
@@ -186,7 +186,8 @@
 }
 .part-button-text {
   min-inline-size: 0;
-  overflow-wrap: anywhere;
+  /* A long word breaks where it would leave the window, and no short one does so to save room. */
+  overflow-wrap: break-word;
 }
 .part-button:hover {
   background: var(--ground-pressed);
@@ -216,6 +217,7 @@
 }
 .part-button[data-kind='plain']:hover {
   background: var(--ground-pressed);
+  color: var(--ground-action-strong);
 }
 .part-button[data-kind='danger'] {
   border-color: transparent;
@@ -397,8 +399,9 @@
   flex: 1 1 auto;
   inline-size: 100%;
   min-inline-size: 0;
-  min-block-size: 2.625rem;
-  margin: 0;
+  min-block-size: var(--size-control);
+  /* Over the edge of its box, so that all of it can be pressed. */
+  margin: -1px 0;
   padding: 0 var(--space-3);
   border: 0;
   border-radius: inherit;
@@ -447,6 +450,7 @@
   padding-inline: var(--space-1);
   text-align: center;
   appearance: textfield;
+  margin: 0;
 }
 .part-field[data-narrow] input::-webkit-inner-spin-button {
   display: none;
@@ -778,6 +782,12 @@
   font-size: 1.125rem;
   font-weight: var(--weight-heading);
   line-height: 1.3;
+}
+.part-head-count {
+  margin-inline-start: var(--space-2);
+  color: var(--ground-soft);
+  font-size: var(--text-small);
+  font-weight: 500;
 }
 .part-body {
   display: grid;
@@ -1145,6 +1155,9 @@
 .part-tab[aria-selected='true'] {
   border-block-end-color: var(--ground-link);
   color: var(--ground-link);
+}
+.part-tab[aria-selected='true']:hover {
+  color: var(--ground-action-strong);
 }
 .part-panel-body {
   flex: 1;

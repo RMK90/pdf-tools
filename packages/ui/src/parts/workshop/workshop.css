@@ -164,6 +164,13 @@
   block-size: 34rem;
   margin-inline: auto;
 }
+/* As wide as the phone is, as it will be there. */
+@media (width < 27rem) {
+  .shop-phone {
+    inline-size: auto;
+    margin-inline: calc(-1 * var(--page-padding));
+  }
+}
 .shop-middle {
   display: flex;
   flex: 1;
