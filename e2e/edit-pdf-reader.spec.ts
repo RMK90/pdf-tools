@@ -272,7 +272,7 @@ test('moved, turned and deleted pages stand where they are now, and the view sta
 }) => {
   await page.setViewportSize(WIDE);
   const ui = await open(page);
-  await withPages(ui, [1], 'rotate');
+  await withPages(organiser(ui.frame, 'en'), [1], 'rotate');
   await expect
     .poll(async () => (await boxOf(ui.sheet(1))).width / (await boxOf(ui.sheet(1))).height)
     .toBeGreaterThan(1);
@@ -284,7 +284,7 @@ test('moved, turned and deleted pages stand where they are now, and the view sta
   // The page that was open still is, in its new place.
   await expect(ui.at).toHaveText('Page 2 of 4');
   await expect(ui.sheet(1)).toBeInViewport();
-  await withPages(ui, [2], 'delete');
+  await withPages(organiser(ui.frame, 'en'), [2], 'delete');
   await expect(ui.sheet(1)).toHaveCount(0);
   await expect(ui.at).toHaveText('Page 2 of 3');
   await expect(ui.sheet(3)).toHaveClass(/\bstage\b/);
@@ -561,7 +561,7 @@ test.describe('text', () => {
     await scrollTo(ui, 4);
     await check(4);
     await scrollTo(ui, 1);
-    await withPages(ui, [1], 'rotate');
+    await withPages(organiser(ui.frame, 'en'), [1], 'rotate');
     await expect
       .poll(async () => (await boxOf(ui.sheet(1))).width / (await boxOf(ui.sheet(1))).height)
       .toBeGreaterThan(1);
@@ -703,7 +703,7 @@ for (const size of [WIDE, PHONE])
       await expect(panel).toHaveCount(0);
     }
 
-    await withPages(ui, [3], 'delete');
+    await withPages(organiser(ui.frame, 'en'), [3], 'delete');
     if (size === PHONE) await openContents(ui.frame);
     await expect(panel.getByRole('listitem')).toHaveCount(3);
     // Its page is gone, and the others have moved up.

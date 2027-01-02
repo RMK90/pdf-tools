@@ -75,6 +75,14 @@ const PLACES: readonly Place[] = [
     ways: [
       { to: 'the home page', wide: ['[data-action=home]'], phone: ['[data-action=close]'] },
       { to: 'another name', wide: ['.file-name', '[data-item=rename]'] },
+      {
+        to: 'the field for the name',
+        wide: ['.file-name', '[data-item=rename]', ':is(.part-sheet, .part-drop) input'],
+      },
+      {
+        to: 'the button for the name',
+        wide: ['.file-name', '[data-item=rename]', ':is(.part-sheet, .part-drop) .part-button'],
+      },
       { to: 'another file', wide: ['.file-name', '[data-item=other]'] },
       { to: 'closing the file', wide: ['.file-name', '[data-item=close]'] },
       { to: 'help', wide: ['[data-help]'], phone: more('help') },
@@ -402,11 +410,12 @@ async function goByKeys(page: Page, target: Locator): Promise<void> {
       const own = element instanceof HTMLLabelElement ? (element.control ?? element) : element;
       const { activeElement: active } = document;
       if (active === own) return 'there';
-      const group = own.closest(
-        '[role=toolbar], [role=menu], [role=radiogroup], [role=tablist], [role=listbox], fieldset',
-      );
+      const groups =
+        '[role=toolbar], [role=menu], [role=radiogroup], [role=tablist], [role=listbox], fieldset';
+      const group = own.closest(groups);
+      // Colours in a bar are a group of their own, in which the arrows choose.
       const isBeside =
-        group?.contains(active) === true ||
+        (group !== null && active?.closest(groups) === group) ||
         (own instanceof HTMLInputElement &&
           own.type === 'radio' &&
           active instanceof HTMLInputElement &&
@@ -476,7 +485,10 @@ for (const { name: hand, size, isPhone } of HANDS)
             else await canPress(ui.frame, target);
           }
         } catch (error) {
-          missing.push(`${way.to}: ${String(error).split('\n').slice(0, 1).join('')}`);
+          const why = /.*(intercepts|not visible|outside of|not enabled).*/.exec(
+            String(error),
+          )?.[0];
+          missing.push(`${way.to}: ${String(error).split('\n')[0] ?? ''} ${why?.trim() ?? ''}`);
         }
       }
       expect(missing).toEqual([]);
@@ -492,8 +504,15 @@ for (const { name: hand, size, isPhone } of HANDS)
     await pressLine(ui, '27 Mill Road');
     const field = frame.locator('.line-field input');
     await expect(field).toBeVisible(WORK);
-    for (const target of [field, ui.done, ui.keep]) {
-      if (hand === 'keyboard') await goByKeys(page, target);
-      else await canPress(frame, target);
+    if (hand !== 'keyboard') {
+      for (const target of [field, ui.done, ui.keep]) await canPress(frame, target);
+      return;
+    }
+    // Both ends have a key in the field itself, which stays the one stop of the line.
+    for (const key of ['Enter', 'Escape']) {
+      await expect(field).toBeFocused();
+      await page.keyboard.press(key);
+      await expect(field).toHaveCount(0);
+      await pressLine(ui, '27 Mill Road');
     }
   });

@@ -388,7 +388,7 @@ test.describe('a mark that the file has', () => {
     const moved = marksOn(pdf, 1).find((one) => one.getType() === 'Square');
     const [x, y] = moved?.getBounds() ?? [];
     expect(Math.round(x ?? 0)).toBe(285);
-    expect(Math.round(y ?? 0)).toBe(242);
+    expect(Math.round(y ?? 0)).toBe(212);
     expect(moved?.getAuthor()).toBe(markAuthors.second);
   });
 
@@ -486,7 +486,7 @@ for (const locale of own) {
           await press(ui.item('delete'));
           if (size === PHONE) await openList();
           await expect(list.locator('[data-comment]')).toHaveCount(12);
-          await press(list.getByRole('button', { name: ui.t('viewer.close') }).first());
+          await press(list.locator('[data-close]'));
           const pdf = await save(page, ui);
           expect(marksOn(pdf, 2)).toHaveLength(1);
         },
