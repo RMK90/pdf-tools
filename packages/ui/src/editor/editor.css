@@ -47,6 +47,8 @@
   transform-origin: 0 0;
 }
 .page-words > [data-word] {
+  /* Chromium paints the break after a selected word as well, which lay on the next one as a dark stripe. */
+  overflow: clip;
   -webkit-user-select: text;
   user-select: text;
   position: absolute;
