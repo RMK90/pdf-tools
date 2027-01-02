@@ -419,5 +419,3 @@ export function useHolding(setup: Setup): Holding {
 
 const SIDES_OF_BOX = ['x', 'y', 'width', 'height'] as const;
 const isSide = (handle: Handle | undefined) => handle === 'left' || handle === 'right';
-
-/** What moves the page when it is scrolled. The page of the tool as a whole never does that under a hand. */

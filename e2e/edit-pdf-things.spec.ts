@@ -3,7 +3,7 @@ import { createSays, createTranslator, toolContent } from '@pdf-tools/i18n';
 import * as mupdf from 'mupdf';
 import { photoJpeg } from '../fixtures/pictures.ts';
 import { readerPdf } from '../fixtures/reader.ts';
-import { dragTouch, pinch, slideTwo, type Spot } from './fingers.ts';
+import { dragTouch, fingersOn, pinch, slideTwo, type Spot } from './fingers.ts';
 import { chooseFiles, openTool, pdfFile, press, resultLink, saveFile, useTool } from './frame.ts';
 import { download, openPdf, tool } from './pages-ui.ts';
 import { expectOneUndo } from './screen-measures.ts';
@@ -310,6 +310,40 @@ test.describe('with fingers', () => {
       await expectSavedWhereSeen(ui, plain.buffer);
     });
   }
+});
+
+test('a pen draws, and the hand that holds it does not', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium takes a pen from a test.');
+  await page.setViewportSize(WIDE);
+  const ui = await open(page);
+  await useTool(ui.frame, 'draw');
+  const sheet = await boxOf(ui.sheet);
+  const cdp = await page.context().newCDPSession(page);
+  const pen = (type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', { x, y }: Spot) =>
+    cdp.send('Input.dispatchMouseEvent', {
+      ...{ type, x, y, pointerType: 'pen', button: 'left', clickCount: 1 },
+      buttons: type === 'mouseReleased' ? 0 : 1,
+    });
+  const at = (x: number, y: number) => ({
+    x: sheet.x + sheet.width * x,
+    y: sheet.y + sheet.height * y,
+  });
+  const hand = await fingersOn(page);
+  // The palm is there before the tip of the pen, as on paper, and moves with it.
+  await hand.put(0, at(0.7, 0.6));
+  await hand.put(0, at(0.72, 0.62));
+  await pen('mousePressed', at(0.3, 0.3));
+  for (const share of [0.35, 0.4, 0.45, 0.5]) {
+    await pen('mouseMoved', at(share, 0.3));
+    await hand.put(0, at(0.4 + share, 0.62));
+  }
+  await pen('mouseReleased', at(0.5, 0.3));
+  await hand.liftAll();
+  await expect(ui.placed).toHaveCount(1);
+  const drawing = await boxOf(ui.placed);
+  expect(Math.abs(drawing.x - at(0.3, 0).x)).toBeLessThan(12);
+  expect(Math.abs(drawing.x + drawing.width - at(0.5, 0).x)).toBeLessThan(12);
+  expect(drawing.y + drawing.height).toBeLessThan(at(0, 0.4).y);
 });
 
 /** Two pages in English and two in Arabic. */
