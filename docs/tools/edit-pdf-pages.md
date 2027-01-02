@@ -63,7 +63,7 @@ In the saved file:
 
 ## Comments
 
-Cards by page and down each page: what it is, the page, the words, and the author and date as the file gives them. Ours have no author (D-261). The one that is chosen on the page is framed and scrolled into view. At most 2,000 are listed.
+Cards by page and down each page: what it is, the page, the words, and the author and date as the file gives them. Ours have no author (D-261). The one that is chosen on the page is framed and scrolled into view. At most 2,000 are listed. They are listed once: while this panel is open, the side panel shows its pages, and its own list of comments closes this one.
 
 ## Tests
 

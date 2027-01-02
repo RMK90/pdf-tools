@@ -91,7 +91,7 @@ It does not look for the words on the page itself, which stay, or for the same w
 
 ## Comments
 
-The list of all marks and notes by page, with their words, their replies, and the name and the date that the file gives. Beside the search on a wide screen, in the menu of the view on a phone. A click goes there and
+The list of all marks and notes by page, with their words, their replies, and the name and the date that the file gives. At the end of a wide window, and on a phone all of it, from "More" (`edit-pdf-pages.md`). A click goes there and
 chooses it. Marks that the page does not show, because the file says so, are in the list, with a remark, and can be removed only after they
 were chosen there.
 
