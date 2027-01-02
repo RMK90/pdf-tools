@@ -2,7 +2,6 @@ import { expect, test, type Page } from '@playwright/test';
 import { createTranslator, homeWords, toolContent, type Locale } from '@pdf-tools/i18n';
 import { tasks } from '@pdf-tools/tools';
 import { photoJpeg } from '../fixtures/pictures.ts';
-import { sizesFromTheLeft } from '../packages/ui/src/photo-size-text.ts';
 import { pdfFile } from './frame.ts';
 import { isInjectedLocally } from './no-network.ts';
 import { cardOf, homes, openCard } from './open-file-ui.ts';
@@ -14,6 +13,8 @@ import { config, legalPath, listedGroups, nameOfGroup, pages } from './site.ts';
  * "open-file.spec.ts", and the home page of the public site in "public-home.spec.ts".
  */
 const nameOfPage = ({ tool, variant }: (typeof pages)[number], locale: Locale) => {
+  // Its heading is a sentence, so lists have a name of their own for it.
+  if (variant?.id === 'id-photo') return homeWords[locale].idPhoto;
   const text = toolContent[tool?.id ?? ''];
   const own = text?.variants[variant?.id ?? '']?.[locale];
   return (own ? own.h1 : text?.name[locale]) ?? 'missing';
@@ -45,18 +46,10 @@ for (const home of homes) {
     const expected = groups.flatMap(({ tools }) => tools.map((tool) => tool.page));
     const rows = page.locator('#tools [data-tool-card]');
     await expect(rows).toHaveCount(expected.length);
-    const isMarked = (one: (typeof pages)[number]) =>
-      // Sizes on the pages of ID photos run from left to right in every language.
-      one.variant?.idPhoto !== undefined && locale === 'ar';
     const links = rows.locator('a.name');
     expect(
       (await links.allInnerTexts()).map((text) => text.replaceAll(/[\u2066-\u2069]/g, '')),
-    ).toEqual(
-      expected.map((one) => {
-        const name = nameOfPage(one, locale);
-        return (isMarked(one) ? sizesFromTheLeft(name) : name).replaceAll(/[\u2066-\u2069]/g, '');
-      }),
-    );
+    ).toEqual(expected.map((one) => nameOfPage(one, locale).replaceAll(/[\u2066-\u2069]/g, '')));
     expect(await links.evaluateAll((all) => all.map((one) => one.getAttribute('href')))).toEqual(
       expected.map(({ path }) => encodeURI(path)),
     );

@@ -80,7 +80,9 @@ const measure = (page: Page) =>
         }),
       tool: tool === null ? undefined : boxOf(tool),
       blocks: [
-        ...document.querySelectorAll('main section, main [data-guide], main .page > ul, footer'),
+        ...document.querySelectorAll(
+          'main section, main [data-guide], main .page > ul, main .points, footer',
+        ),
       ].map(boxOf),
       overflow: scrollWidth - clientWidth,
       width: clientWidth,
@@ -239,7 +241,7 @@ for (const { path, id, locale } of [...homePages, ...toolPages]) {
       expect(block.y - bottom).toBeLessThan(120);
       bottom = Math.max(bottom, block.y + block.height);
     }
-    const sides = await page.locator('main > .page > *').evaluateAll((all) =>
+    const sides = await page.locator('main > .page > *, main > .rest > *').evaluateAll((all) =>
       all
         .filter((element) => element.checkVisibility())
         .map((element) => {

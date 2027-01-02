@@ -216,9 +216,14 @@ test('a file that is dropped anywhere lands in the card, never in the page @cros
         await drag('dragOver', file);
         await expect(frame.locator('.open-drop')).toBeVisible({ timeout: 200 });
       }).toPass({ timeout: 10_000 });
-    await drag('dragEnter');
-    await drag('dragOver');
-    await expect.poll(covers).toBe(true);
+    /** So has the page, once the frame is back in its card. */
+    const overThePage = (file = path) =>
+      expect(async () => {
+        await drag('dragEnter', file);
+        await drag('dragOver', file);
+        await expect.poll(covers, { timeout: 200 }).toBe(true);
+      }).toPass({ timeout: 10_000 });
+    await overThePage();
     await overTheFrame();
     await expect(frame.locator('.open-drop')).toHaveText(wordsOf('en').open.drop as string);
     await drag('drop');
@@ -226,20 +231,16 @@ test('a file that is dropped anywhere lands in the card, never in the page @cros
     await expect(box).not.toHaveAttribute('data-over');
 
     // Given up half way, the page is there again.
-    await drag('dragEnter');
-    await drag('dragOver');
-    await expect.poll(covers).toBe(true);
+    await overThePage();
     await overTheFrame();
     await drag('dragCancel');
     await expect(box).not.toHaveAttribute('data-over');
 
     // It leaves the window before the frame has seen it.
-    await drag('dragEnter');
-    await expect.poll(covers).toBe(true);
+    await overThePage();
     await expect(box).not.toHaveAttribute('data-over');
 
-    await drag('dragEnter', folder);
-    await expect.poll(covers).toBe(true);
+    await overThePage(folder);
     await overTheFrame(folder);
     await drag('drop', folder);
     await expect(frame.locator('.open-problem')).toHaveText(wordsOf('en').open.folder as string);
