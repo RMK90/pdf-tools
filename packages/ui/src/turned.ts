@@ -70,6 +70,27 @@ export const placedOn = (page: TurnedPage): OnPage => (page.by === 0 ? {} : { on
 export const pageOf = ({ on }: OnPage, seen: TurnedPage): TurnedPage =>
   on ?? { by: 0, ...turnShape(seen, turnBetween(seen.by, 0)) };
 
+/**
+ * The page as it was turned when something was put there that is seen turned by so much. For a thing that goes to
+ * another page, and stands there as it stood before.
+ */
+export function turnedFor(seen: TurnedPage, turn: Rotation): TurnedPage {
+  const by = turnBetween(turn, seen.by);
+  return { by, ...turnShape(seen, turnBetween(seen.by, by)) };
+}
+
+/** The same thing on another page, where it stands as it stood before. Its box is still that of the old one. */
+export function onPage<Thing extends OnPage & { readonly page: number }>(
+  thing: Thing,
+  page: number,
+  there: TurnedPage,
+  turn: Rotation,
+): Thing {
+  const moved: Thing & { on?: TurnedPage } = { ...thing };
+  delete moved.on;
+  return { ...moved, ...placedOn(turnedFor(there, turn)), page };
+}
+
 /** Where something is seen now, and how far it is turned there. */
 export function seenBox(
   thing: OnPage,

@@ -13,6 +13,8 @@ export interface InitMessage {
   readonly variant?: string;
   /** Show measurements inside the frame. Builds for production ignore it. */
   readonly perf?: true;
+  /** The page was loaded anew while a file was open, which is gone with that. */
+  readonly lost?: true;
 }
 
 /**
@@ -25,7 +27,15 @@ export interface ChooseMessage {
   readonly document: string;
 }
 
-export type ShellMessage = InitMessage | ChooseMessage;
+/**
+ * The browser's own way back was used while the tool covers the window. The frame closes its file, and asks
+ * before that if something is not saved. A height follows when the file is closed, and nothing when it stays.
+ */
+export interface BackMessage {
+  readonly type: 'back';
+}
+
+export type ShellMessage = InitMessage | ChooseMessage | BackMessage;
 
 /** The fixed list of SPECS.md 5.2. The last two are for tools that run on a server. */
 export const errorCodes = [
@@ -44,12 +54,16 @@ export type FrameStatus =
 /**
  * A height of zero means the empty tool, which has the same height for everyone. "fill" asks for the
  * height of the window, for a tool that shows one page to work on. It says that there is a file, which
- * the shell knows anyway, and nothing about it. "open" names the tool that a person went on with, as a
- * click on its link would. The result stays in the frame, and nothing about it is said.
+ * the shell knows anyway, and nothing about it. "window" asks for all of the window in the same way, until
+ * the next "height" or "fill". "home" is a click on the mark of the site in such a tool, which covers the one
+ * of the page. "open" names the tool that a person went on with, as a click on its link would. The result
+ * stays in the frame, and nothing about it is said.
  */
 export type FrameMessage =
   | { readonly type: 'height'; readonly height: number }
   | { readonly type: 'fill' }
+  | { readonly type: 'window' }
+  | { readonly type: 'home' }
   | { readonly type: 'open'; readonly tool: string }
   | FrameStatus;
 
@@ -72,15 +86,19 @@ export function parseShellMessage(data: unknown): ShellMessage | undefined {
       ? { type: 'choose', country, document }
       : undefined;
   }
+  if (message?.type === 'back') return hasExactly(message, ['type']) ? { type: 'back' } : undefined;
   if (message?.type !== 'init') return undefined;
-  const { locale, tool, variant, perf } = message;
+  const { locale, tool, variant, perf, lost } = message;
   if (!isIdentifier(locale) || !isIdentifier(tool)) return undefined;
   const hasVariant = 'variant' in message;
   const hasPerf = 'perf' in message;
+  const isLost = 'lost' in message;
   const keys = ['type', 'locale', 'tool'];
   if (hasVariant) keys.push('variant');
   if (hasPerf) keys.push('perf');
-  if (!hasExactly(message, keys) || (hasPerf && perf !== true)) return undefined;
+  if (isLost) keys.push('lost');
+  if (!hasExactly(message, keys)) return undefined;
+  if ((hasPerf && perf !== true) || (isLost && lost !== true)) return undefined;
   if (hasVariant && !isIdentifier(variant)) return undefined;
   return {
     type: 'init',
@@ -88,6 +106,7 @@ export function parseShellMessage(data: unknown): ShellMessage | undefined {
     tool,
     ...(isIdentifier(variant) ? { variant } : {}),
     ...(hasPerf ? { perf: true } : {}),
+    ...(isLost ? { lost: true } : {}),
   };
 }
 
@@ -99,7 +118,8 @@ export function parseFrameMessage(data: unknown): FrameMessage | undefined {
       ? { type: 'height', height }
       : undefined;
   }
-  if (message?.type === 'fill') return hasExactly(message, ['type']) ? { type: 'fill' } : undefined;
+  if (message?.type === 'fill' || message?.type === 'window' || message?.type === 'home')
+    return hasExactly(message, ['type']) ? { type: message.type } : undefined;
   if (message?.type === 'open') {
     const { tool } = message;
     return hasExactly(message, ['type', 'tool']) && isIdentifier(tool)

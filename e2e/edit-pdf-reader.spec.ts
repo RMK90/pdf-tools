@@ -1,20 +1,23 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
-import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
+import { createTranslator, type Locale } from '@pdf-tools/i18n';
 import { fixture } from '../fixtures/index.ts';
 import { readerPdf, readerText } from '../fixtures/reader.ts';
 import {
   chooseFiles,
+  expectTool,
   fixtureFile,
-  openPages,
-  openTab,
   openTool,
   pdfFile,
   resultLink,
+  saveFile,
   toolPages,
+  useTool,
 } from './frame.ts';
+import { movePages, openContents, openSearch, withPages, zoomTo } from './editor-ui.ts';
+import { organise, organiser, orderOf } from './organise-ui.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { controls, download, openPdf, press, pull, swipe, tool } from './pages-ui.ts';
+import { download, openPdf, press, pull, swipe, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
 /** The editor as a reader: the pages one under the other. See docs/tools/edit-pdf-reader.md. */
@@ -27,20 +30,16 @@ const WIDE = { width: 1280, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
 function reader(frame: Frame, locale: Locale) {
-  const ui = controls(frame, locale, ID);
   const t = createTranslator(locale);
   return {
-    ...ui,
-    says: createSays(locale, ui.labels.says),
-    frame,
+    ...organiser(frame, locale),
     typing: frame.getByRole('textbox', { name: t('text.typing') }),
     placed: frame.locator('[data-placed]'),
     layer: frame.locator('.placed-layer'),
     view: frame.locator('.stage-scroller'),
-    at: frame.locator('.stage-pages [aria-live]'),
-    strip: frame.locator('.editor-strip'),
-    tab: (name: string) => frame.locator(`[data-tab="${name}"]`),
-    current: frame.locator('.page-cell[aria-current]'),
+    at: frame.locator('.stage-at'),
+    /** In the column beside the pages. */
+    current: frame.locator('[data-panel=side] [aria-current=page]'),
     /** The pages that are in the view or near it, by their number in the file from 1. */
     sheets: frame.locator('.stage-page'),
     sheet: (number: number) => frame.locator(`.stage-page[data-number="${String(number - 1)}"]`),
@@ -88,12 +87,6 @@ async function scrollTo(ui: Reader, number: number, below = 20) {
     [number - 1, below],
   );
 }
-/** On a phone the options lie over the page until they are closed. */
-async function putAway(ui: Reader) {
-  const close = ui.strip.locator('[data-close]');
-  if ((await close.count()) > 0) await press(close);
-}
-
 for (const locale of own) {
   for (const size of [WIDE, PHONE]) {
     test(`${locale}, ${String(size.width)}: the pages follow one another, and the one in view is open @cross`, async ({
@@ -113,12 +106,15 @@ for (const locale of own) {
       await expect(ui.sheet(2)).toHaveAttribute('data-drawn', 'true', WORK);
       await expect(ui.open).toHaveCount(1);
       if (size === WIDE) {
-        await expect(ui.current).toHaveAccessibleName(
-          ui.t('pages.pageAt', { page: 2, position: 2 }),
-        );
+        await expect(ui.current).toHaveAttribute('data-position', '1');
       }
       // The buttons go on from there, and back to the top of a page.
-      await press(ui.frame.locator('[data-page=later]'));
+      if (size === WIDE) await press(ui.frame.locator('[data-page=later]'));
+      else {
+        await press(ui.frame.locator('[data-page=chip]'));
+        await ui.frame.locator('[data-page=field]').fill('3');
+        await page.keyboard.press('Enter');
+      }
       await expect(ui.at).toHaveText(ui.t('stage.page', { page: 3, total: 4 }));
       await expect(ui.sheet(3)).toHaveClass(/\bstage\b/);
       const [view, third] = [await boxOf(ui.view), await boxOf(ui.sheet(3))];
@@ -161,6 +157,7 @@ test('what lies on other pages is seen there, and can be used with the first pre
   const ui = await open(page);
   const { width, height } = await boxOf(ui.layer);
   await scrollTo(ui, 1, -height / 2);
+  await useTool(ui.frame, 'text');
   await ui.layer.click({ position: { x: width * 0.4, y: height * 0.8 } });
   await page.keyboard.insertText('Hello');
   await page.keyboard.press('Escape');
@@ -168,7 +165,6 @@ test('what lies on other pages is seen there, and can be used with the first pre
   const live = await boxOf(ui.placed);
   // Both pages are in view, and the second has more of it.
   await scrollTo(ui, 2, 330);
-  await press(ui.tab('pages'));
   await ui.sheet(2).click({ position: { x: 20, y: 60 } });
   await expect(ui.sheet(2)).toHaveClass(/\bstage\b/);
   await expect(ui.placed).toHaveCount(0);
@@ -188,7 +184,7 @@ test('what lies on other pages is seen there, and can be used with the first pre
   }
   await pull(page, middle, { x: middle.x + 60, y: middle.y - 40 });
   await expect(ui.sheet(1)).toHaveClass(/\bstage\b/);
-  await expect(ui.tab('text')).toHaveAttribute('aria-selected', 'true');
+  await expectTool(ui.frame, 'select');
   const moved = await boxOf(ui.placed);
   expect(Math.abs(moved.x - seen.x - 60)).toBeLessThan(3);
   expect(Math.abs(moved.y - seen.y + 40)).toBeLessThan(3);
@@ -204,8 +200,7 @@ for (const isTouch of [false, true]) {
       const ui = await open(page);
       await scrollTo(ui, 2, 330);
       await expect(ui.sheet(1)).toBeVisible();
-      await openTab(ui.frame, 'text');
-      await putAway(ui);
+      await useTool(ui.frame, 'text');
       // Whichever of the two is open, the other one is pressed.
       const other = (await ui.sheet(1).getAttribute('class'))?.includes('stage ') ? 2 : 1;
       const [view, box] = [await boxOf(ui.view), await boxOf(ui.sheet(other))];
@@ -221,8 +216,7 @@ for (const isTouch of [false, true]) {
       await page.keyboard.insertText('There');
       await page.keyboard.press('Escape');
       await expect(ui.placed).toHaveCount(1);
-      await press(ui.start);
-      await expect(resultLink(ui.frame)).toBeVisible(WORK);
+      await saveFile(ui.frame);
       const pdf = openPdf((await download(page, resultLink(ui.frame))).bytes);
       expect(
         pdf
@@ -244,7 +238,7 @@ for (const isTouch of [false, true]) {
       if (isTouch) await page.touchscreen.tap(x, y);
       else await page.mouse.click(x, y);
       await expect(ui.sheet(2)).toHaveClass(/\bstage\b/);
-      await expect(ui.tab('form')).toHaveAttribute('aria-selected', 'true');
+      await expectTool(ui.frame, 'select');
       await expect(ui.sheet(2).locator('.form-control:focus')).toHaveCount(1);
     });
   });
@@ -255,6 +249,7 @@ test('a page stays open while something on it is worked on and in view', async (
   const ui = await open(page);
   const { width, height } = await boxOf(ui.layer);
   await scrollTo(ui, 1, -height / 2);
+  await useTool(ui.frame, 'text');
   await ui.layer.click({ position: { x: width * 0.4, y: height * 0.9 } });
   await page.keyboard.insertText('Hello');
   // The next page fills most of the view, and the box that is typed in is still there.
@@ -267,8 +262,8 @@ test('a page stays open while something on it is worked on and in view', async (
   await scrollTo(ui, 3);
   await expect(ui.sheet(3)).toHaveClass(/\bstage\b/);
   await expect(ui.typing).toHaveCount(0);
-  await press(ui.frame.locator('[data-page=earlier]'));
-  await press(ui.frame.locator('[data-page=earlier]'));
+  await movePages(ui.frame, -1);
+  await movePages(ui.frame, -1);
   await expect(ui.placed).toHaveAccessibleName(ui.t('text.item', { text: 'Hello there' }));
 });
 
@@ -277,20 +272,23 @@ test('moved, turned and deleted pages stand where they are now, and the view sta
 }) => {
   await page.setViewportSize(WIDE);
   const ui = await open(page);
-  await openPages(ui.frame);
-  await press(ui.button(ui.t('pages.rotateRight')));
+  await withPages(organiser(ui.frame, 'en'), [1], 'rotate');
   await expect
     .poll(async () => (await boxOf(ui.sheet(1))).width / (await boxOf(ui.sheet(1))).height)
     .toBeGreaterThan(1);
-  await press(ui.button(ui.t('pages.later')));
+  await organise(ui);
+  await press(ui.tile(1));
+  await page.keyboard.press('Alt+ArrowRight');
+  await expect.poll(() => orderOf(ui)).toEqual([1, 0, 2, 3]);
+  await press(ui.act('done'));
+  // The page that was open still is, in its new place.
   await expect(ui.at).toHaveText('Page 2 of 4');
-  const [view, first] = [await boxOf(ui.view), await boxOf(ui.sheet(1))];
-  expect(Math.abs(first.y - view.y)).toBeLessThan(60);
-  await press(ui.button(ui.t('pages.delete')));
+  await expect(ui.sheet(1)).toBeInViewport();
+  await withPages(organiser(ui.frame, 'en'), [2], 'delete');
   await expect(ui.sheet(1)).toHaveCount(0);
   await expect(ui.at).toHaveText('Page 2 of 3');
   await expect(ui.sheet(3)).toHaveClass(/\bstage\b/);
-  expect(Math.abs((await boxOf(ui.sheet(3))).y - view.y)).toBeLessThan(60);
+  await expect(ui.sheet(3)).toBeInViewport();
 });
 
 test.describe('390, by a finger', () => {
@@ -320,10 +318,7 @@ async function makeSmall(ui: Reader) {
   await fitTo(ui, 'fit-page');
   for (let step = 0; step < 2; step++) await press(ui.frame.locator('[data-zoom=minus]'));
 }
-async function fitTo(ui: Reader, name: string) {
-  await press(ui.frame.locator('[data-reader=view]'));
-  await press(ui.frame.locator(`[data-reader=${name}]`));
-}
+const fitTo = (ui: Reader, name: string) => zoomTo(ui.frame, name);
 /** A place on the page around the tool, as the tool counts it. */
 async function inFrame(ui: Reader, { x, y }: { readonly x: number; readonly y: number }) {
   const frame = await boxOf(ui.frame.page().locator('iframe'));
@@ -506,12 +501,13 @@ test.describe('text', () => {
       );
   });
 
-  test('a click that ends a selection does nothing else, and the next one begins a text', async ({
+  test('a click that ends a selection does nothing else, and the next one is for the tool', async ({
     page,
   }) => {
     await page.setViewportSize(WIDE);
     const ui = await open(page, 'en', book);
     await expect(wordsOn(ui, 1)).toHaveCount(13);
+    await useTool(ui.frame, 'text');
     const [from, to] = [
       await spotIn(wordsOn(ui, 1).first(), 0.1),
       await spotIn(wordsOn(ui, 1).nth(3), 0.9),
@@ -529,8 +525,9 @@ test.describe('text', () => {
     expect(await ui.frame.evaluate(() => getSelection()?.isCollapsed ?? true)).toBe(true);
     await click(to.x, to.y + 200);
     await expect(ui.typing).toBeFocused();
-    // On words that are there already, it opens their line.
+    // On words that are there already, a line is opened by the tool for that.
     await page.keyboard.press('Escape');
+    await useTool(ui.frame, 'line');
     await click(from.x, from.y);
     await expect(ui.typing).toHaveCount(0);
     await expect(ui.frame.locator('.line-field input')).toBeFocused();
@@ -564,8 +561,7 @@ test.describe('text', () => {
     await scrollTo(ui, 4);
     await check(4);
     await scrollTo(ui, 1);
-    await openPages(ui.frame);
-    await press(ui.button(ui.t('pages.rotateRight')));
+    await withPages(organiser(ui.frame, 'en'), [1], 'rotate');
     await expect
       .poll(async () => (await boxOf(ui.sheet(1))).width / (await boxOf(ui.sheet(1))).height)
       .toBeGreaterThan(1);
@@ -582,8 +578,7 @@ test.describe('search', () => {
         await page.setViewportSize(size);
         const ui = await open(page, locale, book);
         const frame = await boxOf(page.locator('iframe'));
-        if (size === PHONE) await fitTo(ui, 'search');
-        else await press(ui.frame.locator('[data-reader=search]'));
+        await openSearch(ui.frame);
         const field = ui.frame.getByRole('searchbox');
         await expect(field).toBeFocused();
         const said = ui.frame.locator('.reader-said');
@@ -614,10 +609,28 @@ test.describe('search', () => {
     }
   }
 
+  test('on a phone lies over no word that it finds, and opening it moves no page', async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    const ui = await open(page, 'en', book);
+    const before = await boxOf(ui.sheet(1));
+    await openSearch(ui.frame);
+    await expect(ui.frame.getByRole('searchbox')).toBeFocused();
+    expect((await boxOf(ui.sheet(1))).y).toBeCloseTo(before.y, 0);
+    await page.keyboard.insertText('Reading');
+    const found = ui.sheet(1).locator('.page-found[data-now=true]');
+    await expect(found).toBeInViewport();
+    const bar = await boxOf(ui.frame.locator('[data-panel=search]'));
+    await expect.poll(async () => (await boxOf(found)).y).toBeGreaterThan(bar.y + bar.height);
+    await page.keyboard.press('Escape');
+    await expect.poll(async () => (await boxOf(ui.sheet(1))).y).toBeCloseTo(before.y, 0);
+  });
+
   test('of a scan says that it has no text', async ({ page }) => {
     await page.setViewportSize(WIDE);
     const ui = await open(page, 'en', fixtureFile('scanned'));
-    await press(ui.frame.locator('[data-reader=search]'));
+    await openSearch(ui.frame);
     await page.keyboard.insertText('page');
     await expect(ui.frame.locator('.reader-said')).toHaveText(ui.says('readerNoText'));
     await expect(ui.frame.locator('[data-word]')).toHaveCount(0);
@@ -626,7 +639,7 @@ test.describe('search', () => {
   test('goes through 2,000 pages, in their present order', async ({ page }) => {
     await page.setViewportSize(WIDE);
     const ui = await open(page, 'en', pdfFile('long.pdf', 2000));
-    await press(ui.frame.locator('[data-reader=search]'));
+    await openSearch(ui.frame);
     await page.keyboard.insertText('page 1999 line');
     await expect(ui.frame.locator('[data-page=later]')).toBeVisible();
     await expect(ui.at).toHaveText('Page 1,999 of 2,000', WORK);
@@ -638,10 +651,15 @@ test('pages of another file are read, copied, searched and linked like all other
 }) => {
   await page.setViewportSize(WIDE);
   const ui = await open(page, 'en', pdfFile('report.pdf', 3));
-  await openPages(ui.frame);
-  await press(ui.button(ui.says('addPages')));
-  await ui.frame.locator('.page-panel input[type=file]').setInputFiles([book]);
+  await organise(ui);
+  await press(ui.tile(1));
+  await press(ui.act('add'));
+  const chooser = page.waitForEvent('filechooser');
+  await press(ui.frame.locator('[role=menu] [data-item=files]'));
+  await (await chooser).setFiles([book]);
   // They stand after the first page, and have the numbers after those of the file.
+  await expect(ui.tiles).toHaveCount(7, WORK);
+  await ui.tile(2).dblclick();
   await expect(ui.at).toHaveText('Page 2 of 7', WORK);
   await expect(ui.sheet(4)).toHaveClass(/\bstage\b/);
   await expect(wordsOn(ui, 4)).toHaveCount(13);
@@ -663,7 +681,7 @@ test('pages of another file are read, copied, searched and linked like all other
   await expect(ui.at).toHaveText('Page 4 of 7');
   await expect(ui.sheet(6)).toHaveClass(/\bstage\b/);
 
-  await press(ui.frame.locator('[data-reader=search]'));
+  await openSearch(ui.frame);
   const field = ui.frame.getByRole('searchbox');
   const said = ui.frame.locator('.reader-said');
   await field.fill('محمد');
@@ -673,42 +691,48 @@ test('pages of another file are read, copied, searched and linked like all other
   await field.fill('page 3 line 1');
   await expect(ui.sheet(3).locator('.page-found[data-now=true]').first()).toBeInViewport();
 
-  await press(ui.button(ui.t('pages.undo')));
+  await press(ui.frame.locator('[data-history=undo]'));
   await expect(ui.at).toHaveText(/of 3$/);
   await field.fill('محمد');
   await expect(said).toHaveText(ui.says('readerNone'));
 });
 
-test('the contents lead to their places, also after a page was moved @cross', async ({ page }) => {
-  await page.setViewportSize(WIDE);
-  const ui = await open(page, 'en', book);
-  const frame = await boxOf(page.locator('iframe'));
-  await fitTo(ui, 'contents');
-  const panel = ui.frame.getByRole('group', { name: ui.says('readerContents') });
-  await expect(panel.getByRole('listitem')).toHaveCount(3);
-  await expect(panel.getByRole('button').first()).toBeFocused();
-  expect(await boxOf(page.locator('iframe'))).toEqual(frame);
-  await press(panel.getByRole('button', { name: 'الفصل الأول' }));
-  await expect(ui.sheet(3)).toHaveClass(/\bstage\b/);
-  const [view, third] = [await boxOf(ui.view), await boxOf(ui.sheet(3))];
-  expect((view.y - third.y) / third.height).toBeGreaterThan(0.4);
-  expect((view.y - third.y) / third.height).toBeLessThan(0.5);
-  await page.keyboard.press('Escape');
-  await expect(panel).toHaveCount(0);
+for (const size of [WIDE, PHONE])
+  test(`${String(size.width)}: the contents lead to their places, also after a page was moved @cross`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    const ui = await open(page, 'en', book);
+    const frame = await boxOf(page.locator('iframe'));
+    await openContents(ui.frame);
+    const panel =
+      size === WIDE
+        ? ui.frame.locator('[data-panel=side]')
+        : ui.frame.getByRole('group', { name: ui.says('readerContents') });
+    await expect(panel.getByRole('listitem')).toHaveCount(3);
+    expect(await boxOf(page.locator('iframe'))).toEqual(frame);
+    await press(panel.getByRole('button', { name: 'الفصل الأول' }));
+    await expect(ui.sheet(3)).toHaveClass(/\bstage\b/);
+    const [view, third] = [await boxOf(ui.view), await boxOf(ui.sheet(3))];
+    expect((view.y - third.y) / third.height).toBeGreaterThan(0.4);
+    expect((view.y - third.y) / third.height).toBeLessThan(0.5);
+    if (size === PHONE) {
+      await page.keyboard.press('Escape');
+      await expect(panel).toHaveCount(0);
+    }
 
-  await openPages(ui.frame);
-  await press(ui.button(ui.t('pages.delete')));
-  await fitTo(ui, 'contents');
-  await expect(panel.getByRole('listitem')).toHaveCount(3);
-  // Its page is gone, and the others have moved up.
-  await expect(panel.getByRole('button', { name: 'الفصل الأول' })).toHaveCount(0);
-  await expect(panel.getByRole('button', { name: 'القسم الأول' })).toHaveAccessibleName(/3$/);
-});
+    await withPages(organiser(ui.frame, 'en'), [3], 'delete');
+    if (size === PHONE) await openContents(ui.frame);
+    await expect(panel.getByRole('listitem')).toHaveCount(3);
+    // Its page is gone, and the others have moved up.
+    await expect(panel.getByRole('button', { name: 'الفصل الأول' })).toHaveCount(0);
+    await expect(panel.getByRole('button', { name: 'القسم الأول' })).toHaveAccessibleName(/3$/);
+  });
 
-test('a file without contents says so', async ({ page }) => {
+test('on a phone, a file without contents says so', async ({ page }) => {
   await page.setViewportSize(PHONE);
   const ui = await open(page, 'ar', fixtureFile('text-arabic'));
-  await fitTo(ui, 'contents');
+  await openContents(ui.frame);
   await expect(ui.frame.getByText(ui.says('readerNoContents'))).toBeVisible();
 });
 
@@ -829,6 +853,7 @@ test('the keys go through the file, and leave alone what fields and texts need @
   await page.keyboard.press('PageUp');
   await expect.poll(() => ui.view.evaluate(({ scrollTop }) => scrollTop)).toBeLessThan(5);
 
+  await useTool(ui.frame, 'text');
   await ui.layer.click({ position: { x: 600, y: 300 } });
   await page.keyboard.insertText('Hello');
   await page.keyboard.press('Home');
@@ -873,7 +898,7 @@ test('the last key counts, also when the browser tells late that the view has mo
       { capture: true },
     );
     // Back to the first page as soon as the last one is named, which is before it opens.
-    const said = document.querySelector('.stage-pages [aria-live]');
+    const said = document.querySelector('.stage-at');
     if (said === null) throw new Error('No page is named');
     const observer = new MutationObserver(() => {
       if (said.textContent !== 'Page 4 of 4') return;
@@ -900,11 +925,11 @@ test('reading a file sends nothing @cross', async ({ page }) => {
     operate: async () => {
       if (ui === undefined) throw new Error('Not loaded');
       await expect(wordsOn(ui, 1)).toHaveCount(13, WORK);
-      await press(ui.frame.locator('[data-reader=search]'));
+      await openSearch(ui.frame);
       await page.keyboard.insertText('page');
       await expect(ui.frame.locator('.reader-said')).toHaveText('1 of 2');
       await page.keyboard.press('Escape');
-      await fitTo(ui, 'contents');
+      await openContents(ui.frame);
       await press(ui.frame.getByRole('button', { name: 'الفصل الأول' }));
       await expect(ui.sheet(3)).toHaveClass(/\bstage\b/);
     },
@@ -938,15 +963,36 @@ test.describe('390, with two fingers', () => {
     await expect(ui.typing).toHaveCount(0);
   });
 
+  test('two taps make the tapped column as wide as the screen, and two more take it back', async ({
+    page,
+  }) => {
+    const ui = await open(page, 'en', book);
+    await expect(wordsOn(ui, 1)).toHaveCount(13);
+    const sheet = ui.sheet(1);
+    const before = await boxOf(sheet);
+    const { x, y } = await spotIn(wordsOn(ui, 1).nth(1));
+    const twice = async (at: { readonly x: number; readonly y: number }) => {
+      await page.touchscreen.tap(at.x, at.y);
+      await page.touchscreen.tap(at.x, at.y);
+    };
+    await twice({ x, y });
+    await expect.poll(async () => (await boxOf(sheet)).width).toBeGreaterThan(before.width * 1.15);
+    // What was tapped is still in view, and no word was selected by it.
+    await expect(wordsOn(ui, 1).nth(1)).toBeInViewport();
+    expect(await ui.frame.evaluate(() => getSelection()?.toString() ?? '')).toBe('');
+    await twice({ x: PHONE.width / 2, y });
+    await expect.poll(async () => (await boxOf(sheet)).width).toBeCloseTo(before.width, 0);
+  });
+
   test('what a held finger selected is copied, and the tap after that adds nothing', async ({
     page,
   }) => {
     const ui = await open(page, 'en', book);
     await expect(wordsOn(ui, 1)).toHaveCount(13);
-    await putAway(ui);
     const word = wordsOn(ui, 1).nth(2);
     const { x, y } = await spotIn(word);
-    // A held finger chooses one word, in the tab that is open at first too.
+    // A held finger chooses one word, also while a tool for the same place is on.
+    await useTool(ui.frame, 'line');
     await select(ui, { word, share: 0, letter: 0 }, { word, share: 1, letter: 4 });
     expect(await copied(ui)).toBe('page');
     await page.touchscreen.tap(x, y);

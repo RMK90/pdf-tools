@@ -242,15 +242,6 @@
     block-size: 1px;
     white-space: nowrap;
   }
-  /* The buttons of the chosen item stand in one line. */
-  .item-tools > .stage-tools {
-    gap: var(--space-1);
-  }
-  .item-tools :is(.button, .part-button) {
-    padding-inline: var(--space-2);
-    font-size: var(--text-small);
-    white-space: nowrap;
-  }
   /* Where the words of the buttons are long, they go below the field instead of squeezing it. */
   .page-choose {
     display: flex;

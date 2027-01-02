@@ -43,6 +43,10 @@
   [data-frame='late'] > [data-recovery] {
     visibility: visible;
   }
+  /* Where scripts are off, no second try helps. Only then is what stands in "noscript" an element. */
+  #tool-frame:has([data-needs-scripts]) > [data-recovery] {
+    animation: none;
+  }
   /* A line that moves while a slow connection brings the tool. The tool has the same one inside. */
   [data-frame='waiting']::before {
     grid-area: 1 / 1;
@@ -94,6 +98,42 @@
 }
 #tool-frame {
   scroll-margin-block-start: 0.25rem;
+}
+
+/*
+ * A tool that has the whole window ("tool-window.ts"). The rest of the page keeps its place unseen, so that
+ * all of it is where it was when the file is closed. The box keeps the frame clear of the edges of a phone, in the
+ * colours of the bars that the tool has there.
+ */
+html[data-window] {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html[data-window] [data-covered] {
+  visibility: hidden;
+}
+html[data-window] #tool-frame {
+  position: fixed;
+  z-index: 1000;
+  inset-block-start: var(--window-top, 0);
+  inset-inline: 0;
+  block-size: var(--window-height, 100dvh);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(
+    to top,
+    var(--color-surface) env(safe-area-inset-bottom),
+    var(--color-night) env(safe-area-inset-bottom)
+  );
+}
+/* The keyboard covers that edge. */
+html[data-window] #tool-frame[data-keyboard] {
+  padding-block-end: 0;
+}
+html[data-window] #tool-frame > iframe {
+  block-size: 100%;
 }
 /* The choice of languages stands above the empty tool that reads scans. The same for everybody. */
 #tool-frame:not([data-fills]) > iframe[data-languages] {

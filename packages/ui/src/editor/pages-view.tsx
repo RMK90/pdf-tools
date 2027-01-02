@@ -1,7 +1,6 @@
+import { locales } from '@pdf-tools/i18n/words';
 import type { ComponentChildren, RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { FirstStep, type FirstStepProps } from '../first-step.tsx';
-import { Icon } from '../icon.tsx';
 import type { PageImages } from '../model.ts';
 import type { PagesState, PageShape } from '../pages.ts';
 import { turnedStyle } from '../picture.tsx';
@@ -9,7 +8,7 @@ import { useLanguage } from '../text.tsx';
 import { seenPage, type TurnedPage } from '../turned.ts';
 import { usePinch } from '../pinch.ts';
 import { clampZoom, stepZoom } from '../viewer-zoom.ts';
-import { Help } from '../workspace.tsx';
+import { isSecond, isTap } from './frame/tap.ts';
 import {
   layPages,
   mostSeen,
@@ -32,11 +31,23 @@ export interface PagesHandle {
   /** A step larger or smaller. */
   readonly zoom: (by: 1 | -1) => void;
   readonly fit: (to: Fit) => void;
+  /** To a size, in times of the one that fits. */
+  readonly zoomTo: (zoom: number) => void;
+  /** Whether there is a step in this direction. */
+  readonly canZoom: (by: 1 | -1) => boolean;
   readonly move: (to: Move) => void;
 }
 
 /** By one view, or to the ends of the file. */
 export type Move = 'up' | 'down' | 'first' | 'last';
+
+/** What is in view, for the bars around the pages. */
+export interface SeenNow {
+  /** The page that fills most of the view, by its number. */
+  readonly page: number;
+  /** Of the open page, in pixels for each point. 0 until it is known. */
+  readonly scale: number;
+}
 
 interface Props {
   readonly handle: RefObject<PagesHandle | null>;
@@ -55,14 +66,13 @@ interface Props {
   /** Before anything on the pages hears of a press or a click. */
   readonly onPress: ((event: PointerEvent) => void) | undefined;
   readonly onClickCapture: (event: MouseEvent) => void;
-  readonly help?: ComponentChildren;
-  readonly first?: FirstStepProps | undefined;
-  readonly above?: ComponentChildren;
-  readonly tools?: ComponentChildren;
-  /** At the end of that line. */
-  readonly menu?: ComponentChildren;
-  /** Lies over the pages, and stays there when they move. */
-  readonly panel?: ComponentChildren;
+  readonly onSeen: (now: SeenNow) => void;
+  /** The column of text at a place, in shares of a page. With it, two taps make that column as wide as the view. */
+  readonly columnAt?:
+    | ((page: number, at: Spot) => Promise<{ readonly from: number; readonly to: number }>)
+    | undefined;
+  /** Scrolls with the pages and lies over them, such as the bar of the chosen thing. */
+  readonly floating?: ComponentChildren;
   /**
    * The layer with the things on a page. Every page has one, so that nothing below it is made anew. The scale is
    * that of the page on the screen, in pixels for each point.
@@ -111,17 +121,14 @@ export function PagesView({
   kept,
   onPress,
   onClickCapture,
-  help,
-  first,
-  above,
-  tools,
-  menu,
-  panel,
+  onSeen,
+  columnAt,
+  floating,
   layer,
   over,
   still,
 }: Props) {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const scroller = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState<PageShape>({ width: 0, height: 0 });
   const { items, shapes } = pages;
@@ -191,11 +198,14 @@ export function PagesView({
     const element = scroller.current;
     if (element === null) return undefined;
     const measure = () => {
-      const { paddingInlineStart, paddingBlockStart } = getComputedStyle(element);
+      const { paddingInlineStart, paddingBlockStart, paddingBlockEnd } = getComputedStyle(element);
       // The room does not depend on a bar at the end, which comes and goes with the width of the pages.
       const width = element.clientWidth - 2 * parseFloat(paddingInlineStart);
       const height =
-        element.offsetHeight - 2 * element.clientTop - 2 * parseFloat(paddingBlockStart);
+        element.offsetHeight -
+        2 * element.clientTop -
+        parseFloat(paddingBlockStart) -
+        parseFloat(paddingBlockEnd);
       setRoom((now) => (now.width === width && now.height === height ? now : { width, height }));
     };
     measure();
@@ -335,21 +345,6 @@ export function PagesView({
     follow(number);
   };
 
-  const position = items.findIndex((item) => item.page === seen.most);
-  const step = (name: 'earlier' | 'later', to: number | undefined, label: string) => (
-    <button
-      type="button"
-      class="icon-button"
-      data-page={name}
-      aria-label={label}
-      aria-disabled={to === undefined}
-      onClick={() => {
-        if (to !== undefined) show(to);
-      }}
-    >
-      <Icon name={name} />
-    </button>
-  );
   /** What is at this place on the screen, or else in the middle, stays there when the size changes. */
   const holdPlace = (place?: Spot) => {
     const element = scroller.current;
@@ -374,9 +369,67 @@ export function PagesView({
     onSize({ ...size, zoom });
   };
   usePinch(scroller, { zoom: size.zoom, zoomTo });
+  const openPlace = sheet.places.find((place) => place.page === page);
+  const openShape = seenPages.find((shape) => shape.page === page);
+  const scale = (openPlace?.width ?? 0) / (openShape?.width ?? 1);
+  useEffect(() => {
+    onSeen({ page: seen.most, scale });
+  }, [seen.most, scale]);
+  /** Two taps: the column that was tapped gets the width of the view, and everything is as it was with two more. */
+  const enlargeAt = async (number: number, at: Spot, place: Spot) => {
+    if (columnAt === undefined) return;
+    if (size.zoom > 1.05) {
+      zoomTo(1, place);
+      return;
+    }
+    const { from, to } = await columnAt(number, at);
+    const tapped = sheet.places.find((one) => one.page === number);
+    if (tapped === undefined) return;
+    const zoom = clampZoom((size.zoom * room.width * 0.96) / ((to - from) * tapped.width));
+    // Nearly as large already, so that two taps do something in any case.
+    const wanted = zoom < 1.2 ? 2 : zoom;
+    holdPlace(place);
+    if (anchor.current !== undefined)
+      anchor.current = {
+        ...anchor.current,
+        across: (from + to) / 2,
+        at: { ...anchor.current.at, x: room.width / 2 },
+      };
+    onSize({ ...size, zoom: wanted });
+  };
+  const taps = useRef<{
+    down?: { x: number; y: number; when: number } | undefined;
+    first?: { x: number; y: number; when: number } | undefined;
+  }>({});
+  const onTouchDown = (event: PointerEvent) => {
+    if (event.pointerType !== 'touch') return;
+    const { clientX: x, clientY: y, timeStamp: when } = event;
+    taps.current.down = event.isPrimary ? { x, y, when } : undefined;
+    if (!event.isPrimary) taps.current.first = undefined;
+  };
+  const onTouchUp = (event: PointerEvent) => {
+    const { down, first } = taps.current;
+    if (event.pointerType !== 'touch' || down === undefined || columnAt === undefined) return;
+    const up = { x: event.clientX, y: event.clientY, when: event.timeStamp };
+    const target = event.target as Element;
+    const page = target.closest('.stage-page');
+    taps.current = { first: undefined };
+    if (!isTap(down, up) || page === null || target.closest(NO_TAPS) !== null) return;
+    if (!isSecond(first, up)) {
+      taps.current.first = up;
+      return;
+    }
+    const box = page.getBoundingClientRect();
+    const at = { x: (up.x - box.x) / box.width, y: (up.y - box.y) / box.height };
+    void enlargeAt(Number(page.getAttribute('data-number')), at, up);
+  };
   handle.current = {
     show,
     reveal,
+    zoomTo: (zoom) => {
+      zoomTo(zoom);
+    },
+    canZoom: (by) => stepZoom(size.zoom, by) !== size.zoom,
     zoom: (by) => {
       zoomTo(stepZoom(size.zoom, by));
     },
@@ -400,24 +453,6 @@ export function PagesView({
       else element.scrollTop += by * room.height;
     },
   };
-  const enlarge = (icon: 'plus' | 'minus', by: 1 | -1, label: string) => {
-    const to = stepZoom(size.zoom, by);
-    return (
-      <button
-        type="button"
-        class="icon-button"
-        data-zoom={icon}
-        aria-label={label}
-        aria-disabled={to === size.zoom}
-        onClick={() => {
-          zoomTo(to);
-        }}
-      >
-        <Icon name={icon} />
-      </button>
-    );
-  };
-
   // The open page is always there, whatever else is in view, and so is what a selection needs.
   const shown = sheet.places.filter(
     (place, at) =>
@@ -427,27 +462,6 @@ export function PagesView({
   const across = Math.max(room.width, sheet.width);
   return (
     <div class="stage-box">
-      {above}
-      <div class="stage-pages">
-        {step('earlier', items[position - 1]?.page, t('stage.previous'))}
-        <span class="stage-at" aria-live="polite">
-          {t('stage.page', { page: position + 1, total: items.length })}
-        </span>
-        {/* On a phone there is no room for the words, which are still read out. */}
-        <span class="stage-at-short" aria-hidden="true">
-          {t('stage.pageShort', { page: position + 1, total: items.length })}
-        </span>
-        {step('later', items[position + 1]?.page, t('stage.next'))}
-        <span class="stage-gap" />
-        {tools}
-        <span class="stage-gap" />
-        {help !== undefined && <Help>{help}</Help>}
-        {enlarge('minus', -1, t('stage.smaller'))}
-        {enlarge('plus', 1, t('stage.larger'))}
-        {menu}
-      </div>
-      {first !== undefined && <FirstStep {...first} />}
-      {panel}
       {/* Places on a page are the same in every language, so this part does not mirror. */}
       <div
         ref={scroller}
@@ -466,7 +480,11 @@ export function PagesView({
           onDragStart={(event) => {
             event.preventDefault();
           }}
-          onPointerDownCapture={onPress}
+          onPointerDownCapture={(event) => {
+            onTouchDown(event);
+            onPress?.(event);
+          }}
+          onPointerUpCapture={onTouchUp}
           onPointerDown={onPointerDown}
           onClickCapture={onClickCapture}
           onClick={onClick}
@@ -500,11 +518,18 @@ export function PagesView({
               </SheetPage>
             );
           })}
+          {/* The bars are read, so they do mirror. */}
+          <div class="stage-floating" dir={locales[locale].dir}>
+            {floating}
+          </div>
         </div>
       </div>
     </div>
   );
 }
+
+/** What has a use for a tap of its own. */
+const NO_TAPS = 'button, input, textarea, select, a, [data-placed], .part-floating-bar';
 
 interface Spot {
   readonly x: number;

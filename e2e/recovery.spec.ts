@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { catalogues, createTranslator } from '@pdf-tools/i18n';
 import { mergePages, openTool, toolOrigin } from './frame.ts';
-import { config, pages } from './site.ts';
+import { config, pages, siteLocales } from './site.ts';
 
 /** What a visitor sees when the tool does not start, whichever of its files was lost on the way. */
 
@@ -123,6 +123,37 @@ test('a tool that started shows no message', async ({ page }) => {
   await expect(page.locator('#tool-frame iframe')).toHaveAttribute('data-status', 'idle');
   await expect(page.locator('[data-recovery]')).toBeHidden();
 });
+
+for (const locale of siteLocales) {
+  const t = createTranslator(locale);
+  const own = pages.filter((page) => page.locale === locale && page.tool !== undefined);
+  // A tool, and a page for an exact need, which has the same tool in it.
+  const two = [own.find(({ variant }) => !variant), own.find(({ variant }) => variant)];
+  for (const one of two) {
+    test(`${one?.path ?? locale} says without scripts that the tool needs them @cross`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({ javaScriptEnabled: false });
+      const page = await context.newPage();
+      await page.goto(one?.path ?? 'missing');
+      const line = page.locator('#tool-frame [data-needs-scripts]');
+      await expect(line).toBeVisible();
+      await expect(line).toHaveText(t('tool.needsScripts'));
+      await expect(line).toBeInViewport();
+      // Another try would not help, now or after ten seconds.
+      await expect(page.locator('[data-recovery]')).toBeHidden();
+      await expect(page.locator('[data-recovery]')).toHaveCSS('animation-name', 'none');
+      await context.close();
+    });
+  }
+
+  test(`${locale}: with scripts nobody sees that line`, async ({ page }) => {
+    await page.goto(two[0]?.path ?? 'missing');
+    await expect(page.locator('[data-needs-scripts]')).toHaveCount(0);
+    await expect(page.locator('#tool-frame noscript')).toBeHidden();
+    await expect(page.locator('#tool-frame iframe')).toBeVisible();
+  });
+}
 
 /** As a program that runs no script gets it, such as the crawler of an assistant. */
 function plainText(html: string): string {

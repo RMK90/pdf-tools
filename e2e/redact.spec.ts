@@ -163,6 +163,29 @@ test('boxes are made, moved, stretched and removed with the keyboard @cross', as
   await expect(ui.start).toBeDisabled();
 });
 
+test('what can be done with a box stands beside it @cross', async ({ page }) => {
+  const { frame, ui } = await open(page);
+  await chooseFiles(frame, [letter()]);
+  await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
+  // Enter on the page, for who has no mouse.
+  await frame.locator('.stage-scroller').press('Enter');
+  await expect(ui.boxes).toHaveCount(1);
+  const bar = frame.locator('.part-floating-bar');
+  await expect(bar).toHaveAccessibleName(ui.t('redact.box', { number: 1 }));
+  const [box, beside] = [await ui.boxes.first().boundingBox(), await bar.boundingBox()];
+  if (box === null || beside === null) throw new Error('Not in view');
+  // Above or below the box, and never over it.
+  expect(beside.y + beside.height <= box.y || beside.y >= box.y + box.height).toBe(true);
+  await press(bar.locator('[data-action=duplicate]'));
+  await expect(ui.boxes).toHaveCount(2);
+  await expect(ui.button(ui.t('redact.box', { number: 2 }))).toBeFocused();
+  await page.keyboard.press('Control+d');
+  await expect(ui.boxes).toHaveCount(3);
+  await press(bar.locator('[data-action=delete]'));
+  await expect(ui.boxes).toHaveCount(2);
+  await expect(bar).toHaveCount(0);
+});
+
 test('a box can be moved and resized with the pointer, and boxes belong to their page', async ({
   page,
 }) => {

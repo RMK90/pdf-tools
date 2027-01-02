@@ -474,8 +474,30 @@ export const goldenCases: readonly GoldenCase[] = [
       flatten,
     ),
     fill('form-xfa', { name: 'Zoë' }, flatten),
+    fill(
+      'form-looks',
+      {
+        ...{ solid: 'Zoë', beveled: 'محمد', 'turned 90': 'Ann', cells: 'أبجد', lines: 'one\ntwo' },
+        ...{ 'dashed list': ['ZA'], twice: ['QA'], several: ['OM', 'ZA'], 'code word': 'geheim' },
+      },
+      flatten,
+    ),
     fill('forms', { ...filledIn, الاسم: 'علاء الأحمد' }, flatten, 'pairs'),
   ]),
+  // Pages that are there twice in the editor (docs/tools/edit-pdf-pages.md, "A copy of a page").
+  ...(
+    [
+      ['forms', [0]],
+      ['form-pages', [0, 1]],
+      ['marks', [0]],
+      ['structure', [0, 2]],
+      ['encrypted-aes-256', [0]],
+    ] as const
+  ).map(([name, copied]): GoldenCase => ({
+    name: `copy-pages-${name}`,
+    operation: { type: 'copy-pages', pages: copied },
+    inputs: inputs([name]),
+  })),
   // Other words in lines of the file, in fonts of both kinds (docs/tools/edit-pdf-line.md).
   ...(['word', 'writer'] as const).map((style): GoldenCase => ({
     name: `change-lines-${style}`,

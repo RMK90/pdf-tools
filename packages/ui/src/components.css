@@ -41,8 +41,10 @@
   cursor: pointer;
   transition: background-color var(--motion-fast);
 }
-.button:hover {
-  background: var(--color-surface-pressed);
+@media (hover: hover) {
+  .button:hover {
+    background: var(--color-surface-pressed);
+  }
 }
 .button[data-kind='main'] {
   border-color: transparent;
@@ -50,8 +52,10 @@
   color: var(--color-on-accent);
   font-weight: var(--weight-button);
 }
-.button[data-kind='main']:hover {
-  background: var(--color-accent-strong);
+@media (hover: hover) {
+  .button[data-kind='main']:hover {
+    background: var(--color-accent-strong);
+  }
 }
 .button[aria-pressed='true'] {
   border-color: var(--color-on-selected);
@@ -281,8 +285,10 @@
   color: var(--color-text);
   cursor: pointer;
 }
-.icon-button:hover {
-  background: var(--color-surface-pressed);
+@media (hover: hover) {
+  .icon-button:hover {
+    background: var(--color-surface-pressed);
+  }
 }
 .icon-button[aria-disabled='true'] {
   color: var(--color-text-muted);
@@ -340,6 +346,11 @@
 .part-field-box > input {
   min-block-size: var(--size-control);
   margin: -1px;
+}
+/* The grey of the browser is too weak on a dark ground. */
+.text-input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
 }
 
 .options {
@@ -748,10 +759,6 @@
 .tile-actions.page-sticky .hint {
   flex: 1;
 }
-/* What can be done to the chosen item of a page. Without one, the room is there all the same. */
-.item-tools {
-  min-block-size: var(--size-control);
-}
 .text-looks {
   display: flex;
   flex-wrap: wrap;
@@ -784,6 +791,36 @@
 }
 .first-step[data-needed='false'] {
   visibility: hidden;
+}
+/*
+ * Over a page that is large, the line floats, as hints do in the editor: a strip that stays empty after the first
+ * action was room taken from the page.
+ */
+.stage-box > .first-step {
+  position: relative;
+  z-index: 1;
+  inset-block-start: var(--space-2);
+  /* As high as its words, and not as its part of the grid. */
+  place-self: start center;
+  inline-size: max-content;
+  max-inline-size: calc(100% - 2 * var(--space-3));
+  /* It counts as nothing, however many lines it has. */
+  margin-block-end: -10rem;
+  padding: 0.5625rem var(--space-4);
+  border: 1px solid transparent;
+  border-radius: 1.375rem;
+  background: var(--color-floating);
+  color: var(--color-on-floating);
+  font-size: var(--text-small);
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  box-shadow: var(--shadow-floating);
+  pointer-events: none;
+}
+/* The gap around a line that counts as nothing. */
+.stage-box > .first-step + .stage-scroller {
+  margin-block-start: calc(-1 * var(--space-2));
 }
 /* How to split, above the pages. */
 .split-ways {
@@ -876,10 +913,20 @@
   background: var(--color-text);
   color: var(--color-surface);
 }
-.page-gap:is(:hover, :focus-visible) > span {
+@media (hover: hover) {
+  .page-gap:hover > span {
+    opacity: 1;
+  }
+}
+.page-gap:focus-visible > span {
   opacity: 1;
 }
-.page-gap:is(:hover, :focus-visible)::before {
+@media (hover: hover) {
+  .page-gap:hover::before {
+    opacity: 1;
+  }
+}
+.page-gap:focus-visible::before {
   opacity: 1;
 }
 .page-gap:focus-visible {
@@ -1419,6 +1466,8 @@ html:has(.files-sheet) {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-row);
   background: var(--color-background);
+  /* Two fingers make the page larger, and not the window. */
+  touch-action: pan-x pan-y;
 }
 .stage-scroller:focus-visible {
   outline: var(--focus-ring);
@@ -1494,8 +1543,10 @@ html:has(.files-sheet) {
   position: absolute;
   inset: 0;
 }
-.placed {
+.placed,
+.placed-frame {
   position: absolute;
+  transform-origin: 0 0;
 }
 .placed-item {
   display: block;
@@ -1505,6 +1556,12 @@ html:has(.files-sheet) {
   border: 0;
   background: none;
   cursor: move;
+  -webkit-touch-callout: none;
+  /* Until it is chosen, a finger scrolls here as anywhere, so that a page full of things can be read. */
+  touch-action: pan-x pan-y;
+}
+.placed[data-selected='true'] :is(.placed-item, .placed-drawing),
+.placed-handle {
   touch-action: none;
 }
 /* A small thing is still easy to take hold of. */
@@ -1519,41 +1576,159 @@ html:has(.files-sheet) {
   block-size: 100%;
   pointer-events: none;
 }
+.placed-part {
+  position: absolute;
+}
 .placed-layer[data-adds='true'] {
   cursor: crosshair;
 }
 .placed[data-problem='true'] .placed-item {
   outline: 2px solid var(--color-paper-danger);
 }
-.placed-item:focus-visible,
-.placed[data-selected='true'] .placed-item {
-  outline: 2px dashed var(--color-paper-mark);
-  outline-offset: 3px;
-}
 .placed-item:focus-visible {
-  outline-style: solid;
+  outline: none;
 }
-/* Reaches into a small thing by a quarter at most, so that a finger can still take hold of that. */
-.placed-corner {
-  position: absolute;
-  inset-block-end: calc(min(1.25rem, 25%) - 2.75rem);
-  inset-inline-end: calc(min(1.25rem, 25%) - 2.75rem);
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  cursor: nwse-resize;
-  touch-action: none;
+/* Text whose side is pulled is as high as its lines, which the browser breaks anew at every step. */
+:is(.placed, .placed-frame)[data-widens='true'] {
+  /* Over the height that the state of the tool still has. */
+  block-size: var(--words-height) !important;
 }
-.placed[data-selected='true']::after {
+.words {
+  display: block;
+  font-family: 'Page Latin', 'Page Arabic', sans-serif;
+  font-synthesis: none;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+  pointer-events: none;
+}
+.words[data-paper='true'] {
+  background: var(--color-paper);
+}
+/* While a hand moves something, it is a layer of its own, which the device moves without drawing it again. */
+:is(.placed, .placed-frame)[data-held='true'] {
+  will-change: transform;
+}
+.stage-page:has(.placed[data-held='true']) {
+  z-index: 1;
+}
+/*
+ * Around what is chosen. Its lines and corners keep their size while a hand stretches it. Around something small it
+ * stands further out, so that a finger can still take hold of the thing between its corners.
+ */
+.placed-frame {
+  --line: calc(var(--frame-line) / var(--held-scale, 1));
+  --frame-line: 1.5px;
+  --gap: 0px;
+  --room: calc(var(--frame-least) / var(--held-scale, 1));
+  --frame-least: 1.75rem;
+  --knob: 0.8125rem;
+  /* Over what is chosen, which lies above the layer that draws. */
+  z-index: 3;
+  pointer-events: none;
+}
+.placed-frame::before {
   content: '';
   position: absolute;
-  inset-block-end: -0.475rem;
-  inset-inline-end: -0.475rem;
-  inline-size: 0.95rem;
-  block-size: 0.95rem;
-  pointer-events: none;
-  border: 2px solid var(--color-paper);
+  inset: min(-1 * var(--gap), (100% - var(--room)) / 2);
+  outline: var(--line) solid var(--color-paper-mark);
+}
+/* The corners would lie on the first and the last letter. */
+.placed-frame:has(> [data-knob='left']) {
+  --gap: calc(5px / var(--held-scale, 1));
+}
+@media (pointer: coarse) {
+  .placed-frame:has(> [data-knob='left']) {
+    --gap: calc(10px / var(--held-scale, 1));
+  }
+}
+/* Without corners there is nothing to take hold of, and the frame hugs the words that are marked. */
+.placed-frame:not(:has(> .placed-knob)) {
+  --gap: calc(2px / var(--held-scale, 1));
+  --room: 0px;
+}
+.placed:has(> .placed-item:focus-visible) ~ .placed-frame:not([data-held='true']) {
+  --frame-line: 3px;
+}
+/*
+ * 44 pixels to hit, of which a quarter of the frame at most reaches into it, so that what lies between stays free to
+ * be moved. What is seen stands on the corner itself.
+ */
+.placed-handle,
+.placed-knob {
+  /* How far the frame stands out of the thing, and how large it is. */
+  --off: min(-1 * var(--gap), (100% - var(--room)) / 2);
+  --whole: max(100%, var(--room));
+  position: absolute;
+}
+.placed-handle {
+  --in: min(1.375rem, var(--whole) / 4);
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  pointer-events: auto;
+}
+.placed-handle[data-handle^='top'] {
+  inset-block-start: calc(var(--off) + var(--in) - 2.75rem);
+}
+.placed-handle[data-handle^='bottom'] {
+  inset-block-end: calc(var(--off) + var(--in) - 2.75rem);
+}
+.placed-handle[data-handle$='left'] {
+  inset-inline-start: calc(var(--off) + var(--in) - 2.75rem);
+}
+.placed-handle[data-handle$='right'] {
+  inset-inline-end: calc(var(--off) + var(--in) - 2.75rem);
+}
+.placed-handle:is([data-handle='left'], [data-handle='right']) {
+  inset-block-start: calc(50% - 1.375rem);
+  cursor: ew-resize;
+}
+.placed-handle:is([data-handle='top-left'], [data-handle='bottom-right']) {
+  cursor: nwse-resize;
+}
+.placed-handle:is([data-handle='top-right'], [data-handle='bottom-left']) {
+  cursor: nesw-resize;
+}
+.placed-knob {
+  inline-size: var(--knob);
+  block-size: var(--knob);
+  margin: calc(var(--knob) / -2);
+  border: 2px solid var(--color-paper-mark);
   border-radius: 50%;
-  background: var(--color-paper-mark);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-handle);
+  scale: calc(1 / var(--held-scale, 1));
+}
+.placed-knob[data-knob^='top'] {
+  inset-block-start: var(--off);
+}
+.placed-knob[data-knob^='bottom'] {
+  inset-block-end: var(--off);
+}
+.placed-knob[data-knob$='left'] {
+  inset-inline-start: var(--off);
+}
+.placed-knob[data-knob$='right'] {
+  inset-inline-end: var(--off);
+}
+.placed-knob:is([data-knob='left'], [data-knob='right']) {
+  inset-block-start: 50%;
+  inline-size: calc(0.6 * var(--knob));
+  margin-inline: calc(-0.3 * var(--knob));
+  border-radius: 999px;
+}
+@media (pointer: coarse) {
+  .placed-frame {
+    --frame-least: 3.5rem;
+    --frame-line: 2px;
+    --knob: 1.375rem;
+  }
+}
+@media (forced-colors: active) {
+  .placed-frame::before {
+    outline-color: Highlight;
+  }
 }
 
 /* The page stays readable under a box while boxes are drawn. The result shows them as they are. */
@@ -1811,15 +1986,41 @@ html:has(.files-sheet) {
   padding-inline-start: calc(var(--space-2) + 4px);
 }
 
-.sign-pad-box,
+.sign-panel,
+.make-panel,
 .sign-image {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   min-inline-size: 0;
 }
-.sign-image > .part-button {
-  justify-self: start;
+.sign-panel input[type='text'] {
+  /* A name begins at the side of its own script. */
+  unicode-bidi: plaintext;
+}
+.make-panel input[type='url'] {
+  direction: ltr;
+}
+.sign-panel > .hint:empty {
+  display: none;
+}
+.sign-inks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+/* The field of the system has its own look and language, so it lies unseen over a button of ours. */
+.picture-file > input[type='file'] {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.picture-file:has(:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
 }
 .sign-ways {
   display: flex;
@@ -1840,15 +2041,70 @@ html:has(.files-sheet) {
 .sign-row .text-input {
   max-inline-size: 20rem;
 }
+.sign-pad-box {
+  position: relative;
+}
 .sign-pad {
+  display: block;
   inline-size: 100%;
-  max-inline-size: 37.5rem;
   border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-row);
+  border-radius: var(--radius-bar);
   /* Ink is chosen for paper, so the pad is paper in the dark as well. */
   background: var(--color-paper);
   touch-action: none;
+  user-select: none;
   cursor: crosshair;
+}
+.sign-baseline {
+  stroke: color-mix(in srgb, var(--color-on-paper) 65%, var(--color-paper));
+  stroke-width: 2;
+  stroke-dasharray: 7 6;
+}
+/* On the line until something is drawn there. */
+.sign-pad-how {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3) var(--space-3) 15%;
+  color: color-mix(in srgb, var(--color-on-paper) 65%, var(--color-paper));
+  font-size: var(--text-small);
+  text-align: center;
+  pointer-events: none;
+}
+.sign-pad-how[data-shown='false'] {
+  visibility: hidden;
+}
+.sign-clear {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  min-inline-size: var(--size-control);
+  min-block-size: var(--size-control);
+  padding-inline: var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--color-paper-mark);
+  font-family: inherit;
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
+  cursor: pointer;
+}
+/* As they come onto the page. */
+.stamp-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--space-2);
+}
+.stamp-choice {
+  min-block-size: 3.25rem;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--stamp);
+  border-radius: var(--radius-button);
+  background: var(--color-paper);
+  color: var(--stamp);
+  font-weight: var(--weight-strong);
+  cursor: pointer;
 }
 .sign-made {
   display: flex;
@@ -1982,6 +2238,36 @@ html:has(.files-sheet) {
 .form-control:focus-visible {
   outline: 3px solid var(--color-paper-mark);
 }
+/* Seen while the field is in use or holds something, and always there for screen readers. */
+.form-note {
+  position: absolute;
+  inset-block-start: calc(100% + 0.375rem);
+  inset-inline-start: 0;
+  display: none;
+  inline-size: max-content;
+  /* Half of the page always fits, from either end of a field. */
+  max-inline-size: min(17rem, 50cqi);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-paper-mark);
+  border-radius: var(--radius-small);
+  background: var(--color-paper);
+  color: var(--color-on-paper);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+.form-note > span {
+  display: block;
+}
+.form-note[data-at='end'] {
+  inset-inline: auto 0;
+}
+.form-note[data-above] {
+  inset-block: auto calc(100% + 0.375rem);
+}
+.form-control:focus + .form-note,
+.form-control[data-kept] + .form-note {
+  display: block;
+}
 .form-control[type='checkbox'],
 .form-control[type='radio'] {
   accent-color: var(--color-paper-mark);
@@ -2018,8 +2304,12 @@ html:has(.files-sheet) {
   font-size: var(--text-large);
   cursor: text;
 }
-.slot[data-empty='true'],
-.slot:hover {
+@media (hover: hover) {
+  .slot:hover {
+    background: color-mix(in srgb, var(--color-paper-mark) 8%, transparent);
+  }
+}
+.slot[data-empty='true'] {
   background: color-mix(in srgb, var(--color-paper-mark) 8%, transparent);
 }
 .slot[aria-expanded='true'] {
@@ -2184,8 +2474,10 @@ html:has(.files-sheet) {
   border: 1px solid var(--color-border-control);
   border-radius: var(--radius-small);
 }
-.place-page label:hover span {
-  background: var(--color-surface-pressed);
+@media (hover: hover) {
+  .place-page label:hover span {
+    background: var(--color-surface-pressed);
+  }
 }
 .place-page input:checked + span {
   border-color: transparent;
@@ -2261,7 +2553,7 @@ html:has(.files-sheet) {
   cursor: move;
 }
 .box-kept:focus-visible {
-  outline: var(--focus-ring);
+  outline-width: 3px;
 }
 .box-rest > [data-round='true'],
 .box-kept[data-round='true'] {
@@ -2309,37 +2601,72 @@ html:has(.files-sheet) {
 .grip:is([data-grip='top-right'], [data-grip='bottom-left']) {
   cursor: nesw-resize;
 }
-/* What is seen of them, right on the corner or in the middle of the edge. */
+/*
+ * What is seen of them, right on the corner or in the middle of the edge. Around a flat or narrow box they stand
+ * further out, on a frame of their own, or they would lie on top of each other and hide it.
+ */
 .knob {
-  --size: 1rem;
+  --size: 0.75rem;
   position: absolute;
   inline-size: var(--size);
   block-size: var(--size);
   margin: calc(var(--size) / -2);
   pointer-events: none;
-  border: 2px solid var(--color-paper);
-  border-radius: var(--radius-control);
-  background: var(--color-paper-mark);
-  box-shadow: 0 0 0 1px var(--color-paper-mark);
+  border: 2px solid var(--color-paper-mark);
+  border-radius: 999px;
+  background: var(--color-paper);
+  box-shadow: var(--shadow-handle);
 }
-.redact-layer .knob {
-  --size: 0.75rem;
+:is(.box-kept, .redact-layer > .placed[data-selected='true']) {
+  --room: 1.75rem;
+  --off: min(0px, (100% - var(--room)) / 2);
+}
+/* The frame further out is the only one, or there were two lines beside each other. */
+.box-kept:not([data-round='true']) {
+  outline: none;
+}
+:is(.box-kept:not([data-round='true']), .redact-layer > .placed[data-selected='true'])::before {
+  content: '';
+  position: absolute;
+  inset: var(--off);
+  outline: 2px solid var(--color-paper-mark);
+  pointer-events: none;
+}
+.box-kept.box-kept:not([data-round='true']):focus-visible::before {
+  outline-width: 3px;
+}
+/* The edges are longer than wide, along the edge, so that they are no corners. */
+.knob:is([data-knob='top'], [data-knob='bottom']) {
+  block-size: calc(0.6 * var(--size));
+  margin-block: calc(-0.3 * var(--size));
+}
+.knob:is([data-knob='left'], [data-knob='right']) {
+  inline-size: calc(0.6 * var(--size));
+  margin-inline: calc(-0.3 * var(--size));
+}
+@media (pointer: coarse) {
+  .knob {
+    --size: 1.375rem;
+  }
+  :is(.box-kept, .redact-layer > .placed[data-selected='true']) {
+    --room: 3.5rem;
+  }
 }
 .knob[data-knob] {
   inset-block-start: 50%;
   inset-inline-start: 50%;
 }
 .knob[data-knob^='top'] {
-  inset-block-start: 0;
+  inset-block-start: var(--off);
 }
 .knob[data-knob^='bottom'] {
-  inset-block-start: 100%;
+  inset-block-start: calc(100% - var(--off));
 }
 .knob[data-knob$='left'] {
-  inset-inline-start: 0;
+  inset-inline-start: var(--off);
 }
 .knob[data-knob$='right'] {
-  inset-inline-start: 100%;
+  inset-inline-start: calc(100% - var(--off));
 }
 .properties {
   display: grid;

@@ -2,17 +2,27 @@ import { longDate } from '@pdf-tools/i18n/words';
 import type { RemoteContent } from '@pdf-tools/pdf-core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
-import { Chips } from './chips.tsx';
 import { Picture } from './picture.tsx';
 import { useFocusPlaced } from './focus-placed.ts';
-import { inkContent, smoothStroke, type Point } from './ink.ts';
-import type { StampInput, Thumbnail, ToolModel } from './model.ts';
+import {
+  cssColour,
+  hasColour,
+  kinIn,
+  onePerKin,
+  originOf,
+  recoloured,
+  type Kin,
+} from './ink-colours.ts';
+import type { ObjectBar } from './editor/contract.ts';
+import { ObjectTools } from './object-tools.tsx';
+import { ColourDots, useIsPhone } from './parts/index.ts';
+import type { StampInput, ToolModel } from './model.ts';
 import { PageStage } from './page-stage.tsx';
 import type { PagesState } from './pages.ts';
-import { ItemTools, PlacedItems, StillItems } from './placed-items.tsx';
-import { PicturePicker } from './picture-picker.tsx';
-import { firstPlace, newKey, scaleBox, type Box } from './placement.ts';
+import { PlacedItems, StillItems } from './placed-items.tsx';
+import { besideBox, firstPlace, newKey, type Box } from './placement.ts';
 import { seenPart } from './seen-part.ts';
+import { emptyDraft, inkNames, INKS, SignaturePanel, type Draft, type Ink } from './sign-pad.tsx';
 import type { StageSetup, StageView } from './stage-view.ts';
 import { useLanguage } from './text.tsx';
 import {
@@ -21,18 +31,16 @@ import {
   placeInFile,
   seenBox,
   seenPage,
-  turnBetween,
-  turnShape,
+  onPage,
+  turnedFor,
   type OnPage,
 } from './turned.ts';
+import type { Change } from './use-holding.ts';
 import { Workspace } from './workspace.tsx';
 
 /** Something that was drawn, typed or chosen, and can go on any number of pages. */
-interface Made {
-  readonly id: number;
+interface Made extends Kin {
   readonly kind: 'signature' | 'date';
-  readonly content: RemoteContent;
-  readonly picture: Thumbnail;
   readonly size: readonly [width: number, height: number];
 }
 
@@ -113,25 +121,17 @@ interface Props {
   readonly onChange: (change: (state: SignState) => SignState) => void;
 }
 
-const COLOURS = {
-  black: [0.07, 0.07, 0.1],
-  blue: [0.05, 0.15, 0.6],
-  red: [0.7, 0.05, 0.05],
-} as const;
-type Colour = keyof typeof COLOURS;
-const colourNames = Object.keys(COLOURS) as Colour[];
-const WAYS = ['draw', 'type', 'image'] as const;
 /** Longest side of the picture on the stage. Sharp at the largest zoom of most screens. */
 const PICTURE_PIXELS = 900;
+/** Longest side of a signature that is saved as a file: sharp on paper as well. */
+const FILE_PIXELS = 1800;
 const DATE_SIZE = 12;
 
 interface SigningSetup extends StageSetup, Pick<Props, 'state' | 'onChange'> {}
 
 /** What a signature is made with, in the parts that the tool shows apart from each other. */
 interface SigningView extends StageView {
-  /** The way to make one, and its colour. */
-  readonly choosing: ComponentChildren;
-  /** Where it is drawn, typed or chosen. */
+  /** Where one is drawn, typed or chosen, and its colour. */
   readonly making: ComponentChildren;
   readonly dating: ComponentChildren;
   /** What was made, to be placed again. */
@@ -151,13 +151,14 @@ export function useSigning({
   surroundings,
   state,
   onChange,
+  tool,
+  onTool,
+  onPlaced,
 }: SigningSetup): SigningView {
   const { locale, t } = useLanguage();
-  const [way, setWay] = useState<(typeof WAYS)[number]>('draw');
-  const [colour, setColour] = useState<Colour>('black');
+  const [ink, setInk] = useState<Ink>('black');
   // Kept here, as a phone that is turned shows the pad in another place.
-  const [strokes, setStrokes] = useState<Strokes>([]);
-  const [name, setName] = useState('');
+  const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [date, setDate] = useState(() => longDate(locale, new Date()));
   const [problem, setProblem] = useState<'sign.noLetters' | 'sign.noPicture'>();
   const { made, placed, page, hasMoved } = state;
@@ -185,9 +186,11 @@ export function useSigning({
       return changePlaced(current, [...current.placed, one]);
     });
     setSelected(key);
+    onPlaced?.(key);
     focusPlaced(key, from);
     setSaid(t('sign.placed', { page: positionOf(page) + 1 }));
   };
+  const isSheet = onTool !== undefined;
   const make = async (kind: Made['kind'], content: RemoteContent) => {
     setProblem(undefined);
     const from = document.activeElement;
@@ -200,6 +203,8 @@ export function useSigning({
     }
     const one: Made = { id: newKey(), kind, content, picture: drawn, size: drawn.size };
     onChange((current) => ({ ...current, made: [...current.made, one] }));
+    // The sheet closes now, and is to be empty when it is opened for another one.
+    if (isSheet) setDraft(({ way }) => ({ ...emptyDraft, way }));
     put(one, from);
   };
   const write = (kind: Made['kind'], text: string, size: number) => {
@@ -209,7 +214,7 @@ export function useSigning({
       type: 'text',
       text: text.trim(),
       size,
-      color: COLOURS[colour],
+      color: INKS[ink],
       direction,
       align: 'start',
     });
@@ -235,14 +240,19 @@ export function useSigning({
     link.click();
   };
 
-  const change = (key: number, seen: Box) => {
-    if (shape === undefined) return;
+  const change = (key: number, seen: Box, { page: to = page }: Change) => {
+    const there = seenPage(pages, to);
+    if (shape === undefined || there === undefined) return;
+    const moved = (one: Placement): Placement => {
+      if (to === page) return { ...one, box: ownBox(one, seen, shape) };
+      // Put down on another page, upright as it was seen on this one.
+      const after = onPage(one, to, there, seenBox(one, one.box, shape).turn);
+      return { ...after, box: ownBox(after, seen, there) };
+    };
     onChange((current) => ({
       ...changePlaced(
         current,
-        current.placed.map((one) =>
-          one.key === key ? { ...one, box: ownBox(one, seen, shape) } : one,
-        ),
+        current.placed.map((one) => (one.key === key ? moved(one) : one)),
         `place ${String(key)}`,
       ),
       hasMoved: true,
@@ -262,11 +272,44 @@ export function useSigning({
     setSaid(t('sign.removed'));
     root.current?.querySelector<HTMLElement>('.stage-scroller')?.focus();
   };
+  const duplicate = (key: number) => {
+    const one = placed.find((candidate) => candidate.key === key);
+    if (one === undefined || shape === undefined) return;
+    const copy = newKey();
+    const box = ownBox(one, besideBox(seenBox(one, one.box, shape).box, shape), shape);
+    onChange((before) => changePlaced(before, [...before.placed, { ...one, key: copy, box }]));
+    setSelected(copy);
+    focusPlaced(copy);
+    setSaid(t('sign.placed', { page: positionOf(page) + 1 }));
+  };
   const current = placed.find(({ key }) => key === selected);
-  const resize = (by: number) => {
-    if (current === undefined || shape === undefined) return;
-    const { box } = seenBox(current, current.box, shape);
-    change(current.key, scaleBox(box, box.width * by, shape));
+  const chosen = made.find(({ id }) => id === current?.made);
+  const isPhone = useIsPhone();
+  /** Counts what was asked for, as the engine answers later and only the last answer is wanted. */
+  const asked = useRef(0);
+  /** For the chosen one, and for whatever is made next. */
+  const recolour = async (wanted: Ink) => {
+    setInk(wanted);
+    if (current === undefined || chosen === undefined) return;
+    asked.current += 1;
+    const turn = asked.current;
+    let other = kinIn(made, chosen, INKS[wanted]);
+    if (other === undefined) {
+      const content = recoloured(chosen.content, INKS[wanted]);
+      const picture = await model.drawStamp(content, PICTURE_PIXELS);
+      if (picture === undefined || asked.current !== turn) return;
+      if (model.state.files[0]?.key !== file) return;
+      other = { ...chosen, id: newKey(), from: originOf(chosen), content, picture };
+    }
+    const next = other;
+    onChange((before) => {
+      if (!before.placed.some(({ key }) => key === current.key)) return before;
+      const all = before.made.includes(next) ? before.made : [...before.made, next];
+      const after = before.placed.map((one) =>
+        one.key === current.key ? { ...one, made: next.id } : one,
+      );
+      return changePlaced({ ...before, made: all }, after);
+    });
   };
   const onEveryPage = () => {
     if (current === undefined || shape === undefined) return;
@@ -284,8 +327,7 @@ export function useSigning({
         const x = Math.min(box.x, other.width - width);
         const y = Math.min(box.y, other.height - height);
         // As seen, it stands there as it stands here, however the two pages are turned.
-        const by = turnBetween(turn, other.by);
-        const on = placedOn({ by, ...turnShape(other, turnBetween(other.by, by)) });
+        const on = placedOn(turnedFor(other, turn));
         const own = ownBox(on, { x, y, width, height }, other);
         return [{ key: newKey(), made: current.made, page: at, box: own, ...on }];
       });
@@ -296,64 +338,31 @@ export function useSigning({
 
   const labelOf = (madeId: number) => {
     const one = made.find((candidate) => candidate.id === madeId);
-    const alike = made.filter(({ kind }) => kind === one?.kind);
-    const number = alike.findIndex((candidate) => candidate.id === madeId) + 1;
+    // In another colour it is still the same one.
+    const alike = made.filter(({ kind, from }) => kind === one?.kind && from === undefined);
+    const number = alike.findIndex(({ id }) => one && id === originOf(one)) + 1;
     return t(one?.kind === 'date' ? 'sign.dateNumber' : 'sign.number', { number });
   };
-  const choosing = (
-    <>
-      <Chips
-        label={t('sign.how')}
-        chips={WAYS.map((one) => ({ value: one, label: t(`sign.${one}`) }))}
-        value={way}
-        onChange={(one) => {
-          setWay(one);
-          setProblem(undefined);
-        }}
-      />
-      <Chips
-        label={t('sign.colour')}
-        chips={colourNames.map((one) => ({ value: one, label: t(`colour.${one}`) }))}
-        value={colour}
-        onChange={setColour}
-      />
-    </>
-  );
   const making = (
-    <>
-      {way === 'draw' && (
-        <DrawPad
-          strokes={strokes}
-          onStrokes={setStrokes}
-          color={COLOURS[colour]}
-          onDone={(content) => void make('signature', content)}
-          onSave={saveDrawing}
-        />
-      )}
-      {way === 'type' && (
-        <TextRow
-          label={t('sign.name')}
-          value={name}
-          onInput={setName}
-          action="add-name"
-          button={t('sign.add')}
-          onAdd={() => {
-            write('signature', name, 40);
-          }}
-        />
-      )}
-      {way === 'image' && (
-        <PicturePicker
-          model={model}
-          label={t('sign.choosePicture')}
-          cutsPaper
-          onDone={(picture) => {
-            if (picture === undefined) setProblem('sign.noPicture');
-            else void make('signature', { type: 'picture', picture });
-          }}
-        />
-      )}
-    </>
+    <SignaturePanel
+      model={model}
+      draft={draft}
+      onDraft={(change) => {
+        setDraft(change);
+        setProblem(undefined);
+      }}
+      ink={ink}
+      onInk={setInk}
+      onDone={(content) => void make('signature', content)}
+      onName={(name) => {
+        write('signature', name, 40);
+      }}
+      onSave={(content, scale) => void saveDrawing(content, scale)}
+      onProblem={() => {
+        setProblem('sign.noPicture');
+      }}
+      isHigh={isSheet}
+    />
   );
   const dating = (
     <TextRow
@@ -369,8 +378,8 @@ export function useSigning({
   );
   const again = made.length > 0 && (
     <ul class="sign-made" aria-label={t('sign.made')}>
-      {made.map((one) => (
-        <li key={one.id}>
+      {onePerKin(made).map((one) => (
+        <li key={originOf(one)}>
           <button
             type="button"
             class="sign-again"
@@ -396,11 +405,55 @@ export function useSigning({
         return [{ key: one.key, box, turn, picture: own.picture, name: labelOf(one.made) }];
       });
   };
+  /** Beside the colours a phone has no room for words. */
+  const isCompact = isPhone && chosen !== undefined && hasColour(chosen.content);
+  const bar: ObjectBar | undefined = current &&
+    chosen && {
+      label: labelOf(current.made),
+      lead: hasColour(chosen.content) && (
+        <ColourDots
+          label={t('sign.colour')}
+          dots={inkNames.map((one) => ({
+            ...{ value: one, label: t(`colour.${one}`), colour: cssColour(INKS[one]) },
+          }))}
+          value={inkNames.find((one) => kinIn([chosen], chosen, INKS[one]) !== undefined)}
+          onChange={(one) => void recolour(one)}
+        />
+      ),
+      actions: [
+        {
+          ...{ id: 'duplicate', label: t('thing.duplicate'), icon: 'copy', isIconOnly: isCompact },
+          onPress: () => {
+            duplicate(current.key);
+          },
+        },
+        ...(chosen.kind === 'signature' && hasColour(chosen.content)
+          ? [
+              {
+                ...({ id: 'save', label: t('sign.saveFile'), icon: 'download' } as const),
+                onPress: () => {
+                  const scale = Math.max(1, FILE_PIXELS / Math.max(...chosen.size));
+                  void saveDrawing(chosen.content, scale);
+                  setSaid(t('sign.saveNote'));
+                },
+              },
+            ]
+          : []),
+        { id: 'everyPage', label: t('sign.everyPage'), icon: 'pages', onPress: onEveryPage },
+        {
+          ...{ id: 'delete', label: t('thing.delete'), icon: 'delete' },
+          ...{ startsGroup: true, isKept: true, isIconOnly: isCompact },
+          onPress: () => {
+            remove(current.key);
+          },
+        },
+      ],
+    };
+  const alert = problem && t(problem);
   return {
-    ...{ choosing, making, dating, again },
+    ...{ making, dating, again, bar },
     options: (
       <>
-        <div class="sign-choices">{choosing}</div>
         {making}
         {dating}
         {again}
@@ -411,50 +464,34 @@ export function useSigning({
       onChange: change,
       onSettle: settle,
       onRemove: remove,
+      onDuplicate: duplicate,
     },
     still: (at) => {
       const seen = seenPage(pages, at);
       return seen !== undefined && <StillItems items={itemsOn(at)} page={seen} />;
     },
-    tools: current !== undefined && (
-      <>
-        {(
-          [
-            [
-              'smaller',
-              () => {
-                resize(1 / 1.2);
-              },
-            ],
-            [
-              'larger',
-              () => {
-                resize(1.2);
-              },
-            ],
-            ['everyPage', onEveryPage],
-            [
-              'remove',
-              () => {
-                remove(current.key);
-              },
-            ],
-          ] as const
-        ).map(([action, act]) => (
-          <button
-            key={action}
-            type="button"
-            class="button"
-            data-kind="plain"
-            data-item={action}
-            onClick={act}
-          >
-            {t(`sign.${action}`)}
-          </button>
-        ))}
-      </>
-    ),
-    problem: problem && t(problem),
+    sheet:
+      tool === 'sign'
+        ? {
+            ...{ name: 'signature', title: t('sign.how') },
+            content: (
+              <>
+                {again}
+                {making}
+                <div role="alert">{alert !== undefined && <p class="problem">{alert}</p>}</div>
+              </>
+            ),
+            onClose: () => {
+              setProblem(undefined);
+              onTool?.('select');
+            },
+          }
+        : undefined,
+    // Beside everything, a click only leaves what was chosen.
+    onBlank: () => {
+      setSelected(undefined);
+    },
+    problem: tool === 'sign' ? undefined : alert,
     first: { step: 'first.sign', isNeeded: made.length > 0 && !hasMoved },
   };
 }
@@ -467,7 +504,8 @@ export function SignTool({ model, pages, state, onChange }: Props) {
   const [said, setSaid] = useState('');
   const { page } = state;
   const shape = pages.shapes[page];
-  const { choosing, making, dating, again, things, tools, problem, first } = useSigning({
+  const [isHeld, setIsHeld] = useState(false);
+  const { making, dating, again, things, bar, problem, first, onBlank } = useSigning({
     ...{ model, pages, root, selected, state, onChange },
     onSelect: setSelected,
     positionOf: (at) => at,
@@ -476,12 +514,7 @@ export function SignTool({ model, pages, state, onChange }: Props) {
   return (
     <Workspace
       root={root}
-      first={
-        <>
-          {choosing}
-          {making}
-        </>
-      }
+      first={making}
       side={
         <>
           {dating}
@@ -491,23 +524,29 @@ export function SignTool({ model, pages, state, onChange }: Props) {
       }
       stage={
         <>
-          {' '}
           <PageStage
             shapes={pages.shapes}
             images={model.pageImages}
             page={page}
             help={<p>{t('stage.keys')}</p>}
             first={first}
+            beside={<ObjectTools {...{ bar, root, isHeld }} />}
             onPage={(to) => {
               setSelected(undefined);
               onChange((before) => ({ ...before, page: to }));
             }}
           >
             {shape !== undefined && things !== undefined && (
-              <PlacedItems page={shape} selected={selected} onSelect={setSelected} {...things} />
+              <PlacedItems
+                page={shape}
+                selected={selected}
+                onSelect={setSelected}
+                onHold={setIsHeld}
+                {...things}
+                {...(onBlank === undefined ? {} : { onBlank })}
+              />
             )}
           </PageStage>
-          <ItemTools isShown={tools !== false}>{tools}</ItemTools>
           <p role="status" class="visually-hidden">
             {said}
           </p>
@@ -555,137 +594,4 @@ function TextRow({ label, value, onInput, action, button, onAdd }: TextRowProps)
       </button>
     </div>
   );
-}
-
-/** Of the drawing area, in its own units. */
-const PAD = { width: 600, height: 200, pen: 5 } as const;
-
-type Strokes = readonly (readonly Point[])[];
-
-function DrawPad({
-  color,
-  strokes,
-  onStrokes: setStrokes,
-  onDone,
-  onSave,
-}: {
-  readonly strokes: Strokes;
-  readonly onStrokes: (change: Strokes | ((before: Strokes) => Strokes)) => void;
-  readonly color: readonly [number, number, number];
-  readonly onDone: (content: RemoteContent) => void;
-  /** "scale" is the number of pixels for each unit of the drawing. */
-  readonly onSave: (content: RemoteContent, scale: number) => Promise<void>;
-}) {
-  const { t } = useLanguage();
-  const note = useId();
-  const pointer = useRef<number>(undefined);
-  const pad = useRef<SVGSVGElement>(null);
-
-  const pointsOf = (event: PointerEvent): Point[] => {
-    const box = pad.current?.getBoundingClientRect();
-    if (box === undefined || box.width === 0) return [];
-    // The browser joins several movements into one event. All of them make a smoother line.
-    const joined = event.getCoalescedEvents();
-    return (joined.length > 0 ? joined : [event]).map(({ clientX, clientY }) => [
-      ((clientX - box.left) / box.width) * PAD.width,
-      ((clientY - box.top) / box.height) * PAD.height,
-    ]);
-  };
-  const end = (event: PointerEvent) => {
-    if (pointer.current === event.pointerId) pointer.current = undefined;
-  };
-  const ink = `rgb(${color.map((part) => Math.round(part * 255)).join(' ')})`;
-  return (
-    <div class="sign-pad-box">
-      <svg
-        ref={pad}
-        class="sign-pad"
-        viewBox={`0 0 ${String(PAD.width)} ${String(PAD.height)}`}
-        role="img"
-        aria-label={t('sign.pad')}
-        // Or Safari selects the drawing, drags it like a picture at the next stroke, and that stroke ends.
-        onMouseDown={(event) => {
-          event.preventDefault();
-        }}
-        onPointerDown={(event) => {
-          if (event.button !== 0 || pointer.current !== undefined) return;
-          pointer.current = event.pointerId;
-          event.currentTarget.setPointerCapture(event.pointerId);
-          const points = pointsOf(event);
-          setStrokes((before) => [...before, points]);
-        }}
-        onPointerMove={(event) => {
-          if (pointer.current !== event.pointerId) return;
-          const points = pointsOf(event);
-          setStrokes((before) => [...before.slice(0, -1), [...(before.at(-1) ?? []), ...points]]);
-        }}
-        onPointerUp={end}
-        onPointerCancel={end}
-      >
-        <path
-          d={strokes.map(pathOf).join(' ')}
-          fill="none"
-          stroke={ink}
-          stroke-width={PAD.pen}
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-      <p class="hint">{t('sign.padHint')}</p>
-      <div class="job-actions">
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          data-action="add-drawing"
-          disabled={strokes.length === 0}
-          onClick={() => {
-            const content = inkContent(strokes, PAD.pen, color);
-            if (content !== undefined) onDone(content);
-          }}
-        >
-          {t('sign.add')}
-        </button>
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          data-action="clear-drawing"
-          disabled={strokes.length === 0}
-          onClick={() => {
-            setStrokes([]);
-          }}
-        >
-          {t('sign.clear')}
-        </button>
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          data-action="save-drawing"
-          aria-describedby={note}
-          disabled={strokes.length === 0}
-          onClick={() => {
-            const content = inkContent(strokes, PAD.pen, color);
-            if (content !== undefined) void onSave(content, pixelsOf(pad.current));
-          }}
-        >
-          {t('sign.saveFile')}
-        </button>
-      </div>
-      <p id={note} class="hint">
-        {t('sign.saveNote')}
-      </p>
-    </div>
-  );
-}
-
-/** As many as the screen shows for each unit of the pad, and never less than one. */
-const pixelsOf = (pad: SVGSVGElement | null) =>
-  Math.max(1, ((pad?.getBoundingClientRect().width ?? 0) * devicePixelRatio) / PAD.width);
-
-/** The line on the screen, from the same curves that go into the document. */
-function pathOf(points: readonly Point[]): string {
-  const { start, curves } = smoothStroke(points);
-  return `M${start.join(' ')}${curves.map((curve) => `C${curve.join(' ')}`).join('')}`;
 }

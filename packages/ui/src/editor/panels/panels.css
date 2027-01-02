@@ -1,0 +1,228 @@
+/* The panels beside the page (docs/tools/edit-pdf-pages.md). Their frames: "parts/parts.css". */
+.side-panel,
+.comments-panel {
+  display: flex;
+  position: relative;
+  flex: none;
+  min-block-size: 0;
+  block-size: 100%;
+}
+.side-panel {
+  flex-direction: column;
+}
+.side-panel > .part-panel {
+  flex: 1;
+}
+.side-panel .part-panel-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-block-size: 0;
+  padding: 0;
+}
+.side-panel .tiles {
+  scrollbar-width: thin;
+  scrollbar-gutter: auto;
+}
+.side-foot {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  inline-size: var(--panel-start);
+  border-block-start: 1px solid var(--color-border);
+  border-inline-end: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+}
+.side-contents {
+  margin: 0;
+  padding: var(--space-2) 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.side-contents li > * {
+  display: flex;
+  box-sizing: border-box;
+  align-items: baseline;
+  gap: var(--space-2);
+  inline-size: 100%;
+  min-block-size: var(--size-control);
+  margin: 0;
+  padding-block: 0.625rem;
+  padding-inline-end: var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-caption);
+  line-height: 1.35;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.side-contents li > span {
+  color: var(--color-text-muted);
+}
+.side-contents button {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .side-contents button:hover {
+    background: var(--color-surface-pressed);
+  }
+}
+.side-contents button[aria-current] {
+  background: var(--color-selected);
+  color: var(--color-on-selected);
+  font-weight: var(--weight-strong);
+}
+.side-contents button:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -3px;
+}
+.side-contents bdi {
+  flex: 1;
+  min-inline-size: 0;
+}
+.side-page {
+  flex: none;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.comments-panel:not([data-wide]) {
+  flex: 1;
+  flex-direction: column;
+  inline-size: 100%;
+  background: var(--color-surface);
+}
+/* Its own size, or it is as wide as its longest line and leaves a strip beside itself. */
+.comments-panel[data-wide] {
+  inline-size: min(var(--panel-end), 100%);
+}
+.comments-panel[data-wide] .part-panel-body {
+  padding: 0.875rem;
+  overflow-y: auto;
+}
+.comments-all {
+  flex: 1;
+  min-block-size: 0;
+  padding: var(--space-4);
+  padding-block-end: calc(var(--space-4) + var(--safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.comments-count {
+  margin-inline-start: auto;
+  padding-inline: var(--space-3);
+  color: var(--ground-soft);
+  font-size: var(--text-small);
+}
+.comment-none {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+  text-align: center;
+}
+.comment-cards > ul {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.comment-cards[data-narrow] {
+  padding: var(--space-2);
+  overflow-y: auto;
+}
+.comment-card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-bar);
+  background: var(--color-surface);
+}
+.comment-card[data-chosen] {
+  border-color: var(--color-on-selected);
+  background: var(--color-selected);
+}
+@media (hover: hover) {
+  .comment-card:hover:not([data-chosen]) {
+    border-color: var(--color-border-control);
+  }
+}
+.comment-card > button {
+  display: grid;
+  gap: 0.25rem;
+  inline-size: 100%;
+  min-block-size: var(--size-control);
+  margin: 0;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.comment-card > button:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -3px;
+}
+.comment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-caption);
+}
+.comment-head > strong {
+  font-weight: var(--weight-strong);
+}
+.comment-head > .part-icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+.comment-head > .mark-by {
+  flex: none;
+  margin-inline-start: auto;
+}
+/* Beside the page there is no room for both in one line, in most languages. */
+.comments-panel[data-wide] .comment-head > .mark-by {
+  flex: 1 0 100%;
+  margin-inline: 1.5rem 0;
+}
+.comment-text {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-small);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+}
+[data-narrow] .comment-text {
+  font-size: var(--text-caption);
+  -webkit-line-clamp: 3;
+}
+[data-narrow] .comment-card > button {
+  padding: 0.5rem;
+}
+.comment-hidden {
+  color: var(--color-text-muted);
+  font-size: var(--text-caption);
+}
+.comment-replies {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-end: 0.75rem;
+  margin-inline: 0.75rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid var(--color-border);
+  font-size: var(--text-small);
+}
+.comment-replies > p {
+  display: grid;
+  margin: 0;
+}

@@ -271,6 +271,15 @@ export function PageGrid({
     // At once: WebKit may tell of the scrolling late, and until then the page is not there to focus.
     follow(element);
   };
+  /** The page that had the focus last, by its number in the document. */
+  const heldPage = useRef<number>(undefined);
+  const isHeld = grid.current?.contains(document.activeElement) === true;
+  // Undo can bring a page to another row, where it is another element, and the focus goes with it.
+  // Before the effect below, which puts it there.
+  useLayoutEffect(() => {
+    const position = pages.items.findIndex(({ page }) => page === heldPage.current);
+    if (isHeld && position >= 0) moveFocus(position);
+  }, [pages.items]);
   useLayoutEffect(() => {
     const target = pendingFocus.current;
     if (target === undefined) return;
@@ -328,9 +337,9 @@ export function PageGrid({
     onEdit({ type: 'parts', edit });
   };
   /** The positions that the buttons of a tile act on: the chosen pages, or the focused one. */
-  const targets = () => {
+  const targets = (position: number) => {
     const chosen = chosenPositions(pages);
-    return chosen !== undefined && chosen.includes(acting) ? chosen : [acting];
+    return chosen !== undefined && chosen.includes(position) ? chosen : [position];
   };
   /** Moves pages, and keeps the focused page in view where it went. */
   const moveBy = (positions: readonly number[], step: number) => {
@@ -424,6 +433,8 @@ export function PageGrid({
     // The box in a small page knows what Space does.
     if (event.key === ' ' && isInBox(event)) return;
     if (event.key === 'Escape' && (drag !== undefined || sweep !== undefined)) return;
+    // Of the page that the key was pressed on. Opening a page in a strip moves the other one, "focused".
+    const at = Math.min(positionOf(event) ?? focused, lastStop);
     const forward = dir === 'rtl' ? -1 : 1;
     const perPage = Math.max(1, Math.floor(view.height / layout.row)) * layout.columns;
     const steps: Record<string, number | undefined> = {
@@ -434,19 +445,19 @@ export function PageGrid({
       PageDown: perPage,
       PageUp: -perPage,
     };
-    const rowStart = focused - (focused % layout.columns);
+    const rowStart = at - (at % layout.columns);
     const ends: Record<string, number | undefined> = {
       Home: event.ctrlKey ? 0 : rowStart,
       End: event.ctrlKey ? count - 1 : Math.min(rowStart + layout.columns - 1, count - 1),
     };
     const step = steps[event.key];
-    const target = step === undefined ? ends[event.key] : focused + step;
-    const page = items[focused]?.page ?? 0;
+    const target = step === undefined ? ends[event.key] : at + step;
+    const page = items[at]?.page ?? 0;
     if (target !== undefined) {
       event.preventDefault();
       const to = Math.min(Math.max(target, 0), lastStop);
       if (event.altKey && setup.canMove) {
-        onEdit({ type: 'move', from: focused, to });
+        onEdit({ type: 'move', from: at, to });
       } else if (event.shiftKey && isPick) {
         const from = anchor.current ?? page;
         anchor.current = from;
@@ -465,7 +476,7 @@ export function PageGrid({
       // The place to cut is a button, which knows Space and Enter by itself.
       if (!isCommand && letter === 'p') {
         event.preventDefault();
-        enlarge(focused);
+        enlarge(at);
       }
     } else if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault();
@@ -474,7 +485,7 @@ export function PageGrid({
         anchor.current = page;
         editParts({ type: 'toggle', page });
       } else {
-        onEdit({ type: 'toggle', position: focused });
+        onEdit({ type: 'toggle', position: at });
       }
     } else if (isParts && !isCommand && letter === 'n') {
       event.preventDefault();
@@ -487,19 +498,19 @@ export function PageGrid({
       onEdit({ type: 'select', which: 'none' });
     } else if (setup.canRotate && !isCommand && letter === 'r') {
       event.preventDefault();
-      onEdit({ type: 'rotate', pages: [focused], turn: event.shiftKey ? -90 : 90 });
+      onEdit({ type: 'rotate', pages: [at], turn: event.shiftKey ? -90 : 90 });
     } else if (strip === undefined && !isCommand && letter === 'p') {
       event.preventDefault();
-      enlarge(focused);
+      enlarge(at);
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
       if (setup.choice === 'remove') {
         event.preventDefault();
-        onEdit({ type: 'toggle', position: focused });
+        onEdit({ type: 'toggle', position: at });
       } else if (canDelete) {
         event.preventDefault();
         // Beside a large page the keys are about the small one with the focus, as with R.
-        onEdit({ type: 'remove', positions: strip === undefined ? targets() : [focused] });
-        if (strip !== undefined) moveFocus(Math.min(focused, count - 2));
+        onEdit({ type: 'remove', positions: strip === undefined ? targets(at) : [at] });
+        if (strip !== undefined) moveFocus(Math.min(at, count - 2));
       }
     }
   };
@@ -523,6 +534,14 @@ export function PageGrid({
   const positionOf = (event: Event) => {
     const cell = (event.target as Element).closest<HTMLElement>('[data-position]');
     return cell === null ? undefined : Number(cell.dataset['position']);
+  };
+
+  /** However it came there. A screen reader puts the focus on a page without a click or an arrow key. */
+  const onFocusIn = (event: FocusEvent) => {
+    const position = positionOf(event);
+    if (position === undefined) return;
+    heldPage.current = items[position]?.page;
+    setFocus(position);
   };
 
   const onPointerDown = (event: PointerEvent) => {
@@ -821,9 +840,6 @@ export function PageGrid({
               aria-label={t('parts.cut', { page: number })}
               aria-pressed={cuts.has(item.page)}
               title={t(cuts.has(item.page) ? 'parts.removeCut' : 'parts.cut', { page: number })}
-              onFocus={() => {
-                setFocus(position);
-              }}
               onClick={() => {
                 editParts({ type: 'cut', after: item.page });
               }}
@@ -923,7 +939,7 @@ export function PageGrid({
   const tileActions = (isInLine: boolean) => (
     <TileActions
       pages={pages}
-      targets={targets()}
+      targets={targets(acting)}
       focused={acting}
       canRotate={setup.canRotate}
       canDelete={canDelete}
@@ -1073,6 +1089,7 @@ export function PageGrid({
             '--beyond': `${String(edge)}px`,
           }}
           onKeyDown={onKeyDown}
+          onFocusIn={onFocusIn}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}

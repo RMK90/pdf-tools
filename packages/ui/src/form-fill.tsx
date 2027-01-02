@@ -1,6 +1,6 @@
 import type { FormField, FormInfo, FormValues } from '@pdf-tools/pdf-core';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { ToolModel } from './model.ts';
 import { PageStage, placeStyle } from './page-stage.tsx';
 import type { PageShape, PagesState } from './pages.ts';
@@ -115,6 +115,7 @@ export function useFormFields({
       >
         <Control
           field={field}
+          page={own}
           value={values[field.key] ?? field.value}
           {...(isStill ? { stillOn: at } : {})}
           onChange={(value) => {
@@ -287,9 +288,33 @@ interface ControlProps {
   readonly onChange: (value: FormValues[string]) => void;
   /** Shown on this page, which is not the open one. */
   readonly stillOn?: number;
+  readonly page: PageShape;
 }
 
-function Control({ field, value, onChange, stillOn }: ControlProps) {
+/** What goes for a field alone, below it, or above it near the foot of the page. */
+function FieldNote({ id, box: [x, y, width], page, text }: NoteProps) {
+  return (
+    <span
+      id={id}
+      class="form-note"
+      data-at={x + width / 2 > page.width / 2 ? 'end' : 'start'}
+      data-above={y > page.height * 0.75 || undefined}
+    >
+      {/* The page does not mirror, so its place must not follow the direction of the sentence. */}
+      <span dir="auto">{text}</span>
+    </span>
+  );
+}
+interface NoteProps {
+  readonly id: string;
+  readonly box: FormField['box'];
+  readonly page: PageShape;
+  readonly text: string;
+}
+
+function Control({ field, value, onChange, stillOn, page }: ControlProps) {
+  const { t } = useLanguage();
+  const noteId = useId();
   const common = {
     class: 'form-control',
     // One name for one control, also for radio buttons, whose names make them a group.
@@ -310,7 +335,17 @@ function Control({ field, value, onChange, stillOn }: ControlProps) {
       } as const;
       if (field.isMultiline) return <textarea {...text} />;
       return field.isSecret ? (
-        <input {...text} type="password" autocomplete="off" />
+        <>
+          <input
+            {...text}
+            type="password"
+            autocomplete="off"
+            // What the file had goes too, and nobody has to come here for that.
+            data-kept={(value !== '' && value === field.value) || undefined}
+            aria-describedby={noteId}
+          />
+          <FieldNote id={noteId} box={field.box} page={page} text={t('form.secret')} />
+        </>
       ) : (
         <input {...text} type="text" autocomplete="off" />
       );
@@ -341,6 +376,11 @@ function Control({ field, value, onChange, stillOn }: ControlProps) {
       );
     case 'choice': {
       const chosen = [value].flat();
+      // Some lists take a word of one's own, which then is none of their entries.
+      const own = [field.value]
+        .flat()
+        .filter((one) => one !== '' && !field.options.some((option) => option.value === one));
+      const options = [...own.map((one) => ({ value: one, label: one })), ...field.options];
       return (
         <select
           {...common}
@@ -353,7 +393,7 @@ function Control({ field, value, onChange, stillOn }: ControlProps) {
         >
           {/* So that nothing can be chosen, too. */}
           {!field.isMultiple && <option value="" selected={chosen.length === 0} />}
-          {field.options.map((option) => (
+          {options.map((option) => (
             <option
               key={option.value}
               value={option.value}

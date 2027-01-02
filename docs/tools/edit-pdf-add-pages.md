@@ -1,18 +1,19 @@
 # Pages from elsewhere, and pages as a file of their own
 
-In the tab "Pages" of `edit-pdf`, on staging with it. Code: `packages/ui/src/editor/add-pages.tsx`, `chosen-pages.ts` and
-`pages-tab.tsx`, `apps/tool-frame/src/editor/added-pages.ts`, `added-fields.ts`, `blank-page.ts` and `save.ts`. Proof:
+In "Organise pages" of `edit-pdf` (`edit-pdf-pages.md`), on staging with it. Code: `packages/ui/src/editor/add-pages.tsx`, `chosen-pages.ts` and
+`organise/`, `apps/tool-frame/src/editor/added-pages.ts`, `added-fields.ts`, `blank-page.ts` and `save.ts`. Proof:
 `added-pages.test.ts`, `save-added.test.ts`, `blank-page.test.ts` and `chosen-pages.test.ts` beside the code, and
 `e2e/edit-pdf-add-pages.spec.ts`.
 
 ## Adding pages
 
-- "Add pages" opens a line with the place (before or after the open page, after at first) and what to add: an empty page, or
-  PDFs and images, several at a time. All of one choice are one step for undo, and the first new page is open then.
+- "Add pages" in the bar and in the tile after the last page opens a menu: a PDF or images, several at a time, or an empty page.
+  From the tile they go to the end, and from the bar after the last chosen page. Files can also be dropped into a gap between
+  two pages. All of one choice are one step for undo, and the new pages are chosen then.
 - **An empty page** has the size of the page beside it, the way that one is turned now.
 - **An image** becomes a page with what `images-to-pdf` begins with: upright as the photo says, and without the data of the camera,
   such as the place. The same code makes it and checks the result (`pdfOfPictures`).
-- **A PDF with a password** asks for it in that line, or is left out. Until then the main button waits and says so. The
+- **A PDF with a password** asks for it above the pages, or is left out. Until then the main button waits and says so. The
   password goes to the engine's list in the workspace, as for every file, and never into the state.
 - **A file that cannot be opened** is named with the reason, and the others are added.
 - The limit is that of `merge`: 500 MB for all files together with the open one, and none for their number. Above it nothing is
@@ -47,8 +48,7 @@ If somebody added pages, wrote on them and took them back, the file is saved as 
 
 ## Some pages as a file
 
-"Save some pages" opens a field for ranges and puts a box in the corner of every small page. A click on the box chooses, and a click
-on the page still opens it. With the keys, Tab goes from the small page to its box, and Space ticks it.
+"Save as new PDF" makes a file of the chosen pages. How they are chosen: `edit-pdf-pages.md`, "Choosing".
 
 - Choosing is no step for undo. A page stays chosen wherever it moves, and the field shows its present place.
 - **What the file holds:** the chosen pages in their present order, turned as they are, with everything that was put on them, and nothing of the

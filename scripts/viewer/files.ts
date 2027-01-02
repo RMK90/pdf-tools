@@ -3,16 +3,17 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium, expect, type Frame, type Page } from '@playwright/test';
-import { createSays } from '@pdf-tools/i18n';
 import {
   chooseFiles,
   fixtureFile,
-  openTab,
   openTool,
   pdfFile,
   resultLink,
+  saveFile,
+  useTool,
 } from '../../e2e/frame.ts';
-import { controls, download, press, pull, tick, tool } from '../../e2e/pages-ui.ts';
+import { act, organise, organiser } from '../../e2e/organise-ui.ts';
+import { download, press, pull, tick, tool } from '../../e2e/pages-ui.ts';
 import { config } from '../../e2e/site.ts';
 import { linePages, linesPdf } from '../../fixtures/letters-invoices.ts';
 import { marksPdf } from '../../fixtures/marks.ts';
@@ -45,18 +46,15 @@ const asPdf = (name: string, bytes: Uint8Array) => ({
 const letter = asPdf('letter.pdf', linesPdf());
 
 function editor(page: Page, frame: Frame) {
-  const ui = controls(frame, 'en', ID);
   const stage = frame.locator('.stage');
-  const strip = frame.locator('.editor-strip');
   return {
-    ...ui,
+    ...organiser(frame, 'en'),
     page,
-    frame,
-    strip,
-    says: createSays('en', ui.labels.says),
-    open: (tab: string) => openTab(frame, tab),
-    choose: (value: string) => strip.locator(`label:has(input[value="${value}"])`).first().click(),
-    act: (name: string) => press(frame.locator(`[data-action="${name}"]`)),
+    sheet: frame.locator('[data-sheet]'),
+    use: (name: string) => useTool(frame, name),
+    /** One of the choices of the tool that is on. */
+    choose: (value: string) =>
+      press(frame.locator(`.tool-settings label:has(input[value="${value}"])`)),
     /** From one place of the open page to another, in shares of it. */
     async drag(from: readonly [number, number], to: readonly [number, number]) {
       const box = await stage.boundingBox();
@@ -73,52 +71,57 @@ function editor(page: Page, frame: Frame) {
 }
 type Editor = ReturnType<typeof editor>;
 
+/** Enter on the page puts something where there is room. */
+const frameStage = (ui: Editor) => ui.frame.locator('.stage-scroller');
 async function typed(ui: Editor, text: string) {
-  await ui.open('text');
-  await ui.act('add-item');
+  await ui.use('text');
+  await frameStage(ui).press('Enter');
   await ui.page.keyboard.insertText(text);
   await ui.page.keyboard.press('Escape');
 }
 async function signed(ui: Editor) {
-  await ui.open('sign');
-  await ui.choose('type');
-  await ui.strip.locator('input[type=text]').first().fill('Ada Gale');
-  await ui.page.keyboard.press('Enter');
+  await ui.use('sign');
+  await press(ui.sheet.locator('label:has(input[value=type])'));
+  await ui.sheet.locator('input[type=text]').first().fill('Ada Gale');
+  await press(ui.sheet.locator('[data-action=add-name]'));
   await expect(ui.placed).toHaveCount(1);
 }
 async function drawn(ui: Editor) {
-  await ui.open('draw');
+  await ui.use('draw');
   await ui.drag([0.12, 0.12], [0.4, 0.16]);
   const shapes = [
     ['arrow', [0.5, 0.1], [0.8, 0.16]],
     ['box', [0.12, 0.2], [0.35, 0.28]],
     ['oval', [0.45, 0.2], [0.7, 0.28]],
   ] as const;
+  await ui.use('shape');
   for (const [name, from, to] of shapes) {
     await ui.choose(name);
-    if (name === 'oval') await ui.choose('yellow');
+    if (name === 'oval') {
+      await press(ui.frame.locator('.tool-settings [data-pick=fill]'));
+      await press(ui.frame.locator('[data-item=yellow]'));
+    }
     await ui.drag(from, to);
   }
-  await ui.choose('note');
-  await ui.act('add-shape');
+  await ui.use('note');
+  await frameStage(ui).press('Enter');
   await ui.page.keyboard.insertText('A note: ask Ada.');
   await ui.page.keyboard.press('Escape');
-  await ui.choose('stamp');
-  await press(ui.strip.locator('[data-stamp]').first());
-  await ui.choose('image');
-  await ui.strip.locator('input[type=file]').setInputFiles(photo);
+  await ui.use('stamp');
+  await press(ui.sheet.locator('[data-stamp]').first());
+  await ui.use('image');
+  await ui.sheet.locator('input[type=file]').first().setInputFiles(photo);
   await expect(ui.placed).toHaveCount(7);
 }
 /** By itself: what has an address in it is not clicked in the other viewer, which would ask for the network. */
 async function coded(ui: Editor) {
-  await ui.open('draw');
-  await ui.choose('code');
-  await ui.frame.locator('.editor-strip input[inputmode=url]').fill('example.com');
-  await ui.act('add-code');
+  await ui.use('qr');
+  await ui.sheet.locator('input[inputmode=url]').fill('example.com');
+  await press(ui.act('add-code'));
   await expect(ui.placed).toHaveCount(1);
 }
 async function line(ui: Editor, from: string, to: string) {
-  await ui.open('text');
+  await ui.use('line');
   await ui.frame.getByRole('button', { name: from, exact: true }).first().click();
   const field = ui.frame.getByRole('textbox', { name: ui.says('lineField') });
   await field.fill(to);
@@ -141,7 +144,7 @@ async function marked(ui: Editor) {
       { x: start.x + 1, y: middle },
       { x: end.x + end.width * 0.9, y: end.y + end.height / 2 },
     );
-    await press(ui.frame.locator(`[data-words=${name}]`));
+    await press(ui.frame.locator(`.word-bar-room [data-action=${name}]`));
     await expect(ui.placed).toHaveCount(at + 1);
   }
   await ui.page.keyboard.insertText('A note on these words');
@@ -151,38 +154,38 @@ async function marked(ui: Editor) {
 async function remarked(ui: Editor) {
   const mark = (name: string) => ui.frame.locator(`.stage [data-placed][aria-label^="${name}"]`);
   await mark('Highlight').first().focus();
-  await ui.frame.locator('.item-tools label:has(input[value=blue])').click();
+  await press(ui.frame.locator('.part-floating-bar label:has(input[value=blue])'));
   await mark('Note').first().focus();
-  await press(ui.frame.locator('[data-item=remove]'));
+  await press(ui.frame.locator('.part-floating-bar [data-action=delete]'));
 }
 async function added(ui: Editor) {
-  await ui.open('pages');
-  await press(ui.button(ui.says('addPages')));
-  await ui.frame
-    .locator('.page-panel input[type=file]')
-    .setInputFiles([fixtureFile('collision-first'), photo]);
-  await expect(ui.cells).toHaveCount(5);
+  await organise(ui);
+  await ui.picker.setInputFiles([fixtureFile('collision-first'), photo]);
+  await expect(ui.tiles).toHaveCount(5);
 }
 
 async function cropped(ui: Editor) {
-  await ui.open('pages');
-  await press(ui.frame.locator('[data-panel=crop]'));
+  await organise(ui);
+  await press(ui.tile(1));
+  await act(ui, 'crop');
   const box = ui.frame.locator('.box-kept');
   await expect(box).toBeVisible();
   await box.focus();
   for (let step = 0; step < 6; step++) await ui.page.keyboard.press('Shift+ArrowUp');
-  await press(ui.frame.locator('[data-action=crop-all]'));
+  await press(ui.act('crop-all'));
+  await press(ui.act('crop-done'));
 }
+/** The choices beside "Save". */
+const openChoices = (ui: Editor) => press(ui.frame.locator('[data-split=more]'));
 /** What can be done with the finished file. With a password the other viewer asks for it, so that is a file of its own. */
 async function finished(ui: Editor, hasPassword: boolean) {
   await typed(ui, 'Typed on the page');
-  await press(ui.frame.locator('[data-action=finish]'));
-  await tick(ui.frame.locator('.finish-panel input[value=smaller]'));
+  await openChoices(ui);
+  await tick(ui.frame.locator('.finish-size input[value=smaller]'));
   await tick(ui.frame.locator('[data-option=hidden]'));
   if (!hasPassword) return;
   await tick(ui.frame.locator('[data-option=password]'));
-  for (const field of await ui.frame.locator('.new-password input').all())
-    if ((await field.getAttribute('type')) !== 'checkbox') await field.fill('made for a test');
+  await ui.frame.locator('[data-option=new-password]').fill('made for a test');
 }
 
 /** A file, and what is done with it. */
@@ -210,7 +213,8 @@ const parts: Record<
     fixtureFile('forms'),
     async (ui) => {
       await ui.frame.locator('.stage [data-field="name"]').fill('Ada Gale');
-      await ui.frame.locator('[data-option=permanent]').check();
+      await openChoices(ui);
+      await tick(ui.frame.locator('[data-option=permanent]'));
     },
   ],
   cropped: [pdfFile('report.pdf', 3), cropped],
@@ -221,17 +225,15 @@ const parts: Record<
     async (ui) => {
       await line(ui, '27 Mill Road', '84 Mill Road');
       await typed(ui, 'Typed beside it');
-      await ui.open('draw');
+      await ui.use('shape');
       await ui.choose('arrow');
       await ui.drag([0.35, 0.2], [0.6, 0.24]);
       // The text and the arrow.
       await expect(ui.placed).toHaveCount(2);
-      await ui.open('pages');
-      // The grid goes by clicks and arrow keys, not by where the focus was put.
-      await press(ui.cells.nth(linePages.invoice));
-      await ui.page.keyboard.press('Delete');
-      await expect(ui.cells).toHaveCount(6);
-      await press(ui.cells.first());
+      await organise(ui);
+      await press(ui.tile(linePages.invoice + 1));
+      await act(ui, 'delete');
+      await expect(ui.tiles).toHaveCount(6);
     },
   ],
 };
@@ -263,8 +265,7 @@ try {
     const ui = editor(page, frame);
     await work(ui);
     await page.screenshot({ path: path.join(out, `${name}-here.png`) });
-    await press(ui.start);
-    await expect(resultLink(frame)).toBeVisible({ timeout: 30_000 });
+    await saveFile(frame);
     const { bytes } = await download(page, resultLink(frame));
     writeFileSync(path.join(out, `${name}.pdf`), bytes);
     console.log(`${name}: ${String(bytes.length)} bytes`);

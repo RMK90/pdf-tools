@@ -17,6 +17,7 @@ import {
 } from '@pdf-tools/pdf-core/browser';
 import type { FrameText, FrameTool } from '@pdf-tools/tools';
 import { fillsWindow, mountTool, unmountTool, type IdPhotoMode } from '@pdf-tools/ui';
+import type { Outside } from '@pdf-tools/ui/editor.tsx';
 import { loadWords } from 'virtual:words';
 import { nextTools } from './next.ts';
 import { readStampPicture } from './pictures/decode.ts';
@@ -129,10 +130,8 @@ async function editorOf({ id, run }: FrameTool, language: Language): Promise<Edi
     fields: findTool(name)?.fields ?? [],
     labels: textOf(language, name).labels.options,
   });
-  return startEditor(language.locale, textOf(language, id).labels, run.pages, {
-    inspect: other('inspect'),
-    zip: other('zip'),
-  });
+  const others = { inspect: other('inspect'), zip: other('zip') };
+  return startEditor(language.locale, textOf(language, id).labels, run.pages, others, outside);
 }
 
 /** For the tool that writes Word files, and the page of Excel files for scans, in a build that can read them. */
@@ -297,6 +296,27 @@ const plannerOf = (operation: string): StampPlanner | undefined =>
 
 const findTool = (id: string) => tools.find((tool) => tool.id === id);
 
+/** The Back button of the browser was pressed while a tool had the whole window. */
+const backListeners = new Set<() => void>();
+/** This page was loaded again while a file was open. */
+let isLost = false;
+
+/** What the editor asks the page around it. Nothing of this says anything about a file. */
+const outside: Outside = {
+  goHome: () => {
+    tellShell({ type: 'home' });
+  },
+  onBack: (listener) => {
+    backListeners.add(listener);
+    return () => {
+      backListeners.delete(listener);
+    };
+  },
+  get isLost() {
+    return isLost;
+  },
+};
+
 // This origin only serves the frame. Opened as a page, it leads to the page of the same tool.
 if (window.parent === window) location.replace(new URL(location.pathname, __SHELL_ORIGIN__));
 else waitForShell();
@@ -315,12 +335,17 @@ function waitForShell(): void {
         for (const tell of askedListeners) tell(message);
         return;
       }
+      if (message.type === 'back') {
+        for (const tell of backListeners) tell();
+        return;
+      }
       const { locale } = message;
       const tool = findTool(message.tool);
       // Once a tool is in use, a script on the shell page must not be able to reset it.
       const load = isLocale(locale) ? loadWords[locale] : undefined;
       if (isShown || !isLocale(locale) || load === undefined || tool === undefined) return;
       isShown = true;
+      isLost = message.lost === true;
 
       html.lang = locale;
       html.dir = locales[locale].dir;
@@ -418,7 +443,10 @@ function reportStatus(workspace: Workspace): () => void {
  * same height everywhere, which the shell knows, so it is sent as zero. A tool with a file takes the
  * window instead. Whoever ticks that a file is a scan sees the languages, before there is a file.
  */
-function reportHeight(workspace: Workspace, { perf: hasPanel, wordScan }: Page): () => void {
+function reportHeight(
+  workspace: Workspace,
+  { perf: hasPanel, wordScan, editor }: Page,
+): () => void {
   let last: number | 'fill' = 0;
   const report = () => {
     // Below the empty tool, the panel of measurements needs room too.
@@ -432,7 +460,8 @@ function reportHeight(workspace: Workspace, { perf: hasPanel, wordScan }: Page):
       // So does the sentence that the tool did not load, with its button.
       workspace.state.notLoaded !== true;
     if (fillsWindow(workspace.state)) {
-      if (last !== 'fill') tellShell({ type: 'fill' });
+      // The editor takes all of the window, and the others the height of it within the page.
+      if (last !== 'fill') tellShell({ type: editor === undefined ? 'fill' : 'window' });
       last = 'fill';
       return;
     }

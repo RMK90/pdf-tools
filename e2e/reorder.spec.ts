@@ -127,7 +127,7 @@ for (const locale of toolLocales) {
         await press(ui.button(ui.t('pages.rotateRight')));
         await press(ui.cell(8));
         await press(ui.button(ui.t('pages.delete')));
-        await expect(ui.status).toHaveText(ui.t('pages.removed', { count: 1 }));
+        await expect(ui.status).toHaveText(ui.t('pages.marked', { page: 8 }));
         await expect(ui.cell(8)).toHaveAccessibleDescription(ui.t('pages.willGo'));
         expect(await result(page, frame, ui)).toEqual({
           pages: [1, 2, 4, 3, 5, 6, 7],
@@ -165,7 +165,7 @@ for (const locale of toolLocales) {
         await page.keyboard.press('r');
         await page.keyboard.press(forward);
         await page.keyboard.press('Delete');
-        await expect(ui.status).toHaveText(ui.t('pages.removed', { count: 1 }));
+        await expect(ui.status).toHaveText(ui.t('pages.marked', { page: 4 }));
         await page.keyboard.press('ControlOrMeta+z');
         await expect(ui.status).toHaveText(ui.t('pages.undone'));
         await page.keyboard.press('ControlOrMeta+Shift+z');
@@ -182,6 +182,67 @@ for (const locale of toolLocales) {
         const pdf = openPdf(bytes);
         expect(pageNumbers(pdf)).toEqual([2, 3, 1, 5, 6, 7, 8]);
         expect(rotations(pdf)).toEqual([0, 0, 90, 0, 0, 0, 0]);
+      });
+    });
+
+    test('the keys act on the page with the focus, whichever was chosen before @cross', async ({
+      page,
+    }) => {
+      await flow(page, locale, async (frame, ui) => {
+        const goes = (number: number) =>
+          expect(ui.cell(number)).toHaveAccessibleDescription(ui.t('pages.willGo'));
+        const stays = (number: number) =>
+          expect(ui.cell(number)).not.toHaveAccessibleDescription(ui.t('pages.willGo'));
+        await press(ui.cell(2));
+        // A screen reader puts the focus on a page without an arrow key or a click.
+        await ui.cell(5).focus();
+        await page.keyboard.press('Delete');
+        await expect(ui.status).toHaveText(ui.t('pages.marked', { page: 5 }));
+        await goes(5);
+        await stays(2);
+        await expect(ui.cell(5)).toBeFocused();
+        await page.keyboard.press('ControlOrMeta+z');
+        await expect(ui.status).toHaveText(ui.t('pages.undone'));
+        await stays(5);
+        await expect(ui.cell(5)).toBeFocused();
+        // The arrow keys go on from there, and so do the buttons beside the pages.
+        await page.keyboard.press(forward);
+        await expect(ui.cell(6)).toBeFocused();
+        await ui.cell(7).focus();
+        await expect(
+          frame.getByRole('group', { name: ui.t('pages.actionsFor', { page: 7 }) }),
+        ).toBeVisible();
+        // Several are chosen: all of them go from one of them, and from another page only that one.
+        await ui.cell(3).focus();
+        await page.keyboard.press('Space');
+        await ui.cell(8).focus();
+        await page.keyboard.press('Delete');
+        await expect(ui.status).toHaveText(ui.t('pages.marked', { page: 8 }));
+        await ui.cell(3).focus();
+        await page.keyboard.press('Delete');
+        await expect(ui.status).toHaveText(ui.t('pages.removed', { count: 2 }));
+        await ui.start.focus();
+        await page.keyboard.press('Enter');
+        const { bytes } = await download(page, resultLink(frame));
+        expect(pageNumbers(openPdf(bytes))).toEqual([1, 4, 5, 6, 7]);
+      });
+    });
+
+    test('the focus goes with its page when a move is undone @cross', async ({ page }) => {
+      await flow(page, locale, async (frame, ui) => {
+        const columns = Number(await ui.grid.getAttribute('data-columns'));
+        await ui.cell(1).focus();
+        // To the next row, and back again.
+        await page.keyboard.press('Alt+ArrowDown');
+        await expect(ui.status).toHaveText(
+          ui.t('pages.moved', { page: 1, position: columns + 1, total: 8 }),
+        );
+        await page.keyboard.press('ControlOrMeta+z');
+        await expect(ui.status).toHaveText(ui.t('pages.undone'));
+        await expect(ui.cell(1)).toBeFocused();
+        await expect(at(frame, 1)).toBeFocused();
+        await page.keyboard.press(forward);
+        await expect(ui.cell(2)).toBeFocused();
       });
     });
 

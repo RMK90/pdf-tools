@@ -55,8 +55,8 @@ Downloading is one more, in every tool.
 
 ## The rules behind it
 
-- One line names the first action, directly above the page or the pages, and goes after that action
-  (`first-step.tsx`). It says "Tap" to a finger, and "Press and hold" in `reorder`.
+- One line names the first action and goes after that action (`first-step.tsx`). Above a grid of pages it has a line
+  of its own. Over one large page it floats at the upper edge, so that no empty strip is left. It says "Tap" to a finger, and "Press and hold" in `reorder`.
 - Nothing comes from nothing: where the result would be the file as it was, the main button waits and says what
   is missing (`unchanged.ts`).
 - On a phone, what has to be decided comes before lists and second looks.

@@ -1,6 +1,7 @@
 import type { RefObject } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { nearestLetter } from './nearest.ts';
+import { registerHold, type Finger } from '../pinch.ts';
 import type { PageReads } from './reads.ts';
 import type { PagesState } from '../pages.ts';
 import { pageOf, seenPage, turnBetween, turnSpot } from '../turned.ts';
@@ -14,6 +15,8 @@ import { pageOf, seenPage, turnBetween, turnSpot } from '../turned.ts';
 
 /** A press that moves less than this, in pixels, is a click. */
 const CLICK = 4;
+/** A finger that moves less is a tap. One that begins further from any word scrolls, also with the marker. */
+const [TAP, NEAR] = [8, 22];
 /** What can be pulled over to select: the page beside all things, its words, and lines that a click opens. */
 const PLAIN = '.placed-layer, .still-layer, [data-under], [data-under] *, .line';
 
@@ -22,10 +25,27 @@ interface Spot {
   readonly y: number;
 }
 
+/** A selection that is being made. */
+interface Pull {
+  readonly go: (to: Spot) => void;
+  readonly letGo: () => void;
+  readonly drop: () => void;
+}
+
 interface Setup {
   readonly root: RefObject<HTMLElement | null>;
   readonly pages: PagesState;
   readonly reads: PageReads;
+  /** While words are marked as soon as they are pulled over. */
+  readonly marker?: Marker | undefined;
+}
+
+/** The tool "Highlight": pulling over words marks them, also with one finger. */
+export interface Marker {
+  /** Somebody pulls now, or what was pulled over is being marked. */
+  isHeld: boolean;
+  /** Words are selected, and nothing is held any more. */
+  readonly onPulled: () => void;
 }
 
 export interface Selecting {
@@ -36,9 +56,9 @@ export interface Selecting {
   readonly onClick: (event: MouseEvent) => boolean;
 }
 
-export function useSelecting({ root, pages, reads }: Setup): Selecting {
-  const latest = useRef({ pages, reads });
-  latest.current = { pages, reads };
+export function useSelecting({ root, pages, reads, marker }: Setup): Selecting {
+  const latest = useRef({ pages, reads, marker });
+  latest.current = { pages, reads, marker };
   const [kept, setKept] = useState<readonly number[]>([]);
   /** What the last press was: a click on the page, or not. */
   const isTaken = useRef(false);
@@ -110,10 +130,12 @@ export function useSelecting({ root, pages, reads }: Setup): Selecting {
     pull(from, event.shiftKey && hadOne);
   };
 
-  const pull = (from: Spot, isLonger: boolean) => {
+  /** Of a finger, `isTouch`: it is followed by who called this. */
+  const pull = (from: Spot, isLonger: boolean, isTouch = false): Pull | undefined => {
     stop.current?.();
     const view = root.current?.querySelector<HTMLElement>('.stage-scroller');
-    if (!view) return;
+    const { marker } = latest.current;
+    if (!view) return undefined;
     let isPulled = isLonger;
     /** Both ends are in the words. Somebody can pull before the engine has read them. */
     let isBegun = isLonger;
@@ -131,17 +153,21 @@ export function useSelecting({ root, pages, reads }: Setup): Selecting {
       if (by !== 0 && isHeld) view.scrollTop += by / 4;
       if (!isBegun || (by !== 0 && isHeld)) select();
       if (isHeld || !isBegun) frame = requestAnimationFrame(follow);
-      else end();
+      else finish();
     };
-    const onMove = (event: PointerEvent) => {
-      now = { x: event.clientX, y: event.clientY };
-      if (!isPulled && Math.hypot(now.x - from.x, now.y - from.y) < CLICK) return;
+    const go = (to: Spot, slack: number) => {
+      now = to;
+      if (!isPulled && Math.hypot(now.x - from.x, now.y - from.y) < slack) return;
       if (!isPulled) {
         isPulled = true;
         isTaken.current = true;
+        if (marker !== undefined) marker.isHeld = true;
         frame = requestAnimationFrame(follow);
       }
       select();
+    };
+    const onMove = (event: PointerEvent) => {
+      go({ x: event.clientX, y: event.clientY }, CLICK);
     };
     // The browser would select by itself. Two clicks still choose a word.
     const onSelectStart = (event: Event) => {
@@ -157,8 +183,15 @@ export function useSelecting({ root, pages, reads }: Setup): Selecting {
     const letGo = () => {
       isHeld = false;
       listen('removeEventListener');
-      if (!isPulled || isBegun) end();
+      if (!isPulled || isBegun) finish();
       else waitFor('addEventListener');
+    };
+    /** All of it is selected, and the marker marks it. */
+    const finish = () => {
+      end();
+      if (marker === undefined || !isPulled) return;
+      if (hasSelection()) marker.onPulled();
+      else marker.isHeld = false;
     };
     const end = () => {
       cancelAnimationFrame(frame);
@@ -171,6 +204,7 @@ export function useSelecting({ root, pages, reads }: Setup): Selecting {
       for (const name of ['pointerdown', 'keydown'] as const) document[way](name, end, true);
     };
     const listen = (way: 'addEventListener' | 'removeEventListener') => {
+      if (isTouch) return;
       document[way]('pointermove', onMove as EventListener);
       document[way]('pointerup', letGo);
       document[way]('pointercancel', letGo);
@@ -178,13 +212,77 @@ export function useSelecting({ root, pages, reads }: Setup): Selecting {
       document[way]('mousedown', onMouseDown as EventListener, { capture: true });
     };
     listen('addEventListener');
-    stop.current = end;
+    const drop = () => {
+      end();
+      if (marker !== undefined) marker.isHeld = false;
+    };
+    stop.current = drop;
+    return {
+      go: (to) => {
+        go(to, TAP);
+      },
+      letGo,
+      drop,
+    };
   };
   useEffect(() => () => stop.current?.(), []);
+
+  const isNearWords = ({ x, y }: Spot) =>
+    Array.from(root.current?.querySelectorAll('[data-word]') ?? []).some((word) => {
+      const { left, top, right, bottom } = word.getBoundingClientRect();
+      return Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom)) < NEAR;
+    });
+  const hasMarker = marker !== undefined;
+  useEffect(() => {
+    if (!hasMarker) return undefined;
+    let finger: Pull | undefined;
+    const clear = () => {
+      finger?.drop();
+      finger = undefined;
+    };
+    const unregister = registerHold({
+      layer: () => root.current?.querySelector<HTMLElement>('.stage-scroller') ?? null,
+      takes: ([first, second]: readonly Finger[], target) => {
+        if (first === undefined || second !== undefined || !target.matches(PLAIN)) return false;
+        if (!isNearWords(first)) return false;
+        finger = pull(first, false, true);
+        return finger !== undefined;
+      },
+      // A second finger is for the page. What the first one pulled over was no mark then.
+      goOn: (fingers) => {
+        if (fingers.length < 2) return true;
+        clear();
+        getSelection()?.removeAllRanges();
+        return false;
+      },
+      move: ([first]) => {
+        if (first !== undefined) finger?.go(first);
+        return true;
+      },
+      letGo: (isKept) => {
+        if (isKept) finger?.letGo();
+        else {
+          clear();
+          getSelection()?.removeAllRanges();
+        }
+        finger = undefined;
+      },
+    });
+    return () => {
+      unregister();
+      clear();
+    };
+  }, [hasMarker]);
 
   useEffect(() => {
     const onChange = () => {
       const selection = getSelection();
+      // Two taps on the gap behind a word, as behind "to": nobody wants to mark a blank.
+      const blank = stop.current === undefined ? blankOf(selection) : undefined;
+      if (blank !== undefined) {
+        selection?.selectAllChildren(blank);
+        return;
+      }
       const ends = hasSelection() ? [selection?.anchorNode, selection?.focusNode] : [];
       const found = ends.flatMap((node) => {
         const element = node instanceof Element ? node : node?.parentElement;
@@ -225,9 +323,23 @@ export function useSelecting({ root, pages, reads }: Setup): Selecting {
       if (isKept) event.stopPropagation();
       // Not every device takes back what is selected when a finger taps on it.
       if (isKept && isTapped.current) getSelection()?.removeAllRanges();
+      // Two clicks are as good as a pull.
+      else if (!wasTaken && isKept && marker !== undefined) {
+        marker.isHeld = true;
+        marker.onPulled();
+      }
       return isKept;
     },
   };
+}
+
+/** The word whose gap is all that is selected. The selection can end in the next word, before its first letter. */
+function blankOf(selection: Selection | null): Element | undefined {
+  if (selection === null || selection.isCollapsed || selection.toString().trim() !== '')
+    return undefined;
+  return [selection.anchorNode, selection.focusNode]
+    .map((node) => (node instanceof Element ? node : node?.parentElement)?.closest('[data-word]'))
+    .find((word) => word != null && word.textContent.trim() !== '') as Element | undefined;
 }
 
 export const hasSelection = (): boolean => {

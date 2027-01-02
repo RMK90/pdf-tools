@@ -1,5 +1,6 @@
 import type { RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
+import { isReturned } from './parts/surface.ts';
 
 /**
  * Gives the focus to what has just been put on the page, so that arrows move it at once. The engine draws
@@ -21,7 +22,7 @@ export function useFocusPlaced(root: RefObject<HTMLElement | null>, isOpen = tru
     if (!item) return;
     next.current = undefined;
     const now = document.activeElement;
-    if (now !== from && now !== document.body && now !== null) return;
+    if (now !== from && now !== document.body && now !== null && !isReturned(now)) return;
     item.focus();
   });
   return (key: number, from = document.activeElement) => {

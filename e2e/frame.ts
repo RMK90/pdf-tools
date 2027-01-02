@@ -118,25 +118,78 @@ export async function unfold(frame: Frame): Promise<void> {
   }).toPass();
 }
 
-/** Opens a tab of the editor, and on a phone its options, which lie over the page. */
+/** Chooses a tool of the editor, in its bar or behind "More", as the width of the window has it. */
+export async function useTool(frame: Frame, tool: string): Promise<void> {
+  const editor = frame.locator('[data-editor]');
+  const isOn = () => editor.getAttribute('data-tool');
+  if ((await isOn()) === tool) return;
+  const own = editor.locator(`[data-tool="${tool}"]`);
+  const more = editor.locator('[data-tool=more]');
+  await expect(own.or(more).first()).toBeVisible();
+  // On a phone nothing stands for it: the tool that is on ends with another press.
+  if (tool === 'select' && (await own.count()) === 0) {
+    await press(editor.locator('[data-action=tool-done]'));
+  } else if (tool === 'draw' && (await own.count()) === 0) {
+    // "Mark" holds the pen as well.
+    if ((await isOn()) !== 'highlight') await press(editor.locator('[data-tool=highlight]'));
+    await press(editor.locator('.tool-settings label:has(input[value=pen])'));
+  } else if ((await own.count()) > 0) await press(own);
+  else {
+    await press(more);
+    await press(frame.locator(`[data-more="${tool}"], [data-item="${tool}"]`));
+  }
+  await expect(editor).toHaveAttribute('data-tool', tool);
+}
+
+/** The tools of the editor by the names of the tabs that did the same work before S47. */
+const TAB_TOOLS: Readonly<Record<string, string>> = {
+  ...{ text: 'text', sign: 'sign', draw: 'draw', pages: 'organise', form: 'select' },
+};
+
+/** Opens what was a tab of the editor. Nothing for another tool. */
 export async function openTab(frame: Frame, name: string): Promise<void> {
-  const tab = frame.locator(`[data-tab="${name}"]`);
-  if ((await tab.count()) === 0) return;
-  const isOpen = async () =>
-    (await tab.getAttribute('aria-selected')) === 'true' &&
-    (await tab.getAttribute('aria-expanded')) !== 'false';
-  if (!(await isOpen())) await press(tab);
-  // On a phone, the options of some tabs are one line until somebody asks for them.
-  const line = frame.locator('[data-brief][aria-expanded=false]');
-  await expect(frame.locator('.editor-strip').or(line)).toBeVisible();
-  if ((await line.count()) > 0) await press(line);
-  await expect(frame.locator('.editor-strip')).toBeVisible();
+  if ((await frame.locator('[data-editor]').count()) === 0) return;
+  await useTool(frame, TAB_TOOLS[name] ?? name);
+}
+
+/** The button of the editor that saves, or on a phone the one that opens the choices for it. */
+export const saveButton = (frame: Frame): Locator =>
+  frame.locator(':is([data-split=main], [data-action=save-sheet])');
+
+/** Saves in the editor: with one press, and on a phone with a second one in its sheet. */
+export async function pressSave(frame: Frame): Promise<void> {
+  const open = frame.locator('[data-action=start]');
+  if ((await open.count()) === 0) {
+    await press(saveButton(frame));
+    if ((await frame.locator('[data-action=save-sheet]').count()) === 0) return;
+  }
+  await press(open);
+}
+
+/** The same, until the file is there. */
+export async function saveFile(frame: Frame): Promise<void> {
+  await pressSave(frame);
+  await expect(resultLink(frame)).toBeVisible({ timeout: 30_000 });
+}
+
+/** Whether there is anything to save in the editor. Its button can always be pressed, and says what is missing. */
+export async function expectWork(frame: Frame, hasWork = true): Promise<void> {
+  // While pages are cropped on a phone, the bar with the button lies behind that.
+  await expect(frame.locator(`.save-place[data-has-work="${String(hasWork)}"]`)).toBeAttached();
+}
+
+/** Which tool of the editor is on. */
+export async function expectTool(frame: Frame, name: string): Promise<void> {
+  await expect(frame.locator('[data-editor]')).toHaveAttribute(
+    'data-tool',
+    TAB_TOOLS[name] ?? name,
+  );
 }
 
 /** Opens the pages where they are folded away, as those of "PDF to images" are on a phone. */
 export async function openPages(frame: Frame): Promise<void> {
   await expect(
-    frame.locator('.page-cell, details[data-fold=pages], [data-tab]').first(),
+    frame.locator('.page-cell, details[data-fold=pages], [data-editor]').first(),
   ).toBeAttached();
   await openTab(frame, 'pages');
   await frame.locator('details[data-fold=pages]').evaluateAll((folds) => {

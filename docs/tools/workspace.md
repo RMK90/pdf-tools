@@ -24,6 +24,8 @@ those that show a page to work on, at 1280x900 and 390x844, in all three engines
 
 - A tool fills the window as soon as it has a file, in every state, also while it works and with its result. That
   never depends on what is in the file. The frame sends `fill`, without a value; the page around it takes the height from the window.
+- Without scripts the place of the tool says in one line that it needs them (`tool.needsScripts`, `<noscript>` in `ToolPage.astro`, the only
+  component that has the frame). The line "The tool didn't load" stays away then (`global.css`). Proof: `e2e/recovery.spec.ts`.
 - Every part of a tool stands in `Workspace`, as `stage` or as `side`. Both share one root, so that a tool finds
   its parts in either.
 - Messages of the tool and problems stand in one place (`.says`), which does not move the page.
@@ -66,8 +68,8 @@ Proof: `e2e/one-scrollbar.spec.ts`, for every tool.
 - `split` is the exception: its list of files takes the room that is left and scrolls, at any height, and the panel
   does not.
 - `compare` gives its list what is left, too.
-- `edit-pdf` has a frame of its own: its options lie above the page, and a column of small pages before it, which scrolls, too. It
-  is a second thing to work on, not part of the options (`edit-pdf.md`).
+- `edit-pdf` has all of the window, and a frame of its own (`edit-pdf.md`). Its pages scroll, and so does each panel beside them by itself
+  (`edit-pdf-pages.md`).
 - On a narrow screen the page of every tool with a grid of pages scrolls, and nothing in it. The files of `split` open over the
   page. What is scrolled into view is measured from above the main button and below the bar, which stay in place (`coveredIn`).
 

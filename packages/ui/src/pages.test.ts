@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'vitest';
-import { editPages, initialPages, keptPages, type PageEdit, type PagesState } from './pages.ts';
+import {
+  editPages,
+  initialPages,
+  keptPages,
+  originOf,
+  type PageEdit,
+  type PagesState,
+} from './pages.ts';
 
 const sizes = (count: number) => Array.from({ length: count }, () => ({ width: 1, height: 1 }));
 const start = (count = 6) => initialPages(sizes(count));
@@ -249,6 +256,14 @@ describe('deleting pages while reordering', () => {
     expect(keptPages(marked, 'act').map(({ page }) => page)).toEqual([2]);
   });
 
+  test('one page is named, and of several the number is said', () => {
+    const moved = apply(start(4), { type: 'move', from: 3, to: 0 });
+    const noticeOf = (...positions: number[]) =>
+      editPages(moved, { type: 'remove', positions }).notice;
+    expect(noticeOf(0)).toEqual({ type: 'removed', count: 1, isRemoved: true, page: 4 });
+    expect(noticeOf(0, 1)).toEqual({ type: 'removed', count: 2, isRemoved: true });
+  });
+
   test('a marked page is brought back by deleting it again', () => {
     const back = apply(
       start(3),
@@ -308,5 +323,70 @@ describe('pages from elsewhere', () => {
 
   test('the order of the file has none of them', () => {
     expect(order(apply(start(2), insert(0), { type: 'reset' }))).toEqual([0, 1]);
+  });
+});
+
+describe('putting pages into a gap', () => {
+  const place = (gap: number, ...pages: number[]): PageEdit => ({ type: 'place', pages, gap });
+
+  test('they land there together, in the order in which they stood', () => {
+    const { state, notice } = editPages(start(6), place(5, 3, 0, 1));
+    expect(order(state)).toEqual([2, 4, 0, 1, 3, 5]);
+    expect(notice).toEqual({ type: 'moved-many', count: 3, position: 3 });
+    expect(order(apply(start(4), place(0, 2)))).toEqual([2, 0, 1, 3]);
+    expect(order(apply(start(4), place(4, 0)))).toEqual([1, 2, 3, 0]);
+  });
+
+  test('one page is called by the place that it had', () => {
+    const before = apply(start(4), place(0, 3));
+    expect(editPages(before, place(4, 0)).notice).toEqual({
+      ...{ type: 'moved', page: 2, position: 4, total: 4 },
+    });
+  });
+
+  test('where nothing moves there is no step', () => {
+    for (const edit of [place(1, 1), place(2, 1), place(3, 1, 2), place(1, 1, 2), place(2, 9)])
+      expect(apply(start(4), edit).past).toEqual([]);
+    // Pages that stood apart come together.
+    expect(order(apply(start(4), place(1, 0, 2)))).toEqual([0, 2, 1, 3]);
+  });
+
+  test('a page that is turned is called by its place too, where that is asked for', () => {
+    const before = apply(start(4), place(0, 3));
+    const turn = { type: 'rotate', pages: [0], turn: 90 } as const;
+    expect(editPages(before, { ...turn, byPlace: true }).notice).toMatchObject({ page: 1 });
+    expect(editPages(before, turn).notice).toMatchObject({ page: 4 });
+  });
+});
+
+describe('copies of pages', () => {
+  const duplicate = (...positions: number[]): PageEdit => ({ type: 'duplicate', positions });
+
+  test('they stand together after the last of their pages, in order, turned as those are', () => {
+    const turned = apply(start(4), { type: 'rotate', pages: [2], turn: 90 });
+    const { state } = editPages(turned, duplicate(2, 0));
+    expect(order(state)).toEqual([0, 1, 2, 4, 5, 3]);
+    expect(state.items[4]).toEqual({ page: 5, rotation: 90 });
+    expect(state.shapes[5]).toEqual(state.shapes[2]);
+    expect([4, 5, 3].map((page) => originOf(state, page))).toEqual([0, 2, 3]);
+    expect(state.own).toBe(4);
+  });
+
+  test('a copy of a copy is one of the page that is in a file', () => {
+    const state = apply(start(2), duplicate(0), duplicate(1));
+    expect(order(state)).toEqual([0, 2, 3, 1]);
+    expect(originOf(state, 3)).toBe(0);
+  });
+
+  test('one undo takes them all away, and a number is never given out twice', () => {
+    const state = apply(start(2), duplicate(0, 1), { type: 'undo' });
+    expect(order(state)).toEqual([0, 1]);
+    expect(order(apply(state, { type: 'redo' }))).toEqual([0, 1, 2, 3]);
+    expect(order(apply(state, duplicate(0)))).toEqual([0, 4, 1]);
+  });
+
+  test('without a page there is no step', () => {
+    expect(apply(start(2), duplicate()).past).toEqual([]);
+    expect(apply(start(2), duplicate(7)).past).toEqual([]);
   });
 });

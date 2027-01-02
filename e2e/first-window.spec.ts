@@ -55,6 +55,20 @@ for (const { width, height, toolBy } of windows) {
       await page.setViewportSize({ width, height });
       const frame = await openTool(page, path);
       await chooseFiles(frame, filesFor(id));
+      // The editor has all of the window: its bars, and the page below them.
+      if (id === 'edit-pdf') {
+        const sheet = frame.locator('.stage');
+        await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
+        const save = await placeOf(frame.locator('.save-place button').first());
+        const seen = await placeOf(sheet);
+        expect(save.y).toBeGreaterThanOrEqual(0);
+        expect(save.end).toBeLessThanOrEqual(seen.y);
+        expect(seen.y).toBeLessThan(height / 3);
+        expect(seen.width).toBeGreaterThan(width * 0.5);
+        expect(Math.min(seen.end, height) - seen.y).toBeGreaterThan(height * 0.5);
+        await expect(frame.locator('[data-help-text]')).toHaveCount(0);
+        return;
+      }
       // Where the choices come first on a phone, they are what has to be seen.
       const view = isChosenFirst(id, width)
         ? frame.locator('.workspace-first, .workspace-side > :first-child').first()
@@ -78,17 +92,14 @@ for (const { width, height, toolBy } of windows) {
       // Large enough to recognise the file, and not under the button.
       expect(seen.width).toBeGreaterThan(width * 0.5);
       const isBeside = main.x >= seen.x + seen.width || main.x + main.width <= seen.x;
-      // In the editor it stands in the line of the file.
-      const isAbove = main.end <= seen.y;
-      const shown = isBeside || isAbove ? seen.height : Math.min(seen.end, main.y) - seen.y;
+      const shown = isBeside ? seen.height : Math.min(seen.end, main.y) - seen.y;
       expect(shown).toBeGreaterThan(height * (isChosenFirst(id, width) ? 0.15 : 0.2));
       // One line for the file, and nothing of the large drop zone.
       if (id !== 'compare') {
         expect((await placeOf(frame.locator('.source'))).height).toBeLessThan(70);
       }
-      // The menu "View" of the editor looks like the help, and is folded away too.
       await expect(frame.locator('.help-text:visible')).toHaveCount(0);
-      // What will happen stands beside the button. The editor has more options there, folded away, with words of their own.
+      // What will happen stands beside the button.
       await expect(frame.locator('.start .hint:visible, .start .will:visible')).not.toHaveText('');
       expect((await placeOf(frame.locator('.start'))).end).toBeLessThanOrEqual(height + 1);
       // The editor is measured by its own tests.

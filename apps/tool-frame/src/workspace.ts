@@ -23,6 +23,7 @@ import {
   editPages,
   initialPages,
   moveItem,
+  originOf,
   typeOf,
   type FileEntry,
   type FileState,
@@ -45,6 +46,7 @@ import {
   type StampInput,
   type WordSight,
   type WorkInput,
+  withoutSecrets,
 } from '@pdf-tools/ui';
 import { withSpace } from './cropping.ts';
 import type { StampPlanner } from './stamping.ts';
@@ -339,10 +341,10 @@ export class Workspace implements ToolModel {
     });
     this.pageImages = {
       want: (pages) => {
-        this.#images.want(pages);
+        this.#images.want([...new Set(pages.map(this.#originOf))]);
         void this.#askForImages();
       },
-      get: (page) => this.#images.get(page),
+      get: (page) => this.#images.get(this.#originOf(page)),
       subscribe: (listener) => this.#images.subscribe(listener),
       large: (page, fit) => this.drawPage(0, page, fit),
     };
@@ -648,7 +650,7 @@ export class Workspace implements ToolModel {
         options,
         pages,
         added,
-        input,
+        input: withoutSecrets(this.#state.form, input),
       };
       const onProgress = (share: number, done?: PagesDone) => {
         if (!isCurrent()) return;
@@ -1029,12 +1031,18 @@ export class Workspace implements ToolModel {
     }
   }
 
+  /** A copy of a page is read and drawn as the page that it is a copy of. */
+  readonly #originOf = (page: number): number => {
+    const { pages } = this.#state;
+    return pages === undefined ? page : originOf(pages, page);
+  };
+
   /** What a page says, whichever file it is in. Its links lead to pages by their numbers among all of them. */
   async #readPage(
     page: number,
     lines: readonly LineChange[] = [],
   ): Promise<PageToRead | undefined> {
-    const first = this.#added?.sourceOf(page)?.first ?? 0;
+    const first = this.#added?.sourceOf(this.#originOf(page))?.first ?? 0;
     const read = await this.#inFirst(
       (engine, id, at) => engine.pageToRead(id, at, this.#linesIn(page, lines)),
       page,
@@ -1052,6 +1060,15 @@ export class Workspace implements ToolModel {
     lines: readonly LineChange[] = [],
   ): Promise<TextsFrom | undefined> {
     const { pages } = this.#state;
+    const origin = this.#originOf(from);
+    if (origin !== from) {
+      const read = await this.#inFirst(
+        // Without any time, it is this page alone.
+        (engine, id, at) => engine.textsFrom(id, at, 0, this.#linesIn(from, lines)),
+        from,
+      );
+      return read && { texts: read.texts.slice(0, 1), next: from + 1 };
+    }
     const source = this.#added?.sourceOf(from);
     // The file of this page was let go, since nothing brings its pages back.
     if (pages !== undefined && from >= pages.own && source === undefined)
@@ -1085,7 +1102,13 @@ export class Workspace implements ToolModel {
   /** Changed lines of the file that a page is in, with the numbers of pages that it has itself. */
   #linesIn(page: number, lines: readonly LineChange[]): readonly LineChange[] {
     const own = { first: 0, count: this.#state.pages?.own ?? 0 };
-    const { first, count } = this.#added?.sourceOf(page) ?? own;
+    const origin = this.#originOf(page);
+    const { first, count } = this.#added?.sourceOf(origin) ?? own;
+    // What is changed on a copy is changed there alone.
+    if (origin !== page)
+      return lines
+        .filter((one) => one.page === page)
+        .map(({ line, text }) => ({ page: origin - first, line, text }));
     return lines
       .filter((one) => one.page >= first && one.page < first + count)
       .map(({ page: at, line, text }) => ({ page: at - first, line, text }));
@@ -1093,8 +1116,9 @@ export class Workspace implements ToolModel {
 
   /** The document that a page of the first file is in, which can be one that was added, and its number there. */
   async #placeOf(entry: FileEntry, page: number): Promise<{ id: DocumentId; at: number }> {
-    const { key, file, first } = this.#added?.sourceOf(page) ?? { ...entry, first: 0 };
-    return { id: await this.#idOf(key, file), at: page - first };
+    const origin = this.#originOf(page);
+    const { key, file, first } = this.#added?.sourceOf(origin) ?? { ...entry, first: 0 };
+    return { id: await this.#idOf(key, file), at: origin - first };
   }
 
   drawResult(page: number, fit: number, part = 0): Promise<Thumbnail | undefined> {
@@ -1194,7 +1218,7 @@ export class Workspace implements ToolModel {
   }
 
   #addedIn(pages: PagesState | undefined): readonly AddedFile[] {
-    return this.#sourcesOf(pages?.items.map(({ page }) => page) ?? []);
+    return this.#sourcesOf(pages?.items.map(({ page }) => originOf(pages, page)) ?? []);
   }
 
   /** The pages of the file that is first in the list now, once it is open. */
