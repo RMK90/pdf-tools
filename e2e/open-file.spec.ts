@@ -48,10 +48,8 @@ const choose = (frame: Frame, files: readonly ReturnType<typeof named>[]) =>
 
 /** The name that the card gives a tool, or a page of one. */
 const nameOf = (id: string, locale: Locale) => {
-  const own = openVariants[id];
-  const text = toolContent[own?.tool ?? id];
-  const page = own?.isNamed ? text?.variants[own.variant]?.[locale]?.h1 : undefined;
-  return page ?? text?.name[locale] ?? 'missing';
+  if (id === 'id-photo') return wordsOf(locale).idPhoto;
+  return toolContent[openVariants[id]?.tool ?? id]?.name[locale] ?? 'missing';
 };
 const names = (frame: Frame) => frame.locator('.open-choices li strong');
 const isAt = (page: Page, id: string, locale: Locale = 'en') =>

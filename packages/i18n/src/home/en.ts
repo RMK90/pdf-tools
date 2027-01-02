@@ -52,6 +52,7 @@ export const home: HomeWords = {
     hidden: { figure: '14 of 56', on: 'public PDFs had hidden text' },
     ocr: { figure: '7 languages', on: 'Arabic and six more' },
   },
+  idPhoto: 'Passport photo',
   star: 'Star a tool to keep it at the top.',
   source: { title: 'Open source', text: 'Anyone can read the code.' },
   languages: { title: 'Seven languages', text: 'Most tools in all seven.' },

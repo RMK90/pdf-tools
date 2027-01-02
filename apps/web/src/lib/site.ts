@@ -16,6 +16,7 @@ import {
   pageFor,
   statedPrivacyFacts,
   statedPrivacyFactsWithAds,
+  homeWords,
   toolContent,
   type GuideText,
   type LegalId,
@@ -224,6 +225,7 @@ export function tablesPage({ variant, locale }: Page): Page | undefined {
 /** What a tool is called where it stands in a list. A page with a card of its own has its heading. */
 export function nameOf(page: Page): string {
   const { id, locale, tool, variant } = page;
+  if (isNewHome && variant?.id === 'id-photo') return homeWords[locale].idPhoto;
   if (variant !== undefined) return contentOf(page).h1;
   const name = toolContent[tool?.id ?? '']?.name[locale];
   if (name === undefined) throw new Error(`No name for page "${id}"`);
@@ -377,7 +379,7 @@ export function searchEntries(locale: Locale): (Entry & { readonly page: Page })
     page,
     tool: page.tool?.id ?? '',
     variant: page.variant?.id,
-    name: page.variant === undefined ? nameOf(page) : contentOf(page).h1,
+    name: nameOf(page),
     words: page.variant === undefined ? searchTextOf(page) : exactSearchTextOf(page),
     ownWords: page.variant === undefined ? undefined : ownSearchTextOf(page) || undefined,
   }));

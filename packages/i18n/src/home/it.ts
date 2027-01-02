@@ -52,6 +52,7 @@ export const home: HomeWords = {
     hidden: { figure: '14 su 56', on: 'PDF pubblici avevano testo nascosto' },
     ocr: { figure: '7 lingue', on: 'italiano e altre sei' },
   },
+  idPhoto: 'Fototessera',
   star: 'Metti la stella a uno strumento per tenerlo in alto.',
   source: { title: 'Codice aperto', text: 'Chiunque può leggere il codice.' },
   languages: { title: 'Sette lingue', text: 'La maggior parte degli strumenti, in tutte e sette.' },

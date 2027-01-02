@@ -180,9 +180,13 @@ export default defineConfig(({ mode }) => {
         words: idPhotoWords[locale].tool,
       })),
       byLanguage('virtual:home', 'loadHomeWords', (locale) => {
-        const { card, open } = homeWords[locale];
+        const { card, open, idPhoto } = homeWords[locale];
         const { title, text } = card;
-        return { card: { title, text }, open, tools: openTexts(tools, toolContent, locale) };
+        return {
+          card: { title, text },
+          open,
+          tools: openTexts(tools, toolContent, locale, { 'id-photo': idPhoto }),
+        };
       }),
       hostingFiles(),
     ],

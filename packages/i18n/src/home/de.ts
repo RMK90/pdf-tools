@@ -53,6 +53,7 @@ export const home: HomeWords = {
     hidden: { figure: '14 von 56', on: 'öffentlichen PDFs hatten versteckten Text' },
     ocr: { figure: '7 Sprachen', on: 'Deutsch und sechs weitere' },
   },
+  idPhoto: 'Passbild',
   star: 'Mit dem Stern bleibt ein Tool oben.',
   source: { title: 'Offener Quellcode', text: 'Jeder kann den Code lesen.' },
   languages: { title: 'Sieben Sprachen', text: 'Die meisten Tools in allen sieben.' },

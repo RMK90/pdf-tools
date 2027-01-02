@@ -17,6 +17,8 @@ export function openTexts(
   tools: readonly ToolDefinition[],
   content: Readonly<Record<string, ToolContent>>,
   locale: Locale,
+  /** Shorter names than the headings of the pages, by id. */
+  names: Readonly<Record<string, string>> = {},
 ): OpenToolText[] {
   return openIds.flatMap((id) => {
     const own = openVariants[id];
@@ -25,7 +27,7 @@ export function openTexts(
     if (tool === undefined || text === undefined) return [];
     const page = own === undefined ? undefined : text.variants[own.variant]?.[locale];
     if (own !== undefined && page === undefined) return [];
-    const name = own?.isNamed === true ? page?.h1 : text.name[locale];
+    const name = names[id] ?? (own?.isNamed === true ? page?.h1 : text.name[locale]);
     const summary = (own?.isNamed === true ? page?.summary : undefined) ?? text.summary[locale];
     // Some tools are written in some languages alone, and have empty texts in the others.
     if (!name || !summary) return [];

@@ -29,6 +29,11 @@ test.each(Object.keys(locales) as Locale[])('each of them has its words in "%s"'
   expect(written).toContain(OPENS_PDF);
 });
 
+test('a page can stand there under a shorter name', () => {
+  const short = openTexts(shown, toolContent, 'en', { 'id-photo': 'Short' });
+  expect(short.find(({ id }) => id === 'id-photo')?.name).toBe('Short');
+});
+
 test('the first offer is the one that fits the file best', () => {
   const first = Object.entries(openChoices).map(([kind, [id]]) => [kind, id]);
   expect(Object.fromEntries(first)).toEqual({

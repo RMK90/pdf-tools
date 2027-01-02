@@ -49,7 +49,7 @@ export const editPdf: LocalContent = {
     ],
   },
   name: 'PDF bearbeiten',
-  summary: 'Text einfügen, unterschreiben und Seiten ordnen.',
+  summary: 'PDFs ausfüllen, unterschreiben, markieren und ändern.',
   keywords: [
     'pdf editor',
     'pdf ändern',

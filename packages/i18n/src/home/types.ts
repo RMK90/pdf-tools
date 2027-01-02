@@ -55,6 +55,8 @@ export interface HomeWords {
     readonly hidden: Measured;
     readonly ocr: Measured;
   };
+  /** The page for ID photos in a list. Its own heading is a sentence. */
+  readonly idPhoto: string;
   readonly star: string;
   /** For a build with all seven. */
   readonly languages: { readonly title: string; readonly text: string };

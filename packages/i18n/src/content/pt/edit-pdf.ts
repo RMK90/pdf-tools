@@ -49,7 +49,7 @@ export const editPdf: LocalContent = {
     ],
   },
   name: 'Editar PDF',
-  summary: 'Adicione texto a um PDF, assine e organize as páginas.',
+  summary: 'Preencha, assine, marque e altere um PDF.',
   keywords: [
     'editor de pdf',
     'editor pdf',
