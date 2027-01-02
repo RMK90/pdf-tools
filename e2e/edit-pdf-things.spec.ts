@@ -471,6 +471,15 @@ test.describe('the marker', () => {
   });
 });
 
+test('two clicks on the gap behind a word choose that word', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const ui = await open(page, book);
+  const word = await boxOf(wordsOn(ui).first());
+  await page.mouse.dblclick(word.x + word.width - 1, word.y + word.height / 2);
+  await expect(wordBar(ui)).toBeVisible();
+  expect((await ui.frame.evaluate(() => getSelection()?.toString()))?.trim()).toBe('Reading');
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: PHONE, hasTouch: true });
 

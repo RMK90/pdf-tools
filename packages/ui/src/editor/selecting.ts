@@ -277,6 +277,12 @@ export function useSelecting({ root, pages, reads, marker }: Setup): Selecting {
   useEffect(() => {
     const onChange = () => {
       const selection = getSelection();
+      // Two taps on the gap behind a word, as behind "to": nobody wants to mark a blank.
+      const blank = stop.current === undefined ? blankOf(selection) : undefined;
+      if (blank !== undefined) {
+        selection?.selectAllChildren(blank);
+        return;
+      }
       const ends = hasSelection() ? [selection?.anchorNode, selection?.focusNode] : [];
       const found = ends.flatMap((node) => {
         const element = node instanceof Element ? node : node?.parentElement;
@@ -325,6 +331,15 @@ export function useSelecting({ root, pages, reads, marker }: Setup): Selecting {
       return isKept;
     },
   };
+}
+
+/** The word whose gap is all that is selected. */
+function blankOf(selection: Selection | null): Element | undefined {
+  if (selection === null || selection.isCollapsed || selection.toString().trim() !== '')
+    return undefined;
+  const [anchor, focus] = [selection.anchorNode, selection.focusNode];
+  const word = anchor === focus ? anchor?.parentElement?.closest('[data-word]') : undefined;
+  return word ?? undefined;
 }
 
 export const hasSelection = (): boolean => {
