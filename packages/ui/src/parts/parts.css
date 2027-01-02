@@ -532,8 +532,13 @@
 .part-segment:last-child {
   padding-inline-end: 0.25rem;
 }
+/* All are as wide as each other, but none is narrower than its longest word. */
 .part-choice[data-wide] .part-segment {
   flex: 1 1 0;
+  min-inline-size: min-content;
+}
+.part-choice[data-wide] .part-segment-face {
+  min-inline-size: 2.5rem;
 }
 .part-segment > input,
 .part-dot > input {

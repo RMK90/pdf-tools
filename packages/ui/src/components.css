@@ -2523,7 +2523,8 @@ html:has(.files-sheet) {
 }
 .number[data-inline] > .part-field {
   flex: 1;
-  grid-template-columns: minmax(0, 1fr) 8rem;
+  /* The longest word of the label has room, and the field gives way. */
+  grid-template-columns: minmax(min-content, 1fr) minmax(5rem, 8rem);
   align-items: center;
   column-gap: var(--space-3);
 }
