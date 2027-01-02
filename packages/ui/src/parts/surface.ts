@@ -15,6 +15,22 @@ export const focusablesIn = (root: Element): HTMLElement[] =>
 
 export const isRtl = (element: Element): boolean => getComputedStyle(element).direction === 'rtl';
 
+let returned: WeakRef<Element> | undefined;
+/**
+ * Whether an element has the focus only because something closed that had it. Then nobody has gone there, and what was
+ * made in the meantime may have it.
+ */
+export const isReturned = (element: Element): boolean => returned?.deref() === element;
+if (typeof document !== 'undefined')
+  for (const name of ['pointerdown', 'keydown'])
+    document.addEventListener(
+      name,
+      () => {
+        returned = undefined;
+      },
+      { capture: true, passive: true },
+    );
+
 interface Leaves {
   readonly surface: Place;
   /** A press on it is none beside the surface: the button that opens it closes it as well. */
@@ -44,9 +60,13 @@ export function useSurface({ surface, by, onClose, keepsFocus, first, isFirm }: 
       const isLost = now === null || now === document.body || surface.current?.contains(now);
       if (!isLost) return;
       const back = before instanceof HTMLElement && before !== document.body ? before : by?.current;
-      // Drawn again first: what had the focus may be gone by then.
+      // Drawn again first: what had the focus may be gone by then, and what came instead may have taken it.
       queueMicrotask(() => {
-        if (back?.isConnected === true) back.focus({ preventScroll: true });
+        const taken = document.activeElement;
+        if (taken !== null && taken !== document.body && taken !== now) return;
+        if (back?.isConnected !== true) return;
+        back.focus({ preventScroll: true });
+        returned = new WeakRef(back);
       });
     };
   }, []);
@@ -150,6 +170,15 @@ export function useArrowKeys(bar: Place): (event: KeyboardEvent) => void {
       if (button === to) button.dataset.stop = '';
       else delete button.dataset.stop;
     }
-    to.focus({ preventScroll: true });
+    focusBeside(to);
   };
+}
+
+/** Safari takes the selection back when something else gets the focus. A bar for selected words needs it. */
+export function focusBeside(element: HTMLElement | null | undefined): void {
+  const selection = getSelection();
+  const { isCollapsed, anchorNode, anchorOffset, focusNode, focusOffset } = selection ?? {};
+  element?.focus({ preventScroll: true });
+  if (isCollapsed === false && selection?.isCollapsed === true && anchorNode && focusNode)
+    selection.setBaseAndExtent(anchorNode, anchorOffset ?? 0, focusNode, focusOffset ?? 0);
 }

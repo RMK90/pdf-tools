@@ -26,7 +26,6 @@ import type { PagesState } from './pages.ts';
 import { PictureReportView } from './picture-report.tsx';
 import { RedactRefusal, RedactReportView } from './redact-report.tsx';
 import { RepairReportView } from './repair-report.tsx';
-import type { EditorMode } from './editor-mode.ts';
 import type { ExcelMode } from './excel-mode.ts';
 import type { ScanMode } from './scan-mode.ts';
 import { SizeReportView } from './size-report.tsx';
@@ -35,6 +34,7 @@ import { Parts, useLanguage } from './text.tsx';
 import type { WordScanMode } from './word-scan-mode.ts';
 import { WordRefusal, WordResult, type Before } from './word-tool.tsx';
 import { Workspace } from './workspace.tsx';
+import { Button } from './parts/index.ts';
 
 /** A heading that takes the focus when it appears, so that the change is noticed. */
 function StepHeading({ id, text }: { id?: string; text: string }) {
@@ -68,15 +68,9 @@ export function Working({ job, labels, scan, onCancel, onStop }: WorkingProps) {
       <StepHeading id={id} text={labels.working} />
       <progress class="progress" aria-labelledby={id} value={job.share} max={1} />
       {scan !== undefined && pages !== undefined && <scan.Pages pages={pages} />}
-      <button
-        type="button"
-        class="button"
-        data-kind="plain"
-        data-action={keepsPages ? 'stop' : 'cancel'}
-        onClick={keepsPages ? onStop : onCancel}
-      >
+      <Button data-action={keepsPages ? 'stop' : 'cancel'} onPress={keepsPages ? onStop : onCancel}>
         {keepsPages ? scan.stop : t('progress.cancel')}
-      </button>
+      </Button>
     </section>
   );
 }
@@ -104,7 +98,6 @@ interface AnswerProps {
   readonly scan: ScanMode | undefined;
   readonly wordScan: WordScanMode | undefined;
   readonly excel: ExcelMode | undefined;
-  readonly editor: EditorMode | undefined;
   readonly before: Before;
   readonly onRows: () => void;
   /** Makes the copy that keeps some kinds. Undefined if that would remove nothing. */
@@ -118,7 +111,7 @@ interface AnswerProps {
 
 /** What the work found out, when there is no file to hand over. */
 export function Answer(props: AnswerProps) {
-  const { model, report, labels, scan, wordScan, excel, archive, before, editor } = props;
+  const { model, report, labels, scan, wordScan, excel, archive, before } = props;
   const { onRows, onDecide, onKeep, onChange, onRestart } = props;
   const { t } = useLanguage();
   const title = () => {
@@ -151,9 +144,6 @@ export function Answer(props: AnswerProps) {
       {report.type === 'excel' && excel !== undefined && (
         <excel.Answer {...{ report, model, before, onRows }} />
       )}
-      {(report.type === 'lines' || report.type === 'finish') && editor !== undefined && (
-        <editor.Report report={report} onKeep={onKeep} />
-      )}
       {report.type === 'compare' && <CompareView report={report} model={model} />}
       {report.type === 'scan' && scan !== undefined && <scan.Answer {...{ report, onRestart }} />}
       {(report.type === 'archive' || report.type === 'unpacked') && archive !== undefined && (
@@ -175,13 +165,13 @@ function GoOn({ onChange, onRestart }: GoOnProps) {
   return (
     <div class="job-actions">
       {onChange && (
-        <button type="button" class="button" data-kind="plain" onClick={onChange}>
+        <Button kind="plain" onPress={onChange}>
           {t('result.change')}
-        </button>
+        </Button>
       )}
-      <button type="button" class="button" data-kind="plain" onClick={onRestart}>
+      <Button kind="plain" onPress={onRestart}>
         {t('result.restart')}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -237,7 +227,6 @@ interface ResultProps {
   readonly pages: PagesState | undefined;
   readonly scan: ScanMode | undefined;
   readonly excel: ExcelMode | undefined;
-  readonly editor: EditorMode | undefined;
   readonly wordScan: WordScanMode | undefined;
   readonly archive: ArchiveMode | undefined;
   readonly onChange: () => void;
@@ -332,7 +321,6 @@ function ResultWords({
   idPhoto,
   photo,
   scan,
-  editor,
 }: ResultProps) {
   const { locale, t, parts } = useLanguage();
   const size = <bdi>{formatBytes(locale, bytes)}</bdi>;
@@ -372,14 +360,10 @@ function ResultWords({
       );
     case 'inspect':
       return <InspectedReportView report={report} labels={labels.options} />;
+    // The editor shows these in its own window.
     case 'lines':
     case 'finish':
-      return (
-        <>
-          <p class="hint">{size}</p>
-          {editor !== undefined && <editor.Report report={report} />}
-        </>
-      );
+      return null;
     case 'letters':
       return <LettersReportView report={report} labels={labels} />;
     case 'scan':

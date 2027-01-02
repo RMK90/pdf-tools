@@ -4,6 +4,7 @@ import type { ToolModel } from './model.ts';
 import type { PagesState } from './pages.ts';
 import type { PlacedProps } from './placed-items.tsx';
 import type { Surroundings } from './placement.ts';
+import type { EditorSetup, EditorSheet, ObjectBar } from './editor/contract.ts';
 
 /** What a part of a tool needs to work on the page that is open, in its own tool or in the editor. */
 export interface StageSetup {
@@ -24,11 +25,17 @@ export interface StageSetup {
   readonly surroundings?: () => Surroundings;
   /** Tells people who cannot see it. */
   readonly say: (text: string) => void;
+  /** In the editor alone: see `EditorSetup` in "editor/contract.ts". */
+  readonly tool?: EditorSetup['tool'];
+  readonly onTool?: EditorSetup['onTool'];
+  readonly onPlaced?: EditorSetup['onPlaced'];
+  readonly isWide?: boolean;
+  readonly hint?: EditorSetup['hint'];
 }
 
 /**
  * What such a part shows. A hook makes it, so that the same code is a tool of its own and a tab of the
- * editor (docs/tools/edit-pdf.md, "A new tab").
+ * editor (docs/tools/edit-pdf.md, "A new tool").
  */
 export interface StageView {
   readonly options: ComponentChildren;
@@ -40,7 +47,7 @@ export interface StageView {
   /** What lies on the open page and can be moved there. Keys come from `newKey`. */
   readonly things?: Pick<
     PlacedProps,
-    'items' | 'onChange' | 'onRemove' | 'onOpen' | 'onSettle' | 'hint'
+    'items' | 'onChange' | 'onRemove' | 'onDuplicate' | 'onOpen' | 'onSettle' | 'hint'
   >;
   /** Lies over all things, such as the box that is typed in, or fields. */
   readonly over?: ComponentChildren;
@@ -55,8 +62,15 @@ export interface StageView {
   readonly pulls?: boolean;
   /** A click on the page beside all things. */
   readonly onBlank?: PlacedProps['onBlank'];
+  /** Enter on the page: puts something where there is room in view. */
+  readonly onPlace?: PlacedProps['onPlace'];
   /** Buttons for the chosen thing, if it is one of these. */
   readonly tools?: ComponentChildren;
+  /** These four are described at `EditorStageView` in "editor/contract.ts". */
+  readonly settings?: ComponentChildren;
+  readonly bar?: ObjectBar | undefined;
+  readonly sheet?: EditorSheet | undefined;
+  readonly hint?: string;
   readonly problem?: string | undefined;
   readonly first?: FirstStepProps;
   readonly help?: string;

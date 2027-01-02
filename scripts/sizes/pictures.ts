@@ -115,7 +115,7 @@ async function useTool(browser: Browser, address: string, file: Chosen): Promise
     await page.goto(address);
     const frame = page.frameLocator('#tool-frame iframe');
     await frame.locator('input[type=file]').setInputFiles(file);
-    await press(frame.locator('[data-action=start]:enabled'));
+    await press(frame.locator('[data-action=start]:not([aria-disabled=true])'));
     const link = frame.locator('a[download][data-kind=main]');
     await link.waitFor();
     const event = page.waitForEvent('download');

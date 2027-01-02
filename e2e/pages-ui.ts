@@ -5,6 +5,7 @@ import * as mupdf from 'mupdf';
 import { chooseFiles, openPages, openTool, pdfFile, press, toolPages, unfold } from './frame.ts';
 
 export { press };
+export { putOnPage } from './put-on-page.ts';
 
 /** The tools that show the pages of a file, each in every locale. */
 export const pageTools = toolPages.filter((page) => page.tool?.run.pages !== undefined);
@@ -182,6 +183,19 @@ export async function pull(page: Page, from: Spot, to: Spot) {
   await page.mouse.down();
   await page.mouse.move(to.x, to.y, { steps: 8 });
   await page.mouse.up();
+}
+
+/** What can be done with the chosen one. On a phone most of it is behind the last button of the bar. */
+export async function act(frame: Frame, name: string): Promise<void> {
+  const bar = frame.locator('.part-floating-bar');
+  await expect(bar).toBeVisible();
+  const own = bar.locator(`[data-action=${name}]`);
+  if ((await own.count()) > 0) {
+    await press(own);
+    return;
+  }
+  await press(bar.locator('[data-fold-more] button'));
+  await press(frame.locator(`[role=menu] [data-item=${name}]`));
 }
 
 export const tool = (id: string, locale: Locale = 'en') => {

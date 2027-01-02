@@ -38,34 +38,39 @@ export function NumberInput({
   const shown = (of: number) => (isEmptyAtZero && of === 0 ? '' : String(of));
   return (
     <div class="number" data-inline={isInline || undefined}>
-      <label for={id}>{label}</label>
-      <input
-        id={id}
-        class="text-input"
-        type="number"
-        min={min}
-        max={max}
-        step={isInteger ? 1 : 'any'}
-        placeholder={placeholder === undefined ? undefined : String(placeholder)}
-        value={draft ?? shown(value)}
-        onInput={({ currentTarget }) => {
-          setDraft(currentTarget.value);
-          const typed = currentTarget.valueAsNumber;
-          const canBeTaken =
-            typed >= min && typed <= max && (!isInteger || Number.isInteger(typed));
-          const isCleared = isEmptyAtZero && currentTarget.value === '' && Number.isNaN(typed);
-          if (isLive && isCleared) onChange(whenEmpty);
-          else if (isLive && canBeTaken) onChange(typed);
-        }}
-        onChange={({ currentTarget }) => {
-          const typed = currentTarget.valueAsNumber;
-          const entered = isInteger ? Math.round(typed) : typed;
-          const inside = Number.isNaN(entered) ? whenEmpty : Math.min(Math.max(entered, min), max);
-          currentTarget.value = shown(inside);
-          setDraft(undefined);
-          onChange(inside);
-        }}
-      />
+      <div class="part-field">
+        <label for={id}>{label}</label>
+        <div class="part-field-box">
+          <input
+            id={id}
+            type="number"
+            min={min}
+            max={max}
+            step={isInteger ? 1 : 'any'}
+            placeholder={placeholder === undefined ? undefined : String(placeholder)}
+            value={draft ?? shown(value)}
+            onInput={({ currentTarget }) => {
+              setDraft(currentTarget.value);
+              const typed = currentTarget.valueAsNumber;
+              const canBeTaken =
+                typed >= min && typed <= max && (!isInteger || Number.isInteger(typed));
+              const isCleared = isEmptyAtZero && currentTarget.value === '' && Number.isNaN(typed);
+              if (isLive && isCleared) onChange(whenEmpty);
+              else if (isLive && canBeTaken) onChange(typed);
+            }}
+            onChange={({ currentTarget }) => {
+              const typed = currentTarget.valueAsNumber;
+              const entered = isInteger ? Math.round(typed) : typed;
+              const inside = Number.isNaN(entered)
+                ? whenEmpty
+                : Math.min(Math.max(entered, min), max);
+              currentTarget.value = shown(inside);
+              setDraft(undefined);
+              onChange(inside);
+            }}
+          />
+        </div>
+      </div>
     </div>
   );
 }

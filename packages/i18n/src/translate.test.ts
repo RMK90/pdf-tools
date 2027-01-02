@@ -40,7 +40,7 @@ test('on a touch screen, every message that says "click" says "tap"', () => {
       else if (clicks[locale].test(text)) expect([...texts.keys()]).toContain(`${key}.tap`);
     }
   }
-  expect(createTranslator('en')('text.how')).toContain('click');
-  expect(createTranslator('en', { isTouch: true })('text.how')).toContain('tap');
+  expect(createTranslator('en')('first.add-text')).toContain('Click');
+  expect(createTranslator('en', { isTouch: true })('first.add-text')).toContain('Tap');
   expect(createTranslator('ar', { isTouch: true })('nav.language')).toBe('اللغة');
 });

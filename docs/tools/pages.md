@@ -52,7 +52,7 @@ Delete, the turns and the moves act on the page that has the focus, whatever put
 (`onFocusIn` and the position of the key in `page-grid.tsx`). If it is one of several chosen pages, all of them go. If it is not
 chosen, it goes alone, and the chosen ones stay. Undo leaves the focus on the page where it was, also when that page moves to another row.
 A page that stays in the grid, marked as deleted, is read out with its number, not as a count.
-Proof: `e2e/reorder.spec.ts`, and `e2e/edit-pdf.spec.ts` for the pages beside the large one.
+Proof: `e2e/reorder.spec.ts`, and `e2e/edit-pdf-panels.spec.ts` for the small pages of the editor.
 
 ## Names of the results
 

@@ -1,6 +1,7 @@
 import { formatBytes, formatSaving } from './format.ts';
 import type { SizeReport } from './model.ts';
 import { Parts, useLanguage } from './text.tsx';
+import { Button } from './parts/index.ts';
 
 interface Props {
   readonly report: SizeReport;
@@ -42,15 +43,9 @@ export function SizeReportView({ report, after, onAsPictures }: Props) {
           <p id="size-loses" class="hint">
             {t('size.asPicturesLoses')}
           </p>
-          <button
-            type="button"
-            class="button"
-            data-kind="plain"
-            aria-describedby="size-loses"
-            onClick={onAsPictures}
-          >
+          <Button aria-describedby="size-loses" onPress={onAsPictures}>
             {t('size.asPictures')}
-          </button>
+          </Button>
         </div>
       )}
     </div>

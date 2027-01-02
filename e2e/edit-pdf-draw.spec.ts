@@ -1,21 +1,28 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
-import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
+import { createTranslator, type Locale } from '@pdf-tools/i18n';
 import * as mupdf from 'mupdf';
 import { photoJpeg } from '../fixtures/pictures.ts';
 import { readQr } from '../fixtures/qr-reader.ts';
 import { draw } from './draw.ts';
 import {
   chooseFiles,
+  expectTool,
+  expectWork,
   fixtureFile,
-  openTab,
   openTool,
   pdfFile,
   resultLink,
+  saveButton,
+  saveFile,
   toolPages,
+  useTool,
 } from './frame.ts';
+import { movePages, withPages } from './editor-ui.ts';
+import { orderOf, organise, organiser } from './organise-ui.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { controls, download, openPdf, press, pull, swipe, tool } from './pages-ui.ts';
+import { download, openPdf, press, pull, swipe, tool } from './pages-ui.ts';
+import { expectNothingMoves, expectTargets } from './screen-measures.ts';
 import { toolLocales } from './site.ts';
 
 /** Drawing on the pages, in the editor. See docs/tools/edit-pdf-draw.md. */
@@ -26,19 +33,18 @@ const own = toolLocales.filter((locale) =>
 const WORK = { timeout: 30_000 };
 const WIDE = { width: 1280, height: 900 };
 const PHONE = { width: 390, height: 844 };
-const DRAWS = ['pen', 'line', 'arrow', 'box', 'oval', 'note', 'select'];
+const SHAPES = ['box', 'oval', 'line', 'arrow'];
 type Spot = readonly [x: number, y: number];
 
 function editor(frame: Frame, locale: Locale) {
-  const ui = controls(frame, locale, ID);
   const t = createTranslator(locale);
   return {
-    ...ui,
-    frame,
-    says: createSays(locale, ui.labels.says),
-    strip: frame.locator('.editor-strip'),
-    /** In their place on a phone. */
-    brief: frame.locator('[data-brief]'),
+    ...organiser(frame, locale),
+    /** Of the tool that is on, or of the thing that is chosen. */
+    settings: frame.locator('.tool-settings'),
+    bar: frame.locator('.part-floating-bar'),
+    sheetOf: (name: string) => frame.locator(`[data-sheet=${name}]`),
+    hint: frame.locator('.part-hint'),
     stage: frame.locator('.stage-scroller'),
     paper: frame.locator('.stage'),
     layer: frame.locator('.draw-layer'),
@@ -46,12 +52,12 @@ function editor(frame: Frame, locale: Locale) {
     lines: frame.locator('.placed-drawing path:first-child'),
     note: frame.locator('.note-box textarea'),
     typing: frame.getByRole('textbox', { name: t('text.typing') }),
-    link: frame.locator('.editor-strip input[inputmode=url]'),
-    problem: frame.locator('.stage-box .problem'),
+    link: frame.locator('[data-sheet=code] input'),
+    problem: frame.locator(':is([data-sheet] [role=alert], .editor-alert):not(:empty)'),
     act: (name: string) => frame.locator(`[data-action="${name}"]`),
     item: (name: string) => frame.locator(`[data-item="${name}"]`),
-    undo: ui.button(t('pages.undo')),
-    redo: ui.button(t('pages.redo')),
+    undo: frame.locator('[data-history=undo]').first(),
+    redo: frame.locator('[data-history=redo]').first(),
   };
 }
 type Editor = ReturnType<typeof editor>;
@@ -61,7 +67,7 @@ async function open(page: Page, locale: Locale = 'en', pages = 2) {
   const ui = editor(frame, locale);
   await chooseFiles(frame, [pdfFile('report.pdf', pages)]);
   await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
-  await openTab(frame, 'draw');
+  await useTool(frame, 'draw');
   return ui;
 }
 
@@ -70,31 +76,30 @@ const boxOf = async (locator: Locator) => {
   if (box === null) throw new Error('Not visible');
   return box;
 };
-/** On a phone the options lie over the page until they are closed. */
-async function putAway(ui: Editor) {
-  const close = ui.strip.locator('[data-close]');
-  if ((await close.count()) > 0) await press(close);
+/** Chooses a tool, or a shape and its tool, by the names of the file. */
+async function choose(ui: Editor, name: string) {
+  if (SHAPES.includes(name)) {
+    await useTool(ui.frame, 'shape');
+    await press(ui.settings.locator(`label:has(input[value="${name}"])`));
+    await expect(ui.settings.locator(`input[value="${name}"]`)).toBeChecked();
+    return;
+  }
+  await useTool(ui.frame, { pen: 'draw', code: 'qr' }[name] ?? name);
 }
-/** Chooses one of a row of choices, by its value. */
-async function choose(ui: Editor, value: string, of = ui.strip.locator('.chips')) {
-  await openTab(ui.frame, 'draw');
-  const isOver = (await ui.strip.locator('[data-close]').count()) > 0;
-  await of.locator(`label:has(input[value="${value}"])`).click();
-  // On a phone, the options are one line again as soon as a tool that draws is chosen.
-  if (isOver && DRAWS.includes(value)) await expect(ui.strip).toHaveCount(0);
-  else await expect(of.locator(`input[value="${value}"]`)).toBeChecked();
+/** One of the choices that open at a button, in the settings of a tool or the bar of a thing. */
+async function pick(ui: Editor, name: 'thickness' | 'fill', value: string) {
+  await press(ui.frame.locator(`[data-pick=${name}]`).first());
+  await press(ui.frame.locator(`[data-item="${value}"]`));
 }
 /** Pixels from the top left corner of the page that is open. */
 async function drag(page: Page, ui: Editor, from: Spot, to: Spot) {
-  await putAway(ui);
   // To choose one of many options, the browser of a test scrolls the whole site.
   await draw(ui.stage);
   const { x, y } = await boxOf(ui.paper);
   await pull(page, { x: x + from[0], y: y + from[1] }, { x: x + to[0], y: y + to[1] });
 }
 async function save(page: Page, ui: Editor) {
-  await press(ui.start);
-  await expect(resultLink(ui.frame)).toBeVisible(WORK);
+  await saveFile(ui.frame);
   return download(page, resultLink(ui.frame));
 }
 
@@ -163,7 +168,7 @@ for (const locale of own) {
         await choose(ui, 'box');
         await drag(page, ui, [60, 250], [200, 300]);
         await choose(ui, 'oval');
-        await choose(ui, 'yellow');
+        await pick(ui, 'fill', 'yellow');
         await drag(page, ui, [220, 250], [320, 300]);
         await choose(ui, 'note');
         await drag(page, ui, [60, 340], [60, 340]);
@@ -176,8 +181,7 @@ for (const locale of own) {
         await ui.link.fill('example.com/a');
         await press(ui.act('add-code'));
         await expect(ui.placed).toHaveCount(8);
-        await press(ui.start);
-        await expect(resultLink(ui.frame)).toBeVisible(WORK);
+        await saveFile(ui.frame);
       },
     });
     const pdf = openPdf((await download(page, resultLink(ui.frame))).bytes);
@@ -196,90 +200,54 @@ for (const locale of own) {
   });
 
   for (const size of [WIDE, PHONE]) {
-    test(`${locale}, ${String(size.width)}: a first visit takes a tab, a stroke and one button`, async ({
+    test(`${locale}, ${String(size.width)}: a first visit takes a tool, a stroke and one button`, async ({
       page,
     }) => {
       await page.setViewportSize(size);
       const ui = await open(page, locale);
-      await expect(ui.start).toBeDisabled();
-      // The pen is chosen, and what to do is said.
-      await expect(ui.strip.locator('input[value=pen]')).toBeChecked();
-      await expect(ui.frame.getByText(ui.says('drawPenHow'))).toBeInViewport({ ratio: 1 });
-      await expect(ui.start).toBeInViewport({ ratio: 1 });
+      // What to do is said once, and the colours are there.
+      await expect(ui.hint).toHaveText(ui.says('drawPenHow'));
+      await expect(ui.settings).toBeInViewport({ ratio: 1 });
+      await expectWork(ui.frame, false);
+      await expect(saveButton(ui.frame)).toBeInViewport({ ratio: 1 });
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
-      if (size === WIDE) expect((await boxOf(ui.stage)).height).toBeGreaterThanOrEqual(480);
-      for (const tab of await ui.frame.locator('[data-tab]').all())
-        await expect(tab).toBeInViewport({ ratio: 1 });
 
-      // Above the options, which a phone puts away with the first stroke.
-      const { x, y } = await boxOf(ui.paper);
-      await pull(page, { x: x + 60, y: y + 12 }, { x: x + 160, y: y + 50 });
+      await drag(page, ui, [60, 90], [160, 130]);
       await expect(ui.placed).toHaveCount(1);
-      if (size === PHONE) await expect(ui.strip).toHaveCount(0);
+      // The pen goes on, with its colours.
+      await expectTool(ui.frame, 'draw');
+      await expect(ui.settings).toBeVisible();
       const pdf = openPdf((await save(page, ui)).bytes);
       expect(typesOf(pdf)).toEqual(['Ink']);
     });
+
+    test(`${locale}, ${String(size.width)}: the settings and the panel of every tool fit, and can be hit`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      const ui = await open(page, locale);
+      for (const name of ['pen', 'box', 'note']) {
+        await choose(ui, name);
+        await expectTargets(ui.settings);
+        expect((await boxOf(ui.settings)).height, name).toBeLessThanOrEqual(
+          size === PHONE ? 57 : 45,
+        );
+      }
+      for (const name of ['image', 'stamp', 'code']) {
+        await choose(ui, name);
+        const panel = ui.sheetOf(name);
+        await expect(panel).toBeVisible();
+        expect(await panel.evaluate((one) => one.scrollWidth - one.clientWidth), name).toBe(0);
+        await expectTargets(panel);
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([]);
+        await page.keyboard.press('Escape');
+        await expect(panel).toHaveCount(0);
+        await expectTool(ui.frame, 'select');
+      }
+    });
   }
-
-  test(`${locale}: every tool and its options fit on a phone`, async ({ page }) => {
-    await page.setViewportSize(PHONE);
-    const ui = await open(page, locale);
-    for (const name of ['pen', 'box', 'note', 'image', 'stamp', 'code', 'select']) {
-      await choose(ui, name);
-      await openTab(ui.frame, 'draw');
-      const reach = await ui.strip.evaluate((strip) => {
-        // Each system draws this field in its own way. On Linux it is wider than a phone.
-        const field = strip.querySelector<HTMLElement>('input[type=file]');
-        if (field) field.style.fontSize = '2rem';
-        return strip.scrollWidth - strip.clientWidth;
-      });
-      expect(reach, name).toBeLessThanOrEqual(0);
-    }
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations.map(({ id }) => id)).toEqual([]);
-  });
-}
-
-for (const locale of ['en', 'ar'] as const) {
-  test(`${locale}, 390: the page is free while a tool is chosen, and a tap opens the options again @cross`, async ({
-    page,
-  }) => {
-    await page.setViewportSize(PHONE);
-    const frame = await openTool(page, tool(ID, locale));
-    const ui = editor(frame, locale);
-    await chooseFiles(frame, [pdfFile('report.pdf', 2)]);
-    await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
-    await press(frame.locator('[data-tab=draw]'));
-    // The pen is chosen, so nothing lies over the page before the first line.
-    await expect(ui.brief).toContainText(ui.says('drawPen'));
-    await expect(ui.strip).toHaveCount(0);
-    await expect(ui.start).toBeInViewport({ ratio: 1 });
-    await draw(ui.stage);
-    const [view, line] = [await boxOf(ui.stage), await boxOf(ui.brief)];
-    expect(line.y + line.height).toBeLessThanOrEqual(view.y);
-    expect(line.height).toBeLessThan(60);
-    // It does not move when something is put on the page, or the end of that tap would press it.
-    await pull(page, { x: view.x + 90, y: view.y + 90 }, { x: view.x + 200, y: view.y + 120 });
-    await expect(ui.placed).toHaveCount(1);
-    expect((await boxOf(ui.brief)).y).toBe(line.y);
-    await press(ui.undo);
-    await expect(ui.placed).toHaveCount(0);
-    await press(ui.brief);
-    await expect(ui.strip).toBeVisible();
-    // Or the page would move under the first stroke, which puts the options away.
-    expect(await boxOf(ui.stage)).toEqual(view);
-    await choose(ui, 'arrow');
-    await expect(ui.strip).toHaveCount(0);
-    await expect(ui.brief).toContainText(ui.says('drawArrow'));
-    // What a button of the options puts on the page still needs them.
-    await choose(ui, 'stamp');
-    await expect(ui.strip).toBeVisible();
-    await press(ui.strip.locator('[data-stamp]').first());
-    await expect(ui.placed).toHaveCount(1);
-    await expect(ui.strip).toHaveCount(0);
-    await expect(ui.brief).toContainText(ui.says('drawStamp'));
-  });
 }
 
 for (const size of [WIDE, PHONE]) {
@@ -289,7 +257,7 @@ for (const size of [WIDE, PHONE]) {
     await page.setViewportSize(size);
     const ui = await open(page);
     await choose(ui, 'stamp');
-    await press(ui.strip.locator('[data-stamp]').first());
+    await press(ui.sheetOf('stamp').locator('[data-stamp]').first());
     await expect(ui.placed).toHaveCount(1);
     await choose(ui, 'code');
     await ui.link.fill('example.com');
@@ -297,22 +265,20 @@ for (const size of [WIDE, PHONE]) {
     await expect(ui.placed).toHaveCount(2);
     for (const name of ['note', 'box'] as const) {
       await choose(ui, name);
-      await openTab(ui.frame, 'draw');
-      await press(ui.act('add-shape'));
+      await ui.stage.focus();
+      await page.keyboard.press('Enter');
     }
     await expect(ui.placed).toHaveCount(4);
     await choose(ui, 'image');
-    await ui.strip.locator('input[type=file]').setInputFiles({
-      name: 'photo.jpg',
-      mimeType: 'image/jpeg',
-      buffer: Buffer.from(photoJpeg({ size: [300, 200] })),
-    });
+    await ui
+      .sheetOf('image')
+      .locator('input[type=file]')
+      .setInputFiles({
+        name: 'photo.jpg',
+        mimeType: 'image/jpeg',
+        buffer: Buffer.from(photoJpeg({ size: [300, 200] })),
+      });
     await expect(ui.placed).toHaveCount(5, WORK);
-    // In "Text" too, and it knows of what another tab has put there.
-    await openTab(ui.frame, 'text');
-    await ui.strip.locator('label:has(input[value=tick])').click();
-    await press(ui.act('add-item'));
-    await expect(ui.placed).toHaveCount(6);
     const view = await boxOf(ui.stage);
     const boxes = await Promise.all((await ui.placed.all()).map(boxOf));
     for (const [at, one] of boxes.entries()) {
@@ -352,7 +318,7 @@ test('several strokes make one drawing, and undo takes them back one by one @cro
   }
   await press(ui.undo);
   await expect(ui.placed).toHaveCount(0);
-  await expect(ui.start).toBeDisabled();
+  await expectWork(ui.frame, false);
   for (let step = 0; step < 4; step++) await press(ui.redo);
   const pdf = openPdf((await save(page, ui)).bytes);
   const [ink] = annotations(pdf);
@@ -400,23 +366,15 @@ test('a shape is moved, made larger and removed, by mouse and by keys @cross', a
 
 test('everything but the pen works with the keyboard alone @cross', async ({ page }) => {
   const ui = await open(page);
-  await ui.strip.locator('input[value=pen]').focus();
-  // From the pen to the line, the arrow and the box.
-  for (let step = 0; step < 3; step++) await page.keyboard.press('ArrowRight');
-  await expect(ui.strip.locator('input[value=box]')).toBeChecked();
-  await ui.act('add-shape').focus();
+  await useTool(ui.frame, 'shape');
+  await ui.stage.focus();
   await page.keyboard.press('Enter');
   await expect(ui.placed).toBeFocused();
+  await expectTool(ui.frame, 'select');
   await page.keyboard.press('ArrowLeft');
-  // On a phone the options have made room for the box, and the tab opens them again.
-  if ((await ui.strip.count()) === 0) {
-    await ui.frame.locator('[data-tab=draw]').focus();
-    await page.keyboard.press('Enter');
-  }
-  // The choice is about the box that was placed, so the tool is still the same.
-  await ui.strip.locator('input[value=box]').focus();
-  for (let step = 0; step < 2; step++) await page.keyboard.press('ArrowRight');
-  await ui.act('add-shape').focus();
+  await page.keyboard.press('n');
+  await expectTool(ui.frame, 'note');
+  await ui.stage.focus();
   await page.keyboard.press('Enter');
   await expect(ui.note).toBeFocused();
   await page.keyboard.type('Look');
@@ -439,7 +397,8 @@ test('an empty note is not saved, and the page says so', async ({ page }) => {
   await choose(ui, 'note');
   await drag(page, ui, [100, 100], [100, 100]);
   await expect(ui.note).toBeFocused();
-  await expect(ui.start).toBeDisabled();
+  await expectWork(ui.frame, false);
+  await choose(ui, 'note');
   await drag(page, ui, [100, 300], [100, 300]);
   await page.keyboard.type('One');
   await expect(ui.problem).toHaveText(ui.says('drawEmptyNote'));
@@ -447,7 +406,7 @@ test('an empty note is not saved, and the page says so', async ({ page }) => {
   expect(annotations(pdf).map(({ says }) => says)).toEqual(['One']);
 });
 
-test('what lies inside of a box can still be reached, and its line opens the tab @cross', async ({
+test('what lies inside of a box can still be reached, and its line chooses the box @cross', async ({
   page,
 }) => {
   const ui = await open(page);
@@ -457,40 +416,35 @@ test('what lies inside of a box can still be reached, and its line opens the tab
   const INSIDE = 0.6;
   await drag(page, ui, [80, 80], [width * 0.8, 260]);
   await expect(ui.placed).toHaveCount(1);
-  await openTab(ui.frame, 'text');
-  /** Shares of the width, and pixels from the top. What stands above the page may take more room now. */
+  await useTool(ui.frame, 'text');
+  /** Shares of the width, and pixels from the top. */
   const click = async (across: number, down: number) => {
-    await putAway(ui);
     const paper = await boxOf(ui.paper);
     await page.mouse.click(paper.x + paper.width * across, paper.y + down);
   };
-  // Beside the lines of the page: a click on one of them opens it.
   await click(INSIDE, 170);
   await expect(ui.typing).toBeFocused();
   await page.keyboard.type('Inside');
   await page.keyboard.press('Escape');
   await expect(ui.placed).toHaveCount(2);
   await click(0.5, 80);
-  await expect(ui.frame.locator('[data-tab=draw]')).toHaveAttribute('aria-selected', 'true');
-  await expect(ui.item('larger')).toBeVisible();
+  await expect(ui.bar.locator('[data-action=delete]')).toBeVisible();
   // The next click beside it draws nothing.
-  await openTab(ui.frame, 'draw');
-  await expect(ui.strip.locator('input[value=select]')).toBeChecked();
   await click(0.95, 200);
   await expect(ui.placed).toHaveCount(2);
-  await expect(ui.item('larger')).toHaveCount(0);
+  await expect(ui.bar.locator('[data-action=delete]')).toHaveCount(0);
 });
 
 test('no choice covers what is on the page', async ({ page }) => {
   const ui = await open(page);
   await choose(ui, 'box');
-  await openTab(ui.frame, 'draw');
-  const filling = ui.strip.getByRole('group', { name: ui.says('drawFill'), exact: true });
-  const fills = await filling
-    .locator('input')
-    .evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
+  await press(ui.settings.locator('[data-pick=fill]'));
+  const fills = await ui.frame
+    .locator('[role=menu] [data-item]')
+    .evaluateAll((items) => items.map((item) => (item as HTMLElement).dataset['item'] ?? ''));
   expect(fills).toEqual(['none', 'yellow', 'green', 'blue', 'pink']);
-  await expect(ui.strip).toContainText(ui.says('drawHides'));
+  await press(ui.item('yellow'));
+  await expect(ui.hint).toHaveText(ui.says('drawHides'));
   // The darkest words are at least 4.5 times as dark as the darkest fill, as on a page of any site.
   const light = (parts: readonly number[]) => {
     const [r = 0, g = 0, b = 0] = parts.map((part) =>
@@ -500,7 +454,7 @@ test('no choice covers what is on the page', async ({ page }) => {
   };
   await drag(page, ui, [80, 80], [300, 260]);
   for (const fill of fills.slice(1)) {
-    await choose(ui, fill, filling);
+    await pick(ui, 'fill', fill);
     const [colour, opacity] = await ui.lines
       .first()
       .evaluate((line) => [getComputedStyle(line).fill, getComputedStyle(line).fillOpacity]);
@@ -513,7 +467,7 @@ test('no choice covers what is on the page', async ({ page }) => {
     expect((light(seen(1)) + 0.05) / (light(seen(0)) + 0.05), fill).toBeGreaterThan(4.5);
   }
   for (const line of ['thin', 'medium', 'thick']) {
-    await choose(ui, line);
+    await pick(ui, 'thickness', line);
     const width = await ui.lines.first().getAttribute('stroke-width');
     expect(Number(width), line).toBeLessThanOrEqual(4);
   }
@@ -525,7 +479,6 @@ test('a code is read again from the saved page, also from one that was turned @c
   const ui = await open(page);
   await choose(ui, 'code');
   for (const [typed, says] of [
-    ['', 'drawNoLink'],
     ['javascript:alert(1)', 'drawNoLink'],
     ['ftp://example.com', 'drawNoLink'],
     [`example.com/${'a'.repeat(300)}`, 'drawLongLink'],
@@ -540,9 +493,9 @@ test('a code is read again from the saved page, also from one that was turned @c
   await expect(ui.placed).toHaveCount(1);
   await expect(ui.problem).toHaveCount(0);
   // As small as it gets.
-  for (let step = 0; step < 12; step++) await press(ui.item('smaller'));
-  await openTab(ui.frame, 'pages');
-  await press(ui.button(ui.t('pages.rotateRight')));
+  await ui.placed.focus();
+  for (let step = 0; step < 12; step++) await page.keyboard.press('-');
+  await withPages(ui, [1], 'rotate');
   const { bytes } = await save(page, ui);
   const pdf = openPdf(bytes);
   expect(scan(pdf)).toBe('mailto:ann@example.com');
@@ -560,7 +513,7 @@ test('an image keeps nothing of where it was taken @cross', async ({ page }) => 
   };
   expect(photo.buffer.includes(place)).toBe(true);
   await choose(ui, 'image');
-  await ui.strip.locator('input[type=file]').setInputFiles(photo);
+  await ui.sheetOf('image').locator('input[type=file]').setInputFiles(photo);
   await expect(ui.placed).toHaveCount(1);
   const { bytes } = await save(page, ui);
   expect(typesOf(openPdf(bytes))).toEqual(['Stamp']);
@@ -568,40 +521,38 @@ test('an image keeps nothing of where it was taken @cross', async ({ page }) => 
   for (const secret of [place, 'garden', 'Exif']) expect(plain.includes(secret)).toBe(false);
 });
 
-test('a finger draws, and the options get out of its way', async ({ browser, browserName }) => {
+test('a finger draws, and nothing moves while it does', async ({ browser, browserName }) => {
   test.skip(browserName !== 'chromium', 'Only Chromium can be told to touch.');
   const context = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true });
   const page = await context.newPage();
   const ui = await open(page);
   const { x, y } = await boxOf(ui.stage);
-  for (const down of [40, 60, 80])
-    await swipe(page, { x: x + 60, y: y + down }, { x: x + 200, y: y + down + 10 });
-  await expect(ui.strip).toHaveCount(0);
+  await expectNothingMoves(ui.paper, async () => {
+    for (const down of [90, 110, 130])
+      await swipe(page, { x: x + 60, y: y + down }, { x: x + 200, y: y + down + 10 });
+  });
   await expect(ui.placed).toHaveCount(1);
   expect((await ui.lines.first().getAttribute('d'))?.split('M')).toHaveLength(4);
-  // The words of a note lie below the options, not over them.
   await choose(ui, 'note');
-  await putAway(ui);
-  await page.touchscreen.tap(x + 120, y + 200);
+  await page.touchscreen.tap(x + 120, y + 260);
   await expect(ui.note).toBeFocused();
-  // Opened again from its sign, as the tap itself may do. One press still opens the options then.
+  // Opened again from its sign, as the tap itself may do.
   await page.keyboard.press('Escape');
   await expect(ui.placed.last()).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(ui.note).toBeFocused();
-  await choose(ui, 'stamp');
   await context.close();
 });
 
 test('what is drawn goes with its page', async ({ page }) => {
   const ui = await open(page, 'en', 3);
   await drag(page, ui, [60, 60], [160, 90]);
-  await openTab(ui.frame, 'pages');
-  await ui.cell(1).focus();
-  await page.keyboard.press('Alt+ArrowDown');
-  await press(ui.cell(3));
-  await press(ui.button(ui.t('pages.delete')));
-  await expect(ui.cells).toHaveCount(2);
+  await organise(ui);
+  await press(ui.tile(1));
+  await page.keyboard.press('Alt+ArrowRight');
+  await expect.poll(() => orderOf(ui)).toEqual([1, 0, 2]);
+  await press(ui.act('done'));
+  await withPages(ui, [3], 'delete');
   const pdf = openPdf((await save(page, ui)).bytes);
   expect([typesOf(pdf, 0), typesOf(pdf, 1)]).toEqual([[], ['Ink']]);
 });
@@ -649,7 +600,7 @@ test('the mouse draws on another page with the first press, also over its words 
 
   // A note is typed in at once as well.
   await choose(ui, 'note');
-  await press(ui.cell(1));
+  await movePages(ui.frame, -1);
   await expect(opened(ui, 1)).toBeVisible();
   await showNext(ui);
   const spot = await middleOf(wordsOn(ui, 2).nth(3));
@@ -669,9 +620,9 @@ test('words are selected while nothing draws, and not while something does @cros
   const ui = await open(page);
   await expect(wordsOn(ui, 1).first()).toBeVisible(WORK);
   const [from, to] = [await middleOf(wordsOn(ui, 1).nth(1)), await middleOf(wordsOn(ui, 1).nth(8))];
-  for (const [at, name] of ['select', 'stamp', 'pen', 'box'].entries()) {
+  for (const [at, name] of ['select', 'pen', 'box'].entries()) {
     await choose(ui, name);
-    // The options of a tool may have moved the page.
+    // No tool moves the page.
     const [first, last] = [
       await middleOf(wordsOn(ui, 1).nth(1)),
       await middleOf(wordsOn(ui, 1).nth(8)),
@@ -679,12 +630,12 @@ test('words are selected while nothing draws, and not while something does @cros
     expect(first.x).toBeCloseTo(from.x, 0);
     expect(last.x).toBeCloseTo(to.x, 0);
     await pull(page, first, { x: last.x + 40, y: last.y + 30 });
-    if (at < 2) {
+    if (at < 1) {
       expect(await selected(ui), name).not.toBe('');
       await expect(ui.placed, name).toHaveCount(0);
     } else {
       expect(await selected(ui), name).toBe('');
-      await expect(ui.placed, name).toHaveCount(at - 1);
+      await expect(ui.placed, name).toHaveCount(at);
     }
   }
 });
@@ -698,7 +649,6 @@ test.describe('390, by a finger', () => {
   }) => {
     test.skip(browserName !== 'chromium', 'Only Chromium can be told to touch.');
     const ui = await open(page, 'en', 3);
-    await putAway(ui);
     const top = () => ui.stage.evaluate((view) => view.scrollTop);
     const { x, y } = await boxOf(ui.stage);
     const up = [
@@ -716,9 +666,8 @@ test.describe('390, by a finger', () => {
     await expect.poll(top).toBeGreaterThan(before + 50);
     // The page that fills the view then is open, also when something was chosen while it still moved.
     await choose(ui, 'select');
-    await putAway(ui);
     await expect(opened(ui, 1)).toHaveCount(0);
-    await press(ui.frame.locator('[data-page=earlier]'));
+    await movePages(ui.frame, -1);
     const start = await top();
     await swipe(page, ...up);
     await expect.poll(top).toBeGreaterThan(start + 50);
@@ -728,7 +677,6 @@ test.describe('390, by a finger', () => {
     page,
   }) => {
     const ui = await open(page, 'en', 3);
-    await putAway(ui);
     await expect(opened(ui, 1)).toBeVisible();
     await ui.stage.evaluate(async (view) => {
       const frames = () =>
@@ -750,7 +698,6 @@ test.describe('390, by a finger', () => {
   }) => {
     test.skip(browserName !== 'chromium', 'Only Chromium can be told to touch.');
     const ui = await open(page, 'en', 3);
-    await putAway(ui);
     await showNext(ui);
     const word = await middleOf(wordsOn(ui, 2).first());
     await page.touchscreen.tap(word.x, word.y);
@@ -764,13 +711,12 @@ test.describe('390, by a finger', () => {
     expect(await selected(ui)).toBe('');
 
     await choose(ui, 'note');
-    await putAway(ui);
     const spot = await middleOf(wordsOn(ui, 2).nth(3));
     await page.touchscreen.tap(spot.x + 150, spot.y);
     await expect(ui.note).toBeFocused();
     await page.keyboard.type('Here');
     // What is on it is still seen when another page is open.
-    await press(ui.frame.locator('[data-page=earlier]'));
+    await movePages(ui.frame, -1);
     await expect(opened(ui, 1)).toBeVisible();
     await expect(ui.placed).toHaveCount(0);
     await expect(sheet(ui, 2).locator('.draw-still').first()).toBeVisible();
@@ -787,7 +733,7 @@ test.describe('390, by a finger', () => {
     for (const [name, draws] of [
       ...([
         ['select', false],
-        ['stamp', false],
+        ['text', false],
       ] as const),
       ...([
         ['pen', true],
@@ -795,7 +741,6 @@ test.describe('390, by a finger', () => {
       ] as const),
     ] as const) {
       await choose(ui, name);
-      await putAway(ui);
       // No browser on a computer selects with a finger, so this is what the one of a phone asks.
       const meets = await wordsOn(ui, 1)
         .nth(1)
@@ -823,7 +768,6 @@ test.describe('390, by a finger', () => {
   }) => {
     test.skip(browserName !== 'chromium', 'Only Chromium can be told to touch.');
     const ui = await open(page);
-    await putAway(ui);
     const { x, y, width, height } = await boxOf(ui.stage);
     const before = await boxOf(ui.paper);
     const middle = { x: x + width / 2, y: y + height / 2 };
@@ -843,7 +787,7 @@ test.describe('390, by a finger', () => {
       .poll(async () => (await boxOf(ui.paper)).width)
       .toBeGreaterThan(before.width * 1.5);
     await expect(ui.placed).toHaveCount(0);
-    await expect(ui.start).toBeDisabled();
+    await expectWork(ui.frame, false);
   });
 });
 
@@ -854,13 +798,14 @@ test('one save has what is drawn on the file itself and on an added page, moved 
   const ui = await open(page);
   await choose(ui, 'box');
   await drag(page, ui, [100, 100], [200, 140]);
-  await openTab(ui.frame, 'pages');
-  await press(ui.button(ui.says('addPages')));
-  await ui.frame
-    .locator('.page-panel input[type=file]')
-    .setInputFiles([fixtureFile('collision-first')]);
-  await expect(ui.cells).toHaveCount(4, WORK);
-  // The first added page is open now.
+  await organise(ui);
+  await press(ui.tile(1));
+  await press(ui.act('add'));
+  const chooser = page.waitForEvent('filechooser');
+  await press(ui.frame.locator('[role=menu] [data-item=files]'));
+  await (await chooser).setFiles([fixtureFile('collision-first')]);
+  await expect(ui.tiles).toHaveCount(4, WORK);
+  await ui.tile(2).dblclick();
   await expect(opened(ui, 3)).toBeVisible();
   await expect(ui.frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
   await choose(ui, 'oval');
@@ -868,10 +813,12 @@ test('one save has what is drawn on the file itself and on an added page, moved 
   // The added page has a note of its own.
   const oval = ui.frame.locator('.stage [data-placed]:not([aria-label^="Note"])');
   await expect(oval).toHaveCount(1);
-  await openTab(ui.frame, 'pages');
-  await ui.frame.locator('.page-cell[aria-current]').focus();
-  await page.keyboard.press('Alt+ArrowUp');
-  await press(ui.button(ui.t('pages.rotateRight')));
+  await organise(ui);
+  await press(ui.tile(2));
+  await page.keyboard.press('Alt+ArrowLeft');
+  await expect.poll(async () => (await orderOf(ui))[0]).toBe(2);
+  await press(ui.act('done'));
+  await withPages(ui, [1], 'rotate');
   await expect(oval).toHaveCount(1);
   const seen = await boxOf(oval);
   expect(seen.height).toBeGreaterThan(seen.width);

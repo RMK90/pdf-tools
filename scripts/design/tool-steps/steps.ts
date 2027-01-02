@@ -105,7 +105,7 @@ const own: Readonly<Record<string, Partial<Way>>> = {
   },
   'add-text': {
     prepare: async (frame) => {
-      await frame.locator('.choice-row label', { hasText: t('text.tick') }).click();
+      await frame.locator('label:has(input[value=tick])').click();
       await frame.locator('[data-action=add-item]').click();
     },
   },

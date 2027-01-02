@@ -2,6 +2,8 @@ import { EngineError, type FormInfo } from '@pdf-tools/pdf-core';
 import {
   checkIntake,
   editPages,
+  keyOnCopy,
+  originOf,
   turnShape,
   typeOf,
   type Adding,
@@ -93,10 +95,13 @@ export class PagesFromElsewhere implements AddedPages {
   }
 
   follow(): void {
-    const { pages } = this.#host.state();
-    if (pages === undefined || this.#files.length === 0) return;
+    const { pages, form } = this.#host.state();
+    if (pages === undefined || (this.#files.length === 0 && pages.copies.size === 0)) return;
+    this.#ownForm ??= form;
     const known = [pages, ...pages.past, ...pages.future];
-    const mayComeBack = new Set(known.flatMap(({ items }) => items.map(({ page }) => page)));
+    const mayComeBack = new Set(
+      known.flatMap(({ items }) => items.map(({ page }) => originOf(pages, page))),
+    );
     const has = ({ first, count }: AddedFile, numbers: ReadonlySet<number>) =>
       Array.from({ length: count }, (_, at) => first + at).some((page) => numbers.has(page));
     const gone = this.#files.filter((file) => !has(file, mayComeBack));
@@ -180,7 +185,7 @@ export class PagesFromElsewhere implements AddedPages {
       this.#tell({ isOpening: false, locked: undefined, refused });
       return [];
     }
-    if (this.#files.length === 0) this.#ownForm = form;
+    this.#ownForm ??= form;
     const shapes = opened.flatMap((file) => file.shapes);
     // Somebody may have gone on with the pages while a file was opened.
     const at = pages.items.some(({ page }) => page === place.page)
@@ -200,18 +205,26 @@ export class PagesFromElsewhere implements AddedPages {
     return shapes.map((_, index) => pages.shapes.length + index);
   }
 
-  /** The fields of the file, and those of the files whose pages are in it now. */
-  #formOf({ items }: PagesState): FormInfo | undefined {
+  /** The fields of the file, and those of the files whose pages are in it now, and of copies of pages. */
+  #formOf(pages: PagesState): FormInfo | undefined {
     if (this.#ownForm === undefined) return undefined;
-    const numbers = new Set(items.map(({ page }) => page));
-    const more = this.#files.flatMap(({ key, first, form }) =>
-      form.fields
-        .filter(({ page }) => numbers.has(first + page))
-        .map((field) => fieldOf({ key, first }, field)),
+    const added = this.#files.flatMap((file) =>
+      file.form.fields.map((field) => fieldOf(file, field)),
     );
-    return more.length === 0
+    const numbers = new Set(pages.items.map(({ page }) => page));
+    const more = added.filter(({ page }) => numbers.has(page));
+    const byPage = Map.groupBy([...this.#ownForm.fields, ...added], ({ page }) => page);
+    const copied = [...pages.copies].flatMap(([copy, page]) =>
+      numbers.has(copy)
+        ? (byPage.get(page) ?? []).map((field) => ({
+            ...field,
+            ...{ page: copy, key: keyOnCopy(copy, field.key) },
+          }))
+        : [],
+    );
+    return more.length + copied.length === 0
       ? this.#ownForm
-      : { kind: 'fields', fields: [...this.#ownForm.fields, ...more] };
+      : { kind: 'fields', fields: [...this.#ownForm.fields, ...more, ...copied] };
   }
 
   #bytes = () => this.#files.reduce((sum, { file }) => sum + file.size, 0);

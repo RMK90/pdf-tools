@@ -29,6 +29,7 @@ export const operationNames = [
   'changeMarks',
   'addText',
   'changeLines',
+  'copyPages',
   'fillForm',
   'flatten',
   'crop',

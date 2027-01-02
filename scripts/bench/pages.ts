@@ -33,11 +33,13 @@ import { RECORD_STALLS, saveStallTrace } from './trace.ts';
  *
  *   pnpm bench:pages --paint   only the Largest Contentful Paint, in half a minute; CI runs it
  *   pnpm bench:pages --text    only typing and saving text
+ *   pnpm bench:pages --organise   only all pages of the editor at once, which the public build does not have
  */
 const { values: options } = parseArgs({
   options: {
     paint: { type: 'boolean', default: false },
     text: { type: 'boolean', default: false },
+    organise: { type: 'boolean', default: false },
   },
 });
 const MB = 1_000_000;
@@ -61,12 +63,17 @@ interface ScrollTimes {
   readonly settle: number;
 }
 
+/** The box that scrolls and a page in it: in the tools for pages, and in "Organise pages" of the editor. */
+const TOOLS = { box: '.page-scroller', page: '.page-cell' };
+const EDITOR = { box: '[data-organise] .tiles', page: '[data-organise] .tile' };
+type Names = typeof TOOLS;
+
 /** Text, because scripts have no types for pages. Resolves once every page in view is drawn. */
-const ALL_IN_VIEW_DRAWN = `() => {
-  const scroller = document.querySelector('.page-scroller');
+const allInViewDrawn = (names: Names) => `() => {
+  const scroller = document.querySelector('${names.box}');
   if (!scroller) return false;
   const box = scroller.getBoundingClientRect();
-  const cells = [...document.querySelectorAll('.page-cell')].filter((cell) => {
+  const cells = [...document.querySelectorAll('${names.page}')].filter((cell) => {
     const { top, bottom } = cell.getBoundingClientRect();
     // On a phone the grid of a split is as long as its pages, and the window shows a part of it.
     return bottom > Math.max(box.top, 0) && top < Math.min(box.bottom, innerHeight);
@@ -78,7 +85,7 @@ const ALL_IN_VIEW_DRAWN = `() => {
 }`;
 
 const MEASURE_GRID = `new Promise((resolve) => {
-  const isDrawn = ${ALL_IN_VIEW_DRAWN};
+  const isDrawn = ${allInViewDrawn(TOOLS)};
   const input = document.querySelector('input[type=file]');
   let chosen = 0, stall = 0, last = performance.now();
   const tick = setInterval(() => {
@@ -96,9 +103,9 @@ const MEASURE_GRID = `new Promise((resolve) => {
   requestAnimationFrame(poll);
 })`;
 
-const MEASURE_SCROLL = `new Promise((resolve) => {
-  const isDrawn = ${ALL_IN_VIEW_DRAWN};
-  const scroller = document.querySelector('.page-scroller');
+const measureScroll = (names: Names) => `new Promise((resolve) => {
+  const isDrawn = ${allInViewDrawn(names)};
+  const scroller = document.querySelector('${names.box}');
   const end = scroller.scrollHeight - scroller.clientHeight;
   const duration = 4000;
   const gaps = [];
@@ -118,6 +125,26 @@ const MEASURE_SCROLL = `new Promise((resolve) => {
     requestAnimationFrame(settle);
   };
   requestAnimationFrame(step);
+})`;
+
+/** From pressing "Organise pages" until every page in view shows its picture, and the longest stall. */
+const MEASURE_ORGANISE = `new Promise((resolve) => {
+  const isDrawn = ${allInViewDrawn(EDITOR)};
+  const began = performance.now();
+  let stall = 0, last = began;
+  const tick = setInterval(() => {
+    const now = performance.now();
+    stall = Math.max(stall, now - last - 10);
+    last = now;
+  }, 10);
+  const poll = () => {
+    if (isDrawn()) {
+      clearInterval(tick);
+      resolve({ firstScreen: performance.now() - began, stall });
+    } else requestAnimationFrame(poll);
+  };
+  document.querySelector('[data-action=organise]').click();
+  requestAnimationFrame(poll);
 })`;
 
 /** From pressing the start button until the result can be downloaded, and the longest stall. */
@@ -171,10 +198,15 @@ const measureWay = (way: string, said: string) => `new Promise((resolve) => {
  * Carries the first page with the mouse down to the bottom edge of the grid, where it scrolls on
  * its own for a while, and back up, counting the time between frames.
  */
-async function measureDrag(page: Page, frame: Frame): Promise<readonly number[]> {
-  await frame.locator('.page-scroller').scrollIntoViewIfNeeded();
-  const first = await frame.locator('[data-position="0"]').boundingBox();
-  const box = await frame.locator('.page-scroller').boundingBox();
+async function measureDrag(
+  page: Page,
+  frame: Frame,
+  names: Names = TOOLS,
+): Promise<readonly number[]> {
+  const scroller = frame.locator(names.box);
+  await scroller.scrollIntoViewIfNeeded();
+  const first = await scroller.locator('[data-position="0"]').boundingBox();
+  const box = await scroller.boundingBox();
   if (first === null || box === null) throw new Error('The grid is not in view');
   await frame.evaluate(`(() => {
     window.benchGaps = [];
@@ -268,7 +300,7 @@ async function measureTexts(browserName: string, type: Engine): Promise<TextTime
 
 async function typeAndSave(page: Page, frame: Frame): Promise<TextTimes> {
   await frame.locator('.stage[data-drawn=true]').waitFor();
-  const add = frame.locator('[data-action=add-item]');
+  const stage = frame.locator('.stage-scroller');
   await frame.evaluate(`(() => {
     window.benchStall = 0;
     let last = performance.now();
@@ -279,7 +311,7 @@ async function typeAndSave(page: Page, frame: Frame): Promise<TextTimes> {
     }, 10);
   })()`);
   for (let count = 1; count <= TEXTS; count++) {
-    await add.click();
+    await stage.press('Enter');
     const text = `Text ${String(count)} الاسم محمد`;
     // The first one by key, to measure typing. The others as if pasted.
     if (count === 1) await page.keyboard.type(text.repeat(10), BETWEEN_KEYS);
@@ -307,6 +339,30 @@ async function traced<Times extends { readonly stall: number }>(
   const name = `pages, ${browserName}, ${step}`;
   await saveStallTrace(frame, { name, stall: times.stall, budget: budgets.mainThreadStall });
   return times;
+}
+
+interface OrganiseTimes {
+  readonly grid: GridTimes;
+  readonly scroll: ScrollTimes;
+  readonly drag: readonly number[];
+}
+
+/** All pages of a file of 2,000 in the editor: opening them, scrolling through, and carrying the first one. */
+async function measureOrganise(browserName: string, type: Engine): Promise<OrganiseTimes> {
+  const browser = await type.launch();
+  try {
+    const { page, frame, input } = await openEmpty(browser, 'edit-pdf');
+    await input.setInputFiles(files.long);
+    await frame.locator('.stage[data-drawn=true]').waitFor();
+    const grid = await frame.evaluate<GridTimes>(MEASURE_ORGANISE);
+    await traced(frame, { browserName, step: 'organise 2000' }, grid);
+    const scroll = await frame.evaluate<ScrollTimes>(measureScroll(EDITOR));
+    await frame.evaluate(`document.querySelector('${EDITOR.box}').scrollTop = 0`);
+    await frame.locator('[data-organise] [data-position="0"] img').waitFor();
+    return { grid, scroll, drag: await measureDrag(page, frame, EDITOR) };
+  } finally {
+    await browser.close();
+  }
 }
 
 /** Everything that is measured in one browser. Adds to what the budgets are held against. */
@@ -354,7 +410,7 @@ async function measure(browserName: string, type: Engine) {
   const gridOf = (file: string) => async (browser: Browser, step: string) => {
     const { page, frame, grid } = await openTool(browser, 'extract-pages', file);
     await traced(frame, { browserName, step }, grid);
-    const scroll = await frame.evaluate<ScrollTimes>(MEASURE_SCROLL);
+    const scroll = await frame.evaluate<ScrollTimes>(measureScroll(TOOLS));
     await close(page, browser);
     return { grid, scroll };
   };
@@ -468,7 +524,7 @@ const siteLocales = loadSiteConfig(process.env).locales.filter(isLocale);
  * time would measure how the two processors of CI are shared: with 12, all of them took 40% longer.
  */
 const SIDE_BY_SIDE = 8;
-const visits = (options.text ? [] : paintBuilds)
+const visits = (options.text || options.organise ? [] : paintBuilds)
   .flatMap((build) =>
     siteLocales.flatMap((locale) => ['home', 'merge'].map((id) => ({ build, locale, id }))),
   )
@@ -527,7 +583,7 @@ const files = {
 };
 try {
   writeFile(files.pages, generatePdf({ kind: 'mixed', pages: 200, bytes: 5 * MB, label: 'pages' }));
-  for (const [browserName, type] of Object.entries(engines)) {
+  for (const [browserName, type] of options.organise ? [] : Object.entries(engines)) {
     const budget = budgets.mainThreadStall;
     const { runs, measured: found } = await untilDecided(
       () => measureTexts(browserName, type),
@@ -546,22 +602,69 @@ try {
     const time = worst(({ save }) => save.time);
     textRows.push(`| ${[browserName, typing, time, stall].map(String).join(' | ')} |`);
   }
-  console.log(
-    [
-      '| 100 texts on 200 pages | Typing: longest stall (ms) | Saving (ms) | Saving: longest stall (ms) |',
-      '| --- | --- | --- | --- |',
-      ...textRows,
-      '',
-    ].join('\n'),
-  );
+  if (textRows.length > 0)
+    console.log(
+      [
+        '| 100 texts on 200 pages | Typing: longest stall (ms) | Saving (ms) | Saving: longest stall (ms) |',
+        '| --- | --- | --- | --- |',
+        ...textRows,
+        '',
+      ].join('\n'),
+    );
   writeFile(files.long, generatePdf({ kind: 'mixed', pages: 2000, bytes: 20 * MB, label: 'long' }));
   writeFile(files.huge, generatePdf({ kind: 'mixed', pages: 4000, bytes: 20 * MB, label: 'huge' }));
   writeFile(
     files.large,
     generatePdf({ kind: 'mixed', pages: 200, bytes: 100 * MB, label: 'large' }),
   );
+  // The editor is not in the public build.
+  const hasEditor = pathOf('edit-pdf') !== '' && !options.text;
+  const organised: string[] = [];
+  for (const [browserName, type] of hasEditor ? Object.entries(engines) : []) {
+    const named = (what: string) => `${browserName}, organise 2000, ${what}`;
+    const { runs, measured: found } = await untilDecided(
+      () => measureOrganise(browserName, type),
+      ({ grid, scroll, drag }) => [
+        {
+          what: named(FIRST_SCREEN),
+          value: grid.firstScreen,
+          budget: budgets.firstThumbnails2000,
+        },
+        { what: named(STALL), value: grid.stall, budget: budgets.mainThreadStall },
+        ...[scroll.gaps, drag].map((gaps, at) => ({
+          what: named(`${at === 0 ? 'scrolling' : 'dragging'}, ${SLOW_FRAMES}`),
+          value: slowShare(gaps),
+          whenSlower: slowShare(gaps, slowerFactor()),
+          budget: budgets.slowFrameShare,
+        })),
+      ],
+    );
+    measured.push(...found);
+    const worst = (value: (times: OrganiseTimes) => number) => Math.max(...runs.map(value));
+    organised.push(
+      `| ${[
+        browserName,
+        worst(({ grid }) => grid.firstScreen).toFixed(0),
+        worst(({ grid }) => grid.stall).toFixed(0),
+        (worst(({ scroll }) => slowShare(scroll.gaps)) * 100).toFixed(1),
+        worst(({ scroll }) => scroll.settle).toFixed(0),
+        (worst(({ drag }) => slowShare(drag)) * 100).toFixed(1),
+      ].join(' | ')} |`,
+    );
+  }
+  if (organised.length > 0)
+    console.log(
+      [
+        '| Editor, all of 2,000 pages | First screen of pictures (ms) | Longest stall (ms) | Scrolling: frames over 50 ms (%) | Pictures in view after scrolling (ms) | Dragging: frames over 50 ms (%) |',
+        '| --- | --- | --- | --- | --- | --- |',
+        ...organised,
+        '',
+      ].join('\n'),
+    );
   // One at a time, so that runs do not slow each other down.
-  for (const [browserName, type] of options.text ? [] : Object.entries(engines)) {
+  for (const [browserName, type] of options.text || options.organise
+    ? []
+    : Object.entries(engines)) {
     const { long, huge, extract, rotate, split, bySize, drag, memory } = await measure(
       browserName,
       type,

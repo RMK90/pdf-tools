@@ -1,141 +1,14 @@
 @import './draw/draw.css';
 @import './finish.css';
 @import './marks/marks.css';
+@import './organise/organise.css';
+@import './panels/panels.css';
+@import './frame/frame.css';
 
-/*
- * Several kinds of work on one file (docs/tools/edit-pdf.md): the tabs, the options of the open one in a
- * strip below them, and the page with all the width there is. Logical properties only.
- */
-.editor-tabs {
-  display: flex;
-  grid-area: tabs;
-  gap: var(--space-1);
-  min-inline-size: 0;
-}
-.editor-tabs > button {
-  min-block-size: var(--size-control);
-  padding-inline: var(--space-4);
-  border: 1px solid transparent;
-  border-radius: var(--radius-button);
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  font-weight: var(--weight-strong);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.editor-tabs > button:hover {
-  background: var(--color-surface-pressed);
-}
-.editor-tabs > button[aria-selected='true'] {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-.editor-tabs > button:focus-visible {
-  outline: var(--focus-ring);
-}
-.editor-strip {
-  display: flex;
-  grid-area: strip;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  min-inline-size: 0;
-}
-.draw-tools {
-  display: contents;
-}
-/*
- * The options in one line on a phone. It stands above the page: below it, it would move whenever the buttons for
- * what is chosen on the page come and go.
- */
-.editor-brief {
-  display: flex;
-  grid-area: brief;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-inline-size: 0;
-  min-block-size: var(--size-control);
-  padding-inline: var(--space-3);
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-button);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--text-small);
-  text-align: start;
-  cursor: pointer;
-}
-.editor-brief:focus-visible {
-  outline: var(--focus-ring);
-}
-.editor-brief > .icon {
-  flex: none;
-}
-.editor-note {
-  display: grid;
-  grid-area: note;
-}
-.editor-note > span,
-.editor-note::after {
-  grid-area: 1 / 1;
-}
-.editor-note::after {
-  content: attr(data-room);
-  visibility: hidden;
-}
-[data-editor] .stage-box {
-  grid-template:
-    'tabs' auto
-    'moves' auto
-    'first' auto
-    'note' auto
-    'page' minmax(0, 1fr) / minmax(0, 1fr);
-}
-[data-editor] .stage-box:has(> .editor-brief) {
-  grid-template:
-    'tabs' auto
-    'brief' auto
-    'moves' auto
-    'first' auto
-    'note' auto
-    'page' minmax(0, 1fr) / minmax(0, 1fr);
-}
-/* A problem takes the place of the note, and the line keeps its height, so that the page stays where it is. */
-[data-editor] .stage-box > [role='alert'] {
-  grid-area: note;
-}
-[data-editor] .stage-box > :is(.editor-note, [role='alert']) {
-  min-block-size: 1.5rem;
-}
-[data-editor] .stage-box:has(> [role='alert'] > .problem) > .editor-note {
-  visibility: hidden;
-}
-[data-editor] .editor-note[data-told='true'] {
-  color: var(--color-text);
-  font-weight: 600;
-}
-[data-editor] .stage-pages {
-  grid-area: moves;
-}
-.stage-at-short {
-  display: none;
-}
-[data-editor] .first-step {
-  grid-area: first;
-}
-[data-editor] .stage-scroller {
-  grid-area: page;
-}
 /*
  * The pages one under the other. Their sizes and places come from "sheet.ts", and only those in view are
  * there, so the browser must not move the view itself when some come and go.
  */
-[data-editor] .stage-scroller {
-  overflow-y: scroll;
-  overflow-anchor: none;
-}
 .stage-sheet {
   position: relative;
 }
@@ -174,6 +47,8 @@
   transform-origin: 0 0;
 }
 .page-words > [data-word] {
+  /* Chromium paints the break after a selected word as well, which lay on the next one as a dark stripe. */
+  overflow: clip;
   -webkit-user-select: text;
   user-select: text;
   position: absolute;
@@ -208,56 +83,105 @@
   cursor: pointer;
   pointer-events: auto;
 }
-.page-link:hover {
-  background: color-mix(in srgb, var(--color-paper-mark) 15%, transparent);
+@media (hover: hover) {
+  .page-link:hover {
+    background: color-mix(in srgb, var(--color-paper-mark) 15%, transparent);
+  }
 }
 .page-link:focus-visible {
   outline: 2px solid var(--color-paper-mark);
 }
-/* Two fingers make the pages larger, and not the window. */
-[data-editor] .stage-scroller {
-  isolation: isolate;
-  touch-action: pan-x pan-y;
-}
-
 /* What people look for lies over the pages, so that these keep their place. */
 .reader-panel {
   display: flex;
-  z-index: 2;
-  grid-area: page;
+  position: absolute;
+  z-index: var(--layer-floating);
+  inset-block-start: 0;
+  inset-inline-end: 0;
   flex-wrap: wrap;
   align-items: center;
-  align-self: start;
-  justify-self: end;
   gap: var(--space-1);
   max-inline-size: calc(100% - 2 * var(--space-3));
-  margin: var(--space-2) var(--space-6);
+  margin: var(--space-2) var(--space-3);
   padding: var(--space-2);
   border: 1px solid var(--color-border-control);
   border-radius: var(--radius-row);
   background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-floating);
   font-size: var(--text-small);
 }
-.reader-panel .text-input {
-  flex: 1 1 8rem;
+.reader-panel[data-panel='search'] {
+  inline-size: 26rem;
+}
+.reader-input {
+  box-sizing: border-box;
+  flex: 1 1 6rem;
+  min-inline-size: 0;
+  block-size: var(--size-control);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: inherit;
+  /* Safari on a phone enlarges the page for a field with smaller letters. */
+  font-size: 1rem;
+}
+/* The bar has a button that closes it, and two crosses say the same. */
+.reader-input::-webkit-search-cancel-button {
+  display: none;
+}
+.reader-input:focus-visible {
+  outline: var(--focus-ring);
 }
 .reader-close {
-  order: 1;
+  order: 2;
 }
 .reader-said {
-  order: 2;
-  flex: 0 0 100%;
+  order: 1;
+  min-inline-size: 4.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
-.reader-said:empty {
+.reader-said[data-long]:not(:empty) {
+  order: 3;
+  flex: 0 0 100%;
+  padding-inline: var(--space-2);
+  text-align: start;
+}
+.reader-said[data-long]:empty {
   display: none;
+}
+/* On a phone, all of the line under the bar. What is found stays in view below it. */
+@media (width < 48rem) {
+  .reader-panel[data-panel='search'] {
+    inset-inline: 0;
+    inline-size: auto;
+    max-inline-size: none;
+    margin: 0;
+    padding: 0.3125rem var(--space-2);
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
 }
 .reader-panel[data-panel='contents'] {
   flex-wrap: nowrap;
   align-items: start;
-  justify-self: start;
+  inset-inline: 0 auto;
   inline-size: min(22rem, 100% - 2 * var(--space-3));
   max-block-size: calc(100% - 2 * var(--space-2));
   margin-inline: var(--space-3);
+}
+@media (width < 48rem) {
+  .reader-panel[data-panel='contents'] {
+    inset: 0;
+    inline-size: auto;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
 }
 .reader-contents {
   flex: 1;
@@ -291,12 +215,12 @@
   text-align: start;
   cursor: pointer;
 }
-.reader-contents li > button:hover,
-.view-menu > .help-text > button:hover {
-  background: var(--color-surface-pressed);
+@media (hover: hover) {
+  .reader-contents li > button:hover {
+    background: var(--color-surface-pressed);
+  }
 }
-.reader-contents li > button:focus-visible,
-.view-menu > .help-text > button:focus-visible {
+.reader-contents li > button:focus-visible {
   outline: var(--focus-ring);
   outline-offset: -2px;
 }
@@ -315,30 +239,6 @@
   overflow-wrap: anywhere;
   font-weight: var(--weight-strong);
 }
-.view-menu > .help-text {
-  inline-size: max-content;
-  max-inline-size: 100%;
-  padding: var(--space-1);
-}
-.view-menu > .help-text > button {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  inline-size: 100%;
-  min-block-size: var(--size-control);
-  padding-inline: var(--space-3);
-  border: 0;
-  border-radius: var(--radius-button);
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.view-menu > .help-text > button[aria-pressed='true'] {
-  font-weight: var(--weight-strong);
-}
-
 /* What lies on a page that is not open: seen, and nothing more. */
 .still-layer,
 .page-still {
@@ -358,23 +258,6 @@
   display: block;
   inline-size: 100%;
   block-size: 100%;
-}
-
-/* The line above the page says where to click, and the line above that which page is open. */
-.editor-strip .stage-tools > .hint,
-.editor-strip .tile-actions > .hint {
-  display: none;
-}
-.editor-strip .choice-row {
-  gap: var(--space-1);
-  padding: 0;
-}
-
-/* The ways to sign and the ink stand together, beside the pad where there is room. */
-.sign-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
 }
 
 /* Small pages beside a large one. */
@@ -432,9 +315,11 @@
 .line[aria-disabled='true'] {
   cursor: not-allowed;
 }
-.line:not([aria-disabled='true']):hover {
-  outline: 1px solid var(--color-paper-mark);
-  outline-offset: 1px;
+@media (hover: hover) {
+  .line:not([aria-disabled='true']):hover {
+    outline: 1px solid var(--color-paper-mark);
+    outline-offset: 1px;
+  }
 }
 .line:focus-visible {
   outline: 2px solid var(--color-paper-mark);
@@ -486,6 +371,11 @@
   background: none;
   color: inherit;
 }
+/* The bar in it has a place of its own. */
+.line-tools,
+.stage-floating {
+  display: contents;
+}
 /* Gives the field its size, and shows below its letters which of them cannot stay. */
 .line-marks {
   color: transparent;
@@ -494,304 +384,6 @@
   background: none;
   box-shadow: 0 0.2em 0 var(--color-paper-danger);
   color: inherit;
-}
-
-/* The page and the bar fill the window, and the options open from below. */
-@media (width < 48rem) {
-  .tool[data-fills]:has(> [data-editor]) {
-    grid-template: 'source' auto 'says' auto 'stage' minmax(24rem, 1fr) 'start' auto / minmax(
-        0,
-        1fr
-      );
-    min-block-size: calc(100vh - 2 * var(--space-3));
-  }
-  [data-fills]:has(> [data-editor]) > .source {
-    grid-area: source;
-  }
-  [data-fills]:has(> [data-editor]) > .says {
-    grid-area: says;
-    order: 0;
-  }
-  /* Above the options, so that saving takes one press from anywhere. */
-  [data-fills]:has(> [data-editor]) > .start {
-    z-index: 5;
-    grid-area: start;
-  }
-  [data-editor] > .workspace-stage {
-    display: flex;
-    flex-direction: column;
-    grid-area: stage;
-  }
-  [data-editor] .stage-box {
-    flex: 1;
-  }
-  [data-editor] .stage-box .stage-scroller {
-    block-size: auto;
-    min-block-size: 0;
-  }
-  .editor-tabs {
-    position: sticky;
-    z-index: 3;
-    inset-block-start: 0;
-    background: var(--color-surface);
-  }
-  .editor-tabs > button {
-    flex: 1 1 auto;
-    padding-inline: var(--space-2);
-  }
-  [data-editor] .stage-pages {
-    gap: 0;
-  }
-  [data-editor] .stage-pages > .icon-button {
-    inline-size: 2.25rem;
-  }
-  [data-editor] .stage-pages > .stage-at {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  [data-editor] .stage-pages > .stage-at-short {
-    display: inline;
-    flex: none;
-    white-space: nowrap;
-  }
-  .editor-strip .choice-row span,
-  .editor-strip .button {
-    padding-inline: var(--space-2);
-    font-size: var(--text-small);
-  }
-  .editor-strip {
-    position: fixed;
-    z-index: 4;
-    inset-block-end: 0;
-    inset-inline: 0;
-    align-content: start;
-    max-block-size: 62vh;
-    padding: var(--space-3);
-    /* What the main button and its line take, and above it the choice for the save. */
-    padding-block-end: 7rem;
-    scroll-padding-block-end: 7rem;
-    padding-inline-end: calc(var(--space-3) + var(--size-control));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-block-start: 1px solid var(--color-border-control);
-    border-start-start-radius: var(--radius-row);
-    border-start-end-radius: var(--radius-row);
-    background: var(--color-surface);
-  }
-  /* All the width there is for a finger, also below the button that closes the options. */
-  .editor-strip > .sign-pad-box {
-    flex: 1 0 100%;
-    margin-inline-end: calc(-1 * var(--size-control));
-  }
-  .tool:has(.at-save) .editor-strip {
-    padding-block-end: 10rem;
-    scroll-padding-block-end: 10rem;
-  }
-  .editor-close {
-    position: absolute;
-    inset-block-start: var(--space-2);
-    inset-inline-end: var(--space-2);
-  }
-  .editor-strip > .pages {
-    flex: 1 0 100%;
-  }
-}
-
-/*
- * All tabs in one line on a phone, in every language, also with the wide letters of Linux. Where a device shows
- * larger ones, the last tab goes on a line of its own.
- */
-@media (width < 28rem) {
-  .editor-tabs {
-    flex-wrap: wrap;
-    gap: 0;
-  }
-  .editor-tabs > button {
-    padding-inline: var(--space-1);
-    font-size: 0.8125rem;
-    font-weight: inherit;
-  }
-}
-@media (width < 22rem) {
-  .editor-tabs > button {
-    padding-inline: 2px;
-    font-size: 0.75rem;
-  }
-}
-/* The small pages stand before the page, and the main button in the line of the file. */
-@media (width >= 48rem) {
-  .tool[data-fills]:has(> [data-editor]) {
-    grid-template:
-      'source source' auto
-      'says says' auto
-      'pages stage' minmax(0, 1fr)
-      'start start' auto / 7rem minmax(0, 1fr);
-  }
-  [data-editor] > .workspace-pages {
-    display: grid;
-    grid-area: pages;
-    min-block-size: 0;
-  }
-  [data-editor] > .workspace-pages > .pages {
-    grid-template-rows: minmax(0, 1fr);
-    align-content: start;
-    min-block-size: 0;
-  }
-  [data-editor] .workspace-pages .page-scroller {
-    max-block-size: 100%;
-  }
-  [data-editor] > .workspace-stage > .stage-box,
-  [data-editor] > .workspace-stage > .stage-box:has(> .first-step) {
-    grid-template:
-      'tabs tabs' auto
-      'strip strip' auto
-      'moves moves' auto
-      'first note' auto
-      'page page' minmax(0, 1fr) / auto minmax(0, 1fr);
-    column-gap: var(--space-4);
-  }
-  /* What a line can hold, so that the page keeps its height. */
-  .editor-strip .chips {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-  /* Small letters, so that two lines are enough where those of the device are wide. */
-  .editor-strip {
-    --size-control: 2.5rem;
-
-    align-content: start;
-    column-gap: var(--space-3);
-    font-size: var(--text-small);
-  }
-  .editor-strip .choice-row span,
-  .editor-strip .button {
-    padding-inline: var(--space-3);
-    font-size: var(--text-small);
-  }
-  .editor-strip .text-style {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2) var(--space-3);
-  }
-  .editor-strip .number-row .text-input,
-  .editor-strip .text-style .text-input {
-    inline-size: 4rem;
-  }
-  .editor-strip .text-looks {
-    gap: var(--space-3);
-  }
-  /* Only once it matters: it would take a line. Screen readers have it all the time. */
-  .editor-strip .text-looks:not(:has([data-option='paper']:checked)) > .choice-hint {
-    position: absolute;
-    overflow: hidden;
-    clip-path: inset(50%);
-    inline-size: 1px;
-    block-size: 1px;
-  }
-  .sign-choices {
-    flex-direction: column;
-  }
-  /* The pad, and its buttons beside it. */
-  .editor-strip > .sign-pad-box {
-    flex: 1 1 38rem;
-    grid-template-columns: 17rem minmax(0, 27rem);
-    align-items: center;
-    gap: var(--space-1) var(--space-3);
-  }
-  .editor-strip > .sign-pad-box .button {
-    padding-inline: var(--space-2);
-  }
-  .editor-strip .sign-pad {
-    grid-row: 1 / 4;
-    align-self: center;
-  }
-  .editor-strip > .sign-made {
-    min-inline-size: 0;
-    padding-block: 0;
-  }
-  .editor-strip .sign-again {
-    inline-size: 5rem;
-    block-size: var(--size-control);
-  }
-  .editor-strip .sign-again canvas {
-    max-block-size: 1.75rem;
-  }
-  /* What is chosen stands beside what can be added, and how it looks below both. */
-  .editor-strip > .item-tools {
-    order: 1;
-    min-block-size: 0;
-  }
-  .editor-strip > .text-style {
-    flex: 1 0 100%;
-    order: 2;
-  }
-  [data-editor] .first-step[data-needed='false'] {
-    display: none;
-  }
-  /* It leaves its room to the note. */
-  [data-editor]
-    .stage-box:not(:has(> .first-step:not([data-needed='false'])))
-    > :is(.editor-note, [role='alert']) {
-    grid-column: 1 / -1;
-  }
-}
-@media (width >= 64rem) {
-  .tool[data-fills]:has(> [data-editor]) {
-    grid-template:
-      'source source start' auto
-      'says says says' auto
-      'pages stage stage' minmax(0, 1fr) / 7rem minmax(0, 1fr) auto;
-  }
-  [data-fills]:has(> [data-editor]) > .start {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: end;
-    max-inline-size: 32rem;
-  }
-  [data-fills]:has(> [data-editor]) > .start:has(> .at-save):not(:has(> .warning)) {
-    flex-wrap: nowrap;
-    max-inline-size: 40rem;
-  }
-  [data-fills]:has(> [data-editor]) > .start > :is(.at-save, .button) {
-    flex: none;
-  }
-  [data-fills]:has(> [data-editor]) > .start > .start-says {
-    order: -1;
-    min-block-size: 0;
-  }
-  [data-fills]:has(> [data-editor]) > .start > .button {
-    inline-size: auto;
-  }
-  /* The way to the other pages stands beside the tabs. */
-  [data-editor] > .workspace-stage > .stage-box,
-  [data-editor] > .workspace-stage > .stage-box:has(> .first-step) {
-    grid-template:
-      'tabs moves' auto
-      'strip strip' auto
-      'first note' auto
-      'page page' minmax(0, 1fr) / auto minmax(0, 1fr);
-  }
-}
-
-/* On the narrowest phone the buttons of the row above the page give way to the number of the page, in one line. */
-@media (width < 22.5rem) {
-  [data-editor] .stage-pages > :is(.icon-button, .view-menu) {
-    flex: 0 1 2.25rem;
-    min-inline-size: 1.5rem;
-  }
-  [data-editor] .stage-pages .icon-button {
-    padding: 0;
-  }
-  [data-editor] .stage-pages > .view-menu > .icon-button {
-    inline-size: 100%;
-  }
 }
 
 /* What a button of the pages opens: where new pages go, or which pages to save. */

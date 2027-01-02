@@ -5,7 +5,10 @@ import { Grips, useBoxDrag } from './box-frame.tsx';
 import type { ToolModel } from './model.ts';
 import { PageStage, placeStyle } from './page-stage.tsx';
 import type { PagesState } from './pages.ts';
-import { firstPlace, type Box } from './placement.ts';
+import { ObjectTools } from './object-tools.tsx';
+import { SegmentedChoice } from './parts/index.ts';
+import type { ObjectBar } from './editor/contract.ts';
+import { besideBox, firstPlace, type Box } from './placement.ts';
 import { seenPart } from './seen-part.ts';
 import {
   addBoxes,
@@ -49,12 +52,24 @@ const isWithin = (at: Point, { x, y, width, height }: Box, room: number) =>
 export function RedactTool({ model, pages, colour, state, onChange, children }: Props) {
   const { t } = useLanguage();
   const keysId = useId();
+  const root = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
   const [draws, setDraws] = useState(true);
   const [drawn, setDrawn] = useState<Box>();
   const rules = { area: pages.shapes[page] ?? { width: 1, height: 1 }, least: SMALLEST };
-  const { layer, placeOf, begin, follows } = useBoxDrag(rules);
   const shape = rules.area;
+  const here = state.boxes.filter((one) => one.page === page);
+  const selected = here.find(({ key }) => key === state.selected);
+  const { layer, placeOf, begin, follows, isHeld } = useBoxDrag(
+    rules,
+    () =>
+      selected && {
+        box: selected.box,
+        onBox: (to) => {
+          onChange((before) => changeBox(before, selected.key, to));
+        },
+      },
+  );
   /** The chosen box takes the focus, so that the keys work at once. */
   const takesFocus = useRef(false);
   /** Only then it may be out of sight. */
@@ -68,8 +83,6 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
     addedByButton.current = false;
   });
 
-  const here = state.boxes.filter((one) => one.page === page);
-  const selected = here.find(({ key }) => key === state.selected);
   const select = (key: number | undefined) => {
     onChange((before) => ({ ...before, selected: key }));
   };
@@ -77,6 +90,34 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
     onChange((before) => removeBox(before, key));
     layer.current?.closest<HTMLElement>('.stage-scroller')?.focus({ preventScroll: true });
   };
+
+  /** Where there is room in view, for who draws nothing. */
+  const add = () => {
+    const taken = here.map(({ box }) => box);
+    const scroller = layer.current?.closest('.stage-scroller');
+    const view = seenPart(scroller?.parentElement, shape);
+    const box = firstPlace(ADDED, shape, { taken, view }, true);
+    takesFocus.current = true;
+    addedByButton.current = true;
+    onChange((before) => addBoxes(before, [{ page, box }]));
+  };
+  const duplicate = ({ box }: RedactBox) => {
+    takesFocus.current = true;
+    onChange((before) => addBoxes(before, [{ page, box: besideBox(box, shape) }]));
+  };
+  const place = useRef(add);
+  place.current = add;
+  useEffect(() => {
+    const scroller = layer.current?.closest('.stage-scroller');
+    const onEnter = (event: Event) => {
+      // On the page itself, and not on a box.
+      if (event.target !== scroller || (event as KeyboardEvent).key !== 'Enter') return;
+      event.preventDefault();
+      place.current();
+    };
+    scroller?.addEventListener('keydown', onEnter);
+    return () => scroller?.removeEventListener('keydown', onEnter);
+  }, []);
 
   const draw = (event: PointerEvent) => {
     if (!draws) return;
@@ -123,46 +164,45 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
     if (other === undefined) draw(event);
     else hold(event, other, 'move');
   };
-  const onKeyDown = (event: KeyboardEvent, { key, box }: RedactBox) => {
+  const onKeyDown = (event: KeyboardEvent, one: RedactBox) => {
+    const { key, box } = one;
     const by = ARROWS[event.key];
-    if (by !== undefined) {
+    const isCopy = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'd';
+    if (isCopy) {
+      if (!event.repeat) duplicate(one);
+    } else if (by !== undefined) {
       const change = event.shiftKey ? resizeWithin : moveWithin;
       onChange((before) => changeBox(before, key, change(box, by, rules)));
     } else if (event.key === 'Delete' || event.key === 'Backspace') remove(key);
     else return;
     event.preventDefault();
   };
+  const bar: ObjectBar | undefined = selected && {
+    label: t('redact.box', { number: here.indexOf(selected) + 1 }),
+    actions: [
+      {
+        ...{ id: 'duplicate', label: t('thing.duplicate'), icon: 'copy' },
+        onPress: () => {
+          duplicate(selected);
+        },
+      },
+      {
+        ...{ id: 'delete', label: t('thing.delete'), icon: 'delete', isKept: true },
+        startsGroup: true,
+        onPress: () => {
+          remove(selected.key);
+        },
+      },
+    ],
+  };
   return (
     <Workspace
+      root={root}
       side={
         <>
           <div class="stage-tools" role="group" aria-label={t('redact.tools')}>
-            <button
-              type="button"
-              class="button"
-              data-kind="plain"
-              onClick={() => {
-                const taken = here.map(({ box }) => box);
-                const scroller = layer.current?.closest('.stage-scroller');
-                const view = seenPart(scroller?.parentElement, shape);
-                const box = firstPlace(ADDED, shape, { taken, view }, true);
-                takesFocus.current = true;
-                addedByButton.current = true;
-                onChange((before) => addBoxes(before, [{ page, box }]));
-              }}
-            >
+            <button type="button" class="button" data-kind="plain" onClick={add}>
               {t('redact.add')}
-            </button>
-            <button
-              type="button"
-              class="button"
-              data-kind="plain"
-              disabled={selected === undefined}
-              onClick={() => {
-                if (selected !== undefined) remove(selected.key);
-              }}
-            >
-              {t('redact.remove')}
             </button>
             <button
               type="button"
@@ -192,10 +232,13 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
             help={
               <>
                 <p>{t('redact.hint')}</p>
-                <p id={keysId}>{t('redact.keys')}</p>
+                <p id={keysId}>
+                  {t('redact.keys')} {t('stage.place')}
+                </p>
               </>
             }
             first={{ step: 'first.redact', isNeeded: state.boxes.length === 0 }}
+            beside={<ObjectTools {...{ bar, root, isHeld }} />}
           >
             <div
               class="box-layer redact-layer"
@@ -244,21 +287,18 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
               )}
             </div>
           </PageStage>
-          <div class="stage-tools" role="group" aria-label={t('redact.mode')}>
-            {([true, false] as const).map((one) => (
-              <button
-                key={String(one)}
-                type="button"
-                class="button"
-                data-kind="plain"
-                aria-pressed={draws === one}
-                onClick={() => {
-                  setDraws(one);
-                }}
-              >
-                {t(one ? 'redact.draw' : 'redact.scroll')}
-              </button>
-            ))}
+          <div class="stage-tools">
+            <SegmentedChoice
+              label={t('redact.mode')}
+              segments={[
+                { value: 'draw', label: t('redact.draw') },
+                { value: 'scroll', label: t('redact.scroll') },
+              ]}
+              value={draws ? 'draw' : 'scroll'}
+              onChange={(mode) => {
+                setDraws(mode === 'draw');
+              }}
+            />
           </div>
         </>
       }

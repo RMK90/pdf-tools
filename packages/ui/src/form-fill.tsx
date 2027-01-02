@@ -8,6 +8,7 @@ import type { StageView } from './stage-view.ts';
 import { useLanguage } from './text.tsx';
 import { seenPage, type TurnedPage } from './turned.ts';
 import { Workspace } from './workspace.tsx';
+import { Button } from './parts/index.ts';
 
 interface Props {
   readonly model: ToolModel;
@@ -128,17 +129,14 @@ export function useFormFields({
     options: (
       <>
         {next !== undefined && (
-          <button
-            type="button"
-            class="button"
-            data-kind="plain"
+          <Button
             data-action="next-fields"
-            onClick={() => {
+            onPress={() => {
               goTo(next, 'first');
             }}
           >
             {t('form.next', { page: positionOf(next) + 1 })}
-          </button>
+          </Button>
         )}
         {here.length === 0 && <p class="hint">{t('form.noneHere')}</p>}
       </>

@@ -1,4 +1,5 @@
 import { expect, test, type Frame } from '@playwright/test';
+import { openComments } from './editor-ui.ts';
 import { chooseFiles, openTool, pdfFile, toolPages, unfold } from './frame.ts';
 import { measured } from './measure-step.ts';
 import { chooseWay, hideFiles, open, showFiles, tool } from './pages-ui.ts';
@@ -112,7 +113,7 @@ for (const locale of both) {
     await expect(ui.start).toBeInViewport({ ratio: 1 });
     // The list lies over the page, which does not scroll meanwhile.
     await showFiles(frame);
-    await expect.poll(within).toEqual(['files-sheet']);
+    await expect.poll(within).toEqual(['part-body']);
     expect(await frame.evaluate(() => getComputedStyle(document.documentElement).overflowY)).toBe(
       'hidden',
     );
@@ -135,6 +136,32 @@ for (const height of [900, 640]) {
         return;
       }
       await chooseFiles(frame, id === 'split' ? [pdfFile('report.pdf', 40)] : filesFor(id));
+      // The editor has all of the window. Its pages scroll, and each panel beside them by itself.
+      if (id === 'edit-pdf') {
+        await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
+        await openComments(frame);
+        await expect(frame.locator('.comments-panel')).toBeVisible();
+        const areas = ['.stage-scroller', '.side-panel', '.comments-panel'];
+        const scrolled = () =>
+          frame.evaluate((known) => {
+            const boxes = [...document.querySelectorAll('*')].filter(
+              (box) =>
+                box.scrollHeight > box.clientHeight + 1 &&
+                (box === document.documentElement ||
+                  /auto|scroll/.test(getComputedStyle(box).overflowY)),
+            );
+            return {
+              elsewhere: boxes
+                .filter((box) => box.closest(known.join()) === null)
+                .map((box) => box.className || box.tagName),
+              most: Math.max(
+                ...known.map((area) => boxes.filter((box) => box.closest(area) !== null).length),
+              ),
+            };
+          }, areas);
+        await expect.poll(scrolled).toEqual({ elsewhere: [], most: 1 });
+        return;
+      }
       await expect(frame.locator('[data-view]:visible').first()).toBeVisible(WORK);
       if (id === 'split') await chooseWay(frame, 'pages');
       const counted = async () => (await scrolling(frame)).length;

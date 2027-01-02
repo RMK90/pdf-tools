@@ -5,6 +5,7 @@ import { copyText } from './copy-text.ts';
 import type { TextReport } from './model.ts';
 import { formatRanges } from './ranges.ts';
 import { useLanguage } from './text.tsx';
+import { Button } from './parts/index.ts';
 
 /** Drawing all of a long text would block the page. The copy and the file always have all of it. */
 const SHOWN = 20_000;
@@ -63,16 +64,13 @@ export function TextPreview({ text, children }: PreviewProps) {
         ))}
       </div>
       <div class="job-actions">
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          onClick={() => {
+        <Button
+          onPress={() => {
             setCopied(preview.current !== null && copyText(text, preview.current) ? 'yes' : 'no');
           }}
         >
           {t('text.copy')}
-        </button>
+        </Button>
         {children}
         <span role="status">
           {copied && t(copied === 'yes' ? 'text.copied' : 'text.notCopied')}

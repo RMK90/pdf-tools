@@ -7,6 +7,7 @@ import type { OptionValues, ReadForWord } from './model.ts';
 import type { WordRow, WordScanMode } from './word-scan-mode.ts';
 import { hasNothingToEdit, usePages, Way, type Before, type PagesProps } from './word-tool.tsx';
 import { Workspace } from './workspace.tsx';
+import { Button } from './parts/index.ts';
 
 type Says = ReturnType<typeof createSays>;
 
@@ -112,16 +113,9 @@ function AsRows(props: {
   return (
     <p class="word-way">
       <span id={id}>{says(name)}</span>
-      <button
-        type="button"
-        class="button"
-        data-kind="plain"
-        data-action="rows"
-        aria-describedby={id}
-        onClick={onRows}
-      >
+      <Button data-action="rows" aria-describedby={id} onPress={onRows}>
         {says('asRows')}
-      </button>
+      </Button>
     </p>
   );
 }

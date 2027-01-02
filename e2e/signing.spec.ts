@@ -4,9 +4,17 @@ import { createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
 import * as mupdf from 'mupdf';
 import { OLD_SECRET } from '../fixtures/form-looks.ts';
 import { fixture } from '../fixtures/index.ts';
-import { chooseFiles, fixtureFile, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
+import {
+  chooseFiles,
+  fixtureFile,
+  openTool,
+  pdfFile,
+  resultLink,
+  saveFile,
+  toolPages,
+} from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { download, openPdf, press, pull, tick } from './pages-ui.ts';
+import { act, download, openPdf, press, pull, tick } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
 /** Signatures and forms, see docs/tools/signing.md. */
@@ -31,7 +39,6 @@ function controls(frame: Frame, locale: Locale, id: string) {
     date: frame.getByLabel(t('sign.date'), { exact: true }),
     addDate: frame.locator('[data-action=add-date]'),
     placed: frame.locator('[data-placed]'),
-    item: (action: string) => frame.locator(`[data-item=${action}]`),
     stage: frame.locator('.stage'),
     later: frame.locator('[data-page=later]'),
     field: (name: string) => frame.locator(`[data-field="${name}"]`),
@@ -59,9 +66,8 @@ async function draw(page: Page, ui: ReturnType<typeof controls>) {
   await pull(page, at(0.5, 0.2), at(0.8, 0.8));
 }
 
-const save = async (page: Page, frame: Frame, ui: ReturnType<typeof controls>) => {
-  await press(ui.start);
-  await expect(resultLink(frame)).toBeVisible(WORK);
+const save = async (page: Page, frame: Frame) => {
+  await saveFile(frame);
   return download(page, resultLink(frame));
 };
 
@@ -111,7 +117,7 @@ for (const locale of both) {
         await ui.date.fill('2026-12-22');
         await press(ui.addDate);
         await expect(ui.placed).toHaveCount(2);
-        const { name, bytes } = await save(page, frame, ui);
+        const { name, bytes } = await save(page, frame);
         expect(name).toBe('report-signed.pdf');
         const [before, after] = [openPdf(pdfFile('report.pdf', 2).buffer), openPdf(bytes)];
         expect(changedPixels(before, after, 0)).toBeGreaterThan(100);
@@ -139,7 +145,7 @@ for (const locale of both) {
         // The same field in another place shows the same.
         await expect(ui.field('city').nth(1)).toHaveValue('عمّان');
         await expect(ui.field('fixed')).toHaveCount(0);
-        const { name, bytes } = await save(page, frame, ui);
+        const { name, bytes } = await save(page, frame);
         expect(name).toBe('form-filled.pdf');
         const values = new Map(widgets(openPdf(bytes)));
         expect(values.get('code')).toBe('12345');
@@ -150,7 +156,7 @@ for (const locale of both) {
         await press(frame.getByRole('button', { name: ui.t('result.change') }));
         await expect(ui.field('code')).toHaveValue('12345');
         await tick(frame.getByRole('checkbox', { name: ui.labels.options.flatten?.label ?? '' }));
-        const flat = openPdf((await save(page, frame, ui)).bytes);
+        const flat = openPdf((await save(page, frame)).bytes);
         expect(widgets(flat)).toEqual([]);
         expect(textOf(flat, 0)).toContain('12345');
       },
@@ -169,7 +175,7 @@ for (const locale of both) {
         await expect(ui.start).toBeEnabled(WORK);
       },
       async operate() {
-        const { name, bytes } = await save(page, frame, ui);
+        const { name, bytes } = await save(page, frame);
         expect(name).toBe('form-flattened.pdf');
         expect(widgets(openPdf(bytes))).toEqual([]);
       },
@@ -224,13 +230,13 @@ test('a signature is dragged, resized, repeated and removed @cross', async ({ pa
   expect(Math.abs(larger.x - moved.x)).toBeLessThan(2);
   expect(larger.width / larger.height).toBeCloseTo(moved.width / moved.height, 0);
 
-  await press(ui.item('everyPage'));
+  await act(frame, 'everyPage');
   await press(ui.later);
   await expect(ui.placed).toHaveCount(1);
   await press(ui.placed);
-  await press(ui.item('remove'));
+  await act(frame, 'delete');
   await expect(ui.placed).toHaveCount(0);
-  const after = openPdf((await save(page, frame, ui)).bytes);
+  const after = openPdf((await save(page, frame)).bytes);
   expect([0, 1, 2].map((at) => textOf(after, at).includes('Ann'))).toEqual([true, false, true]);
 });
 
@@ -263,7 +269,7 @@ test('a picture of a signature loses its paper', async ({ page }) => {
   // Cut to the ink, so five times as wide as high.
   const { width, height } = await boxOf(ui.placed);
   expect(width / height).toBeGreaterThan(4);
-  const after = openPdf((await save(page, frame, ui)).bytes);
+  const after = openPdf((await save(page, frame)).bytes);
   expect(changedPixels(openPdf(pdfFile('a.pdf', 1).buffer), after, 0)).toBeGreaterThan(500);
 });
 
@@ -305,7 +311,7 @@ for (const id of ['fill-form', 'edit-pdf']) {
       expect(said.x + said.width).toBeLessThanOrEqual(paper.x + paper.width);
       await page.keyboard.type('geheim-9');
       await ui.field('solid').fill('seen');
-      const { bytes } = await save(page, frame, ui);
+      const { bytes } = await save(page, frame);
       const pdf = openPdf(bytes);
       const values = new Map(widgets(pdf));
       expect(values.get('solid')).toBe('seen');
@@ -333,7 +339,7 @@ for (const id of ['fill-form', 'edit-pdf']) {
       // A word that is none of the entries is shown, and can be chosen again.
       await expect(ui.field('own country')).toHaveValue('Peru');
       await ui.field('solid list').selectOption(value);
-      const { bytes } = await save(page, frame, ui);
+      const { bytes } = await save(page, frame);
       file = { ...file, buffer: Buffer.from(bytes) };
       const pdf = openPdf(bytes);
       expect(new Map(widgets(pdf)).get('solid list')).toBe(value);
@@ -428,7 +434,7 @@ for (const id of ids) {
     await press(frame.getByRole('button', { name: ui.t('password.submit'), exact: true }));
     if (id === 'sign') await press(ui.addDate);
     await expect(ui.start).toBeEnabled(WORK);
-    const { bytes } = await save(page, frame, ui);
+    const { bytes } = await save(page, frame);
     expect(openPdf(bytes).needsPassword()).toBe(true);
     expect(openPdf(bytes).authenticatePassword('wrong')).toBe(0);
     expect(openPdf(bytes).authenticatePassword('secret')).not.toBe(0);

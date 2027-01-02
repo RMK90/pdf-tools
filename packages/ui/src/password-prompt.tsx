@@ -1,6 +1,7 @@
 import type { Ref } from 'preact';
 import { useId, useImperativeHandle, useLayoutEffect, useRef } from 'preact/hooks';
 import type { FileState } from './model.ts';
+import { Button } from './parts/index.ts';
 import { Parts, useLanguage } from './text.tsx';
 
 export interface PasswordPromptHandle {
@@ -40,24 +41,21 @@ export function PasswordPrompt({ name, state: { isWrong, isChecking }, onSubmit,
         <Parts of={parts('password.label', { name })} />
       </label>
       <div class="password-row">
-        <input
-          ref={input}
-          id={id}
-          class="text-input"
-          type="password"
-          dir="auto"
-          autocomplete="off"
-          aria-invalid={isWrong}
-          aria-describedby={`${id}-why ${id}-note`}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.isComposing) submit();
-          }}
-        />
-        {handle === undefined && (
-          <button type="button" class="button" data-kind="plain" onClick={submit}>
-            {t('password.submit')}
-          </button>
-        )}
+        <div class="part-field-box" data-wrong={isWrong || undefined}>
+          <input
+            ref={input}
+            id={id}
+            type="password"
+            dir="auto"
+            autocomplete="off"
+            aria-invalid={isWrong}
+            aria-describedby={`${id}-why ${id}-note`}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.isComposing) submit();
+            }}
+          />
+        </div>
+        {handle === undefined && <Button onPress={submit}>{t('password.submit')}</Button>}
       </div>
       <p id={`${id}-note`} class={isWrong ? 'problem' : 'hint'} aria-live="polite">
         {t(isWrong ? 'password.wrong' : 'password.private')}

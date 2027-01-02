@@ -37,6 +37,17 @@ test('marks of every kind stand by page in the order of the pages, and down each
   ]);
 });
 
+test('a page without marks costs nothing, in a file of 2,000 pages too', () => {
+  const asked: number[] = [];
+  const order = Array.from({ length: 2000 }, (_, at) => at);
+  const all = commentsOf(new Map([[7, [mark(0, 300)]]]), emptyMarks, emptyDrawn, order, (at) => {
+    asked.push(at);
+    return page;
+  });
+  expect(all).toHaveLength(1);
+  expect(asked).toEqual([7]);
+});
+
 test('what is removed is not in the list, and changed words have no author', () => {
   const first = {
     page: 0,
@@ -57,4 +68,14 @@ test('what is removed is not in the list, and changed words have no author', () 
   expect(all).toHaveLength(1);
   expect(all[0]).toMatchObject({ text: 'Other words' });
   expect(all[0]).not.toHaveProperty('author');
+});
+
+test('a copy of a page has its marks as well, and one is removed alone', () => {
+  const own = { ...mark(0, 20), ...change };
+  const state = removeMark(emptyMarks, fileKey(0, 0), { page: 0, mark: own });
+  const inFile = new Map([[0, [own]]]);
+  const all = commentsOf(
+    ...([inFile, state, emptyDrawn, [0, 5], () => page, (at: number) => at % 5] as const),
+  );
+  expect(all.map(({ key, page }) => [key, page])).toEqual([[fileKey(5, 0), 5]]);
 });

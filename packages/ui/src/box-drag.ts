@@ -151,6 +151,25 @@ export function moveWithin(box: Box, by: Point, { area, isWhole }: BoxRules): Bo
   };
 }
 
+/** Two fingers: how far they went apart, and where the middle between them was and is. */
+export interface Pinch {
+  readonly scale: number;
+  readonly from: Point;
+  readonly to: Point;
+}
+/** Larger or smaller with its proportions. What lay between the fingers stays between them, as far as there is room. */
+export function pinchWithin(box: Box, { scale, from, to }: Pinch, rules: BoxRules): Box {
+  const { area, least } = rules;
+  const ratio = box.height / box.width;
+  const most = Math.min(area.width, area.height / ratio);
+  const wanted = Math.min(box.width, least * Math.max(1, 1 / ratio));
+  const width = between(box.width * scale, wanted, most);
+  const height = width * ratio;
+  const share = { x: (from.x - box.x) / box.width, y: (from.y - box.y) / box.height };
+  const place = { x: to.x - share.x * width, y: to.y - share.y * height, width, height };
+  return tidy(moveWithin(place, { x: 0, y: 0 }, { ...rules, isWhole: false }), rules);
+}
+
 /** Another size with the same top left corner, as the keys do it. */
 export function resizeWithin(box: Box, by: Point, rules: BoxRules): Box {
   const { area, ratio } = rules;

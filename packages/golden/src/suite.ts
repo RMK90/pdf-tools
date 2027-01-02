@@ -184,6 +184,10 @@ export interface SuiteEngine {
     pages: readonly PromisedPage[],
     drawn?: DrawnCopy,
   ) => LooksAtLines | Promise<LooksAtLines>;
+  readonly openWithCopies: (
+    id: DocumentId,
+    pages: readonly number[],
+  ) => DocumentId | Promise<DocumentId>;
   readonly crop: (id: DocumentId, crops: readonly PageCrop[]) => DocumentId | Promise<DocumentId>;
   readonly turn: (id: DocumentId, turns: readonly PageTurn[]) => DocumentId | Promise<DocumentId>;
   readonly setProperties: (
@@ -209,6 +213,8 @@ export type Operation =
   | { readonly type: 'save' }
   | { readonly type: 'merge'; readonly options?: MergeOptions }
   | { readonly type: 'assemble'; readonly pages: readonly PlannedPage[] }
+  /** These pages once more, after all others, each with its own fields and marks. */
+  | { readonly type: 'copy-pages'; readonly pages: readonly number[] }
   /** Every group of pages as a file of its own. The one at "part" is looked at. */
   | {
       readonly type: 'parts';
@@ -449,6 +455,7 @@ export async function runOperation(
       'turn',
       'set-properties',
       'change-lines',
+      'copy-pages',
     ].includes(operation.type) ||
     (operation.type === 'assemble' && inputs.length === 1);
   const saved = await engine.save(result, isOneFile ? { protectLike: first } : undefined);
@@ -544,6 +551,8 @@ async function resultOf(
           ...(rotation === undefined ? {} : { rotation }),
         })),
       );
+    case 'copy-pages':
+      return engine.openWithCopies(first, operation.pages);
     case 'stamp':
       return engine.stamp(first, operation.contents, operation.places);
     case 'annotate':

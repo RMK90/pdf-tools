@@ -39,8 +39,9 @@ Each row was attacked in Chromium, Firefox and WebKit.
 | Read, import, embed or revoke the result, knowing its exact `blob:` address | Blocked |
 | Read localStorage, sessionStorage, IndexedDB, Cache or OPFS of the frame | Blocked |
 | Load the frame's scripts or engine | Blocked |
-| Learn anything from messages | Only the tool state, an error code, a coarse height, that the tool wants to fill the window, and which tool a person goes on with (D-129). The result itself passes from tool to tool inside the frame. With `?perf=1`, outside production, the shell asks for the panel of measurements; the panel stays in the frame and nothing comes back |
+| Learn anything from messages | Only the tool state, an error code, a coarse height, that the tool wants to fill the window or to cover all of it, that somebody pressed the mark of the site in such a tool (`home`), and which tool a person goes on with (D-129). The result itself passes from tool to tool inside the frame. With `?perf=1`, outside production, the shell asks for the panel of measurements; the panel stays in the frame and nothing comes back |
 | Send a choice of its own | On the pages for ID photos the shell may name a country and a document (`choose`), two ids of at most 64 letters. The frame looks both up in its own list and drops what is not there. The choice sets a size that the person sees and can change. Nothing comes back, and while a file is being worked on it is ignored |
+| Say that the browser's Back button was pressed (`back`), or that the page was loaded again while a file was open (`lost`) | Possible for any script on the page. With `back` the frame closes what lies over its pages, or the file, and asks first if something is not saved. The question is drawn in the frame, so no script can answer it. `lost` shows one sentence. Nothing comes back but a height once the file is closed |
 | Reload the frame, as "Try again" does | Possible for any script on the page. It ends the work in the tool and reveals nothing |
 | Another website embeds the tool | Refused by `frame-ancestors` |
 | A third-party script added inside the frame | Refused by the policy, never requested |
@@ -55,7 +56,7 @@ removed by D-034):
 | --- | --- |
 | 1. The only third-party script admitted is the AdSense loader, and trust extends to what it loads (D-103) | `apps/web/src/scripts/ads.ts`, the policy in `apps/web/src/lib/headers.ts`, `e2e/shell-policy.spec.ts` without ads and `e2e/ads-on.spec.ts` with them |
 | 2. Every creative in a cross-origin frame. Nothing that writes creatives into the page | How AdSense shows its ads: in frames of Google's own origins, checked with the real script in all three browsers (S19). `live/browser.spec.ts` repeats it on a site with ads |
-| 3. Fixed, reserved, labelled slots. Never in, over or near the tool frame. Nothing sticky, floating, overlaid or interstitial | `AdSlot`, `ads` in `packages/config`, `e2e/ads.spec.ts` |
+| 3. Fixed, reserved, labelled slots. Never in, over or near the tool frame. Nothing sticky, floating, overlaid or interstitial | `AdSlot`, `ads` in `packages/config`, `e2e/ads.spec.ts`. While the editor covers the window, no ad is in view and none is asked for: the rest of the page is unseen and `inert`. The places are there before a file is chosen and again once it is closed |
 | 4. We say "ads cannot read your file", never "no third-party code on the page" | Review of texts |
 
 The tool origin serves only the documents of the frame, at the paths of the tool pages. Opened as a
@@ -90,11 +91,12 @@ ads are on. On the public site they are off, on staging they are on. Conditions 
 | Risk | Detail | What limits it |
 | --- | --- | --- |
 | **The shell swaps the frame for a copy** | A shell script can remove our frame, show a look-alike and read the file the user picks there. Shown to work in all three browsers. The user cannot tell, because the address bar shows our name either way | Conditions 1 and 2: a creative in a cross-origin frame cannot do this, only the provider's own script can |
+| The editor covers all of the page | It looks like an app, so people look less at the page around it. A script of the shell could show a copy just as well, as in the row above | The same. The mark and the name of the site are in the bar, and the address stays in view |
 | The shell draws over the frame | A layer on top can show fake buttons or a fake file field | The same |
 | Clickjacking of the real frame | A shell script can move the frame under the pointer. Harmless today: no click in the tool sends anything but the id of a tool | Keep it that way: no action in the frame may release data |
 | The shell sends the user to a fake page | A script can change where any link of the page leads. The address bar then shows the wrong place | Condition 1 |
 | Favourite and recent tools | Kept in `localStorage` of the shell (D-130), so a third-party script there can read them: ids of tools, no file and no person | Ads are off. Ids only, the last four |
-| Timing and coarse height | The shell learns when work starts and ends, and the frame's height in steps of 160 px. That hints at how many files are listed | Height steps are enforced by the schema. The pages of a file show in a box of fixed height that scrolls inside the frame, so the height says nothing about how many pages a file has. A tool that shows one page to work on asks to fill the window (`fill`) as soon as a file is chosen, whatever the file holds, and the shell takes the height from the window |
+| Timing and coarse height | The shell learns when work starts and ends, and the frame's height in steps of 160 px. That hints at how many files are listed | Height steps are enforced by the schema. The pages of a file show in a box of fixed height that scrolls inside the frame, so the height says nothing about how many pages a file has. A tool that shows one page to work on asks to fill the window (`fill`) as soon as a file is chosen, whatever the file holds, and the shell takes the height from the window. The editor asks for all of it (`window`), at the same moment. Whether something is unsaved is never said |
 
 ## Other limits
 

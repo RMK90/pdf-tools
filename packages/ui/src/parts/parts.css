@@ -189,8 +189,10 @@
   /* A long word breaks where it would leave the window, and no short one does so to save room. */
   overflow-wrap: break-word;
 }
-.part-button:hover {
-  background: var(--ground-pressed);
+@media (hover: hover) {
+  .part-button:hover {
+    background: var(--ground-pressed);
+  }
 }
 .part-button:focus-visible {
   outline-offset: 2px;
@@ -206,8 +208,10 @@
   color: var(--ground-on-action);
   font-weight: var(--weight-button);
 }
-.part-button[data-kind='primary']:hover {
-  background: var(--ground-action-strong);
+@media (hover: hover) {
+  .part-button[data-kind='primary']:hover {
+    background: var(--ground-action-strong);
+  }
 }
 .part-button[data-kind='plain'] {
   padding-inline: var(--space-3);
@@ -215,9 +219,11 @@
   background: transparent;
   color: var(--ground-link);
 }
-.part-button[data-kind='plain']:hover {
-  background: var(--ground-pressed);
-  color: var(--ground-action-strong);
+@media (hover: hover) {
+  .part-button[data-kind='plain']:hover {
+    background: var(--ground-pressed);
+    color: var(--ground-action-strong);
+  }
 }
 .part-button[data-kind='danger'] {
   border-color: transparent;
@@ -225,8 +231,10 @@
   color: var(--color-on-danger);
   font-weight: var(--weight-button);
 }
-.part-button[data-kind='danger']:hover {
-  background: var(--color-danger-strong);
+@media (hover: hover) {
+  .part-button[data-kind='danger']:hover {
+    background: var(--color-danger-strong);
+  }
 }
 .part-button:active:not([aria-disabled='true'], [aria-busy='true']) {
   scale: 0.98;
@@ -248,8 +256,14 @@
   inset: -3px -1px;
   content: '';
 }
-.part-button[aria-disabled='true'],
-.part-button[aria-disabled='true']:hover {
+@media (hover: hover) {
+  .part-button[aria-disabled='true']:hover {
+    border-color: var(--ground-line);
+    background: var(--ground-pressed);
+    color: var(--ground-off);
+  }
+}
+.part-button[aria-disabled='true'] {
   border-color: var(--ground-line);
   background: var(--ground-pressed);
   color: var(--ground-off);
@@ -294,7 +308,13 @@
   background: transparent;
   color: var(--ground-soft);
 }
-:is(.part-icon-button, .part-eye, .part-text-button):hover,
+@media (hover: hover) {
+  :is(.part-icon-button, .part-eye, .part-text-button):hover {
+    background: var(--ground-pressed);
+    color: var(--ground-ink);
+  }
+}
+:is(.part-icon-button, .part-eye, .part-text-button):active,
 :is(.part-icon-button, .part-text-button)[aria-expanded='true'] {
   background: var(--ground-pressed);
   color: var(--ground-ink);
@@ -542,8 +562,10 @@
 .part-segment[data-icon] > .part-segment-face {
   padding-inline: 0.5rem;
 }
-.part-segment:hover > .part-segment-face {
-  color: var(--ground-ink);
+@media (hover: hover) {
+  .part-segment:hover > .part-segment-face {
+    color: var(--ground-ink);
+  }
 }
 .part-segment > input:checked + .part-segment-face {
   border-color: var(--ground-track-line);
@@ -605,8 +627,10 @@
     inset 0 0 0 2px var(--ground-soft),
     0 0 0 2px var(--ground);
 }
-.part-dot:hover > .part-dot-face {
-  scale: 1.1;
+@media (hover: hover) {
+  .part-dot:hover > .part-dot-face {
+    scale: 1.1;
+  }
 }
 .part-dot > input:checked + .part-dot-face {
   outline: 2px solid var(--ground-link);
@@ -739,7 +763,12 @@
 .part-item > .part-icon:first-child {
   color: var(--ground-soft);
 }
-.part-item:is(:hover, :focus) {
+@media (hover: hover) {
+  .part-item:hover {
+    background: var(--ground-pressed);
+  }
+}
+.part-item:is(:active, :focus) {
   background: var(--ground-pressed);
 }
 .part-item[data-kind='danger'],
@@ -945,6 +974,7 @@
 @media (width < 30rem) {
   .part-answers {
     display: grid;
+    justify-content: stretch;
   }
 }
 
@@ -995,6 +1025,8 @@
 .part-lead {
   display: flex;
   align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 .part-action {
   display: inline-flex;
@@ -1017,7 +1049,12 @@
   inline-size: 1.125rem;
   block-size: 1.125rem;
 }
-.part-action:hover {
+@media (hover: hover) {
+  .part-action:hover {
+    background: var(--ground-pressed);
+  }
+}
+.part-action:active {
   background: var(--ground-pressed);
 }
 .part-action[aria-pressed='true'] {
@@ -1149,15 +1186,22 @@
   inline-size: 1.125rem;
   block-size: 1.125rem;
 }
-.part-tab:hover {
+@media (hover: hover) {
+  .part-tab:hover {
+    background: var(--ground-pressed);
+  }
+}
+.part-tab:active {
   background: var(--ground-pressed);
 }
 .part-tab[aria-selected='true'] {
   border-block-end-color: var(--ground-link);
   color: var(--ground-link);
 }
-.part-tab[aria-selected='true']:hover {
-  color: var(--ground-action-strong);
+@media (hover: hover) {
+  .part-tab[aria-selected='true']:hover {
+    color: var(--ground-action-strong);
+  }
 }
 .part-panel-body {
   flex: 1;
@@ -1283,7 +1327,12 @@
   inline-size: 1.375rem;
   block-size: 1.375rem;
 }
-.part-tool:hover {
+@media (hover: hover) {
+  .part-tool:hover {
+    background: var(--ground-pressed);
+  }
+}
+.part-tool:active {
   background: var(--ground-pressed);
 }
 .part-tool[aria-pressed='true'] {
@@ -1399,8 +1448,12 @@ button.part-chip::before {
     animation: none;
     transition: none;
   }
-  .part-button:active:not([aria-disabled='true'], [aria-busy='true']),
-  .part-dot:hover > .part-dot-face {
+  @media (hover: hover) {
+    .part-dot:hover > .part-dot-face {
+      scale: none;
+    }
+  }
+  .part-button:active:not([aria-disabled='true'], [aria-busy='true']) {
     scale: none;
   }
   /* Something at work says so without turning round. */
