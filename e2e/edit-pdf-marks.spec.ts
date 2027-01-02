@@ -4,7 +4,16 @@ import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
 import { marksPdf, markAuthors, markWords } from '../fixtures/marks.ts';
 import { readerPdf, readerText } from '../fixtures/reader.ts';
-import { chooseFiles, openTab, openTool, pdfFile, resultLink, saveFile, toolPages } from './frame.ts';
+import {
+  chooseFiles,
+  openTab,
+  openTool,
+  pdfFile,
+  resultLink,
+  saveFile,
+  toolPages,
+} from './frame.ts';
+import { fromMore } from './editor-ui.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { controls, download, openPdf, press, pull, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
@@ -36,7 +45,6 @@ function editor(frame: Frame, locale: Locale) {
     t: createTranslator(locale),
     says: createSays(locale, ui.labels.says),
     view: frame.locator('.stage-scroller'),
-    strip: frame.locator('.editor-strip'),
     sheet: (number: number) => frame.locator(`.stage-page[data-number="${String(number - 1)}"]`),
     bar: frame.locator('.word-bar'),
     act: (name: string) => frame.locator(`[data-words=${name}]`),
@@ -44,8 +52,8 @@ function editor(frame: Frame, locale: Locale) {
     placed: frame.locator('.stage [data-placed]'),
     chosen: frame.locator('.stage [data-placed][data-selected=true], .stage [data-placed]:focus'),
     note: frame.locator('.mark-box textarea'),
-    undo: ui.button(createTranslator(locale)('pages.undo')),
-    redo: ui.button(createTranslator(locale)('pages.redo')),
+    undo: frame.locator('[data-history=undo]').first(),
+    redo: frame.locator('[data-history=redo]').first(),
   };
 }
 type Editor = ReturnType<typeof editor>;
@@ -98,8 +106,6 @@ async function mark(ui: Editor, name: string, from: Locator, to = from) {
   await expect(ui.bar).toHaveCount(0);
 }
 async function save(page: Page, ui: Editor): Promise<mupdf.PDFDocument> {
-  const close = ui.strip.locator('[data-close]');
-  if ((await close.count()) > 0) await press(close);
   await saveFile(ui.frame);
   return openPdf((await download(page, resultLink(ui.frame))).bytes);
 }
@@ -465,8 +471,8 @@ for (const locale of own) {
         async operate() {
           const list = ui.frame.locator('[data-panel=comments]');
           const openList = async () => {
-            if (size === PHONE) await press(ui.frame.locator('[data-reader=view]'));
-            await press(ui.frame.locator('[data-reader=comments]'));
+            if (size === PHONE) await fromMore(ui.frame, 'comments');
+            else await press(ui.frame.locator('[data-reader=comments]'));
           };
           await openList();
           await expect(list.locator('[data-comment]')).toHaveCount(13);
@@ -476,11 +482,11 @@ for (const locale of own) {
           await press(list.locator('section').nth(1).locator('[data-comment=note]'));
           await expect(ui.sheet(2)).toHaveClass(/\bstage\b/);
           await expect(ui.note).toHaveValue(markWords.note);
-          await expect(ui.item('remove')).toBeVisible();
-          await press(ui.item('remove'));
+          await expect(ui.item('delete')).toBeVisible();
+          await press(ui.item('delete'));
           if (size === PHONE) await openList();
           await expect(list.locator('[data-comment]')).toHaveCount(12);
-          await press(list.locator('[data-reader=close]'));
+          await press(list.getByRole('button', { name: ui.t('viewer.close') }).first());
           const pdf = await save(page, ui);
           expect(marksOn(pdf, 2)).toHaveLength(1);
         },

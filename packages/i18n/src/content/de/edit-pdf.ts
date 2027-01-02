@@ -9,9 +9,9 @@ export const editPdf: LocalContent = {
     intro:
       'Ändern Sie Text, fügen Sie Text und Seiten ein, markieren Sie Wörter, zeichnen und unterschreiben Sie, füllen Sie Formulare aus und ordnen Sie die Seiten. Gespeichert wird alles in einer Datei.',
     howTo: [
-      'Wählen Sie „Text einfügen“ und klicken Sie auf die Seite, oder füllen Sie ein Feld direkt aus. „Text ändern“ ändert eine Zeile.',
-      'Unterschreiben Sie mit „Unterschreiben“, zeichnen Sie mit „Zeichnen“. Unter „Seiten ordnen“ können Sie Seiten einfügen, verschieben, drehen, zuschneiden oder löschen.',
-      'Klicken Sie auf „Speichern“. Passwort und kleinere Datei finden Sie hinter dem Pfeil daneben.',
+      'Mit „Text einfügen“ klicken Sie auf die Seite. „Text ändern“ ändert eine Zeile.',
+      'Nutzen Sie „Unterschreiben“, „Zeichnen“ oder „Seiten ordnen“. Felder füllen Sie mit einem Klick aus.',
+      'Klicken Sie auf „Speichern“. Passwort und kleinere Datei bietet der Pfeil daneben.',
     ],
     faq: [
       {

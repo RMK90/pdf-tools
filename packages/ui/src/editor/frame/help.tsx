@@ -54,7 +54,9 @@ export function HelpPanel({ says, by, hasForm, isWide, onClose }: Props) {
               </div>
             ))}
           </dl>
-          <p>{t('stage.keys')}</p>
+          <p>
+            {t('stage.place')} {t('stage.keys')}
+          </p>
           <p>{says('markKeys')}</p>
           <p>{says('readerHelp')}</p>
           {hasForm && <p>{says('formKeys')}</p>}

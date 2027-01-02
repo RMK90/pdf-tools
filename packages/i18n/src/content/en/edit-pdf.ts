@@ -9,9 +9,9 @@ export const editPdf: LocalContent = {
     intro:
       'Change or add text, highlight words, draw, sign, fill in forms, and add or arrange the pages of a PDF, then save it all as one file.',
     howTo: [
-      'Choose “Add text” and click the page, or fill in a field right away. “Edit text” changes a line.',
-      'Sign with “Sign”, draw with “Draw”. “Organise pages” adds, moves, rotates, crops or deletes pages.',
-      'Click “Save”. For a password or a smaller file, use the arrow beside it.',
+      "Choose “Add text” and click the page. “Edit text” changes a line that's there.",
+      'Use “Sign”, “Draw” or “Organise pages”. Click a field to fill it in.',
+      'Click “Save”. Passwords and smaller files are behind the arrow.',
     ],
     faq: [
       {

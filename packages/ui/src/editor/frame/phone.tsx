@@ -120,15 +120,18 @@ interface SettingsProps {
 export function ToolSettings({ says, label, isPhone, children, onDone }: SettingsProps) {
   return (
     <div class="tool-settings" data-settings="">
-      <OptionsBar kind={isPhone ? 'strip' : 'bar'} label={label}>
-        {children}
-        {isPhone && (
-          <span class="settings-done">
+      <OptionsBar
+        kind={isPhone ? 'strip' : 'bar'}
+        label={label}
+        end={
+          isPhone && (
             <Button kind="plain" isSlim data-action="tool-done" onPress={onDone}>
               {says('lineDone')}
             </Button>
-          </span>
-        )}
+          )
+        }
+      >
+        {children}
       </OptionsBar>
     </div>
   );

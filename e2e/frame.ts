@@ -175,7 +175,10 @@ export async function expectWork(frame: Frame, hasWork = true): Promise<void> {
 
 /** Which tool of the editor is on. */
 export async function expectTool(frame: Frame, name: string): Promise<void> {
-  await expect(frame.locator('[data-editor]')).toHaveAttribute('data-tool', TAB_TOOLS[name] ?? name);
+  await expect(frame.locator('[data-editor]')).toHaveAttribute(
+    'data-tool',
+    TAB_TOOLS[name] ?? name,
+  );
 }
 
 /** Opens the pages where they are folded away, as those of "PDF to images" are on a phone. */

@@ -9,9 +9,9 @@ export const editPdf: LocalContent = {
     intro:
       'Mude ou adicione texto em um PDF, adicione páginas, destaque palavras, desenhe, assine, preencha formulários e organize as páginas, e salve tudo em um só arquivo.',
     howTo: [
-      'Escolha “Adicionar texto” e clique na página, ou preencha um campo direto. “Editar texto” muda uma linha.',
-      'Assine com “Assinar” e desenhe com “Desenho”. Em “Organizar páginas” você adiciona, move, gira, recorta ou exclui páginas.',
-      'Clique em “Salvar”. Para uma senha ou um arquivo menor, use a seta ao lado.',
+      'Escolha “Adicionar texto” e clique na página. “Editar texto” muda uma linha.',
+      'Use “Assinar”, “Desenho” ou “Organizar páginas”. Clique em um campo para preencher.',
+      'Clique em “Salvar”. A seta oferece senha e arquivo menor.',
     ],
     faq: [
       {

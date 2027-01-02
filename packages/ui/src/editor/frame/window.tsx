@@ -46,7 +46,7 @@ export function EditorWindow(props: Props) {
   const [isResultOpen, setIsResultOpen] = useState(true);
   const [given, setGiven] = useState<string>();
   const [notice, setNotice] = useState<string>();
-  /** A new password, until a save took it. Never in the state of the tool. */
+  /** A new password, for every save until the file is closed. Never in the state of the tool. */
   const typed = useRef('');
   const [wrong, setWrong] = useState<string>();
   const [saved, setSaved] = useState<SavedWork>();
