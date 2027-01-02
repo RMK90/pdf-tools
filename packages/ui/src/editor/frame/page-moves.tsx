@@ -78,7 +78,13 @@ function PageNumber({
 }
 
 /** Earlier and later page, and the number of this one. */
-export function PageMoves(props: FieldProps) {
+export function PageMoves({
+  isNarrow,
+  ...props
+}: FieldProps & {
+  /** There is room for the number alone. The pages scroll. */
+  readonly isNarrow: boolean;
+}) {
   const { at, total, onGo } = props;
   const { t } = useLanguage();
   const step = (name: 'earlier' | 'later', to: number, label: string) => (
@@ -94,7 +100,7 @@ export function PageMoves(props: FieldProps) {
   );
   return (
     <div class="page-moves">
-      {step('earlier', at - 1, t('stage.previous'))}
+      {!isNarrow && step('earlier', at - 1, t('stage.previous'))}
       <PageNumber {...props} />
       <span class="page-total" aria-hidden="true">
         {props.says('pageOf', { total })}
@@ -103,7 +109,7 @@ export function PageMoves(props: FieldProps) {
       <span class="part-unseen stage-at" aria-live="polite">
         {t('stage.page', { page: at, total })}
       </span>
-      {step('later', at + 1, t('stage.next'))}
+      {!isNarrow && step('later', at + 1, t('stage.next'))}
     </div>
   );
 }
