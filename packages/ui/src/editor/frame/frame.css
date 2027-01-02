@@ -58,19 +58,8 @@ body:has([data-window]) > #tool {
   flex: none;
 }
 .editor-mark {
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
-  border-radius: 0.5rem;
-  background: var(--color-night-action);
-}
-.editor-mark::after {
-  display: block;
-  inline-size: 0.75rem;
-  block-size: 1rem;
-  margin: 0.375rem auto;
-  border-radius: 2px;
-  background: var(--color-night);
-  content: '';
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
 }
 .file-name {
   min-inline-size: 0;
@@ -179,7 +168,7 @@ body:has([data-window]) > #tool {
   position: absolute;
   z-index: var(--layer-options);
   inset-block-end: 0.75rem;
-  inset-inline-end: 0.75rem;
+  inset-inline-start: 0.75rem;
 }
 .editor-alert {
   position: absolute;
@@ -361,6 +350,23 @@ body:has([data-window]) > #tool {
   margin-block-start: var(--space-3);
   padding-block-start: var(--space-3);
   border-block-start: 1px solid var(--color-border);
+}
+
+/* The settings of a tool. The box itself has the place, and the bar fills it. */
+.tool-settings {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  z-index: var(--layer-options);
+}
+.tool-settings:has(> [data-kind='strip']) {
+  inset-block: auto 0;
+}
+.tool-settings > .part-options {
+  position: static;
+}
+.editor-body > .comments-panel[data-wide] {
+  inline-size: var(--panel-end);
 }
 
 @media (width < 48rem) {

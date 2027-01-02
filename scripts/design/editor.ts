@@ -67,6 +67,8 @@ async function pull(
   of: string,
   ...places: (readonly [number, number])[]
 ) {
+  // A sheet slides in, and its places are only right when it stands.
+  await page.waitForTimeout(400);
   const box = await frame.locator(of).first().boundingBox();
   const [first, ...others] = places.map(
     ([x, y]) =>
@@ -92,6 +94,10 @@ try {
       });
       const page = await context.newPage();
       page.setDefaultTimeout(8000);
+      // What goes wrong in the tool is no reason to stop, and is said.
+      page.on('pageerror', (error) => {
+        console.log(`${view}, ${locale}: ${error.stack ?? error.message}`);
+      });
       const shot = async (step: string) => {
         await page.waitForTimeout(350);
         await page.screenshot({
@@ -183,7 +189,6 @@ try {
           const frame = await open(page, locale);
           await drawn(frame);
           await frame.locator(':is([data-split=more], [data-action=save-sheet])').click();
-          await frame.locator('[data-option=hidden]').check({ force: true });
           await shot('save');
           await frame.locator('[data-action=start]').click();
           await frame.locator('a[download]').waitFor();

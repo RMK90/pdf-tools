@@ -44,8 +44,10 @@ export function useSurface({ surface, by, onClose, keepsFocus, first, isFirm }: 
       const isLost = now === null || now === document.body || surface.current?.contains(now);
       if (!isLost) return;
       const back = before instanceof HTMLElement && before !== document.body ? before : by?.current;
-      // Drawn again first: what had the focus may be gone by then.
+      // Drawn again first: what had the focus may be gone by then, and what came instead may have taken it.
       queueMicrotask(() => {
+        const taken = document.activeElement;
+        if (taken !== null && taken !== document.body && taken !== now) return;
         if (back?.isConnected === true) back.focus({ preventScroll: true });
       });
     };

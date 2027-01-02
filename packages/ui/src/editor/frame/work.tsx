@@ -87,7 +87,6 @@ type Open = 'more' | 'help' | 'bar-more';
 /** Kept for the visit, whichever file is open. Nowhere else. */
 const visit = { hasPanel: undefined as boolean | undefined };
 
-const DRAWN: ReadonlySet<EditorTool> = new Set(['draw', 'shape', 'note', 'stamp', 'image', 'qr']);
 
 /** The tools, the bars and the pages: everything there is while a file is open. */
 export function Work(props: WorkProps) {
@@ -183,7 +182,8 @@ export function Work(props: WorkProps) {
     onState(pagesChanged);
   };
 
-  const text = useTexts({ ...common, ...part('text'), isOpen: tool === 'text' });
+  // What was placed is worked on with "Select", so these are never shut.
+  const text = useTexts({ ...common, ...part('text'), isOpen: true });
   const lines = useLines({
     ...{ model, pages, says, ...part('line') },
     isOpen: tool === 'line',
@@ -195,8 +195,8 @@ export function Work(props: WorkProps) {
       setSelected(undefined);
     },
   });
-  const sign = useSigning({ ...common, ...part('sign'), isOpen: tool === 'sign' });
-  const draw = useDrawing({ ...common, ...part('draw'), says, isOpen: DRAWN.has(tool) });
+  const sign = useSigning({ ...common, ...part('sign'), isOpen: true });
+  const draw = useDrawing({ ...common, ...part('draw'), says });
   const marks = useMarks({
     ...{ ...common, ...part('mark'), says },
     isOpen: tool === 'highlight',
