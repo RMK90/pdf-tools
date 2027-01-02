@@ -63,7 +63,8 @@ What is typed there is never written into a file: not as the value, not in the d
   fields above it, and draws the empty field with its frame. No stars: they tell how long it was. The chosen file is not changed.
 - **It does not reach the worker.** `withoutSecrets` (`form-state.ts`) makes the answer empty before the save starts, and asks
   for the save of the form when the file has a password and nothing else of the form was touched.
-- **Said at the field:** `form.secret`, seen while the field has the focus or something in it, and tied to it with `aria-describedby`.
+- **Said at the field:** `form.secret`, tied to it with `aria-describedby`. It is seen while the field has the focus, and as long as the
+  password of the file itself stands there. All of it has to fit on the page: cut off at one end, the Arabic sentence said the opposite.
 - Proof: `forms.test.ts` searches the bytes, every stream unpacked, as plain letters and as UTF-16. `e2e/signing.spec.ts` does it
   with a saved file, in `fill-form` and in `edit-pdf`.
 
