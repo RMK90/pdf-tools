@@ -22,6 +22,8 @@
     "./photo-size-text.ts": "./src/photo-size-text.ts",
     "./resize-plan.ts": "./src/resize-plan.ts",
     "./parts": "./src/parts/index.ts",
+    "./parts-workshop.tsx": "./src/parts/workshop/index.tsx",
+    "./parts-workshop.css": "./src/parts/workshop/workshop.css",
     "./parts.css": "./src/parts/parts.css",
     "./tokens.css": "./src/tokens.css",
     "./components.css": "./src/components.css",

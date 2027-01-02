@@ -67,6 +67,16 @@ export default defineConfig({
   },
   integrations: [
     {
+      name: 'staging-pages',
+      hooks: {
+        // Added here and not left empty there: Astro builds the script of every page that it knows.
+        'astro:config:setup': ({ injectRoute }) => {
+          if (config.siteEnv !== 'production')
+            injectRoute({ pattern: '/en/parts', entrypoint: './src/staging/parts.astro' });
+        },
+      },
+    },
+    {
       name: 'hosting-files',
       hooks: {
         // While developing, the root redirects as the static host does it with "_redirects".
