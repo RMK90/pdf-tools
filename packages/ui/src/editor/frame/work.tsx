@@ -48,7 +48,7 @@ import { changePart, openPage, pagesChanged, step, turnOf, type EditorState } fr
 import { BackButton, FileMenu, HomeButton } from './file-menu.tsx';
 import { FormBanner } from './form-banner.tsx';
 import { HelpPanel } from './help.tsx';
-import { tabToBar } from './to-bar.ts';
+import { tabToBar, useTabFromTop } from './to-bar.ts';
 import { useFrameKeys } from './keys.ts';
 import { placedIn, ThingMenu } from './object-bar.tsx';
 import { PageChip, PageSheet, PageMoves, ZoomMoves } from './page-moves.tsx';
@@ -243,6 +243,7 @@ export function Work(props: WorkProps) {
   /** It lies over the top of the pages, where the words can be that it finds. So there is room to scroll them free. */
   const hasSearchBar = isPhone && reader.open === 'search';
   const hadRoom = useRef<number>(undefined);
+  useTabFromTop();
   useLayoutEffect(() => {
     const scroller = root.current?.querySelector('.stage-scroller');
     if (scroller == null) return;
