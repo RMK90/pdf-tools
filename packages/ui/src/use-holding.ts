@@ -82,6 +82,8 @@ export interface Holding {
     { readonly key: number; readonly box?: Box; readonly isWidth: boolean } | undefined;
   /** Whether the last press became more than a click. */
   readonly hasMoved: () => boolean;
+  /** Another press begins, which may hold nothing: a finger chooses a thing before it can move it. */
+  readonly forgetMove: () => void;
 }
 
 interface Setup {
@@ -414,6 +416,9 @@ export function useHolding(setup: Setup): Holding {
     },
     held,
     hasMoved: () => wasMoved.current,
+    forgetMove: () => {
+      wasMoved.current = false;
+    },
   };
 }
 

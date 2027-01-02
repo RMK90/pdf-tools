@@ -294,11 +294,18 @@ export function Work(props: WorkProps) {
               ? marks.view
               : draw;
 
+  const isUndone = useRef(false);
+  useEffect(() => {
+    if (!isUndone.current) return;
+    isUndone.current = false;
+    if (ownerOf(selected) === undefined) setSelected(undefined);
+  }, [state]);
   const undo = (edit: HistoryEdit) => {
     if (isBusy) return;
     const turn = turnOf(state, edit);
     if (turn === undefined) return;
-    setSelected(undefined);
+    // What is chosen stays so, as it has the keys: unless this step takes it off the page.
+    isUndone.current = true;
     onState((before) => step(before, editorParts, edit));
     // The pages say themselves what became of them.
     if (turn === 'pages') changePages(edit);
