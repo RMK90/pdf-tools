@@ -203,6 +203,20 @@ test.describe('with fingers', () => {
     near(after.width / larger.width, before.width / sheet.width, 0.01);
   });
 
+  test('two fingers that move together scroll the page @cross', async ({ page }) => {
+    const ui = await open(page, 'add-text');
+    await press(ui.larger);
+    await press(ui.larger);
+    await press(ui.larger);
+    const view = await boxOf(ui.scroller);
+    const [sheet, middle] = [await boxOf(ui.stage), middleOf(view)];
+    await slideTwo(page, around(middle, 60), around({ x: middle.x - 40, y: middle.y - 90 }, 60));
+    await expect.poll(async () => Math.round(sheet.y - (await boxOf(ui.stage)).y)).toBe(90);
+    const after = await boxOf(ui.stage);
+    near(sheet.x - after.x, 40);
+    near(after.width, sheet.width, 1);
+  });
+
   test('a second finger goes on from a drag, and the one that remains moves nothing by itself @cross', async ({
     page,
   }) => {

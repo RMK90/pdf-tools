@@ -627,7 +627,7 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       await frame.locator('.stage[data-drawn=true]').waitFor();
       await frame.locator('.stage [data-word]').first().waitFor({ state: 'attached' });
       await frame.locator('.stage-scroller').press('Shift+ArrowRight');
-      await frame.locator('[data-words=note]').click();
+      await frame.locator('[data-action=note]').click();
       await frame.locator('.mark-box textarea').fill('Is this right?');
       await frame.locator('[data-tab=pages]').click();
       await frame.getByRole('button', { name: 'Move forward', exact: true }).click();

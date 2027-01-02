@@ -1,11 +1,10 @@
-import { locales } from '@pdf-tools/i18n/words';
 import type { RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Icon, type IconName } from '../../icon.tsx';
 import { useMedia } from '../../media.ts';
+import { FloatingBar, useIsPhone, type PartIconName } from '../../parts/index.ts';
 import { useLanguage } from '../../text.tsx';
-import { hasSelection } from '../selecting.ts';
-import { placeBar, type Place } from './bar-place.ts';
+import { hasSelection, type Marker } from '../selecting.ts';
+import { placeBar } from './bar-place.ts';
 import { selectByKey } from './word-keys.ts';
 
 export const WORD_ACTIONS = {
@@ -14,7 +13,7 @@ export const WORD_ACTIONS = {
   strike: ['strike', 'markStrike'],
   note: ['note', 'markNote'],
   copy: ['copy', 'markCopy'],
-} as const satisfies Record<string, readonly [icon: IconName, label: string]>;
+} as const satisfies Record<string, readonly [icon: PartIconName, label: string]>;
 export type WordAction = keyof typeof WORD_ACTIONS;
 const names = Object.keys(WORD_ACTIONS) as readonly WordAction[];
 
@@ -27,28 +26,31 @@ interface Props {
   readonly root: RefObject<HTMLElement | null>;
   readonly says: (name: string) => string;
   readonly onAct: (action: WordAction) => void;
+  /** What is pulled over gets marked at once, so that there is nothing to choose. */
+  readonly marker: Marker | undefined;
 }
 
 /**
  * What can be done with selected words, near them, but never over them. It is there as soon as the selection
  * rests. With the keyboard, Tab goes to it and Escape back to the words.
  */
-export function WordBar({ root, says, onAct }: Props) {
+export function WordBar({ root, says, onAct, marker }: Props) {
   const room = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  const { dir } = locales[useLanguage().locale];
+  const { t } = useLanguage();
+  const isPhone = useIsPhone();
   const isFinger = useMedia('(pointer: coarse)');
-  /** Counts up whenever it has to look for its place again. Undefined while nothing is selected. */
+  /** Counts up whenever other words are selected. Undefined while none are. */
   const [turn, setTurn] = useState<number>();
-  const [place, setPlace] = useState<Place>();
-  const isShown = turn !== undefined;
+  const held = useRef(marker);
+  held.current = marker;
   /** A press on the bar, which a phone may answer by taking the selection back before the click. */
   const isPressed = useRef(false);
 
   useEffect(() => {
     let [timer, isDown] = [0, false];
     const look = () => {
-      if (isPressed.current || isDown) return;
+      if (isPressed.current || isDown || held.current?.isHeld === true) return;
       setTurn((now) => (hasSelection() ? (now ?? 0) + 1 : undefined));
     };
     const soon = () => {
@@ -77,106 +79,92 @@ export function WordBar({ root, says, onAct }: Props) {
         event.preventDefault();
       }
     };
-    const view = root.current;
-    const observer = new ResizeObserver(soon);
-    if (room.current !== null) observer.observe(room.current);
     document.addEventListener('selectionchange', soon);
     document.addEventListener('pointerdown', onDown, { capture: true });
     document.addEventListener('pointerup', onUp);
     document.addEventListener('pointercancel', onUp);
     document.addEventListener('keydown', onKeyDown);
-    // Scrolling does not bubble.
-    view?.addEventListener('scroll', soon, { capture: true });
     return () => {
       clearTimeout(timer);
-      observer.disconnect();
       document.removeEventListener('selectionchange', soon);
       document.removeEventListener('pointerdown', onDown, { capture: true });
       document.removeEventListener('pointerup', onUp);
       document.removeEventListener('pointercancel', onUp);
       document.removeEventListener('keydown', onKeyDown);
-      view?.removeEventListener('scroll', soon, { capture: true });
     };
   }, []);
 
-  useLayoutEffect(() => {
-    const [own, around] = [bar.current, room.current?.getBoundingClientRect()];
+  /** The selected words, and where they were when they were measured. All of them move alike when the pages scroll. */
+  const words = useRef<{ readonly boxes: readonly DOMRect[]; readonly first: Element }>(undefined);
+  const measure = () => {
     const range = hasSelection() ? getSelection()?.getRangeAt(0) : undefined;
-    if (own === null || around === undefined || range === undefined) return;
-    const words = Array.from(root.current?.querySelectorAll('[data-word]') ?? [])
-      .filter((word) => range.intersectsNode(word))
-      .map((word) => word.getBoundingClientRect())
-      .filter(({ top, bottom }) => bottom > around.top && top < around.bottom)
+    const all = Array.from(root.current?.querySelectorAll('[data-word]') ?? []);
+    const own = range === undefined ? [] : all.filter((word) => range.intersectsNode(word));
+    const [first] = own;
+    words.current = first && { first, boxes: own.map((word) => word.getBoundingClientRect()) };
+  };
+  useLayoutEffect(measure, [turn]);
+  /** A line as wide as the bar, which stands right under it. */
+  const at = () => {
+    const [own, around] = [bar.current, room.current?.getBoundingClientRect()];
+    const [was, now] = [
+      words.current?.boxes[0],
+      words.current?.first.isConnected === true
+        ? words.current.first.getBoundingClientRect()
+        : undefined,
+    ];
+    // Their page was drawn anew, or is larger now.
+    if (was === undefined || now === undefined || Math.abs(was.width - now.width) > 0.5) measure();
+    const [measured, first] = [words.current, words.current?.first.getBoundingClientRect()];
+    const begin = measured?.boxes[0];
+    if (own === null || around === undefined || !measured || !first || !begin) return undefined;
+    const by = { x: first.left - begin.left - around.left, y: first.top - begin.top - around.top };
+    const seen = measured.boxes
       .map(({ left, top, right, bottom }) => ({
-        left: left - around.left,
-        top: top - around.top,
-        right: right - around.left,
-        bottom: bottom - around.top,
-      }));
+        ...{ left: left + by.x, right: right + by.x },
+        ...{ top: top + by.y, bottom: bottom + by.y },
+      }))
+      .filter(({ top, bottom }) => bottom > 0 && top < around.height);
     const size = { width: own.offsetWidth, height: own.offsetHeight };
-    setPlace(placeBar(words, size, around, isFinger ? { space: HANDLES, atEdge: true } : {}));
-  }, [turn, isFinger]);
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    const buttons = Array.from(bar.current?.querySelectorAll('button') ?? []);
-    const at = buttons.indexOf(event.target as HTMLButtonElement);
-    const onwards = dir === 'rtl' ? -1 : 1;
-    const by = { ArrowRight: onwards, ArrowLeft: -onwards }[event.key];
-    if (by !== undefined) {
-      focusBeside(buttons[(at + by + buttons.length) % buttons.length]);
-    } else if (event.key === 'Escape') {
-      focusBeside(root.current?.querySelector<HTMLElement>('.stage-scroller'));
-    } else return;
-    event.preventDefault();
-    event.stopPropagation();
+    const place = placeBar(seen, size, around, isFinger ? { space: HANDLES, atEdge: true } : {});
+    if (place === undefined) return undefined;
+    const [left, bottom] = [around.left + place.left, around.top + place.top];
+    return { left, right: left + size.width, top: bottom - 1, bottom };
   };
   return (
-    <div ref={room} class="word-bar-room" dir="ltr">
-      {isShown && (
-        <div
-          ref={bar}
-          class="word-bar"
-          style={
-            place === undefined
-              ? { visibility: 'hidden' }
-              : {
-                  insetInlineStart: `${String(place.left)}px`,
-                  insetBlockStart: `${String(place.top)}px`,
-                }
-          }
-          onKeyDown={onKeyDown}
-          onPointerDown={() => {
-            isPressed.current = true;
+    <div
+      ref={room}
+      class="word-bar-room"
+      onPointerDownCapture={() => {
+        isPressed.current = true;
+      }}
+    >
+      {turn !== undefined && (
+        <FloatingBar
+          place={bar}
+          label={says('markBar')}
+          at={at}
+          within={room}
+          side="below"
+          gap={0}
+          actions={names.map((name) => ({
+            id: name,
+            label: says(WORD_ACTIONS[name][1]),
+            icon: WORD_ACTIONS[name][0],
+            isIconOnly: isPhone,
+            startsGroup: name === 'note',
+            isKept: name === 'highlight',
+            onPress: () => {
+              isPressed.current = false;
+              onAct(name);
+              setTurn(undefined);
+            },
+          }))}
+          moreLabel={t('thing.more')}
+          onLeave={() => {
+            focusBeside(root.current?.querySelector<HTMLElement>('.stage-scroller'));
           }}
-          onMouseDown={(event) => {
-            // The words stay selected.
-            event.preventDefault();
-          }}
-        >
-          <div role="toolbar" aria-label={says('markBar')} dir={dir}>
-            {names.map((name, at) => {
-              const [icon, label] = WORD_ACTIONS[name];
-              return (
-                <button
-                  key={name}
-                  type="button"
-                  data-words={name}
-                  tabIndex={at === 0 ? 0 : -1}
-                  aria-label={says(label)}
-                  title={says(label)}
-                  onClick={() => {
-                    onAct(name);
-                    isPressed.current = false;
-                    setTurn(undefined);
-                  }}
-                >
-                  <Icon name={icon} />
-                  <span>{says(label)}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        />
       )}
     </div>
   );

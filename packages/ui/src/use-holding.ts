@@ -347,12 +347,12 @@ export function useHolding(setup: Setup): Holding {
       },
       goOn: (fingers) => {
         const one = hold.current;
-        if (one === undefined) return;
+        if (one === undefined) return true;
         const { isMoved, base } = one;
         const isLike = (finger: Finger, at: number) => finger.id === base.at[at]?.id;
-        if (fingers.length === base.at.length && fingers.every(isLike)) return;
+        if (fingers.length === base.at.length && fingers.every(isLike)) return true;
         // Over another page, a second finger waits until the first one has put the thing down.
-        if (one.page !== undefined && fingers[0]?.id === base.at[0]?.id) return;
+        if (one.page !== undefined && fingers[0]?.id === base.at[0]?.id) return true;
         one.base = {
           ...{ box: one.page === undefined ? one.box : one.free, at: fingers },
           sheet: sheetOf(one.layer),
@@ -360,6 +360,7 @@ export function useHolding(setup: Setup): Holding {
         one.now = fingers;
         // Two fingers are never lifted at once, and what remains of them is not meant to move anything.
         one.slack = isMoved && fingers.length > 1 ? 0 : TAP;
+        return true;
       },
       move: (fingers) => {
         const one = hold.current;

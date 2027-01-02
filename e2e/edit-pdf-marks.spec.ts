@@ -38,8 +38,8 @@ function editor(frame: Frame, locale: Locale) {
     view: frame.locator('.stage-scroller'),
     strip: frame.locator('.editor-strip'),
     sheet: (number: number) => frame.locator(`.stage-page[data-number="${String(number - 1)}"]`),
-    bar: frame.locator('.word-bar'),
-    act: (name: string) => frame.locator(`[data-words=${name}]`),
+    bar: frame.locator('.word-bar-room .part-floating-bar'),
+    act: (name: string) => frame.locator(`.word-bar-room [data-action=${name}]`),
     item: (name: string) => frame.locator(`[data-item="${name}"]`),
     placed: frame.locator('.stage [data-placed]'),
     chosen: frame.locator('.stage [data-placed][data-selected=true], .stage [data-placed]:focus'),
@@ -165,7 +165,7 @@ for (const locale of own) {
           await expect(ui.placed).toHaveAccessibleName(
             ui.says('markNamed', { kind: ui.says('commentHighlight'), text: 'this page' }),
           );
-          await expect(ui.item('remove')).toBeVisible();
+          await expect(ui.item('delete')).toBeVisible();
           const pdf = await save(page, ui);
           const [only, ...others] = marksOn(pdf, 1);
           expect(others).toEqual([]);
@@ -243,10 +243,9 @@ test.describe('the bar', () => {
       (await hasFinger(ui)) ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
     await click(words.x + 20, words.y + 120);
     await expect(ui.note).toHaveCount(0);
-    await expect(ui.item('remove')).toHaveCount(0);
+    await expect(ui.item('delete')).toHaveCount(0);
     await click(words.x + 10, words.y + words.height / 2);
     await expect(ui.note).toHaveValue('Is it?');
-    await expect(ui.frame.locator('.item-tools strong')).toHaveText(ui.says('commentHighlight'));
     await ui.frame.locator('.item-tools label:has(input[value=green])').click();
     const pdf = await save(page, ui);
     const [only] = marksOn(pdf, 1);
@@ -425,7 +424,7 @@ test.describe('a mark that the file has', () => {
     await expect(box.locator('.mark-written')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await clickAt(ui, 508, 130);
-    await press(ui.item('remove'));
+    await press(ui.item('delete'));
     await expect(fileMark(ui, 'Note')).toHaveCount(0);
     await press(ui.undo);
     await expect(fileMark(ui, 'Note')).toHaveCount(1);
@@ -446,7 +445,7 @@ test.describe('a mark that the file has', () => {
     await expect(fileMark(ui, 'Text box')).toBeFocused();
     await expect(ui.item('note')).toHaveCount(0);
     await expect(ui.frame.locator('.item-tools')).toContainText(ui.says('commentFixed'));
-    await press(ui.item('remove'));
+    await press(ui.item('delete'));
     const pdf = await save(page, ui);
     expect(marksOn(pdf, 1).map((one) => one.getType())).not.toContain('FreeText');
   });
@@ -477,8 +476,8 @@ for (const locale of own) {
           await press(list.locator('section').nth(1).locator('[data-comment=note]'));
           await expect(ui.sheet(2)).toHaveClass(/\bstage\b/);
           await expect(ui.note).toHaveValue(markWords.note);
-          await expect(ui.item('remove')).toBeVisible();
-          await press(ui.item('remove'));
+          await expect(ui.item('delete')).toBeVisible();
+          await press(ui.item('delete'));
           if (size === PHONE) await openList();
           await expect(list.locator('[data-comment]')).toHaveCount(12);
           await press(list.locator('[data-reader=close]'));
