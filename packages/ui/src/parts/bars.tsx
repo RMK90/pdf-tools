@@ -32,11 +32,17 @@ export const BarLine = () => <span class="part-line" aria-hidden="true" />;
 export function OptionsBar({
   kind = 'bar',
   label,
+  end,
   children,
-}: BarProps & { readonly kind?: 'bar' | 'strip' | undefined }) {
+}: BarProps & {
+  readonly kind?: 'bar' | 'strip' | undefined;
+  /** Stays at its far end where the rest has no room and is pulled along: "Done". */
+  readonly end?: Children;
+}) {
   return (
     <div class="part-options" data-kind={kind} data-ground="light" role="group" aria-label={label}>
-      {children}
+      <div class="part-options-own">{children}</div>
+      {end}
     </div>
   );
 }
