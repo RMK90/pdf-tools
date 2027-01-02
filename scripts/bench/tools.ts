@@ -16,7 +16,7 @@ import { RECORD_STALLS, saveStallTrace } from './trace.ts';
  *
  *   pnpm bench:tools                 all that "tool-cases.ts" lists
  *   pnpm bench:tools repair bates    only these. A page of a tool has its id: pdf-to-word/scan
- *   pnpm bench:tools --part=1/2      every second one, as the weekly run does on two computers
+ *   pnpm bench:tools --part=1/3      every third one, as the weekly run does on three computers
  *
  * A stall over its budget is measured again in a new browser, as in "pages.ts", and what comes back counts: the first
  * window of a computer that has just started loads fonts and programs from its disk (S47).
