@@ -83,7 +83,7 @@ export function SplitWays({
   return (
     <div class="split-ways" ref={root} data-has-field={field}>
       {isBeside ? (
-        <fieldset class="choice-row">
+        <fieldset role="radiogroup" class="choice-row">
           <legend>{t('parts.how')}</legend>
           {ways.map((way) => (
             <label key={way} data-way={way}>

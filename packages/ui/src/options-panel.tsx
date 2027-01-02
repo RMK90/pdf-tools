@@ -145,7 +145,7 @@ function Field({ field, labels, value, onChange }: FieldProps) {
     const other = t('options.otherLanguages');
     const chosen = others.find((choice) => choice === value);
     return (
-      <fieldset>
+      <fieldset role="radiogroup">
         <legend>{labels?.label}</legend>
         {shown.map(item)}
         {others.length > 0 && (
