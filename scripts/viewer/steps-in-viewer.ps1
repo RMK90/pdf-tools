@@ -1,10 +1,10 @@
 ﻿<#
   Takes pictures of Acrobat with the made letter of fixtures/supply-letter.ts, at the steps of the design pictures, for the
-  page of scripts/design/side-by-side.ts. A test tool under the conditions of D-268, like open-in-viewer.ps1: only made files,
+  page of scripts/viewer/side-by-side.ts. A test tool under the conditions of D-268, like open-in-viewer.ps1: only made files,
   copies with the read-only mark, nothing saved, no setting or account changed, closed afterwards. It refuses to start while
   Acrobat is open. What Acrobat puts up is cancelled.
 
-    node scripts/design/side-by-side.ts --letters=<folder>
+    node scripts/viewer/side-by-side.ts --letters=<folder>
     powershell -File scripts/viewer/steps-in-viewer.ps1 -Folder <folder> -Out <folder for the pictures>
 
   Left out, since each asks for the network, an account, or keeps something: signing ("E-Sign"), the start page with the files

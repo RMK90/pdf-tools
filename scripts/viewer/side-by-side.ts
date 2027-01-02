@@ -24,10 +24,11 @@ import { writePage } from './side-by-side-page.ts';
  * Takes pictures of the built site at the sizes of the design pictures in spike-files/design, each screen brought about
  * by what a visitor does, and puts them beside one another on a local page. Needs "pnpm build" first.
  *
- *   node scripts/design/side-by-side.ts [--look=s46|s47] [--only=D-sign,P-pad] [--locale=en,ar] [--out=<folder>]
- *   node scripts/design/side-by-side.ts --page     writes the page anew, after a change of its notes.json
- *   node scripts/design/side-by-side.ts --letters=<folder>   only writes the letters, for scripts/viewer/steps-in-viewer.ps1
+ *   node scripts/viewer/side-by-side.ts [--look=s46|s47] [--only=D-sign,P-pad] [--locale=en,ar] [--out=<folder>]
+ *   node scripts/viewer/side-by-side.ts --page     writes the page anew, after a change of its notes.json
+ *   node scripts/viewer/side-by-side.ts --letters=<folder>   only writes the letters, for scripts/viewer/steps-in-viewer.ps1
  *
+ * It stands here because only this folder and the browser tests know both the types of a browser and those of Node.
  * The pictures go to <out>/before for the look "s46" and to <out>/built for "s47". Both looks are described in
  * LOOKS alone: when the interface changes, that table is what to change.
  */

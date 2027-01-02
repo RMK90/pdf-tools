@@ -23,7 +23,7 @@ export const supplyLetter = {
     ],
   ],
   heads: ['Item', 'Description', 'Unit price'],
-  rows: [1, 2, 3, 4].map((nth) => [
+  rows: [1, 2, 3, 4].map((nth): readonly [string, string, string] => [
     `A-10${String(nth)}`,
     `Steel bracket, type ${String(nth)}`,
     `${String(12 + nth)}.50`,
@@ -78,7 +78,7 @@ export function supplyLetterPdf({
     content.push(
       `${colour} rg ${[x * PX, PAPER[1] - (y + height) * PX, width * PX, height * PX].map((one) => one.toFixed(2)).join(' ')} re f`,
     );
-  /** At the line that the letters stand on. With "wide", the spaces take what is left of that width. */
+  /** At the line that the letters stand on. */
   const say = (
     words: string,
     x: number,
@@ -121,9 +121,9 @@ export function supplyLetterPdf({
     const style = at === 0 ? { font: 'B' as const, colour: '1 1 1', size: 11.5 } : { size: 11.5 };
     if (at > 0 && at % 2 === 0) box(60, 328 + at * 27, 520, 27, PALE);
     const y = 346 + at * 27;
-    say(row[0] ?? '', 68, y, style);
-    say(row[1] ?? '', 169, y, style);
-    say(row[2] ?? '', 572, y, { ...style, isEnd: true });
+    say(row[0], 68, y, style);
+    say(row[1], 169, y, style);
+    say(row[2], 572, y, { ...style, isEnd: true });
   }
   say(supplyLetter.end, 60, 495, { font: 'S', size: 12 });
   for (const [nth, label] of supplyLetter.lines.entries()) {
@@ -151,7 +151,7 @@ export function supplyLetterPdf({
       kind: mupdf.PDFAnnotationType,
       [x, y, right, bottom]: mupdf.Rect,
     ) => {
-      const one = (document.loadPage(page) as mupdf.PDFPage).createAnnotation(kind);
+      const one = document.loadPage(page).createAnnotation(kind);
       one.setRect([x * PX, y * PX, right * PX, bottom * PX]);
       return one;
     };
