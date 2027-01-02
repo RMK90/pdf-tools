@@ -103,6 +103,14 @@ export function useTopLayer(surface: Place): void {
   }, []);
 }
 
+/** Puts something that is fixed to a place in the window, from wherever its language makes it stand by itself. */
+export function moveTo(element: HTMLElement, { left, top }: { left: number; top: number }): void {
+  element.style.translate = '';
+  const home = element.getBoundingClientRect();
+  const [x, y] = [Math.round(left - home.left), Math.round(top - home.top)];
+  element.style.translate = `${String(x)}px ${String(y)}px`;
+}
+
 /** The arrow keys go from button to button in a bar, which is one stop for Tab. */
 export function useArrowKeys(bar: Place): (event: KeyboardEvent) => void {
   const buttons = () =>

@@ -3,7 +3,7 @@ import { IconButton, type IconButtonProps } from './button.tsx';
 import type { Place } from './common.ts';
 import { PartIcon, type PartIconName } from './icon.tsx';
 import { placeBeside, type Rect } from './place.ts';
-import { isRtl, useSurface, useTopLayer } from './surface.ts';
+import { isRtl, moveTo, useSurface, useTopLayer } from './surface.ts';
 
 export interface MenuItem {
   readonly id: string;
@@ -63,7 +63,7 @@ export function Menu({ label, items, onClose, by, at, align = 'start', first = '
         windowRoom(),
         { gap: at === undefined ? 6 : 2, edge: 8, side: 'below', align, isRtl: isRtl(own) },
       );
-      own.style.translate = `${String(Math.round(left))}px ${String(Math.round(top))}px`;
+      moveTo(own, { left, top });
     };
     put();
     window.addEventListener('resize', put);
@@ -130,6 +130,7 @@ export function Menu({ label, items, onClose, by, at, align = 'start', first = '
           <button
             key={id}
             type="button"
+            class="part-item"
             role={isChecked === undefined ? 'menuitem' : 'menuitemcheckbox'}
             aria-checked={isChecked}
             aria-disabled={isOff === true || undefined}

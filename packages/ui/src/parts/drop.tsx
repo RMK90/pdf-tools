@@ -5,7 +5,7 @@ import type { Children, Place } from './common.ts';
 import { windowRoom } from './menu.tsx';
 import { placeBeside } from './place.ts';
 import { Sheet } from './sheet.tsx';
-import { focusablesIn, isRtl, useSurface, useTopLayer } from './surface.ts';
+import { focusablesIn, isRtl, moveTo, useSurface, useTopLayer } from './surface.ts';
 
 export interface DropProps {
   readonly title: string;
@@ -49,7 +49,7 @@ export function Drop({
         windowRoom(),
         { gap: 6, edge: 8, side: 'below', align, isRtl: isRtl(element) },
       );
-      element.style.translate = `${String(Math.round(left))}px ${String(Math.round(top))}px`;
+      moveTo(element, { left, top });
     };
     put();
     // What is in it can grow, as with a field for a password.

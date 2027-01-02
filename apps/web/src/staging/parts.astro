@@ -1,0 +1,28 @@
+---
+import '@pdf-tools/ui/parts.css';
+import '@pdf-tools/ui/parts-workshop.css';
+import Base from '../layouts/Base.astro';
+import { pages } from '../lib/site.ts';
+
+/**
+ * The parts of the new look in every state, to look at (docs/design/parts.md). "astro.config.ts" adds this page
+ * to every build but the public one, where neither it nor its script may be. It is in English, for us.
+ */
+const home = pages.find((page) => page.id === 'home' && page.locale === 'en');
+if (home === undefined) throw new Error('No home page in "en"');
+const title = 'The parts';
+---
+
+<Base page={{ ...home, indexable: false }} text={{ title, description: title }} isError>
+  <div class="page pt-8">
+    <h1 class="title text-3xl">{title}</h1>
+    <p class="mt-2">What the editor, the home page and the tools are made of.</p>
+  </div>
+  <div id="parts"></div>
+  <script>
+    import { mountWorkshop } from '@pdf-tools/ui/parts-workshop.tsx';
+
+    const root = document.querySelector('#parts');
+    if (root !== null) mountWorkshop(root);
+  </script>
+</Base>
