@@ -70,7 +70,7 @@ const STATES: Record<Note['state'], string> = {
   open: 'Not compared yet',
   right: 'As designed',
   close: 'Small differences',
-  wrong: 'Something is missing',
+  wrong: 'Has a fault to mend',
 };
 const escape = (words: string) =>
   words.replace(/[&<>"]/g, (one) => `&#${String(one.charCodeAt(0))};`);
