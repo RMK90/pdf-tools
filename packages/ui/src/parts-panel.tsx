@@ -15,7 +15,7 @@ interface PanelProps {
 }
 
 /** Rows of the list of parts are this tall, so that only those in view are drawn. */
-const ROW = { below: 120, beside: 74 };
+const ROW = { below: 120, beside: 78 };
 const SPARE_ROWS = 3;
 
 /** The files that pages are picked for: what is left over, and the list to change them in. */

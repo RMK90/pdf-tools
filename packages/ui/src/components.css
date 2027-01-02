@@ -620,8 +620,14 @@
   -webkit-touch-callout: none;
 }
 .page-was {
-  margin-inline-start: var(--space-1);
   color: var(--color-text-muted);
+  font-size: var(--text-small);
+  font-weight: 400;
+  white-space: nowrap;
+}
+/* "was 12" is as wide as a small page: it needs the room at both sides. */
+.page-number:has(> .page-was) {
+  padding-inline: 0;
 }
 /* Parts of a split: a colour, and always the number of the part as well. */
 [data-part='0'] {
@@ -805,7 +811,7 @@
 
 /* A place to cut, over the end of one page and the beginning of the next. */
 .page-gap {
-  --gap: 1.5rem;
+  --gap: var(--size-control);
   display: grid;
   position: absolute;
   z-index: 1;
@@ -885,9 +891,6 @@
   z-index: 2;
 }
 @media (pointer: coarse) {
-  .page-gap {
-    --gap: 2.75rem;
-  }
   .page-gap > span {
     inline-size: 1.75rem;
     block-size: 1.75rem;
@@ -1168,11 +1171,15 @@ html:has(.files-sheet[open]) {
 }
 /* Those far away cost nothing: a split can make thousands. */
 .results > li {
+  /* What is skipped is also cut at its edge, and the line around a page stands outside of the page. */
+  padding: 1px;
   content-visibility: auto;
   contain-intrinsic-size: auto 14rem;
 }
 .results .made,
 .made-pages .made {
+  /* The height is for the page as well: a page larger than this would lie over its number. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   block-size: 12rem;
 }
 .made-pages[data-single] {
@@ -1317,6 +1324,9 @@ html:has(.files-sheet[open]) {
 }
 
 .results a {
+  display: grid;
+  align-content: center;
+  min-block-size: var(--size-control);
   color: var(--color-link);
 }
 
@@ -1405,6 +1415,15 @@ html:has(.files-sheet[open]) {
   min-inline-size: 0;
   font-size: var(--text-small);
   line-height: 1.3;
+}
+/* The name of a file beside the number of the page. All of it stands in the list of the files. */
+.stage-pages > [aria-live] {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 /* Two buttons with words, whose edges would touch. The buttons with a picture alone have none. */
 .stage-pages > .button + .button {
@@ -1828,9 +1847,22 @@ html:has(.files-sheet[open]) {
   gap: var(--space-3);
   min-inline-size: 0;
 }
-/* Each system gives this field a width of its own. */
+/* Each system gives this field a size of its own. */
 .sign-image > input[type='file'] {
   max-inline-size: 100%;
+  font: inherit;
+}
+.sign-image > input[type='file']::file-selector-button {
+  min-block-size: var(--size-control);
+  margin-inline-end: var(--space-3);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-button);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-strong);
+  cursor: pointer;
 }
 .sign-ways {
   display: flex;
@@ -2154,13 +2186,8 @@ html:has(.files-sheet[open]) {
   display: grid;
   position: relative;
   place-items: center;
-  block-size: 2rem;
+  block-size: var(--size-control);
   cursor: pointer;
-}
-@media (pointer: coarse) and (width < 48rem) {
-  .place-page > label {
-    block-size: var(--size-control);
-  }
 }
 .place-page > [data-row='top'] {
   grid-row: 1;
@@ -2375,6 +2402,12 @@ html:has(.files-sheet[open]) {
   display: flex;
   align-items: center;
   min-inline-size: 0;
+}
+@media (max-width: 30rem) {
+  /* Name above, buttons below. Else a name of middle length sends the button that closes to a row of its own. */
+  .viewer-group:first-child {
+    flex-basis: 100%;
+  }
 }
 .viewer-title {
   margin: 0;
@@ -2688,6 +2721,10 @@ html:has(.files-sheet[open]) {
   margin: 0;
 }
 :is(.zip-taken, .zip-several) a {
+  display: inline-grid;
+  align-content: center;
+  min-inline-size: var(--size-control);
+  min-block-size: var(--size-control);
   color: var(--color-link);
 }
 .zip-contents {
