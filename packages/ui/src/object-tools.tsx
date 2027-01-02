@@ -1,5 +1,5 @@
 import type { ComponentChildren, RefObject } from 'preact';
-import { MenuButton, type MenuItem } from './parts/index.ts';
+import { MenuButton, useIsPhone, type MenuItem } from './parts/index.ts';
 import { FloatingBar } from './parts/floating-bar.tsx';
 import type { PartIconName } from './parts/icon.tsx';
 import type { Rect } from './parts/place.ts';
@@ -41,6 +41,7 @@ interface Props {
  */
 export function ObjectTools({ bar, root, isHeld }: Props): ComponentChildren {
   const { t } = useLanguage();
+  const isPhone = useIsPhone();
   const within = {
     get current() {
       return root.current?.querySelector<HTMLElement>('.stage-scroller') ?? null;
@@ -52,7 +53,8 @@ export function ObjectTools({ bar, root, isHeld }: Props): ComponentChildren {
       label={bar.label}
       at={() => placeIn(root)}
       within={within}
-      isWide
+      // Beside the page of a desktop stand the options, which it would cover.
+      isWide={isPhone}
       lead={bar.lead}
       actions={bar.actions}
       moreLabel={t('thing.more')}

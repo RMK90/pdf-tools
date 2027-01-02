@@ -562,7 +562,6 @@ function LineTools({ place, root, field, says, onDone, onDrop, onLeft }: ToolsPr
       <FloatingBar
         {...{ at, within, actions }}
         label={says('lineField')}
-        isWide
         side="below"
         moreLabel={says('lineField')}
         onLeave={toField}
