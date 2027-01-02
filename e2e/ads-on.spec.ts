@@ -209,7 +209,7 @@ test('an ad goes when its place changes size, and is not asked for again', async
   const [before, had] = [asked(), await places()];
   await page.setViewportSize({ width: 800, height: 800 });
   const stays = had.filter((place) => {
-    const { tablet, desktop } = ads.slots[place] ?? {};
+    const { tablet, desktop } = ads.slots[place ?? ''] ?? {};
     return String(tablet) === String(desktop);
   });
   expect(stays).not.toEqual([]);
