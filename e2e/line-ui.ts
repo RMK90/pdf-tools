@@ -2,7 +2,7 @@ import { expect, type Frame, type Page } from '@playwright/test';
 import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
 import { linesPdf } from '../fixtures/letters-invoices.ts';
-import { chooseFiles, openTool, resultLink } from './frame.ts';
+import { chooseFiles, openTool, resultLink, saveFile } from './frame.ts';
 import { controls, download, openPdf, press, tool } from './pages-ui.ts';
 
 /** Helpers for tests of lines that are in the file already, see docs/tools/edit-pdf-line.md. */
@@ -98,8 +98,7 @@ export async function goTo(frame: Frame, ui: Editor, page: number) {
 }
 
 export async function saved(page: Page, frame: Frame, ui: Editor) {
-  await press(ui.start);
-  await expect(resultLink(frame)).toBeVisible(WORK);
+  await saveFile(frame);
   return openPdf((await download(page, resultLink(frame))).bytes);
 }
 export const textOf = (pdf: mupdf.PDFDocument, page: number) =>

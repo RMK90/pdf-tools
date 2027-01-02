@@ -124,6 +124,49 @@ describe('pages of other files', () => {
   });
 });
 
+describe('copies of pages', () => {
+  const keys = () =>
+    state.form?.fields.map(({ key, page }) => [key.replace(/added \d+:/, 'added '), page]);
+
+  test('keep the file of their page open, and have its fields once more', async () => {
+    await added.add([pdf('two.pdf')], { page: 2, side: 'after' });
+    edit({ type: 'duplicate', positions: [4] });
+    expect(order()).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(keys()).toEqual([
+      ['added 7 0 R', 4],
+      ['copy 5:added 7 0 R', 5],
+    ]);
+    // Of the file, only the copy is left.
+    edit({ type: 'remove', positions: [3, 4], leaves: true });
+    expect(keys()).toEqual([['copy 5:added 7 0 R', 5]]);
+    // Nothing can be brought back by undo any more.
+    if (state.pages !== undefined) state = { ...state, pages: { ...state.pages, past: [] } };
+    added.follow();
+    expect(closed).toEqual([]);
+    edit({ type: 'remove', positions: [3], leaves: true });
+    if (state.pages !== undefined) state = { ...state, pages: { ...state.pages, past: [] } };
+    added.follow();
+    expect(closed).toHaveLength(1);
+  });
+
+  test('of the file itself have its fields too, and adding a file later keeps them apart', async () => {
+    state = { ...state, form: fieldOn(0) };
+    edit({ type: 'duplicate', positions: [0] });
+    edit({ type: 'duplicate', positions: [1] });
+    await added.add([pdf('two.pdf')], { page: 2, side: 'after' });
+    expect(keys()).toEqual([
+      ['7 0 R', 0],
+      ['added 7 0 R', 6],
+      ['copy 3:7 0 R', 3],
+      ['copy 4:7 0 R', 4],
+    ]);
+    edit({ type: 'undo' });
+    edit({ type: 'undo' });
+    edit({ type: 'undo' });
+    expect(keys()).toEqual([['7 0 R', 0]]);
+  });
+});
+
 describe('what cannot be added', () => {
   test('a damaged file is named, and the others come', async () => {
     const files = [pdf('damaged.pdf'), pdf('one.pdf'), new File(['x'], 'notes.txt')];

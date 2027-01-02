@@ -20,23 +20,15 @@ interface Props {
   readonly onUnlock: (password: string | undefined) => void;
 }
 
-/** Where new pages go, and what they come from. */
-export function AddPages({ says, page, place, adding, onAdd, onUnlock }: Props) {
+/** What to say about files whose pages were to come in: which one needs a password, and which stay out. */
+export function AddNotes({ says, adding, onUnlock }: Pick<Props, 'says' | 'adding' | 'onUnlock'>) {
   const { t, parts, locale } = useLanguage();
-  const [side, setSide] = useState<PagePlace['side']>('after');
   const root = useRef<HTMLDivElement>(null);
   const { isOpening = false, locked, refused = [] } = adding ?? {};
-  const isBusy = isOpening || locked !== undefined;
-
   // The question comes on its own, and its answer takes the field away that had the focus.
   const asks = locked?.name;
-  const hasAsked = useRef(false);
   useLayoutEffect(() => {
     if (asks !== undefined) root.current?.querySelector<HTMLElement>('.password input')?.focus();
-    else if (hasAsked.current && document.activeElement === document.body) {
-      root.current?.querySelector<HTMLElement>('input[type=file]')?.focus();
-    }
-    hasAsked.current = asks !== undefined;
   }, [asks]);
 
   const reasonOf = (one: RefusedPages) => {
@@ -49,7 +41,42 @@ export function AddPages({ says, page, place, adding, onAdd, onUnlock }: Props) 
     );
   };
   return (
-    <div class="page-panel" ref={root}>
+    <div class="add-notes" ref={root}>
+      <p role="status" class="hint page-panel-line">
+        {isOpening && locked === undefined && t('files.opening')}
+      </p>
+      {locked !== undefined && (
+        <div class="page-panel-line">
+          <PasswordPrompt key={locked.name} {...locked} onSubmit={onUnlock} />
+          <button
+            type="button"
+            class="button"
+            data-kind="plain"
+            onClick={() => {
+              onUnlock(undefined);
+            }}
+          >
+            {says('addOut')}
+          </button>
+        </div>
+      )}
+      <div role="alert" class="page-panel-line">
+        {refused.map((one, index) => (
+          <p key={index} class="problem">
+            {reasonOf(one)}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Where new pages go, and what they come from. */
+export function AddPages({ says, page, place, adding, onAdd, onUnlock }: Props) {
+  const [side, setSide] = useState<PagePlace['side']>('after');
+  const isBusy = adding?.isOpening === true || adding?.locked !== undefined;
+  return (
+    <div class="page-panel">
       <Chips
         label={says('addWhere')}
         value={side}
@@ -91,31 +118,7 @@ export function AddPages({ says, page, place, adding, onAdd, onUnlock }: Props) 
           />
         </label>
       </div>
-      <p role="status" class="hint page-panel-line">
-        {isOpening && locked === undefined && t('files.opening')}
-      </p>
-      {locked !== undefined && (
-        <div class="page-panel-line">
-          <PasswordPrompt key={locked.name} {...locked} onSubmit={onUnlock} />
-          <button
-            type="button"
-            class="button"
-            data-kind="plain"
-            onClick={() => {
-              onUnlock(undefined);
-            }}
-          >
-            {says('addOut')}
-          </button>
-        </div>
-      )}
-      <div role="alert" class="page-panel-line">
-        {refused.map((one, index) => (
-          <p key={index} class="problem">
-            {reasonOf(one)}
-          </p>
-        ))}
-      </div>
+      <AddNotes {...{ says, adding, onUnlock }} />
     </div>
   );
 }

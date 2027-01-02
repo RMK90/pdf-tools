@@ -4,7 +4,7 @@ import { isolate } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
 import { linePages, linesPdf } from '../fixtures/letters-invoices.ts';
 import { inFonts, officeFonts } from '../fixtures/office.ts';
-import { chooseFiles, openTool, resultLink, toolPages } from './frame.ts';
+import { chooseFiles, expectWork, openTool, resultLink, saveButton, saveFile, toolPages } from './frame.ts';
 import {
   editor,
   goTo,
@@ -70,8 +70,7 @@ for (const locale of own) {
         await expect(ui.line(TO)).toBeVisible();
         await expect(ui.pictures).toHaveCount(1);
         await expect(ui.note).toHaveText(await howTo(ui));
-        await press(ui.start);
-        await expect(resultLink(frame)).toBeVisible(WORK);
+        await saveFile(frame);
       },
     });
     const pdf = openPdf((await download(page, resultLink(frame))).bytes);
@@ -129,7 +128,7 @@ test('the line goes back to the font of the file with its letters, and one step 
   await expect(ui.line(TO)).toBeVisible();
   await press(ui.undo);
   await expect(ui.line(FROM)).toBeVisible();
-  await expect(ui.start).toBeDisabled();
+  await expectWork(frame, false);
 });
 
 test('a click on another line keeps one that was shown, and opens the other', async ({ page }) => {
@@ -230,7 +229,7 @@ test('a line stays in the font that was shown when the engine starts anew and ha
   letGo();
   await expect.poll(() => came.length).toBe(8);
   // The save of a small file is over before a hand could stop it.
-  await ui.start.evaluate(
+  await saveButton(frame).evaluate(
     (start: HTMLButtonElement) =>
       new Promise<void>((resolve) => {
         const observer = new MutationObserver(() => {

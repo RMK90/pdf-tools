@@ -4,7 +4,7 @@ import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
 import { marksPdf, markAuthors, markWords } from '../fixtures/marks.ts';
 import { readerPdf, readerText } from '../fixtures/reader.ts';
-import { chooseFiles, openTab, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
+import { chooseFiles, openTab, openTool, pdfFile, resultLink, saveFile, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { controls, download, openPdf, press, pull, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
@@ -100,8 +100,7 @@ async function mark(ui: Editor, name: string, from: Locator, to = from) {
 async function save(page: Page, ui: Editor): Promise<mupdf.PDFDocument> {
   const close = ui.strip.locator('[data-close]');
   if ((await close.count()) > 0) await press(close);
-  await press(ui.start);
-  await expect(resultLink(ui.frame)).toBeVisible(WORK);
+  await saveFile(ui.frame);
   return openPdf((await download(page, resultLink(ui.frame))).bytes);
 }
 const marksOn = (pdf: mupdf.PDFDocument, number: number) =>

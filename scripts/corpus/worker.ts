@@ -98,11 +98,11 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
   };
 
   /** Saved as the tools do it, it opens with the password of the file and has as many pages. */
-  const expectSaved = async (changed: number) => {
+  const expectSaved = async (changed: number, count = engine.pageCount(id)) => {
     const saved = await engine.save(changed, { protectLike: id }).arrayBuffer();
     engine.close(changed);
     const reopened = engine.open(bytesSource(new Uint8Array(saved)), password || undefined);
-    expectPages(reopened, engine.pageCount(id));
+    expectPages(reopened, count);
     engine.close(reopened);
   };
 
@@ -133,6 +133,11 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       expectPages(assembled, count);
       if (engine.pageSizes(assembled).length !== count) throw new WrongResult('wrong-page-count');
       engine.close(assembled);
+    },
+    /** The first and the last page once more, with their fields and marks. */
+    async copyPages() {
+      const count = engine.pageCount(id);
+      await expectSaved(engine.openWithCopies(id, [0, count - 1]), count + 2);
     },
     /** What a split into single pages does, for the first pages. */
     assembleEach() {
