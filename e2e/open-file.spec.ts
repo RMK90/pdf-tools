@@ -73,7 +73,7 @@ test('a PDF with text opens in the editor at once, and nothing is asked for @cro
     async operate() {
       await choose(frame, [pdfFile('report.pdf', 3)]);
       await isAt(page, 'edit-pdf');
-      await expect(frame.locator('[data-action=start]')).toBeVisible();
+      await expect(frame.locator('.save-place')).toBeVisible();
       await expect(frame.locator('.stage').first()).toBeVisible({ timeout: 15_000 });
       // One of them is always there, and empty until something has to be said.
       await expect(frame.locator('[role=alert]:not(:empty)')).toHaveCount(0);
@@ -150,6 +150,30 @@ test('a file goes on into the tool that was chosen, without being chosen again',
   await expect(page.locator('[data-open-card]')).toBeVisible();
   const again = await cardOf(page);
   await expect(again.locator('.open-zone')).toBeVisible();
+});
+
+test('from the editor Back closes the file, and Back again is the home page @cross', async ({
+  page,
+}) => {
+  const frame = await openCard(page);
+  await choose(frame, [pdfFile('report.pdf', 3)]);
+  await isAt(page, 'edit-pdf');
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-window', '');
+  await expect(frame.locator('.stage').first()).toBeVisible({ timeout: 15_000 });
+  const back = () =>
+    page.evaluate(() => {
+      history.back();
+    });
+  await back();
+  await expect(root).not.toHaveAttribute('data-window');
+  await expect(frame.locator('.stage')).toHaveCount(0);
+  await isAt(page, 'edit-pdf');
+  await expect(page.locator('h1')).toBeVisible();
+  await back();
+  const again = await cardOf(page);
+  await expect(again.locator('.open-zone')).toBeVisible();
+  await expect(page).toHaveURL(/\/en\/$/);
 });
 
 test('a tool that loads a language first opens without the file, and the card says so', async ({
