@@ -33,6 +33,8 @@ interface Props {
   readonly at: () => Rect | undefined;
   /** What the bar stays in: the area of the pages. Without it, the window. */
   readonly within?: Place | undefined;
+  /** Sideways it stays in the window alone, for an area of pages that leaves room beside it. */
+  readonly isWide?: boolean | undefined;
   /** What stands first in it: `ColourDots`, a size. */
   readonly lead?: Children;
   readonly actions: readonly BarAction[];
@@ -55,6 +57,15 @@ const MORE = 44;
 const STILL = 8;
 const SIGNS = ['scroll', 'wheel', 'pointermove', 'pointerup', 'keydown', 'transitionend'] as const;
 
+/** Where nothing more can go behind "More", what stands first is pulled along under a finger. */
+function fitLead(bar: HTMLElement, most: number): void {
+  const lead = bar.querySelector<HTMLElement>(':scope > .part-lead');
+  if (lead === null) return;
+  const rest = bar.offsetWidth - lead.offsetWidth;
+  const width = rest + lead.scrollWidth > most ? `${String(Math.floor(most - rest))}px` : '';
+  if (lead.style.maxInlineSize !== width) lead.style.maxInlineSize = width;
+}
+
 /**
  * What can be done with one thing, beside that thing: 12 px above it, below it where there is no room, and never
  * outside of the window. It follows while the page scrolls or its size changes, and covers nothing else.
@@ -65,6 +76,7 @@ export function FloatingBar({
   label,
   at,
   within,
+  isWide = false,
   lead,
   actions,
   moreLabel,
@@ -78,7 +90,11 @@ export function FloatingBar({
   const bar = place ?? own;
   const latest = useRef({ at, side, gap });
   latest.current = { at, side, gap };
-  const roomNow = (): Rect => within?.current?.getBoundingClientRect() ?? windowRoom();
+  const roomNow = (): Rect => {
+    const [own, whole] = [within?.current?.getBoundingClientRect(), windowRoom()];
+    if (own === undefined || !isWide) return own ?? whole;
+    return { left: whole.left, right: whole.right, top: own.top, bottom: own.bottom };
+  };
   const shown = useFold({
     row: bar,
     keys: actions.map(({ id, label: text, isIconOnly }) => `${id} ${text} ${String(isIconOnly)}`),
@@ -101,6 +117,7 @@ export function FloatingBar({
     const isSeen = box !== undefined && isInRoom(box, room);
     if (element.dataset.seen !== String(isSeen)) element.dataset.seen = String(isSeen);
     if (!isSeen) return false;
+    fitLead(element, room.right - room.left - 2 * EDGE);
     const now = element.getBoundingClientRect();
     const { left, top } = placeBeside(box, now, room, {
       gap: latest.current.gap,

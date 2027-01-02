@@ -2506,7 +2506,10 @@ html:has(.files-sheet[open]) {
 .grip:is([data-grip='top-right'], [data-grip='bottom-left']) {
   cursor: nesw-resize;
 }
-/* What is seen of them, right on the corner or in the middle of the edge. */
+/*
+ * What is seen of them, right on the corner or in the middle of the edge. Around a flat or narrow box they stand
+ * further out, on a frame of their own, or they would lie on top of each other and hide it.
+ */
 .knob {
   --size: 0.75rem;
   position: absolute;
@@ -2518,6 +2521,17 @@ html:has(.files-sheet[open]) {
   border-radius: 999px;
   background: var(--color-paper);
   box-shadow: var(--shadow-handle);
+}
+:is(.box-kept, .redact-layer > .placed[data-selected='true']) {
+  --room: 1.75rem;
+  --off: min(0px, (100% - var(--room)) / 2);
+}
+:is(.box-kept:not([data-round='true']), .redact-layer > .placed[data-selected='true'])::before {
+  content: '';
+  position: absolute;
+  inset: var(--off);
+  outline: 2px solid var(--color-paper-mark);
+  pointer-events: none;
 }
 /* The edges are longer than wide, along the edge, so that they are no corners. */
 .knob:is([data-knob='top'], [data-knob='bottom']) {
@@ -2532,22 +2546,25 @@ html:has(.files-sheet[open]) {
   .knob {
     --size: 1.375rem;
   }
+  :is(.box-kept, .redact-layer > .placed[data-selected='true']) {
+    --room: 3.5rem;
+  }
 }
 .knob[data-knob] {
   inset-block-start: 50%;
   inset-inline-start: 50%;
 }
 .knob[data-knob^='top'] {
-  inset-block-start: 0;
+  inset-block-start: var(--off);
 }
 .knob[data-knob^='bottom'] {
-  inset-block-start: 100%;
+  inset-block-start: calc(100% - var(--off));
 }
 .knob[data-knob$='left'] {
-  inset-inline-start: 0;
+  inset-inline-start: var(--off);
 }
 .knob[data-knob$='right'] {
-  inset-inline-start: 100%;
+  inset-inline-start: calc(100% - var(--off));
 }
 .properties {
   display: grid;

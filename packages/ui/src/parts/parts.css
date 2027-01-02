@@ -985,6 +985,8 @@
 .part-lead {
   display: flex;
   align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 .part-action {
   display: inline-flex;
