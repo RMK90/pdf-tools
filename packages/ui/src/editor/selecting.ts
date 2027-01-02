@@ -198,6 +198,8 @@ export function useSelecting({ root, pages, reads, marker }: Setup): Selecting {
       listen('removeEventListener');
       waitFor('removeEventListener');
       stop.current = undefined;
+      // Safari chooses at the press already, and says nothing more when the button is let go.
+      takeWord(getSelection());
     };
     /** Whoever does something else in the meantime no longer waits for it. */
     const waitFor = (way: 'addEventListener' | 'removeEventListener') => {
@@ -278,11 +280,7 @@ export function useSelecting({ root, pages, reads, marker }: Setup): Selecting {
     const onChange = () => {
       const selection = getSelection();
       // Two taps on the gap behind a word, as behind "to": nobody wants to mark a blank.
-      const blank = stop.current === undefined ? blankOf(selection) : undefined;
-      if (blank !== undefined) {
-        selection?.selectAllChildren(blank);
-        return;
-      }
+      if (stop.current === undefined && takeWord(selection)) return;
       const ends = hasSelection() ? [selection?.anchorNode, selection?.focusNode] : [];
       const found = ends.flatMap((node) => {
         const element = node instanceof Element ? node : node?.parentElement;
@@ -331,6 +329,13 @@ export function useSelecting({ root, pages, reads, marker }: Setup): Selecting {
       return isKept;
     },
   };
+}
+
+/** Selects the word of a blank, if that is all that is selected. Says whether it did. */
+function takeWord(selection: Selection | null): boolean {
+  const word = blankOf(selection);
+  if (word !== undefined) selection?.selectAllChildren(word);
+  return word !== undefined;
 }
 
 /** The word whose gap is all that is selected. The selection can end in the next word, before its first letter. */
