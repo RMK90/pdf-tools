@@ -17,7 +17,6 @@ import {
   Menu,
   ToolBar,
 } from '../../parts/index.ts';
-import { PageNoticeText } from '../../page-notice.tsx';
 import { copiesMadeOf, originOf, type PageEdit, type PagesState } from '../../pages.ts';
 import { PlacedItems } from '../../placed-items.tsx';
 import type { Surroundings } from '../../placement.ts';
@@ -49,6 +48,7 @@ import { changePart, openPage, pagesChanged, step, turnOf, type EditorState } fr
 import { BackButton, FileMenu, HomeButton } from './file-menu.tsx';
 import { FormBanner } from './form-banner.tsx';
 import { HelpPanel } from './help.tsx';
+import { tabToBar } from './to-bar.ts';
 import { useFrameKeys } from './keys.ts';
 import { placedIn, ThingMenu } from './object-bar.tsx';
 import { PageChip, PageMoves, ZoomMoves } from './page-moves.tsx';
@@ -93,7 +93,7 @@ export function Work(props: WorkProps) {
   const { says, setup, model, state: file, pages, edited: state, onState } = props;
   const { name, onRename, onHome, onOther, onClose, onSave, saving, isBusy, leaves } = props;
   const { t } = useLanguage();
-  const { form, notice } = file;
+  const { form } = file;
   const isPhone = useMedia('(width < 48rem)');
   const isNarrow = useMedia('(width < 64rem)');
   const isTouch = useMedia('(pointer: coarse)');
@@ -459,7 +459,7 @@ export function Work(props: WorkProps) {
           ) : (
             <HomeButton says={says} onPress={onHome} />
           )}
-          <FileMenu {...{ says, name, onRename, onOther, onClose }} />
+          <FileMenu {...{ says, name, onRename, onOther, onClose }} state="ready" />
         </div>
         {!isPhone && !isOrganising && (
           <div class="app-middle">
@@ -582,6 +582,7 @@ export function Work(props: WorkProps) {
           class="editor-area"
           data-strip={isPhone && hasStrip ? '' : undefined}
           style={{ '--room-left': `${String(roomLeft)}px` }}
+          onKeyDown={tabToBar}
           onContextMenu={(event) => {
             // A finger that is held has the menu of its phone, for words.
             if ('pointerType' in event && event.pointerType === 'touch') return;
@@ -596,6 +597,18 @@ export function Work(props: WorkProps) {
             setMenuAt({ x: event.clientX, y: event.clientY });
           }}
         >
+          {/* Before the pages, as the keyboard goes: on a page it would choose a thing, and the settings were gone. */}
+          {hasStrip && (
+            <ToolSettings
+              {...{ says, isPhone }}
+              label={says(TOOLS[tool].label)}
+              onDone={() => {
+                setTool('select');
+              }}
+            >
+              {settings ?? <span class="strip-says">{says(TOOLS[tool].label)}</span>}
+            </ToolSettings>
+          )}
           <PagesView
             handle={view}
             {...{ pages, page, size }}
@@ -606,7 +619,9 @@ export function Work(props: WorkProps) {
             kept={selecting.kept}
             onPress={now?.pulls === true ? undefined : selecting.onPointerDown}
             onClickCapture={(event) => {
-              if (!selecting.onClick(event) && !marks.onClick(event)) lines.onClick(event);
+              if (selecting.onClick(event)) return;
+              // With the tool for lines a click is for the words, also for marked ones.
+              if (tool === 'line' || !marks.onClick(event)) lines.onClick(event);
             }}
             columnAt={isTouch && tool === 'select' ? reader.columnAt : undefined}
             onPage={(to) => {
@@ -688,17 +703,6 @@ export function Work(props: WorkProps) {
               ) : undefined
             }
           />
-          {hasStrip && (
-            <ToolSettings
-              {...{ says, isPhone }}
-              label={says(TOOLS[tool].label)}
-              onDone={() => {
-                setTool('select');
-              }}
-            >
-              {settings ?? <span class="strip-says">{says(TOOLS[tool].label)}</span>}
-            </ToolSettings>
-          )}
           {marks.bar}
           {reader.panel}
           <div role="alert" class="editor-alert">
@@ -828,10 +832,6 @@ export function Work(props: WorkProps) {
       )}
       <p role="status" class="visually-hidden">
         {said}
-      </p>
-      {/* What was moved, turned, copied or taken back. */}
-      <p role="status" class="visually-hidden">
-        {notice?.type === 'pages' && <PageNoticeText change={notice.change} isRemoval={false} />}
       </p>
     </div>
   );

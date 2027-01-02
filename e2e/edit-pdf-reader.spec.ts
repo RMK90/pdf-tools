@@ -945,6 +945,27 @@ test.describe('390, with two fingers', () => {
     await expect(ui.typing).toHaveCount(0);
   });
 
+  test('two taps make the tapped column as wide as the screen, and two more take it back', async ({
+    page,
+  }) => {
+    const ui = await open(page, 'en', book);
+    await expect(wordsOn(ui, 1)).toHaveCount(13);
+    const sheet = ui.sheet(1);
+    const before = await boxOf(sheet);
+    const { x, y } = await spotIn(wordsOn(ui, 1).nth(1));
+    const twice = async (at: { readonly x: number; readonly y: number }) => {
+      await page.touchscreen.tap(at.x, at.y);
+      await page.touchscreen.tap(at.x, at.y);
+    };
+    await twice({ x, y });
+    await expect.poll(async () => (await boxOf(sheet)).width).toBeGreaterThan(before.width * 1.15);
+    // What was tapped is still in view, and no word was selected by it.
+    await expect(wordsOn(ui, 1).nth(1)).toBeInViewport();
+    expect(await ui.frame.evaluate(() => getSelection()?.toString() ?? '')).toBe('');
+    await twice({ x: PHONE.width / 2, y });
+    await expect.poll(async () => (await boxOf(sheet)).width).toBeCloseTo(before.width, 0);
+  });
+
   test('what a held finger selected is copied, and the tap after that adds nothing', async ({
     page,
   }) => {

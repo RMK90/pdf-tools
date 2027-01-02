@@ -21,6 +21,8 @@ interface Way {
   readonly wide: readonly string[];
   /** The same as on a wide window, if it is left out. */
   readonly phone?: readonly string[];
+  /** Nobody draws with keys. Another way does the same. */
+  readonly isForHands?: boolean;
 }
 interface Place {
   readonly name: string;
@@ -219,7 +221,7 @@ const PLACES: readonly Place[] = [
     file: marks,
     before: withTool('sign'),
     ways: [
-      { to: 'drawing it', wide: ['.sign-pad'] },
+      { to: 'drawing it', wide: ['.sign-pad'], isForHands: true },
       { to: 'its colour', wide: [`.sign-panel ${choice('blue')}`] },
       { to: 'typing it', wide: [choice('type'), '.sign-panel .part-field input'] },
       { to: 'an image of it', wide: [choice('image'), '.sign-panel input[type=file]'] },
@@ -305,14 +307,14 @@ const PLACES: readonly Place[] = [
     name: 'a QR code',
     file: marks,
     before: withTool('qr'),
-    ways: [{ to: 'its address', wide: ['[data-sheet=qr] input'] }],
+    ways: [{ to: 'its address', wide: ['[data-sheet=code] input'] }],
   },
   {
     name: 'a QR code with its address',
     file: marks,
     before: async (ui, page) => {
       await withTool('qr')?.(ui, page, press);
-      await ui.frame.locator('[data-sheet=qr] input').fill('example.com');
+      await ui.frame.locator('[data-sheet=code] input').fill('example.com');
     },
     ways: [{ to: 'placing it', wide: ['[data-action=add-code]'] }],
   },
@@ -461,7 +463,7 @@ for (const { name: hand, size, isPhone } of HANDS)
       let ui: Organiser | undefined;
       for (const way of ways) {
         const steps = isPhone ? (way.phone ?? way.wide) : way.wide;
-        if (steps.length === 0) continue;
+        if (steps.length === 0 || (way.isForHands === true && hand === 'keyboard')) continue;
         // Every way begins at the same place, whatever the one before has opened.
         ui = await openEditor(page, 'en', file());
         const press = hand === 'keyboard' ? byKeys(page) : byPointer;

@@ -1,5 +1,5 @@
 import type { RefObject } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useMedia } from '../../media.ts';
 import { FloatingBar, useIsPhone, type PartIconName } from '../../parts/index.ts';
 import { useLanguage } from '../../text.tsx';
@@ -44,6 +44,8 @@ export function WordBar({ root, says, onAct, marker }: Props) {
   const [turn, setTurn] = useState<number>();
   const held = useRef(marker);
   held.current = marker;
+  /** The selected words, and where they were when they were measured. All of them move alike when the pages scroll. */
+  const words = useRef<{ readonly boxes: readonly DOMRect[]; readonly first: Element }>(undefined);
   /** A press on the bar, which a phone may answer by taking the selection back before the click. */
   const isPressed = useRef(false);
 
@@ -51,6 +53,8 @@ export function WordBar({ root, says, onAct, marker }: Props) {
     let [timer, isDown] = [0, false];
     const look = () => {
       if (isPressed.current || isDown || held.current?.isHeld === true) return;
+      // They are measured when the bar asks where it stands, which is before any effect of this component.
+      words.current = undefined;
       setTurn((now) => (hasSelection() ? (now ?? 0) + 1 : undefined));
     };
     const soon = () => {
@@ -94,8 +98,6 @@ export function WordBar({ root, says, onAct, marker }: Props) {
     };
   }, []);
 
-  /** The selected words, and where they were when they were measured. All of them move alike when the pages scroll. */
-  const words = useRef<{ readonly boxes: readonly DOMRect[]; readonly first: Element }>(undefined);
   const measure = () => {
     const range = hasSelection() ? getSelection()?.getRangeAt(0) : undefined;
     const all = Array.from(root.current?.querySelectorAll('[data-word]') ?? []);
@@ -103,7 +105,6 @@ export function WordBar({ root, says, onAct, marker }: Props) {
     const [first] = own;
     words.current = first && { first, boxes: own.map((word) => word.getBoundingClientRect()) };
   };
-  useLayoutEffect(measure, [turn]);
   /** A line as wide as the bar, which stands right under it. */
   const at = () => {
     const [own, around] = [bar.current, room.current?.getBoundingClientRect()];
