@@ -7,6 +7,7 @@ import { dragTouch, fingersOn, pinch, slideTwo, type Spot } from './fingers.ts';
 import { chooseFiles, openTool, pdfFile, press, resultLink, saveFile, useTool } from './frame.ts';
 import { download, openPdf, tool } from './pages-ui.ts';
 import {
+  expectContrast,
   expectInsideWindow,
   expectNothingMoves,
   expectOneUndo,
@@ -22,7 +23,6 @@ import {
 const WORK = { timeout: 30_000 };
 const WIDE = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
-const t = createTranslator('en');
 const says = createSays('en', toolContent['edit-pdf']?.labels.en.says);
 
 const KINDS = ['signature', 'text', 'image', 'stamp', 'code'] as const;
@@ -342,6 +342,7 @@ for (const locale of ['en', 'ar'] as const)
           await expect(ui.bar).toBeVisible();
           await expectTargets(ui.bar);
           await expectTextSizes(ui.bar);
+          await expectContrast(ui.bar);
           await expectInsideWindow(ui.bar, `The bar of ${kind}`);
           const [bar, thing] = [await boxOf(ui.bar), await boxOf(ui.chosen)];
           const isApart = bar.y + bar.height <= thing.y || bar.y >= thing.y + thing.height;
