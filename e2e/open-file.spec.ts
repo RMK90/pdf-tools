@@ -360,9 +360,9 @@ test.describe('with a finger', () => {
   });
 });
 
-test('every choice is in view on a phone, in every language', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  for (const locale of toolLocales) {
+for (const locale of toolLocales) {
+  test(`${locale}: every choice is in view on a phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     const frame = await openCard(page, locale);
     for (const kind of ['scan', 'image', 'pdfs', 'other'] as const) {
       // A long name takes a second line.
@@ -377,14 +377,12 @@ test('every choice is in view on a phone, in every language', async ({ page }) =
         .evaluate((list) => list.scrollHeight - list.clientHeight);
       expect(hidden, `${locale}, ${kind}`).toBeLessThanOrEqual(0);
     }
-  }
-});
+  });
 
-test('the card has no accessibility problems, and fits a narrow phone in every state', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  for (const locale of toolLocales) {
+  test(`${locale}: the card has no accessibility problems, and fits a narrow phone in every state`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
     const frame = await openCard(page, locale);
     const check = async (state: string) => {
       const { violations } = await new AxeBuilder({ page }).analyze();
@@ -404,5 +402,5 @@ test('the card has no accessibility problems, and fits a narrow phone in every s
     await choose(frame, [named('empty.pdf', 'application/pdf', '')]);
     await expect(frame.locator('.open-problem')).toBeVisible();
     await check('problem');
-  }
-});
+  });
+}
