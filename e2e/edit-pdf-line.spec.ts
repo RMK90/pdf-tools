@@ -394,20 +394,21 @@ async function saveSome(ui: Editor, first: number, second: number) {
 
 /** What a person gets who copies now. */
 async function copied(frame: Frame): Promise<string> {
-  const text = frame.evaluate(
-    () =>
-      new Promise<string>((resolve) => {
-        addEventListener(
-          'copy',
-          (event) => {
-            resolve(event.clipboardData?.getData('text/plain') ?? '');
-          },
-          { once: true },
-        );
-      }),
-  );
+  // Somebody listens before the key goes down: the two go to the browser on ways of their own.
+  const copy = await frame.evaluateHandle(() => {
+    const text = new Promise<string>((resolve) => {
+      addEventListener(
+        'copy',
+        (event) => {
+          resolve(event.clipboardData?.getData('text/plain') ?? '');
+        },
+        { once: true },
+      );
+    });
+    return { text };
+  });
   await frame.page().keyboard.press('ControlOrMeta+c');
-  return text;
+  return copy.evaluate(({ text }) => text);
 }
 /** From the beginning of a line to its end: by pulling with the mouse, or with a finger that is held. */
 async function selectLine(page: Page, ui: Editor, text: string) {
