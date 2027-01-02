@@ -147,6 +147,68 @@ test('a file that asks for its password, and one that cannot be opened, have the
   await expect.poll(() => isCovered(page)).toBe(false);
 });
 
+/** Where the first page is across the window in every frame, from before something is done until it stands. */
+async function wayAcross(frame: Frame, act: () => Promise<void>): Promise<number[]> {
+  await frame.evaluate(() => {
+    const seen: number[] = [];
+    Object.assign(window, { seen });
+    const middle = () => {
+      const box = document.querySelector('.stage-page')?.getBoundingClientRect();
+      if (box !== undefined) seen.push(Math.round(box.x + box.width / 2));
+    };
+    const look = () => {
+      middle();
+      // Once more when the frame has been drawn.
+      setTimeout(middle);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await act();
+  const now = () =>
+    frame.evaluate(() => (window as unknown as { readonly seen: readonly number[] }).seen.slice());
+  await expect
+    .poll(async () => {
+      const last = (await now()).slice(-12);
+      return last.length === 12 && new Set(last).size === 1;
+    })
+    .toBe(true);
+  return (await now()).filter((x, at, all) => x !== all[at - 1]);
+}
+
+for (const locale of ['en', 'ar'] as const)
+  for (const width of [1024, 1440])
+    test(`${locale}, ${String(width)}: the page goes aside for a panel in one go, and back @cross`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const frame = await openTool(page, tool(ID, locale));
+      await chooseFiles(frame, [pdfFile('report.pdf', 3)]);
+      await expect(drawn(frame)).toBeVisible({ timeout: 30_000 });
+      const comments = frame.locator('.comments-panel');
+      const toggle = frame.locator('[data-reader=comments]');
+      const ways = {
+        'comments opened': async () => {
+          await press(toggle);
+          await expect(comments).toBeVisible();
+        },
+        'comments closed': async () => {
+          await press(toggle);
+          await expect(comments).toHaveCount(0);
+        },
+        'small pages hidden': () => press(frame.locator('[data-action=fold]')),
+        'small pages shown': () => press(frame.locator('[data-action=panel]')),
+      };
+      const places: Record<string, number[]> = {};
+      for (const [name, act] of Object.entries(ways)) places[name] = await wayAcross(frame, act);
+      for (const [name, way] of Object.entries(places)) {
+        expect(way.length, `${name}: ${way.join(', ')}`).toBeLessThanOrEqual(2);
+        // Half of what the panel takes, as the page is in the middle of the rest.
+        const by = Math.abs((way.at(-1) ?? 0) - (way[0] ?? 0));
+        expect(Math.abs(by - (name.startsWith('comments') ? 160 : 84)), name).toBeLessThan(2);
+      }
+    });
+
 test('with ads on the page none is in view or asked for while a file is open, and the places come back', async ({
   page,
   context,
