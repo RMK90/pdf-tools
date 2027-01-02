@@ -1,4 +1,4 @@
-import type { FormField, FormValues } from '@pdf-tools/pdf-core';
+import type { FormField, FormInfo, FormValues } from '@pdf-tools/pdf-core';
 import type { WorkInput } from './model.ts';
 
 /** The answers at one end of a step, and the page of the field that it changed. */
@@ -76,3 +76,18 @@ export const formInput = ({
 const isSame = (one: FormValues[string], other: FormValues[string]) =>
   JSON.stringify(answersIn(one)) === JSON.stringify(answersIn(other));
 const answersIn = (value: FormValues[string]) => [value].flat().filter((part) => part !== '');
+
+/**
+ * What goes to the save, without the code words: one that was typed is an empty answer. So is one that the file has,
+ * also when nothing else of the form was touched, since only a save with answers takes it out.
+ */
+export function withoutSecrets(form: FormInfo | undefined, input: WorkInput): WorkInput {
+  const { formValues = {} } = input;
+  const empty = (form?.fields ?? []).flatMap((field) =>
+    field.type === 'text' && field.isSecret && (field.value !== '' || field.key in formValues)
+      ? [[field.key, ''] as const]
+      : [],
+  );
+  if (empty.length === 0) return input;
+  return { ...input, formValues: { ...formValues, ...Object.fromEntries(empty) } };
+}

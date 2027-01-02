@@ -640,6 +640,7 @@ export const es = {
     'Este formulario usa el formato XFA, que no es compatible. Pide un formulario PDF normal a quien te lo envió.',
   'form.noneHere': 'No hay campos en esta página.',
   'form.next': 'Más campos en la página {page}',
+  'form.secret': 'La contraseña de este campo no se guarda en el PDF.',
   'stamp.preview': 'Vista previa',
   'stamp.picture': 'Archivo de imagen',
   'header.how': 'Haz clic en un punto de la página y escribe.',

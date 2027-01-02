@@ -631,6 +631,7 @@ export const pt = {
     'Este formulário usa o formato XFA, que não é compatível. Peça um formulário PDF comum a quem enviou.',
   'form.noneHere': 'Não há campos nesta página.',
   'form.next': 'Mais campos na página {page}',
+  'form.secret': 'A senha deste campo não é salva no PDF.',
   'stamp.preview': 'Prévia',
   'stamp.picture': 'Arquivo de imagem',
   'header.how': 'Clique em um ponto da página e digite.',

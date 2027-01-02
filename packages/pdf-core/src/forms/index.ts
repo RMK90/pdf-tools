@@ -3,7 +3,7 @@ import type { PageSize } from '../engine.ts';
 import { pageFrame, seenToPage } from '../page-frame.ts';
 import { FontSheet } from '../text/font-sheet.ts';
 import type { TextFonts } from '../text/fonts.ts';
-import { canBeWrittenByEngine, writeAppearance } from './appearance.ts';
+import { canBeWrittenByEngine, putFrame, writeAppearance } from './appearance.ts';
 
 interface FieldFacts {
   /** The same for every place that shows one field. Values are given under it. */
@@ -88,6 +88,11 @@ export function fillForm(
   const needsAll =
     form.get('NeedAppearances').isBoolean() && form.get('NeedAppearances').asBoolean();
   for (const widget of widgetsOf(document)) {
+    // Also what was there before, and in a field that is hidden.
+    if (isSecret(widget)) {
+      forget(document, widget);
+      continue;
+    }
     const described = describe(document, widget);
     if (described === undefined) continue;
     const { key, isReadOnly } = described;
@@ -104,6 +109,23 @@ export function fillForm(
   form.delete('NeedAppearances');
   // The other description of the same form still has the old values, and some readers prefer it.
   form.delete('XFA');
+}
+
+const isSecret = ({ widget }: Widget) =>
+  widget.getFieldType() === 'text' && (widget.getFieldFlags() & SECRET) !== 0;
+
+/**
+ * "To protect password confidentiality, readers should never store the value of the text field in the PDF file if this
+ * flag is set" (ISO 32000-1, 12.7.4.3, Table 228, bit 14). Neither what was typed nor what the file had: not as the
+ * value, not as the one to go back to, not with styles, and not in the drawing, where even stars tell the length.
+ */
+function forget(document: mupdf.PDFDocument, { object }: Widget): void {
+  let holder = object;
+  while (holder.isDictionary()) {
+    for (const entry of ['V', 'DV', 'RV']) holder.delete(entry);
+    holder = holder.get('Parent');
+  }
+  writeAppearance(document, object, '', undefined);
 }
 
 /** Makes forms or comments part of what the pages show, in the document given. */
@@ -195,7 +217,7 @@ function describe(document: mupdf.PDFDocument, shown: Widget): FormField | undef
         type: 'text',
         value: widget.getValue(),
         isMultiline: (flags & MULTILINE) !== 0,
-        isSecret: (flags & SECRET) !== 0,
+        isSecret: isSecret(shown),
         ...(maxLength > 0 ? { maxLength } : {}),
       };
     }
@@ -288,6 +310,13 @@ function store(
       field.delete('I');
       if (strings.length === 0) field.delete('V');
       else field.put('V', strings.length === 1 ? strings[0] : strings);
+      // Where several can be chosen, their places in the list belong to them.
+      if (described.isMultiple && strings.length > 0) {
+        const places = described.options.flatMap(({ value: one }, at) =>
+          chosen.includes(one) ? [at] : [],
+        );
+        field.put('I', places);
+      }
     }
   }
 }
@@ -306,10 +335,8 @@ function textOf(
   described: Extract<FormField, { type: 'text' | 'choice' }>,
   value: string | readonly string[] | undefined,
 ): string {
-  if (described.type === 'text') {
-    const text = value === undefined ? described.value : limited(described, value);
-    return described.isSecret ? '*'.repeat(text.length) : text;
-  }
+  if (described.type === 'text')
+    return value === undefined ? described.value : limited(described, value);
   const chosen = value === undefined ? described.value : [value].flat();
   const labelOf = (one: string) =>
     described.options.find((option) => option.value === one)?.label ?? one;
@@ -327,12 +354,12 @@ class Appearances {
     this.#fonts = fonts;
   }
 
-  write({ widget, object }: Widget, text: string): void {
+  write(shown: Widget, text: string): void {
+    const { widget, object } = shown;
     const isList = widget.getFieldType() === 'listbox';
     // The engine draws a list with every option, and letters it has no font for not at all.
-    if (!isList && canBeWrittenByEngine(text)) {
-      if (widget.getFieldType() === 'text') widget.setTextValue(widget.getValue());
-      widget.update();
+    if (!isList && canBeWrittenByEngine(text) && byEngine(this.#document, shown, text)) {
+      putFrame(object);
       return;
     }
     this.#sheet ??= new FontSheet(this.#document, this.#fonts());
@@ -346,4 +373,30 @@ class Appearances {
   finish(): void {
     this.#sheet?.finish();
   }
+}
+
+/**
+ * The engine draws a field again only when it has set the value itself, and a drop-down with what is stored instead of
+ * what it is called. So it is given the words, and the value is put back. False if it has drawn nothing.
+ */
+function byEngine(
+  document: mupdf.PDFDocument,
+  { widget, object, field }: Widget,
+  text: string,
+): boolean {
+  // A drawing can belong to several fields, and the engine would write into it.
+  object.delete('AP');
+  if (widget.getFieldType() === 'text') {
+    widget.setTextValue(text);
+    widget.update();
+  } else {
+    const value = field.get('V');
+    // Tells the engine that there is something to draw. It looks the words up in the list, and writes what is stored.
+    widget.setChoiceValue(text);
+    object.put('V', document.newString(text));
+    widget.update();
+    for (const holder of [object, field]) holder.delete('V');
+    if (!value.isNull()) field.put('V', value);
+  }
+  return object.get('AP', 'N').isStream();
 }
