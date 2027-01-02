@@ -54,7 +54,7 @@ try {
     });
     await page.route(/^https:/, (route) => route.abort());
     await ready(page);
-    if (dir === 'rtl') await page.getByRole('radio', { name: 'Arabic' }).check({ force: true });
+    if (dir === 'rtl') await page.getByRole('radio', { name: 'Arabic' }).check();
     const end = `${isPhone ? 'phone' : 'wide'}-${dir}-${colorScheme}.png`;
     for (const section of await page.locator('[data-section]').all()) {
       const name = (await section.getAttribute('data-section')) ?? '';
