@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Page } from '@playwright/test';
-import { createSays, createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
+import { createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
 import { writtenLines } from '../fixtures/written-text.ts';
 import {
@@ -58,7 +58,12 @@ async function open(page: Page, locale: Locale = 'en', file = pdfFile('report.pd
 }
 
 /** Chooses "Add text", presses the open page at a share of its width and height, and types there. */
-async function write(page: Page, { frame, ui }: { frame: Frame; ui: Editor }, text: string, y = 0.4) {
+async function write(
+  page: Page,
+  { frame, ui }: { frame: Frame; ui: Editor },
+  text: string,
+  y = 0.4,
+) {
   await useTool(frame, 'text');
   const [box, view] = [await ui.layer.boundingBox(), await ui.stage.boundingBox()];
   if (box === null || view === null) throw new Error('There is no page to write on');
@@ -98,9 +103,7 @@ for (const locale of own) {
         await organise(ui);
         await press(ui.tile(1));
         await page.keyboard.press('Alt+ArrowRight');
-        await expect
-          .poll(() => orderOf(ui))
-          .toEqual(locale === 'ar' ? [0, 1, 2, 3] : [1, 0, 2, 3]);
+        await expect.poll(() => orderOf(ui)).toEqual(locale === 'ar' ? [0, 1, 2, 3] : [1, 0, 2, 3]);
         // In Arabic the next place is on the left.
         if (locale === 'ar') await page.keyboard.press('Alt+ArrowLeft');
         await expect.poll(() => orderOf(ui)).toEqual([1, 0, 2, 3]);
@@ -124,7 +127,9 @@ for (const locale of own) {
     }) => {
       await page.setViewportSize(size);
       const { frame, ui } = await open(page, locale);
-      const bars = frame.locator('.editor-window > :is(.part-app-bar, .part-tool-bar, .part-bottom-bar)');
+      const bars = frame.locator(
+        '.editor-window > :is(.part-app-bar, .part-tool-bar, .part-bottom-bar)',
+      );
       const reading = size === PHONE ? 700 : 760;
       for (const font of FONTS) {
         await frame.locator(':root').evaluate((root, wide) => {
@@ -351,9 +356,13 @@ for (const locale of siteLocales) {
         for (const one of await tools.locator('button').all()) {
           await expect(one, `${String(width)} px, ${font}`).toBeInViewport({ ratio: 1 });
         }
-        const cut = await tools.locator('button > span').evaluateAll((names) =>
-          names.filter((one) => one.scrollWidth > one.clientWidth + 1).map((one) => one.textContent),
-        );
+        const cut = await tools
+          .locator('button > span')
+          .evaluateAll((names) =>
+            names
+              .filter((one) => one.scrollWidth > one.clientWidth + 1)
+              .map((one) => one.textContent),
+          );
         expect(cut, `${String(width)} px, ${font}`).toEqual([]);
         await expect(saveButton(frame)).toBeInViewport({ ratio: 1 });
       }

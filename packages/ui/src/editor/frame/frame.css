@@ -195,9 +195,6 @@ body:has([data-window]) > #tool {
   font-size: var(--text-small);
   box-shadow: var(--shadow-tile);
 }
-.settings-done {
-  margin-inline-start: auto;
-}
 
 /* What can be done with a chosen mark of the file, until it has a bar beside it. */
 .old-tools {

@@ -1,13 +1,23 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
-import { createSays, createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
+import { createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
 import * as mupdf from 'mupdf';
 import { PdfBuilder } from '../fixtures/builder.ts';
 import { manyHiddenPdf } from '../fixtures/hidden.ts';
-import { draw } from './draw.ts';
-import { chooseFiles, expectWork, openTab, openTool, pdfFile, pressSave, resultLink, saveButton, saveFile } from './frame.ts';
+import {
+  chooseFiles,
+  expectWork,
+  openTool,
+  pdfFile,
+  pressSave,
+  resultLink,
+  saveFile,
+  useTool,
+} from './frame.ts';
+import { withPages } from './editor-ui.ts';
+import { act, organise, organiser } from './organise-ui.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { controls, download, openPdf, press, pull, putOnPage, tick, tool } from './pages-ui.ts';
+import { download, openPdf, press, pull, tick, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
 /** What becomes of the finished file in the editor, and cropping its pages. See docs/tools/edit-pdf-finish.md. */
@@ -27,26 +37,22 @@ const made = (name: string, bytes: Uint8Array) => ({
 const hiding = () => made('offer.pdf', manyHiddenPdf());
 
 function editor(frame: Frame, locale: Locale) {
-  const ui = controls(frame, locale, ID);
   const t = createTranslator(locale);
   const option = (name: string) => frame.locator(`[data-option="${name}"]`);
-  const size = (name: string) => frame.locator(`.finish-panel input[value="${name}"]`);
   return {
-    ...ui,
-    says: createSays(locale, ui.labels.says),
+    ...organiser(frame, locale),
     kind: (name: string) => toolContent['inspect']?.labels[locale].options[name]?.label ?? '',
-    frame,
-    more: frame.locator('[data-action=finish]'),
-    panel: frame.locator('.finish-panel'),
-    ...{ option, size },
-    first: frame.getByLabel(t('newPassword.label'), { exact: true }),
-    again: frame.getByLabel(t('newPassword.again'), { exact: true }),
-    note: frame.locator('.new-password [aria-live]'),
+    /** The arrow beside "Save", or on a phone the button itself. */
+    more: frame.locator(':is([data-split=more], [data-action=save-sheet])'),
+    panel: frame.locator('.finish'),
+    option,
+    size: (name: string) => frame.locator(`.finish-size input[value="${name}"]`),
+    password: option('new-password'),
     stage: frame.locator('.stage-scroller'),
     done: frame.locator('.finish-done > li'),
-    count: frame.locator('.finish-count'),
     removed: frame.locator('[data-removed]'),
     stays: frame.locator('[data-stays]'),
+    t,
   };
 }
 type Editor = ReturnType<typeof editor>;
@@ -82,9 +88,7 @@ const openMore = async (ui: Editor) => {
   await press(ui.more);
   await expect(ui.panel).toBeVisible();
 };
-async function setPassword(ui: Editor, password = PASSWORD) {
-  for (const field of [ui.first, ui.again]) await field.fill(password);
-}
+const setPassword = (ui: Editor, password = PASSWORD) => ui.password.fill(password);
 async function save(page: Page, ui: Editor) {
   await saveFile(ui.frame);
   return download(page, resultLink(ui.frame));
@@ -94,21 +98,6 @@ const boxOf = async (locator: Locator) => {
   if (box === null) throw new Error('Not visible');
   return box;
 };
-
-/** In "Draw". On a phone the options fold away by themselves then, a moment later. */
-async function chooseBox(ui: Editor) {
-  const strip = ui.frame.locator('.editor-strip');
-  const isOver = (await strip.locator('[data-close]').count()) > 0;
-  await press(strip.locator('label:has(input[value=box])'));
-  if (isOver) await expect(strip).toHaveCount(0);
-}
-
-/** On a phone the options lie over the page until they are closed. */
-async function putAway(ui: Editor) {
-  const close = ui.frame.locator('.editor-strip [data-close]');
-  if ((await close.count()) > 0) await press(close);
-  await draw(ui.stage);
-}
 
 /** As another program sees it. */
 function opened(bytes: Uint8Array, password = '') {
@@ -134,7 +123,6 @@ for (const locale of toolLocales) {
         await setPassword(ui);
         await tick(ui.size('smaller'));
         await tick(ui.option('hidden'));
-        await expect(ui.count).toHaveText('3');
         await saveFile(ui.frame);
       },
     });
@@ -152,29 +140,21 @@ for (const locale of toolLocales) {
   });
 
   for (const size of SIZES) {
-    test(`${locale}, ${String(size.width)}: a first visit finds more options below the button, and uses one`, async ({
+    test(`${locale}, ${String(size.width)}: a first visit finds what can be done at the save, and uses one`, async ({
       page,
     }) => {
       await page.setViewportSize(size);
       const ui = await open(page, locale, hiding());
-      // One button as before, and nothing to decide.
-      await expect(ui.panel).toBeHidden();
+      // One button, and nothing to decide.
+      await expect(ui.panel).toHaveCount(0);
       await expectWork(ui.frame, false);
       await expect(ui.more).toBeInViewport({ ratio: 1 });
       await openMore(ui);
-      await expect(ui.panel).toBeInViewport({ ratio: 1 });
-      await expect(saveButton(ui.frame)).toBeInViewport({ ratio: 1 });
       await tick(ui.option('password'));
       await tick(ui.size('email'));
       await tick(ui.option('hidden'));
-      // It never covers the button, however much it holds.
-      const [panel, button] = [await boxOf(ui.panel), await boxOf(saveButton(ui.frame))];
-      expect(
-        panel.y >= button.y + button.height ||
-          panel.y + panel.height <= button.y ||
-          panel.x >= button.x + button.width ||
-          panel.x + panel.width <= button.x,
-      ).toBe(true);
+      // The button stays in view, however much there is above it.
+      await expect(ui.frame.locator('[data-action=start]')).toBeInViewport({ ratio: 1 });
       expect(await ui.panel.evaluate((one) => one.scrollWidth <= one.clientWidth)).toBe(true);
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([]);
@@ -189,67 +169,49 @@ for (const locale of toolLocales) {
   }
 }
 
-test('a password that was typed stays while the options are folded away, and says there what is wrong', async ({
-  page,
-}) => {
+test('a save without the password that was asked for says so at its field', async ({ page }) => {
   const ui = await open(page);
   await openMore(ui);
   await tick(ui.option('password'));
   await pressSave(ui.frame);
-  await expect(ui.note).toHaveText(ui.t('newPassword.empty'));
-  await expect(ui.first).toBeFocused();
-  await ui.first.fill('secret');
-  await ui.again.fill('Secret');
+  await expect(ui.frame.getByText(ui.t('newPassword.empty'))).toBeVisible();
+  await expect(ui.password).toBeFocused();
+  // Folded away and opened again, what was typed is still there, and nobody else sees it.
+  await ui.password.fill('secret');
+  await expect(ui.password).toHaveAttribute('type', 'password');
   await page.keyboard.press('Escape');
-  await expect(ui.panel).toBeHidden();
-  await expect(ui.more).toBeFocused();
-  await pressSave(ui.frame);
-  await expect(ui.panel).toBeVisible();
-  await expect(ui.note).toHaveText(ui.t('newPassword.different'));
-  await expect(ui.again).toBeFocused();
-  await ui.again.fill('secret');
+  await expect(ui.panel).toHaveCount(0);
+  await openMore(ui);
+  await expect(ui.password).toHaveValue('secret');
+  await ui.frame.getByRole('button', { name: ui.t('newPassword.show') }).click();
+  await expect(ui.password).toHaveAttribute('type', 'text');
   const { bytes } = await save(page, ui);
   expect(opened(bytes, 'secret')).toMatchObject({ needsPassword: true, opens: true });
 });
 
-test('the next save begins with the same options, and asks for the password again', async ({
-  page,
-}) => {
+test('the next save does the same again, with one press', async ({ page }) => {
   const ui = await open(page);
   await openMore(ui);
   await tick(ui.option('password'));
   await setPassword(ui);
   await tick(ui.size('smaller'));
   await save(page, ui);
-  await press(ui.change);
-  await expect(ui.count).toHaveText('2');
-  await expect(ui.panel).toBeHidden();
-  await pressSave(ui.frame);
-  await expect(ui.first).toBeFocused();
-  await expect(ui.first).toHaveValue('');
-  await expect(ui.size('smaller')).toBeChecked();
-  await setPassword(ui, 'another');
+  await page.keyboard.press('Escape');
+  await withPages(ui, [1], 'rotate');
   const { bytes } = await save(page, ui);
-  expect(opened(bytes, 'another').opens).toBe(true);
+  expect(opened(bytes, PASSWORD).opens).toBe(true);
+  await expect(ui.done).toHaveCount(2);
 });
 
-test('some pages saved as a file of their own get the same, and the password is asked for there too', async ({
-  page,
-}) => {
+test('some pages saved as a file of their own get the same', async ({ page }) => {
   const ui = await open(page);
   await openMore(ui);
   await tick(ui.option('password'));
-  await page.keyboard.press('Escape');
-  await openTab(ui.frame, 'pages');
-  await press(ui.frame.locator('[data-panel=save]'));
-  await ui.frame.locator('.page-ranges input').fill('2');
-  await press(ui.frame.locator('[data-action=save-pages]'));
-  await expect(ui.first).toBeFocused();
   await setPassword(ui);
-  // On a phone the options lie over the pages, and have to go first.
   await page.keyboard.press('Escape');
-  await openTab(ui.frame, 'pages');
-  await press(ui.frame.locator('[data-action=save-pages]'));
+  await organise(ui);
+  await press(ui.tile(2));
+  await act(ui, 'save');
   await expect(resultLink(ui.frame)).toBeVisible(WORK);
   const { name, bytes } = await download(page, resultLink(ui.frame));
   expect(name).toBe('report-page-2.pdf');
@@ -262,9 +224,7 @@ test('what somebody has drawn stays when hidden data goes, unless they say other
   page,
 }) => {
   const ui = await open(page, 'en', hiding());
-  await openTab(ui.frame, 'draw');
-  await chooseBox(ui);
-  await putAway(ui);
+  await useTool(ui.frame, 'shape');
   const { x, y } = await boxOf(ui.frame.locator('.stage'));
   // The comment that the file has is there already, and can be chosen like a drawing.
   await expect(ui.frame.locator('[data-placed]')).toHaveCount(1);
@@ -284,7 +244,7 @@ test('what somebody has drawn stays when hidden data goes, unless they say other
   expect(kinds(bytes)).toEqual(['Square', 'Text']);
   await expect(ui.stays).toContainText(ui.kind('comments'));
 
-  await press(ui.change);
+  await page.keyboard.press('Escape');
   await openMore(ui);
   await ui.option('notes').uncheck();
   await expect(ui.panel).toContainText(ui.says('finishNotesGo'));
@@ -298,9 +258,8 @@ test('a file that cannot fit in one email is the smallest there is, and says so'
   await openMore(ui);
   await tick(ui.size('email'));
   await tick(ui.size('other'));
-  const number = ui.panel.locator('.number input');
-  await number.fill('1');
-  await number.blur();
+  await ui.option('megabytes').fill('1');
+  await ui.option('megabytes').blur();
   await save(page, ui);
   await expect(ui.done).toHaveCount(1);
   await expect(ui.done).toContainText('1 MB');
@@ -310,23 +269,20 @@ test('without any of it a file is saved as before, and the result says nothing o
   page,
 }) => {
   const ui = await open(page);
-  await openTab(ui.frame, 'pages');
-  await press(ui.button(ui.t('pages.rotateRight')));
+  await withPages(ui, [1], 'rotate');
   const { bytes } = await save(page, ui);
   expect(opened(bytes).needsPassword).toBe(false);
   await expect(ui.frame.locator('.finish-done')).toHaveCount(0);
 });
 
-/** Pulls a handle of the box by shares of the page. */
+/** Pulls a handle of the box by shares of what it has now. */
 async function pullGrip(page: Page, ui: Editor, name: string, by: readonly [number, number]) {
-  await putAway(ui);
   const [grip, paper] = [
     await boxOf(ui.frame.locator(`.grip[data-grip="${name}"]`)),
-    await boxOf(ui.frame.locator('.stage')),
+    await boxOf(ui.frame.locator('[data-box]')),
   ];
   const from = { x: grip.x + grip.width / 2, y: grip.y + grip.height / 2 };
   await pull(page, from, { x: from.x + by[0] * paper.width, y: from.y + by[1] * paper.height });
-  await openTab(ui.frame, 'pages');
 }
 const sizeOf = (bytes: Uint8Array) => {
   const pdf = openPdf(bytes);
@@ -335,18 +291,17 @@ const sizeOf = (bytes: Uint8Array) => {
     return [x1 - x0, y1 - y0] as const;
   });
 };
-async function openCrop(ui: Editor) {
-  await openTab(ui.frame, 'pages');
-  await press(ui.frame.locator('[data-panel=crop]'));
-  // All of its edges are in view.
-  await expect(ui.frame.locator('.box-kept')).toBeVisible();
-  await expect
-    .poll(async () => {
-      const [paper, view] = [await boxOf(ui.frame.locator('.stage')), await boxOf(ui.stage)];
-      return paper.height <= view.height && paper.y >= view.y;
-    })
-    .toBe(true);
+/** The box for these pages, by their places from 1, with all of its handles in view. */
+async function openCrop(ui: Editor, ...places: readonly number[]) {
+  if ((await ui.view.count()) === 0) await organise(ui);
+  const [first = 1, ...others] = places;
+  await press(ui.tile(first));
+  for (const place of others) await ui.tile(place).click({ modifiers: ['ControlOrMeta'] });
+  await act(ui, 'crop');
+  for (const grip of await ui.frame.locator('.grip').all())
+    await expect(grip).toBeInViewport({ ratio: 1 });
 }
+const cropped = (ui: Editor) => ui.view.locator('[data-cropped]');
 
 for (const locale of toolLocales) {
   test(`${locale}: a page is cropped at its handles, then others like it, with one undo, without any network activity @cross`, async ({
@@ -359,21 +314,22 @@ for (const locale of toolLocales) {
         ui = await open(page, locale);
       },
       async operate() {
-        await openCrop(ui);
+        await openCrop(ui, 1);
         await expect(ui.frame.locator('.grip')).toHaveCount(8);
         await expectWork(ui.frame, false);
         await pullGrip(page, ui, 'left', [0.25, 0]);
         await expectWork(ui.frame);
-        await press(ui.frame.locator('[data-action=crop-all]'));
-        // The other pages are shown as they will be, and so are all small ones.
-        await expect(ui.frame.locator('.page-cell [data-cropped]')).toHaveCount(3);
+        await press(ui.act('crop-all'));
+        await press(ui.act('crop-done'));
+        await expect(cropped(ui)).toHaveCount(3);
         await page.keyboard.press('Control+z');
-        await expect(ui.frame.locator('.page-cell [data-cropped]')).toHaveCount(1);
-        await ui.frame.locator('.page-ranges input').fill('3');
-        await press(ui.frame.locator('[data-action=crop-chosen]'));
-        await expect(ui.frame.locator('.page-cell [data-cropped]')).toHaveCount(2);
-        // Folded away, the open page is shown as it will be too.
-        await press(ui.frame.locator('[data-panel=crop]'));
+        await expect(cropped(ui)).toHaveCount(1);
+        await openCrop(ui, 3);
+        await pullGrip(page, ui, 'left', [0.25, 0]);
+        await press(ui.act('crop-done'));
+        await expect(cropped(ui)).toHaveCount(2);
+        // The open page is shown as it will be too.
+        await press(ui.act('done'));
         await expect(ui.frame.locator('.stage [data-cropped]')).toBeVisible();
         await saveFile(ui.frame);
       },
@@ -382,7 +338,7 @@ for (const locale of toolLocales) {
     const [first, second, third] = sizeOf(bytes);
     expect(Math.abs((first?.[0] ?? 0) / (second?.[0] ?? 1) - 0.75)).toBeLessThan(0.02);
     expect(first?.[1]).toBeCloseTo(second?.[1] ?? 0, 0);
-    expect(third).toEqual(first);
+    for (const at of [0, 1] as const) expect(third?.[at]).toBeCloseTo(first?.[at] ?? 0, -1);
   });
 }
 
@@ -391,81 +347,82 @@ test('on a phone, a finger pulls a handle, and a page that was cropped can be sh
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const ui = await open(page);
-  await openCrop(ui);
-  await expect(saveButton(ui.frame)).toBeInViewport({ ratio: 1 });
+  await openCrop(ui, 1);
   await pullGrip(page, ui, 'right', [-0.3, 0]);
-  const none = ui.frame.locator('[data-action=crop-none]');
-  await expect(none).toHaveAttribute('aria-disabled', 'false');
+  const none = ui.act('crop-none');
+  await expect(none).not.toHaveAttribute('aria-disabled', 'true');
   await press(none);
   await expect(none).toHaveAttribute('aria-disabled', 'true');
   await expectWork(ui.frame, false);
 });
 
 test('what is added to a cropped page lies on the part that stays', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   const ui = await open(page);
-  await openCrop(ui);
+  await openCrop(ui, 1);
   await pullGrip(page, ui, 'left', [0.6, 0]);
-  const kept = await boxOf(ui.frame.locator('.box-kept'));
-  const paper = await boxOf(ui.frame.locator('.stage'));
-  const share = (kept.x - paper.x) / paper.width;
-  expect(share).toBeGreaterThan(0.5);
-  await openTab(ui.frame, 'draw');
-  await chooseBox(ui);
-  await putOnPage(ui.frame);
+  await press(ui.act('crop-done'));
+  await press(ui.act('done'));
+  await useTool(ui.frame, 'note');
+  await ui.stage.focus();
+  await page.keyboard.press('Enter');
   const added = ui.frame.locator('[data-placed]');
   await expect(added).toHaveCount(1);
   const [box, whole] = [await boxOf(added), await boxOf(ui.frame.locator('.stage'))];
-  expect((box.x - whole.x) / whole.width).toBeGreaterThan(share - 0.01);
+  expect((box.x - whole.x) / whole.width).toBeGreaterThan(0.5);
 });
 
 test('with the keyboard, each press is one step, and a turned page keeps its crop', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   const ui = await open(page);
-  await openCrop(ui);
-  const box = ui.frame.locator('.box-kept');
-  await box.focus();
+  await openCrop(ui, 1);
+  const box = ui.frame.locator('[data-box]');
+  await expect(box).toBeFocused();
+  const height = async () => (await boxOf(box)).height;
+  const whole = await height();
   for (let at = 0; at < 3; at++) await page.keyboard.press('Shift+ArrowUp');
-  const shares = async () => {
-    const [kept, paper] = [await boxOf(box), await boxOf(ui.frame.locator('.stage'))];
-    return [kept.width / paper.width, kept.height / paper.height];
-  };
-  const [, three = 0] = await shares();
+  const three = await height();
+  expect(three).toBeLessThan(whole);
   await page.keyboard.press('Control+z');
-  await expect.poll(async () => (await shares())[1]).toBeGreaterThan(three + 0.005);
+  await expect.poll(height).toBeGreaterThan(three + 1);
   await page.keyboard.press('Control+Shift+z');
-  await expect.poll(async () => (await shares())[1]).toBeCloseTo(three, 2);
-  // On a phone the button is among the options, which the box had put away.
-  await openTab(ui.frame, 'pages');
-  await press(ui.button(ui.t('pages.rotateRight')));
-  await expect.poll(async () => (await shares())[0]).toBeCloseTo(three, 2);
+  await expect.poll(height).toBeCloseTo(three, 0);
+  await press(ui.act('crop-done'));
+  await act(ui, 'rotate');
+  await expect(cropped(ui)).toHaveCount(1);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map(({ id }) => id)).toEqual([]);
   const { bytes } = await save(page, ui);
   const [first, second] = sizeOf(bytes);
-  expect((first?.[0] ?? 0) / (second?.[1] ?? 1)).toBeCloseTo(three, 2);
+  expect((first?.[0] ?? 0) / (second?.[1] ?? 1)).toBeCloseTo(three / whole, 2);
 });
 
 for (const locale of ['en', 'ar'] as const) {
-  test(`${locale}: on the narrowest phone, what stands above the page is one line, also with many pages`, async ({
+  test(`${locale}: on the narrowest phone, both bars are one line, also with many pages`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     const frame = await openTool(page, tool(ID, locale));
-    await chooseFiles(frame, [pdfFile('report.pdf', 120)]);
+    await chooseFiles(frame, [
+      pdfFile('a report with a name that is longer than any phone.pdf', 120),
+    ]);
     await expect(frame.locator('.stage').first()).toHaveAttribute('data-drawn', 'true', WORK);
-    const row = await boxOf(frame.locator('.stage-pages'));
-    const buttons = await frame.locator('.stage-pages .icon-button').all();
-    expect(buttons).toHaveLength(7);
-    const boxes = [await boxOf(frame.locator('.stage-at-short'))];
-    for (const button of buttons) boxes.push(await boxOf(button));
-    boxes.sort((a, b) => a.x - b.x);
-    for (const [at, { x, y, width, height }] of boxes.entries()) {
-      // Wide enough for a finger, inside of the row, and not over the one beside it.
-      expect(width).toBeGreaterThanOrEqual(24);
-      expect(x).toBeGreaterThanOrEqual(row.x - 0.5);
-      expect(x + width).toBeLessThanOrEqual((boxes[at + 1]?.x ?? row.x + row.width) + 0.5);
-      expect(Math.abs(y + height / 2 - row.y - row.height / 2)).toBeLessThan(2);
+    for (const name of ['.part-app-bar', '.part-bottom-bar']) {
+      const row = await boxOf(frame.locator(name));
+      const buttons = frame.locator(name).locator('button');
+      expect(await buttons.count()).toBeGreaterThanOrEqual(5);
+      const boxes = [];
+      for (const button of await buttons.all()) boxes.push(await boxOf(button));
+      boxes.sort((a, b) => a.x - b.x);
+      for (const [at, { x, y, width, height }] of boxes.entries()) {
+        // Wide enough for a finger, inside of the row, and not over the one beside it.
+        expect(width).toBeGreaterThanOrEqual(40);
+        expect(x).toBeGreaterThanOrEqual(row.x - 0.5);
+        expect(x + width).toBeLessThanOrEqual((boxes[at + 1]?.x ?? row.x + row.width) + 0.5);
+        expect(Math.abs(y + height / 2 - row.y - row.height / 2)).toBeLessThan(3);
+      }
     }
   });
 }

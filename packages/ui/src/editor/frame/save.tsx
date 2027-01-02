@@ -121,7 +121,7 @@ export function BeforeSaving({ says, by, children, onSave, onClose }: BeforeSavi
 }
 
 interface NewPasswordFieldProps {
-  /** What was typed. It lives in the field and here, until the save took it or the file is closed. */
+  /** What was typed. It lives in the field and here, until the choice is taken back or the file is closed. */
   readonly typed: { current: string };
   readonly problem: string | undefined;
   readonly onInput: () => void;

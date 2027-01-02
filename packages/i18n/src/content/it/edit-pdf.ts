@@ -9,9 +9,9 @@ export const editPdf: LocalContent = {
     intro:
       'Cambia o aggiungi testo in un PDF, aggiungi pagine, evidenzia parole, disegna, firma, compila moduli e riordina le pagine, poi salva tutto in un solo file.',
     howTo: [
-      'Scegli “Aggiungi testo” e fai clic sulla pagina, o compila subito un campo. “Modifica testo” cambia una riga.',
-      'Firma con “Firma” e disegna con “Disegno”. In “Organizza pagine” puoi aggiungere, spostare, ruotare, ritagliare o eliminare pagine.',
-      'Fai clic su “Salva”. Per una password o un file più piccolo, usa la freccia accanto.',
+      'Scegli “Aggiungi testo” e fai clic sulla pagina. “Modifica testo” cambia una riga.',
+      'Usa “Firma”, “Disegno” o “Organizza pagine”. Fai clic su un campo per compilarlo.',
+      'Fai clic su “Salva”. La freccia offre password e file più piccolo.',
     ],
     faq: [
       {

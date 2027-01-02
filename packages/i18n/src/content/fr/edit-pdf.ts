@@ -9,9 +9,9 @@ export const editPdf: LocalContent = {
     intro:
       'Modifiez ou ajoutez du texte dans un PDF, ajoutez des pages, surlignez des mots, dessinez, signez, remplissez un formulaire et réorganisez les pages, puis enregistrez le tout dans un seul fichier.',
     howTo: [
-      'Choisissez « Ajouter du texte » et cliquez sur la page, ou remplissez un champ directement. « Modifier le texte » change une ligne.',
-      "Signez avec « Signer », dessinez avec « Dessin ». « Organiser les pages » permet d'ajouter, déplacer, pivoter, rogner ou supprimer des pages.",
-      'Cliquez sur « Enregistrer ». Pour un mot de passe ou un fichier plus petit, utilisez la flèche à côté.',
+      'Avec « Ajouter du texte », cliquez sur la page. « Modifier le texte » change une ligne.',
+      'Utilisez « Signer », « Dessin » ou « Organiser les pages ». Cliquez sur un champ pour le remplir.',
+      'Cliquez sur « Enregistrer ». La flèche propose mot de passe et fichier réduit.',
     ],
     faq: [
       {

@@ -4,11 +4,19 @@ import { isolate } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
 import { linePages, linesPdf } from '../fixtures/letters-invoices.ts';
 import { inFonts, officeFonts } from '../fixtures/office.ts';
-import { chooseFiles, expectWork, openTool, resultLink, saveButton, saveFile, toolPages } from './frame.ts';
+import {
+  chooseFiles,
+  expectWork,
+  openTool,
+  resultLink,
+  saveButton,
+  saveFile,
+  toolPages,
+  useTool,
+} from './frame.ts';
 import {
   editor,
   goTo,
-  howTo,
   open,
   PHONE,
   saved,
@@ -69,7 +77,7 @@ for (const locale of own) {
         await expect(ui.field).toHaveCount(0);
         await expect(ui.line(TO)).toBeVisible();
         await expect(ui.pictures).toHaveCount(1);
-        await expect(ui.note).toHaveText(await howTo(ui));
+        await expect(ui.note).toHaveCount(0);
         await saveFile(frame);
       },
     });
@@ -115,7 +123,7 @@ test('the line goes back to the font of the file with its letters, and one step 
   await told(ui);
   await ui.field.fill('84 Mill Road');
   await expect(previewOf(ui)).toHaveCount(0);
-  await expect(ui.note).toHaveText(await howTo(ui));
+  await expect(ui.note).toHaveCount(0);
   await ui.field.fill(TO);
   await told(ui);
   await ui.field.press('Enter');
@@ -128,7 +136,7 @@ test('the line goes back to the font of the file with its letters, and one step 
   await expect(ui.line(TO)).toBeVisible();
   await press(ui.undo);
   await expect(ui.line(FROM)).toBeVisible();
-  await expectWork(frame, false);
+  await expectWork(ui.frame, false);
 });
 
 test('a click on another line keeps one that was shown, and opens the other', async ({ page }) => {
@@ -170,6 +178,7 @@ async function openOffice(
   const ui = editor(frame, 'en');
   await chooseFiles(frame, [office(font)]);
   await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
+  await useTool(frame, 'line');
   return ui;
 }
 
@@ -229,7 +238,7 @@ test('a line stays in the font that was shown when the engine starts anew and ha
   letGo();
   await expect.poll(() => came.length).toBe(8);
   // The save of a small file is over before a hand could stop it.
-  await saveButton(frame).evaluate(
+  await saveButton(ui.frame).evaluate(
     (start: HTMLButtonElement) =>
       new Promise<void>((resolve) => {
         const observer = new MutationObserver(() => {
@@ -243,7 +252,8 @@ test('a line stays in the font that was shown when the engine starts anew and ha
         start.click();
       }),
   );
-  await expect(ui.frame.getByText(ui.t('progress.cancelled'))).toBeVisible();
+  await expect(ui.frame.locator('[data-saving]')).toHaveCount(0);
+  await expect(resultLink(ui.frame)).toHaveCount(0);
   const pdf = await saved(page, ui.frame, ui);
   expect(textOf(pdf, 0)).toContain(TO);
   expect(fontsOf(pdf, 0, TO)).toEqual(['NotoSans-Regular']);
