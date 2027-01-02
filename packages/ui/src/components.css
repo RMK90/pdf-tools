@@ -831,6 +831,10 @@
   flex-wrap: wrap;
   overflow: visible;
 }
+/* Five or six long names in one line: strong ones take a second in a wide font, and push the pages down. */
+.split-ways .choice-row > label > span {
+  font-weight: inherit;
+}
 .split-ways legend {
   padding: 0 0 var(--space-1);
   font-weight: var(--weight-strong);
