@@ -44,6 +44,7 @@ function PageNumber({
     onGo(Math.min(Math.max(Math.round(typed), 1), total));
   };
   return (
+    <label class="page-number">
     <input
       ref={input}
       class="page-field"
@@ -72,6 +73,7 @@ function PageNumber({
         }
       }}
     />
+    </label>
   );
 }
 
@@ -120,12 +122,13 @@ export function PageChip(props: FieldProps) {
       <CountChip
         on="floating"
         data-page="chip"
-        label={says('pageChip', { page: at, total })}
+        aria-haspopup="dialog"
         onPress={() => {
           setIsOpen(true);
         }}
       >
-        {t('stage.pageShort', { page: at, total })}
+        <span aria-hidden="true">{t('stage.pageShort', { page: at, total })}</span>
+        <span class="part-unseen">{says('pageChip', { page: at, total })}</span>
       </CountChip>
       <span class="part-unseen stage-at" aria-live="polite">
         {t('stage.page', { page: at, total })}

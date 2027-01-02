@@ -32,7 +32,7 @@ export function PhoneTools({ says, tool, isMoreOpen, onTool, onPages, onMore }: 
           }}
         />
       ))}
-      <BottomBarItem icon="pages" label={says('pages')} data-tool="organise" onPress={onPages} />
+      <BottomBarItem icon="pages" label={says('pages')} data-tool="organise" data-action="organise" onPress={onPages} />
       <BottomBarItem
         icon="more"
         label={says('more')}

@@ -535,6 +535,7 @@ export function Work(props: WorkProps) {
               isPressed={isOrganising}
               isOff={isBusy}
               data-tool="organise"
+              data-action="organise"
               onPress={() => {
                 setSelected(undefined);
                 setMode(isOrganising ? 'page' : 'organise');

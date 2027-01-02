@@ -13,7 +13,7 @@ import {
   toolPages,
   useTool,
 } from './frame.ts';
-import { fromMore, withPages } from './editor-ui.ts';
+import { openComments, withPages } from './editor-ui.ts';
 import { organiser } from './organise-ui.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { download, openPdf, press, pull, tool } from './pages-ui.ts';
@@ -466,10 +466,7 @@ for (const locale of own) {
         },
         async operate() {
           const list = ui.frame.locator('[data-panel=comments]');
-          const openList = async () => {
-            if (size === PHONE) await fromMore(ui.frame, 'comments');
-            else await press(ui.frame.locator('[data-reader=comments]'));
-          };
+          const openList = () => openComments(ui.frame);
           await openList();
           await expect(list.locator('[data-comment]')).toHaveCount(13);
           await expect(list.locator('h3')).toHaveCount(3);

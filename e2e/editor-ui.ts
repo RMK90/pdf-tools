@@ -21,6 +21,12 @@ export async function openSearch(frame: Frame): Promise<void> {
   await expect(frame.getByRole('searchbox')).toBeFocused();
 }
 
+/** The list of all marks: beside the pages, or on a phone over them. */
+export async function openComments(frame: Frame): Promise<void> {
+  if (await isPhone(frame)) await fromMore(frame, 'comments');
+  else await press(frame.locator('[data-reader=comments]'));
+}
+
 /** The contents: beside the pages, or on a phone over them. */
 export async function openContents(frame: Frame): Promise<void> {
   if (await isPhone(frame)) await fromMore(frame, 'contents');
