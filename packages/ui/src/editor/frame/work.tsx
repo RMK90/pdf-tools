@@ -459,7 +459,7 @@ export function Work(props: WorkProps) {
           ) : (
             <HomeButton says={says} onPress={onHome} />
           )}
-          <FileMenu {...{ says, name, onRename, onOther, onClose }} />
+          <FileMenu {...{ says, name, onRename, onOther, onClose }} state="ready" />
         </div>
         {!isPhone && !isOrganising && (
           <div class="app-middle">

@@ -35,7 +35,7 @@ export function NotOpen(props: Props) {
         ) : (
           <HomeButton says={says} onPress={onHome} />
         )}
-        <FileMenu {...{ says, name, onOther, onClose }} onRename={undefined} />
+        <FileMenu {...{ says, name, onOther, onClose }} state={state.type} onRename={undefined} />
       </AppBar>
       <div class="editor-ground">
         {state.type === 'locked' ? (
