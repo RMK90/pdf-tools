@@ -169,8 +169,14 @@ function GoOn({ onChange, onRestart }: GoOnProps) {
   const { t } = useLanguage();
   return (
     <div class="job-actions">
-      {onChange && <Button onPress={onChange}>{t('result.change')}</Button>}
-      <Button onPress={onRestart}>{t('result.restart')}</Button>
+      {onChange && (
+        <Button kind="plain" onPress={onChange}>
+          {t('result.change')}
+        </Button>
+      )}
+      <Button kind="plain" onPress={onRestart}>
+        {t('result.restart')}
+      </Button>
     </div>
   );
 }

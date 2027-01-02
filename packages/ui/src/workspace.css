@@ -543,6 +543,13 @@
   .job-end {
     display: contents;
   }
+  /* The tools that may follow are a list of rows of one width. */
+  .job-next > .job-actions {
+    display: grid;
+  }
+  .job-next > .job-actions > .button {
+    justify-content: start;
+  }
   .job-end > :is([data-kind='main'], [data-kind='primary']) {
     position: sticky;
     z-index: 2;
